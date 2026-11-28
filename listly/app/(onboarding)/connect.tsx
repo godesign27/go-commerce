@@ -1,4 +1,5 @@
 import { MarketMark, Stepper } from '@/components/listly/bits'
+import { SafariSteps } from '@/components/listly/safari-steps'
 import { Overline, Screen, Title } from '@/components/listly/screen'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -12,11 +13,9 @@ import { MARKETS, type MarketId } from '@/src/model'
 import { useStore } from '@/src/store'
 import { announce, success, warn } from '@/src/ui/feedback'
 import { router } from 'expo-router'
-import { CircleAlert, Compass, Lock } from 'lucide-react-native'
+import { CircleAlert, Lock } from 'lucide-react-native'
 import { useState } from 'react'
 import { ActivityIndicator, View } from 'react-native'
-
-const SAFARI_STEPS = ['Open Settings, then Apps, then Safari, then Extensions.', 'Tap Listly and turn on Allow Extension.', 'Set each marketplace website to Allow.']
 
 // Setup step 3 of 3 (DD-47) · R-34, R-35 · DD-46. Only the marketplaces the seller picked; every one is optional here.
 export default function Connect() {
@@ -110,20 +109,7 @@ export default function Connect() {
                 </View>
               ))}
             </View>
-            <View className="flex-row items-start gap-3">
-              <Icon as={Compass} size={20} className="text-primary mt-0.5" />
-              <Text className="flex-1 text-base font-semibold">Turn on the Listly Safari extension</Text>
-            </View>
-            <View className="gap-2">
-              {SAFARI_STEPS.map((step, i) => (
-                <View key={step} className="flex-row items-start gap-3">
-                  <View className="bg-accent size-6 items-center justify-center rounded-full">
-                    <Text className="text-accent-foreground text-xs font-bold">{i + 1}</Text>
-                  </View>
-                  <Text className="flex-1 text-sm leading-5">{step}</Text>
-                </View>
-              ))}
-            </View>
+            <SafariSteps />
             <Text className="text-muted-foreground text-sm">Stay signed in to each marketplace in Safari yourself. You can also do this the first time you fill a listing.</Text>
           </Card>
         </View>

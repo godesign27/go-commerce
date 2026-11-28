@@ -1,4 +1,5 @@
 import { MarketMark } from '@/components/listly/bits'
+import { SafariSteps } from '@/components/listly/safari-steps'
 import { Overline, Screen, Title } from '@/components/listly/screen'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -11,7 +12,7 @@ import { MARKETS } from '@/src/model'
 import { useStore } from '@/src/store'
 import { announce, success, warn } from '@/src/ui/feedback'
 import { router } from 'expo-router'
-import { Check, CircleAlert, Compass, X } from 'lucide-react-native'
+import { Check, CircleAlert, X } from 'lucide-react-native'
 import { useState } from 'react'
 import { ActivityIndicator, Alert, View } from 'react-native'
 
@@ -125,10 +126,10 @@ export default function Connections() {
         </Badge>
       </Card>
 
-      {/* Poshmark, Mercari, Facebook: Safari extension (next stage) */}
+      {/* Poshmark, Mercari, Facebook: the Listly Safari extension fills their own sell page; the seller taps Post (DD-46, C-88) */}
       <View className="gap-2">
         <Overline>Fills the form, you tap Post</Overline>
-        <View className="bg-card border-border overflow-hidden rounded-xl border">
+        <Card className="gap-0 overflow-hidden p-0">
           {MARKETS.filter((m) => POSTING[m.id].mode === 'extension').map((m, i) => (
             <View key={m.id} className={cn('flex-row items-center gap-3 px-4 py-3.5', i && 'border-border border-t')}>
               <MarketMark id={m.id} size={40} />
@@ -138,13 +139,13 @@ export default function Connections() {
               </View>
             </View>
           ))}
-        </View>
-        <View className="flex-row items-start gap-2 px-1">
-          <Icon as={Compass} size={16} className="text-muted-foreground mt-0.5" />
-          <Text className="text-muted-foreground flex-1 text-sm">
-            The Listly Safari extension is coming next. Until then, Copy listing and Open the marketplace, on each listing, get you there in two taps.
-          </Text>
-        </View>
+          <View className="border-border gap-4 border-t px-4 py-5">
+            <SafariSteps />
+            <Text className="text-muted-foreground text-sm">
+              Stay signed in to each marketplace in Safari yourself. If a sell page doesn’t fill, Copy listing and Open the marketplace, on each listing, still get you there in two taps.
+            </Text>
+          </View>
+        </Card>
       </View>
     </Screen>
   )
