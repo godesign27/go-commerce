@@ -7,8 +7,9 @@ import { Card } from '@/components/ui/card'
 import { Icon } from '@/components/ui/icon'
 import { Text } from '@/components/ui/text'
 import { cn } from '@/lib/utils'
-import { markOnboarded } from '@/src/backend'
+import { acknowledgeDisclosure, markOnboarded } from '@/src/backend'
 import { connectEbay, fetchEbayConnection, POSTING } from '@/src/marketplaces'
+import { DISCLOSURES } from '@/supabase/functions/_shared/disclosures'
 import { MARKETS, type MarketId } from '@/src/model'
 import { useStore } from '@/src/store'
 import { announce, success, warn } from '@/src/ui/feedback'
@@ -25,6 +26,7 @@ export default function Connect() {
   const picked: MarketId[] = s.markets.length ? s.markets : MARKETS.map((m) => m.id)
   const has = (id: MarketId) => picked.includes(id)
   const viaSafari = MARKETS.filter((m) => POSTING[m.id].mode === 'extension' && has(m.id))
+  const manual = MARKETS.filter((m) => POSTING[m.id].mode === 'manual' && has(m.id))
   const ebayOn = s.ebay?.status === 'connected'
 
   const connect = async () => {
@@ -45,6 +47,7 @@ export default function Connect() {
 
   const finish = () => {
     markOnboarded(s.userId)
+    acknowledgeDisclosure(s.userId, 'general-marketplace')
     set({ onboarded: true })
     announce('Setup finished. Home.')
     router.replace('/(tabs)')
@@ -64,7 +67,7 @@ export default function Connect() {
       }
     >
       <Stepper step={3} total={3} />
-      <Title sub="So Listly can post for you, or fill in each marketplace's own sell page.">Connect your marketplaces</Title>
+      <Title sub="Connect eBay so Listly can post for you. The others, you post yourself with the listing Listly writes.">Connect your marketplaces</Title>
 
       {has('ebay') ? (
         <View className="gap-2">
@@ -97,9 +100,33 @@ export default function Connect() {
         </View>
       ) : null}
 
+
+      {/* Poshmark, Mercari, Facebook (and Depop until approved): the seller posts them. Listly gets the listing ready. */}
+      {manual.length ? (
+        <View className="gap-2">
+          <Overline>You post these yourself</Overline>
+          <Card className="gap-0 overflow-hidden p-0">
+            {manual.map((m, i) => (
+              <View key={m.id} className={cn('flex-row items-center gap-3 px-4 py-3.5', i && 'border-border border-t')}>
+                <MarketMark id={m.id} size={40} />
+                <View className="flex-1">
+                  <Text className="text-base font-semibold">{m.name}</Text>
+                  <Text className="text-muted-foreground text-sm">{POSTING[m.id].note}</Text>
+                </View>
+              </View>
+            ))}
+            <View className="border-border border-t px-4 py-4">
+              <Text className="text-muted-foreground text-sm">
+                On each listing, Copy listing and Open the marketplace get you there. Then tap “I posted it” so Listly can remind you to take it down when it sells.
+              </Text>
+            </View>
+          </Card>
+        </View>
+      ) : null}
+
       {viaSafari.length ? (
         <View className="gap-2">
-          <Overline>Fills the form, you tap Post</Overline>
+          <Overline>Fills the form, you tap Post (test build)</Overline>
           <Card className="gap-4 px-4 py-5">
             <View className="flex-row flex-wrap gap-2">
               {viaSafari.map((m) => (
@@ -115,23 +142,12 @@ export default function Connect() {
         </View>
       ) : null}
 
-      {has('depop') ? (
-        <Card className={cn('flex-row items-center gap-3 px-4 py-4')}>
-          <MarketMark id="depop" size={40} />
-          <View className="flex-1">
-            <Text className="text-lg font-semibold">Depop</Text>
-            <Text className="text-muted-foreground text-sm">Listly drafts it for you to copy until Depop approves direct posting.</Text>
-          </View>
-          <Badge variant="secondary">
-            <Text>Coming soon</Text>
-          </Badge>
-        </Card>
-      ) : null}
 
       <View className="flex-row items-center gap-3 px-1">
         <Icon as={Lock} size={18} className="text-muted-foreground" />
         <Text className="text-muted-foreground flex-1 text-sm">Listly never asks for your marketplace passwords.</Text>
       </View>
+      <Text className="text-muted-foreground px-1 text-sm">{DISCLOSURES['general-marketplace'].text}</Text>
     </Screen>
   )
 }

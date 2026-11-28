@@ -1,6 +1,7 @@
 import { backendConfigured, supabase } from '@/lib/supabase'
 import { useEffect, useRef } from 'react'
 import { fetchEbayConnection } from './marketplaces'
+import { DISCLOSURES, type DisclosureId } from '@/supabase/functions/_shared/disclosures'
 import type { Item, MarketId, Plan } from './model'
 import { useStore, type AppState } from './store'
 
@@ -20,6 +21,7 @@ type ItemRow = {
   sale: Item['sale'] | null
   history: string[]
   photo_paths: string[]
+  listing_links?: Item['links']
   external?: Item['external']
 }
 
@@ -36,6 +38,7 @@ const toRow = (it: Item) => ({
   sale: it.sale ?? null,
   history: it.history,
   photo_paths: it.photoPaths ?? [],
+  listing_links: it.links ?? {},
 })
 
 const fromRow = (r: ItemRow, urls: Record<string, string>): Item => ({
@@ -53,6 +56,7 @@ const fromRow = (r: ItemRow, urls: Record<string, string>): Item => ({
   history: r.history ?? [],
   photoPaths: r.photo_paths,
   external: r.external ?? {},
+  links: r.listing_links ?? {},
   photos: r.photo_paths.map((p) => urls[p]).filter(Boolean),
 })
 
@@ -232,4 +236,26 @@ export async function acknowledgeNotice(userId: string | null) {
 export async function markOnboarded(userId: string | null) {
   if (!backendConfigured || !userId) return
   await supabase.from('profiles').update({ onboarded_at: new Date().toISOString() }).eq('id', userId)
+}
+
+/**
+ * Records that the seller saw a disclosure, with its version (docs/compliance/SELLER_DISCLOSURES.md).
+ * A record that they were told, not the marketplace's permission. Best effort: a failed write never blocks the seller.
+ */
+export async function acknowledgeDisclosure(userId: string | null, id: DisclosureId, marketplace?: MarketId) {
+  if (!backendConfigured || !userId || !DISCLOSURES[id].recorded) return
+  await supabase.from('disclosure_acknowledgments').insert({ user_id: userId, disclosure_id: id, version: DISCLOSURES[id].version, marketplace: marketplace ?? null })
+}
+
+/**
+ * Deletes the seller's account and everything Listly holds for them, on the server (account Edge Function):
+ * photos, items, marketplace connections and tokens, disclosure records, then the account itself.
+ * Listings already on a marketplace stay there; the seller removes them on the marketplace.
+ */
+export async function deleteAccount(): Promise<{ ok: true } | { ok: false; error: string }> {
+  if (!backendConfigured) return { ok: true }
+  const { data, error } = await supabase.functions.invoke('account/delete', { body: { confirm: 'DELETE' } })
+  if (error || !data?.ok) return { ok: false, error: data?.error ?? 'Couldn’t delete your account. Check your connection and try again.' }
+  await supabase.auth.signOut()
+  return { ok: true }
 }

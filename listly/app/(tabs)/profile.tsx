@@ -3,12 +3,12 @@ import { Overline, Screen } from '@/components/listly/screen'
 import { Text } from '@/components/ui/text'
 import { THEME } from '@/lib/theme'
 import { marketName } from '@/src/model'
-import { signOutEverywhere } from '@/src/backend'
+import { deleteAccount, signOutEverywhere } from '@/src/backend'
 import { useStore } from '@/src/store'
 import { announce } from '@/src/ui/feedback'
 import { router } from 'expo-router'
 import { useColorScheme } from 'nativewind'
-import { Switch, View } from 'react-native'
+import { Alert, Switch, View } from 'react-native'
 
 function Group({ title, footer, children }: { title: string; footer?: string; children: React.ReactNode }) {
   return (
@@ -56,7 +56,32 @@ export default function Profile() {
       <Group title="Privacy and data">
         <ListRow title="How your data is used" chevron onPress={() => announce('Privacy details open here.')} />
         <ListRow title="Export all my data" chevron onPress={() => announce('Export opens here.')} />
-        <ListRow title="Delete account and data" destructive onPress={() => announce('Delete asks you to confirm first.')} />
+        <ListRow
+          title="Delete account and data"
+          destructive
+          onPress={() =>
+            // S-36 · Apple 5.1.1(v): in-app deletion, confirmed first, saying what goes and what stays.
+            Alert.alert(
+              'Delete your Listly account?',
+              'This deletes your account, items, photos, drafts, sales and profit records, and your marketplace connections. It can’t be undone. Listings you posted stay on each marketplace: remove them there. A subscription keeps renewing until you cancel it in your App Store settings.',
+              [
+                { text: 'Keep my account', style: 'cancel' },
+                {
+                  text: 'Delete everything',
+                  style: 'destructive',
+                  onPress: async () => {
+                    announce('Deleting your account.')
+                    const r = await deleteAccount()
+                    if (!r.ok) return Alert.alert('Couldn’t delete your account', r.error)
+                    reset()
+                    announce('Your account and data are deleted.')
+                    router.replace('/welcome')
+                  },
+                },
+              ],
+            )
+          }
+        />
       </Group>
       <Group title="Prototype" footer="Adds 4 synthetic listings, including one sale, so you can try Mark sold, the checklist and Profit.">
         <ListRow

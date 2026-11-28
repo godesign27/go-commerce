@@ -1,4 +1,6 @@
-// STAND-INS for the server-side AI gateway (S-39, P-01 to P-03), which isn't built yet.
+// STAND-INS for the server-side AI gateway (S-39, P-01 to P-03), which isn't built yet. When it is, every value
+// it sends to a provider must pass `gate()` in supabase/functions/_shared/data-governance.ts (seller facts and photos
+// only), and every draft must pass `checkDraft()` in _shared/listing-safeguards.ts before the seller sees it.
 // Each function marks where the real call goes. None of them invents a fact the seller didn't give:
 // drafts are built only from the seller's answers (R-6, R-10, "facts before fluency").
 

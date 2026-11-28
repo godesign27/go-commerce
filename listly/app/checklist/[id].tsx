@@ -1,6 +1,9 @@
 import { MarketMark } from '@/components/listly/bits'
 import { MoneyBreakdown } from '@/components/listly/money'
 import { Overline, Screen, Title } from '@/components/listly/screen'
+import { POSTING } from '@/src/marketplaces'
+import { DISCLOSURES } from '@/supabase/functions/_shared/disclosures'
+import * as Linking from 'expo-linking'
 import { UndoBar } from '@/components/listly/undo-bar'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
@@ -93,8 +96,10 @@ export default function Checklist() {
         <>
           <Title sub={`${it.name} sold on ${marketName(it.sale.on)}. Take it down from the others so it can't sell twice.`}>Remove it everywhere else</Title>
           <Alert icon={TriangleAlert} variant="destructive" className="border-destructive border-2">
-            <AlertTitle>Needs action</AlertTitle>
-            <AlertDescription>Still live on {live.map(marketName).join(' and ')}.</AlertDescription>
+            <AlertTitle>This item has sold.</AlertTitle>
+            <AlertDescription>
+              You have this item listed on other marketplaces ({live.map(marketName).join(' and ')}). Remove those listings to avoid selling the same item twice.
+            </AlertDescription>
           </Alert>
         </>
       )}
@@ -118,12 +123,17 @@ export default function Checklist() {
                     <MarketMark id={m} />
                     <Text className="flex-1 text-base font-semibold">{marketName(m)}</Text>
                     <Badge variant={removed ? 'success' : 'outline'} className={removed ? undefined : 'border-destructive'}>
-                      <Text className={removed ? undefined : 'text-destructive'}>{removed ? 'You removed it' : 'Still live'}</Text>
+                      <Text className={removed ? undefined : 'text-destructive'}>{removed ? 'You removed it' : 'Still listed'}</Text>
                     </Badge>
                   </View>
                   {!removed ? (
                     <View className="flex-row gap-2">
-                      <Button variant="outline" size="sm" className="flex-1" onPress={() => announce(`Opens ${marketName(m)}. Search your listings for ${it.name}.`)}>
+                      <Button variant="outline" size="sm" className="flex-1" onPress={() => {
+                          // The listing itself when Listly has its link (eBay's, or one the seller pasted); else the marketplace.
+                          const link = (m === 'ebay' ? it.external?.ebay?.url : undefined) ?? it.links?.[m]
+                          Linking.openURL(link || new URL(POSTING[m].sellUrl).origin)
+                          if (!link) announce(`Opening ${marketName(m)}. Search your listings for ${it.name}.`)
+                        }}>
                         <Icon as={ExternalLink} size={16} />
                         <Text>Open {marketName(m).replace(' Marketplace', '')}</Text>
                       </Button>
@@ -148,7 +158,7 @@ export default function Checklist() {
               )
             })}
           </View>
-          {!done ? <Text className="text-muted-foreground px-1 text-sm">Listly can't take listings down for you: these marketplaces don't allow it. Tick each one once you've removed it.</Text> : null}
+          {!done ? <Text className="text-muted-foreground px-1 text-sm">{DISCLOSURES.inventory.text} Tick each one once you've removed it.</Text> : null}
         </View>
       ) : null}
 

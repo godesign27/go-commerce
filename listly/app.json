@@ -31,6 +31,14 @@
           "photosPermission": "Listly adds the photos you pick to your haul."
         }
       ],
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "Listly adds the photos you pick to your haul.",
+          "savePhotosPermission": "Listly saves your item's photos so you can add them when you post it on a marketplace.",
+          "isAccessMediaLocationEnabled": false
+        }
+      ],
       "expo-apple-authentication",
       "expo-status-bar",
       "expo-web-browser",

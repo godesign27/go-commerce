@@ -4,25 +4,46 @@
 //
 // Secrets (Supabase dashboard > Edge Functions > Secrets):
 //   EBAY_CLIENT_ID, EBAY_CLIENT_SECRET, EBAY_RUNAME, EBAY_ENV ("sandbox" or "production"),
-//   LISTLY_TOKEN_KEY (32 random bytes, base64) for token encryption.
+//   LISTLY_TOKEN_KEY (32 random bytes, base64) for token encryption,
+//   EBAY_PRODUCTION_VERIFIED ("true" only once the production checks in
+//     docs/compliance/APP_STORE_SUBMISSION_CHECKLIST.md are done; production publishing is refused without it),
+//   EBAY_DELETION_VERIFICATION_TOKEN and EBAY_DELETION_ENDPOINT (the exact URL registered with eBay for
+//     Marketplace Account Deletion notifications: <SUPABASE_URL>/functions/v1/ebay/account-deletion).
 // The RuName's "auth accepted URL" must be: <SUPABASE_URL>/functions/v1/ebay/callback
+// /callback and /account-deletion are called by eBay without a Listly session, so deploy with
+// `supabase functions deploy ebay --no-verify-jwt`; every other route checks the seller's session itself.
 //
 // Endpoint details marked [verify] are from eBay's docs as known to us; confirm on the first sandbox run.
 
 import { createClient } from 'npm:@supabase/supabase-js@2'
+import { can, EBAY_SCOPES } from '../_shared/marketplaces.ts'
+import { challengeResponse, parseDeletionNotice, parseSignatureHeader, publishDecision, verifyNotification, type Publication } from '../_shared/ebay-notifications.ts'
+import { redact } from '../_shared/data-governance.ts'
 
 const env = (k: string) => Deno.env.get(k) ?? ''
 const ENV = env('EBAY_ENV') === 'production' ? 'production' : 'sandbox'
 const HOST =
   ENV === 'production'
-    ? { auth: 'https://auth.ebay.com', api: 'https://api.ebay.com', web: 'https://www.ebay.com' }
-    : { auth: 'https://auth.sandbox.ebay.com', api: 'https://api.sandbox.ebay.com', web: 'https://sandbox.ebay.com' }
-const SCOPES = [
-  'https://api.ebay.com/oauth/api_scope',
-  'https://api.ebay.com/oauth/api_scope/sell.inventory',
-  'https://api.ebay.com/oauth/api_scope/sell.account',
-  'https://api.ebay.com/oauth/api_scope/sell.fulfillment',
-].join(' ')
+    ? { auth: 'https://auth.ebay.com', api: 'https://api.ebay.com', apiz: 'https://apiz.ebay.com', web: 'https://www.ebay.com' }
+    : { auth: 'https://auth.sandbox.ebay.com', api: 'https://api.sandbox.ebay.com', apiz: 'https://apiz.sandbox.ebay.com', web: 'https://sandbox.ebay.com' }
+// From the shared registry: no sell.fulfillment until order sync ships (then .readonly).
+const SCOPES = EBAY_SCOPES.join(' ')
+
+/** Server-side capability check (registry), plus the production sign-off. A changed app can't get past this. */
+function assertCanPublish() {
+  if (!can('ebay', 'publishListing', { production: ENV === 'production' })) throw new EbayError('Publishing to eBay isn’t available.', 'unavailable', 403)
+  if (ENV === 'production' && env('EBAY_PRODUCTION_VERIFIED') !== 'true')
+    throw new EbayError('Publishing to eBay isn’t switched on yet. Copy the listing and post it on eBay yourself for now.', 'unavailable', 503)
+}
+
+/** Audit record for every seller-authorized eBay action. Detail is redacted and never holds tokens or buyer data. */
+async function audit(userId: string, action: string, outcome: 'ok' | 'error' | 'refused', detail: Record<string, unknown> = {}) {
+  const clean = JSON.parse(redact(JSON.stringify(detail)))
+  await admin.from('marketplace_events').insert({ user_id: userId, marketplace: 'ebay', environment: ENV, action, outcome, detail: clean }).then(
+    () => {},
+    () => {},
+  )
+}
 
 const admin = createClient(env('SUPABASE_URL'), env('SUPABASE_SERVICE_ROLE_KEY'), { auth: { persistSession: false } })
 
@@ -194,9 +215,51 @@ async function ensureSetup(token: string, conn: Connection, postalCode?: string)
   return s
 }
 
-async function publish(userId: string, body: { itemId: string; title: string; description: string; postalCode?: string }) {
+async function loadPublication(itemId: string): Promise<(Publication & { offer_id?: string | null }) | null> {
+  const { data } = await admin.from('marketplace_publications').select('*').eq('item_id', itemId).eq('marketplace', 'ebay').maybeSingle()
+  return data ? { state: data.state, startedAt: data.started_at, offerId: data.offer_id, listingId: data.listing_id } : null
+}
+
+async function publish(userId: string, body: { itemId: string; title: string; description: string; postalCode?: string; disclosureVersion?: number }) {
+  assertCanPublish()
   const { data: item } = await admin.from('items').select('*').eq('id', body.itemId).eq('user_id', userId).maybeSingle()
   if (!item) throw new EbayError('That item isn’t on your account.', undefined, 404)
+
+  // Duplicate prevention: one live eBay listing per item, and one publish at a time.
+  const existing = await loadPublication(item.id)
+  const decision = publishDecision(existing, Date.now())
+  if (decision === 'already_published') {
+    const e = item.external?.ebay
+    await audit(userId, 'publish', 'refused', { itemId: item.id, reason: 'already_published' })
+    return { listingId: existing!.listingId!, url: e?.url ?? `${HOST.web}/itm/${existing!.listingId}`, category: '', already: true }
+  }
+  if (decision === 'in_progress') throw new EbayError('This item is already being published. Wait a moment, then check eBay.', 'in_progress', 409)
+  const startedAt = new Date().toISOString()
+  const { error: lockErr } = await admin.from('marketplace_publications').upsert({
+    item_id: item.id,
+    user_id: userId,
+    marketplace: 'ebay',
+    environment: ENV,
+    state: 'publishing',
+    started_at: startedAt,
+    offer_id: existing?.offerId ?? null,
+    disclosure_version: body.disclosureVersion ?? null,
+  })
+  if (lockErr) throw new EbayError('Couldn’t start publishing. Try again.', undefined, 500)
+  try {
+    const r = await publishNow(userId, item, body, existing?.offerId ?? item.external?.ebay?.offerId ?? null)
+    await admin.from('marketplace_publications').update({ state: 'published', listing_id: r.listingId, offer_id: r.offerId, finished_at: new Date().toISOString(), error: null }).eq('item_id', item.id).eq('marketplace', 'ebay')
+    await audit(userId, 'publish', 'ok', { itemId: item.id, listingId: r.listingId, disclosureVersion: body.disclosureVersion ?? null })
+    return { listingId: r.listingId, url: r.url, category: r.category }
+  } catch (e) {
+    await admin.from('marketplace_publications').update({ state: 'failed', finished_at: new Date().toISOString(), error: redact(String((e as Error).message ?? e)).slice(0, 500) }).eq('item_id', item.id).eq('marketplace', 'ebay')
+    await audit(userId, 'publish', 'error', { itemId: item.id, error: String((e as Error).message ?? e) })
+    throw e
+  }
+}
+
+// deno-lint-ignore no-explicit-any
+async function publishNow(userId: string, item: any, body: { title: string; description: string; postalCode?: string }, savedOfferId: string | null) {
   if (!item.drafted) throw new EbayError('Draft this item before posting it.', 'draft')
   if (item.price === null) throw new EbayError('Set your price before posting.', 'price')
   if (!item.photo_paths?.length) throw new EbayError('This item’s photos are still uploading. Try again in a moment.', 'photos')
@@ -246,11 +309,23 @@ async function publish(userId: string, body: { itemId: string; title: string; de
     pricingSummary: { price: { value: Number(item.price).toFixed(2), currency: 'USD' } },
     merchantLocationKey: s.locationKey,
   }
-  let offerId: string = item.external?.ebay?.offerId
+  let offerId: string | null = savedOfferId
   if (offerId) await call(`/sell/inventory/v1/offer/${offerId}`, token, { method: 'PUT', body: offer })
-  else offerId = (await call<{ offerId: string }>('/sell/inventory/v1/offer', token, { method: 'POST', body: offer })).offerId
+  else {
+    offerId = (await call<{ offerId: string }>('/sell/inventory/v1/offer', token, { method: 'POST', body: offer })).offerId
+    // Saved straight away, so a retry after a partial failure reuses this offer instead of making another.
+    await admin.from('marketplace_publications').update({ offer_id: offerId }).eq('item_id', sku).eq('marketplace', 'ebay')
+  }
 
-  const { listingId } = await call<{ listingId: string }>(`/sell/inventory/v1/offer/${offerId}/publish`, token, { method: 'POST' })
+  let listingId: string
+  try {
+    listingId = (await call<{ listingId: string }>(`/sell/inventory/v1/offer/${offerId}/publish`, token, { method: 'POST' })).listingId
+  } catch (e) {
+    // Reconciliation: the publish may have gone through even though the response didn't reach us. [verify]
+    const o = await call<{ status?: string; listing?: { listingId?: string } }>(`/sell/inventory/v1/offer/${offerId}`, token).catch(() => null)
+    if (o?.status === 'PUBLISHED' && o.listing?.listingId) listingId = o.listing.listingId
+    else throw e
+  }
   const url = `${HOST.web}/itm/${listingId}`
   const day = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
   await admin
@@ -262,7 +337,59 @@ async function publish(userId: string, body: { itemId: string; title: string; de
       history: [...(item.history ?? []), `${day} · Posted to eBay`],
     })
     .eq('id', sku)
-  return { listingId, url, category: top.category.categoryName }
+  return { listingId, offerId, url, category: top.category.categoryName }
+}
+
+/** What Publish to eBay will use: the seller's account and business policies, and whether it's already live. */
+async function preview(userId: string, body: { itemId: string }) {
+  const { data: conn } = await admin.from('marketplace_connections').select('account_name').eq('user_id', userId).eq('marketplace', 'ebay').maybeSingle()
+  const pub = await loadPublication(String(body.itemId ?? ''))
+  const { token } = await userToken(userId)
+  const name = async (path: string, key: string) => {
+    const r = await call<Record<string, { name?: string }[]>>(path, token).catch(() => null)
+    return r?.[key]?.[0]?.name ?? null
+  }
+  const [shipping, payment, returns] = await Promise.all([
+    name('/sell/account/v1/fulfillment_policy?marketplace_id=EBAY_US', 'fulfillmentPolicies'),
+    name('/sell/account/v1/payment_policy?marketplace_id=EBAY_US', 'paymentPolicies'),
+    name('/sell/account/v1/return_policy?marketplace_id=EBAY_US', 'returnPolicies'),
+  ])
+  return {
+    account: conn?.account_name ?? null,
+    environment: ENV,
+    policies: shipping && payment && returns ? { shipping, payment, returns } : null,
+    listing: pub?.state === 'published' && pub.listingId ? { listingId: pub.listingId, url: `${HOST.web}/itm/${pub.listingId}` } : null,
+  }
+}
+
+/** eBay Marketplace Account Deletion: delete what Listly holds for that eBay account. */
+async function accountDeletion(req: Request) {
+  const u = new URL(req.url)
+  const verificationToken = env('EBAY_DELETION_VERIFICATION_TOKEN')
+  const endpoint = env('EBAY_DELETION_ENDPOINT')
+  if (!verificationToken || !endpoint) return new Response('Not configured', { status: 503 })
+  if (req.method === 'GET') {
+    const code = u.searchParams.get('challenge_code') ?? ''
+    if (!code) return new Response('Missing challenge_code', { status: 400 })
+    return json({ challengeResponse: await challengeResponse(code, verificationToken, endpoint) })
+  }
+  const raw = await req.text()
+  const header = parseSignatureHeader(req.headers.get('x-ebay-signature'))
+  if (!header) return new Response('Bad signature', { status: 412 })
+  const key = await fetch(`${HOST.api}/commerce/notification/v1/public_key/${encodeURIComponent(header.kid)}`, { headers: { Authorization: `Bearer ${await getAppToken()}` } })
+    .then((r) => (r.ok ? r.json() : null))
+    .catch(() => null)
+  const ok = key?.key ? await verifyNotification(raw, header, key.key).catch(() => false) : false
+  if (!ok) {
+    console.error('eBay account-deletion notice failed signature verification')
+    return new Response('Signature not verified', { status: 412 })
+  }
+  const notice = parseDeletionNotice(raw)
+  if (notice) {
+    const { data: rows } = await admin.from('marketplace_connections').delete().eq('marketplace', 'ebay').eq('account_id', notice.userId).select('user_id')
+    for (const r of rows ?? []) await audit(r.user_id, 'account_deletion_notice', 'ok', { deleted: 'connection' })
+  }
+  return new Response(null, { status: 204 })
 }
 
 // ---------- routes ----------
@@ -272,6 +399,8 @@ Deno.serve(async (req) => {
   try {
     if (!env('EBAY_CLIENT_ID') || !env('EBAY_CLIENT_SECRET') || !env('EBAY_RUNAME'))
       throw new EbayError('eBay isn’t set up on the server yet (missing eBay keys).', 'setup', 503)
+
+    if (path === '/account-deletion') return await accountDeletion(req)
 
     if (path === '/callback' && req.method === 'GET') {
       const u = new URL(req.url)
@@ -283,7 +412,13 @@ Deno.serve(async (req) => {
       const code = u.searchParams.get('code')
       if (!code) return back('cancelled')
       const t = await tokenCall({ grant_type: 'authorization_code', code, redirect_uri: env('EBAY_RUNAME') })
+      // The eBay user id lets Listly honour account-deletion notices; the username is shown on the review. [verify]
+      const who = await fetch(`${HOST.apiz}/commerce/identity/v1/user/`, { headers: { Authorization: `Bearer ${t.access_token}` } })
+        .then((r) => (r.ok ? r.json() : null))
+        .catch(() => null)
       await admin.from('marketplace_connections').upsert({
+        account_id: who?.userId ?? null,
+        account_name: who?.username ?? null,
         user_id: row.user_id,
         marketplace: 'ebay',
         status: 'connected',
@@ -296,6 +431,7 @@ Deno.serve(async (req) => {
       })
       // Business policies let the Inventory API reference shipping, payment and return policies. [verify]
       await call('/sell/account/v1/program/opt_in', t.access_token, { method: 'POST', body: { programType: 'SELLING_POLICY_MANAGEMENT' } }).catch(() => {})
+      await audit(row.user_id, 'connect', 'ok', { scopes: EBAY_SCOPES.length })
       return back('connected')
     }
 
@@ -315,14 +451,18 @@ Deno.serve(async (req) => {
       return json({ ok: true, url, environment: ENV })
     }
     if (path === '/publish' && req.method === 'POST') return json({ ok: true, ...(await publish(user.id, body)) })
+    if (path === '/preview' && req.method === 'POST') return json({ ok: true, ...(await preview(user.id, body)) })
     if (path === '/disconnect' && req.method === 'POST') {
+      // eBay has no API to revoke a seller's user token [UNCONFIRMED]: Listly deletes its copy, and the app tells
+      // the seller they can also remove Listly under eBay's third-party app access.
       await admin.from('marketplace_connections').delete().eq('user_id', user.id).eq('marketplace', 'ebay')
+      await audit(user.id, 'disconnect', 'ok')
       return json({ ok: true })
     }
     return json({ ok: false, error: 'Not found.' }, 404)
   } catch (e) {
     if (e instanceof EbayError) return json({ ok: false, error: e.message, needs: e.needs }, e.status >= 500 ? e.status : 200)
-    console.error(e)
+    console.error(redact(String((e as Error)?.stack ?? e)))
     return json({ ok: false, error: 'Something went wrong talking to eBay. Try again.' }, 500)
   }
 })

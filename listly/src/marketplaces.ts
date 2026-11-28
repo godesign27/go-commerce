@@ -1,20 +1,30 @@
 import { backendConfigured, supabase } from '@/lib/supabase'
 import * as Linking from 'expo-linking'
 import * as WebBrowser from 'expo-web-browser'
+import { activeIntegration, MARKETPLACES, marketplace, type IntegrationMethod } from '@/supabase/functions/_shared/marketplaces'
+import { BUILD } from './build'
+import { DISCLOSURES } from '@/supabase/functions/_shared/disclosures'
 import type { Item, MarketId } from './model'
 
 /**
- * How Listly gets a listing onto each marketplace (DD-46).
- * api: Listly posts through the marketplace's official API with a token the seller authorizes.
- * extension: the Listly Safari extension fills the marketplace's own sell page; the seller taps Post. (Next stage.)
+ * How Listly gets a listing onto each marketplace in this build, from the shared registry
+ * (supabase/functions/_shared/marketplaces.ts; docs/compliance/MARKETPLACE_INTEGRATION_ARCHITECTURE.md).
+ * api: Listly posts through the marketplace's official API with a token the seller authorizes (eBay).
+ * extension: the Listly Safari extension fills the sell page; the seller taps Post. Development builds only.
+ * manual: the seller copies the listing, opens the marketplace and posts it themselves.
  */
-export const POSTING: Record<MarketId, { mode: 'api' | 'extension'; sellUrl: string; note: string }> = {
-  ebay: { mode: 'api', sellUrl: 'https://www.ebay.com/sl/sell', note: 'Posts directly through eBay’s official API.' },
-  depop: { mode: 'api', sellUrl: 'https://www.depop.com/products/create/', note: 'Direct posting once Depop approves Listly as a partner.' },
-  poshmark: { mode: 'extension', sellUrl: 'https://poshmark.com/create-listing', note: 'Fills Poshmark’s own sell page in Safari. You tap List.' },
-  mercari: { mode: 'extension', sellUrl: 'https://www.mercari.com/sell/', note: 'Fills Mercari’s own sell page in Safari. You tap List.' },
-  facebook: { mode: 'extension', sellUrl: 'https://www.facebook.com/marketplace/create/item', note: 'Fills Facebook’s own sell page in Safari. You tap Publish.' },
-}
+export type PostingMode = 'api' | 'extension' | 'manual'
+const MODE: Record<IntegrationMethod, PostingMode> = { OFFICIAL_API: 'api', AUTHORIZED_EXTENSION: 'extension', MANUAL_ASSIST: 'manual' }
+
+export const POSTING: Record<MarketId, { mode: PostingMode; sellUrl: string; note: string }> = Object.fromEntries(
+  MARKETPLACES.map((m) => {
+    const i = activeIntegration(m.id, BUILD)
+    return [m.id, { mode: MODE[i.method], sellUrl: m.sellUrl, note: i.note }]
+  }),
+) as Record<MarketId, { mode: PostingMode; sellUrl: string; note: string }>
+
+/** Depop's direct posting, once Depop approves Listly. Shown as "Coming soon" until then. */
+export const DEPOP_PENDING = marketplace('depop').integrations.some((i) => i.method === 'OFFICIAL_API' && i.authorization === 'REQUIRES_MARKETPLACE_APPROVAL')
 
 export type EbayConnection = { status: 'connected' | 'needs_reconnect'; account: string | null; environment: 'sandbox' | 'production' } | null
 
@@ -53,8 +63,24 @@ export async function disconnectEbay(): Promise<Result> {
   return fn('disconnect', {})
 }
 
+export type EbayPreview = {
+  /** The connected eBay account's username, when eBay shared it. */
+  account: string | null
+  environment: 'sandbox' | 'production'
+  /** The seller's business policies on eBay that the listing will use. null = none set up yet. */
+  policies: { shipping: string; payment: string; returns: string } | null
+  /** Already live on eBay: publishing again is refused (duplicate guard). */
+  listing: { listingId: string; url: string } | null
+}
+
+/** What Publish to eBay will use, read from eBay before the seller taps it. */
+export async function previewEbay(itemId: string) {
+  return fn<EbayPreview>('preview', { itemId })
+}
+
+/** Publishes on the seller's tap. The server refuses a second live listing for the same item. */
 export async function postToEbay(item: Item, title: string, description: string, postalCode?: string) {
-  return fn<{ listingId: string; url: string; category: string }>('publish', { itemId: item.id, title, description, postalCode })
+  return fn<{ listingId: string; url: string; category: string; already?: boolean }>('publish', { itemId: item.id, title, description, postalCode, disclosureVersion: DISCLOSURES['ebay-publish'].version })
 }
 
 // ---------- Safari extension hand-off (DD-46) ----------
@@ -79,6 +105,8 @@ function base64url(text: string) {
  * Photos travel as short-lived private links (30 minutes) to the seller's own folder.
  */
 export async function fillOnMarketplace(mkt: MarketId, item: Item, fields: { key: string; value: string | null }[]) {
+  // Development builds only (registry). A production build has no extension to talk to, and must not try.
+  if (POSTING[mkt].mode !== 'extension') throw new Error(`Form filling isn't available for ${mkt} in this build.`)
   let photos: string[] = []
   if (backendConfigured && item.photoPaths?.length) {
     const { data } = await supabase.storage.from('item-photos').createSignedUrls(item.photoPaths, 30 * 60)

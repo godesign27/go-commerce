@@ -13,7 +13,8 @@
     "validate": "npm run validate --workspace @go-commerce/mobile-design-system",
     "bundle:ios": "expo export --platform ios",
     "web": "expo start --web",
-    "postinstall": "patch-package"
+    "postinstall": "patch-package",
+    "test": "node --experimental-strip-types --no-warnings --test 'supabase/functions/_shared/*.test.ts'"
   },
   "dependencies": {
     "@expo/metro-runtime": "~58.0.17",
@@ -44,6 +45,7 @@
     "expo-haptics": "~58.0.8",
     "expo-image-picker": "~58.0.10",
     "expo-linking": "~58.0.17",
+    "expo-media-library": "~58.0.14",
     "expo-router": "~58.0.31",
     "expo-status-bar": "~58.0.5",
     "expo-system-ui": "~58.0.7",
