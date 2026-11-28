@@ -6,11 +6,12 @@ import { Card } from '@/components/ui/card'
 import { Icon } from '@/components/ui/icon'
 import { Text } from '@/components/ui/text'
 import { cn } from '@/lib/utils'
+import { HOWTO } from '@/src/howto'
 import { liveElsewhere, marketName, type MarketId } from '@/src/model'
 import { useStore } from '@/src/store'
 import { announce, tap } from '@/src/ui/feedback'
 import { router } from 'expo-router'
-import { Camera, Link2, Package, PartyPopper, RefreshCw, SlidersHorizontal, TriangleAlert, X } from 'lucide-react-native'
+import { Camera, Link2, Package, PartyPopper, PlayCircle, RefreshCw, SlidersHorizontal, TriangleAlert, X } from 'lucide-react-native'
 import { Pressable, View } from 'react-native'
 import Animated, { FadeInDown } from 'react-native-reanimated'
 
@@ -84,27 +85,45 @@ export default function Home() {
         </Animated.View>
       ) : null}
 
+      {/* DD-47: setup ends here. A new seller gets a welcome, how a haul works (R-37), and one clear first step (R-29). */}
       {brandNew ? (
-        <Animated.View entering={FadeInDown.duration(360)}>
-          <Card className="gap-5 px-5 py-6">
-            <View className="items-center gap-3">
-              <IconBadge icon={Camera} size={64} />
-              <Text role="heading" className="text-center text-2xl font-bold tracking-tight">
-                Start your first haul
+        <Animated.View entering={FadeInDown.duration(360)} className="gap-4">
+          <View className="gap-1.5">
+            <Text role="heading" className="text-2xl font-bold tracking-tight">
+              Welcome to Listly
+            </Text>
+            <Text className="text-muted-foreground text-base leading-6">You're set up. Here's how your first haul works.</Text>
+          </View>
+          <Card className="gap-5 px-5 py-5">
+            <View className="flex-row items-center justify-between">
+              <Text role="heading" className="text-lg font-semibold">
+                How it works
               </Text>
-              <Text className="text-muted-foreground text-center text-base leading-6">Photograph a few items, answer a few questions, and get a listing for every marketplace you sell on.</Text>
+              <Button variant="link" size="sm" className="h-8 px-0" onPress={() => announce('The how-to video opens here.')}>
+                <Icon as={PlayCircle} size={16} className="text-primary" />
+                <Text className="text-sm">Watch (2 min)</Text>
+              </Button>
             </View>
+            {HOWTO.map((step, i) => (
+              <View key={step.title} className="flex-row items-start gap-3" accessible accessibilityLabel={`Step ${i + 1}. ${step.title}. ${step.body}`}>
+                <IconBadge icon={step.icon} size={40} />
+                <View className="flex-1 gap-0.5">
+                  <Text className="text-base font-semibold">
+                    {i + 1}. {step.title}
+                  </Text>
+                  <Text className="text-muted-foreground text-sm leading-5">{step.body}</Text>
+                </View>
+              </View>
+            ))}
             <Button size="lg" onPress={newHaul}>
               <Icon as={Camera} size={18} />
-              <Text>Start a haul</Text>
+              <Text>Start your first haul</Text>
             </Button>
-            <Button variant="ghost" onPress={() => announce('The how-to video opens here.')}>
-              <Text>Watch how Listly works (2 min)</Text>
-            </Button>
-            <Button variant="ghost" onPress={loadSamples}>
-              <Text>Try it with sample listings</Text>
-            </Button>
+            <Text className="text-muted-foreground -mt-2 text-center text-sm">Your first 3 listings are free.</Text>
           </Card>
+          <Button variant="ghost" onPress={loadSamples}>
+            <Text>Try it with sample listings</Text>
+          </Button>
         </Animated.View>
       ) : null}
 

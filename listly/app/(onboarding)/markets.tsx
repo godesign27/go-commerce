@@ -4,21 +4,21 @@ import { Button } from '@/components/ui/button'
 import { Text } from '@/components/ui/text'
 import { MARKETS, type MarketId } from '@/src/model'
 import { useStore } from '@/src/store'
-import { select } from '@/src/ui/feedback'
+import { announce, select } from '@/src/ui/feedback'
 import { router } from 'expo-router'
 import { useState } from 'react'
 
-// R-33 step 2 · S-01 · C-02
+// Setup step 2 of 3 (DD-47) · S-01 · C-02. Comes after the account, so the choice is saved to it straight away.
 export default function Markets() {
   const { s, set } = useStore()
   const [picked, setPicked] = useState<MarketId[]>(s.markets)
   const next = (markets: MarketId[]) => {
     set({ markets })
-    router.push(s.account ? '/permissions' : '/account') // a held sign-in skips step 3 (DD-32)
+    announce('Step 3 of 3.')
+    router.push('/connect')
   }
   return (
     <Screen
-      back={{ label: 'Welcome', onPress: () => router.back() }}
       footer={
         <>
           <Button size="lg" disabled={!picked.length} onPress={() => next(picked)}>
@@ -30,8 +30,8 @@ export default function Markets() {
         </>
       }
     >
-      <Stepper step={2} total={4} />
-      <Title sub="Listly drafts a listing for each marketplace you pick. You can change this later in Profile.">Where do you sell?</Title>
+      <Stepper step={2} total={3} />
+      <Title sub="Listly drafts a listing for each marketplace you pick. Next, you'll connect them. You can change this later in Profile.">Where do you sell?</Title>
       <ListGroup footer={picked.length ? `${picked.length} picked` : 'Pick at least one, or skip to draft for all five.'}>
         {MARKETS.map((m) => (
           <ListRow

@@ -21,6 +21,7 @@ function Navigator() {
       <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
       {/* The haul is a full-screen flow without the tab bar (DD-02). */}
       <Stack.Screen name="haul" options={{ presentation: 'fullScreenModal', gestureEnabled: false }} />
+      <Stack.Screen name="before-haul" options={{ presentation: 'fullScreenModal', gestureEnabled: false }} />
       <Stack.Screen name="paywall" options={{ presentation: 'modal' }} />
       <Stack.Screen name="setup-defaults" options={{ presentation: 'modal' }} />
       <Stack.Screen name="item/[id]" />

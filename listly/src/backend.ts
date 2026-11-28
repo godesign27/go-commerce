@@ -66,6 +66,7 @@ type ProfileRow = {
   keep_undo: boolean
   ai_notice_at: string | null
   ai_notice_version: number | null
+  onboarded_at: string | null
 }
 
 const profilePatch = (p: ProfileRow): Partial<AppState> => ({
@@ -76,6 +77,8 @@ const profilePatch = (p: ProfileRow): Partial<AppState> => ({
   defaultBin: p.default_bin,
   keepUndo: p.keep_undo,
   noticeAt: p.ai_notice_version === NOTICE_VERSION ? p.ai_notice_at : null,
+  // Setup is done once account, marketplaces and connections are through (or, before that flow, the AI notice).
+  onboarded: !!(p.onboarded_at || p.ai_notice_at),
 })
 
 export async function fetchProfile() {
@@ -170,7 +173,7 @@ export function useBackend() {
         account: { method: 'email', email: email ?? '' },
         listings: items,
         ebay,
-        onboarded: !!profile?.noticeAt,
+        onboarded: false,
         ...(profile ?? {}),
         booted: true,
       })
@@ -223,4 +226,10 @@ export function useBackend() {
 export async function acknowledgeNotice(userId: string | null) {
   if (!backendConfigured || !userId) return
   await supabase.from('profiles').update({ ai_notice_version: NOTICE_VERSION, ai_notice_at: new Date().toISOString() }).eq('id', userId)
+}
+
+/** Records that the seller finished setup (account → marketplaces → connect), so a new phone skips it. */
+export async function markOnboarded(userId: string | null) {
+  if (!backendConfigured || !userId) return
+  await supabase.from('profiles').update({ onboarded_at: new Date().toISOString() }).eq('id', userId)
 }

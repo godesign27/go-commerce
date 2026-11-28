@@ -15,7 +15,7 @@ export default function TabsLayout() {
   const t = THEME[colorScheme === 'dark' ? 'dark' : 'light']
   const { s, startHaul } = useStore()
   if (!s.booted) return <View className="bg-background flex-1" />   // checking the saved session
-  if (!s.onboarded) return <Redirect href={s.userId ? '/permissions' : '/welcome'} />
+  if (!s.onboarded) return <Redirect href={s.userId || s.account ? '/markets' : '/welcome'} />
   return (
     <Tabs
       screenOptions={{

@@ -5,7 +5,7 @@ feature: listly-mvp-1
 status: draft
 author: ux-lead (ux-design)
 created: 2026-11-14
-updated: 2026-11-14
+updated: 2026-11-28
 source:
   - docs/prd/listly-mvp-1.md (v8 §9.1, §9.2, §9.3e)
   - docs/stories/listly-mvp-1-stories.md (S-01 to S-59, entitlement matrix)
@@ -42,7 +42,8 @@ paywall, drafting, and full-screen system states (DD-02; S-04 `[H]`).
 
 | Screen | Reached from | Returns to |
 |---|---|---|
-| Onboarding (4 steps) | First launch; after Sign out or Delete account (Welcome) | New haul (step 4). Photo-first variant: Copy listings (DD-41) |
+| Onboarding (3 steps, DD-47) | First launch; after Sign out or Delete account (Welcome) | **Home**, with the new-seller welcome card. (Before DD-47: New haul. Photo-first variant: Copy listings, DD-41, PQ-33) |
+| Camera, mic and AI notice (DD-47) | The first haul start, from anywhere (Home, the + tab, Listings) | New haul |
 | Sign in | Welcome → I already have an account; session expired `[H]` | Home for the seller's plan (DD-31); step 2 if they choose to create an account (DD-32) |
 | Camera and mic on a new phone | The first New haul after signing in on a new phone (DD-38) | New haul |
 | Finish setting up | A card on Home after the first haul (DD-42) | Home; each row opens its screen, which returns to Home |
@@ -62,6 +63,18 @@ paywall, drafting, and full-screen system states (DD-02; S-04 `[H]`).
 Each flow is in the prototype's Key task flows, step by step, with the same IDs.
 
 ### Flow 0 — Onboarding (R-33, R-23, R-34; S-01 to S-03; DD-31 to DD-37)
+
+> **Superseded by DD-47 (2026-11-28; differs from R-33, PQ-33).** The built order is:
+> 1. **Welcome** (no step dots; C-01). Get started · I already have an account (→ Flow 10).
+> 2. **Create your account**: step 1 of 3 (C-03). Apple · Google · email (branches below unchanged).
+> 3. **Where do you sell?**: step 2 of 3 (C-02). Continue · Skip — draft for all five.
+> 4. **Connect your marketplaces**: step 3 of 3 (C-87), only those picked. eBay → Connect with eBay; Poshmark,
+>    Mercari, Facebook → turn on the Safari extension; Depop → Coming soon. Finish setup (always enabled).
+> 5. **Home** (C-88): Welcome to Listly, How it works, Start your first haul.
+> 6. **Start your first haul** → **Camera and microphone** with the AI notice (C-04) → system prompts → New haul
+>    (Flow 1). Shown once per account notice version, from any haul start.
+>
+> The steps below are the R-33 order, kept for the PRD discussion.
 
 1. **Welcome**: step 1 of 4 (C-01, C-02). Get started · I already have an account (→ Flow 10).
 2. **Where do you sell?**: step 2 of 4. Marketplace chips; Continue (disabled with none picked) · Skip — draft

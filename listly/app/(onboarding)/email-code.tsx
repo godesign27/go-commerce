@@ -50,20 +50,20 @@ export default function EmailCode() {
       }
       success()
       set({ userId: data.session.user.id, account: { method: 'email', email } })
-      // A returning seller who already agreed to the AI notice goes straight to Home (DD-31, DD-38).
+      // A returning seller who already finished setup goes straight to Home (DD-31, DD-38, DD-47).
       const profile = await fetchProfile()
       setBusy(false)
-      if (profile?.noticeAt) {
+      if (profile?.onboarded) {
         set({ onboarded: true })
         return router.replace('/(tabs)')
       }
-      return router.replace('/permissions')
+      return router.replace('/markets')
     }
     // No backend configured: on-device only, with the test account from DEV_ACCOUNTS.md.
     if (email === TEST_ACCOUNT.email && digits !== TEST_ACCOUNT.code) return fail("That code didn't work. Check the latest email, or send a new one.")
     success()
     set({ account: { method: 'email', email } })
-    if (up) router.replace('/permissions')
+    if (up) router.replace('/markets')
     else {
       set({ onboarded: true })
       router.replace('/(tabs)')

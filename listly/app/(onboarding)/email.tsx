@@ -51,7 +51,7 @@ export default function Email() {
         </Button>
       }
     >
-      {up ? <Stepper step={3} total={4} /> : null}
+      {up ? <Stepper step={1} total={3} /> : null}
       <Title sub="Listly will email you a 6-digit code. No password needed.">{up ? 'Continue with email' : 'Sign in with email'}</Title>
       <Field label="Email address" error={error}>
         <Input

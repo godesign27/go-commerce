@@ -1,19 +1,14 @@
-import { IconBadge, Stepper } from '@/components/listly/bits'
+import { IconBadge } from '@/components/listly/bits'
 import { Screen } from '@/components/listly/screen'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Icon } from '@/components/ui/icon'
 import { Text } from '@/components/ui/text'
 import { router } from 'expo-router'
-import { Camera, CircleCheck, Gift, Mic, Send, Tags } from 'lucide-react-native'
+import { HOWTO } from '@/src/howto'
+import { CircleCheck, Gift, Tags } from 'lucide-react-native'
 import { View } from 'react-native'
 import Animated, { FadeInDown } from 'react-native-reanimated'
-
-const STEPS = [
-  { icon: Camera, title: 'Photograph the pile', body: '2 to 4 photos of each item. Listly sorts them into items.' },
-  { icon: Mic, title: 'Say what you know', body: 'Brand, size, flaws and condition. Listly never makes facts up.' },
-  { icon: Send, title: 'List on every marketplace', body: 'Listly posts to eBay and fills in Poshmark, Mercari and Facebook. You check, then post.' },
-]
 
 /** A preview of the result, so a new seller sees the payoff before any setup. Synthetic. */
 function Preview() {
@@ -40,13 +35,13 @@ function Preview() {
   )
 }
 
-// R-33 step 1 · C-01 · DD-01
+// Entry, before setup (DD-47) · C-01 · DD-01
 export default function Welcome() {
   return (
     <Screen
       footer={
         <>
-          <Button size="lg" onPress={() => router.push('/markets')}>
+          <Button size="lg" onPress={() => router.push('/account')}>
             <Text>Get started</Text>
           </Button>
           <Button variant="ghost" onPress={() => router.push('/sign-in')}>
@@ -55,7 +50,6 @@ export default function Welcome() {
         </>
       }
     >
-      <Stepper step={1} total={4} />
       <Animated.View entering={FadeInDown.duration(420)} className="gap-5">
         <Preview />
         <Text role="heading" className="text-[34px] font-bold leading-[41px] tracking-tight">
@@ -66,7 +60,7 @@ export default function Welcome() {
         </Text>
       </Animated.View>
       <View className="gap-4">
-        {STEPS.map((s, i) => (
+        {HOWTO.map((s, i) => (
           <Animated.View key={s.title} entering={FadeInDown.delay(120 + i * 70).duration(380)}>
             <View className="flex-row items-start gap-3" accessible accessibilityLabel={`${s.title}. ${s.body}`}>
               <IconBadge icon={s.icon} size={40} />

@@ -1,4 +1,4 @@
-import { IconBadge, Stepper } from '@/components/listly/bits'
+import { IconBadge } from '@/components/listly/bits'
 import { Screen, Title } from '@/components/listly/screen'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -16,18 +16,19 @@ import { ActivityIndicator, View } from 'react-native'
 const NOTICE = [
   { icon: CloudUpload, text: "They're sent to an AI service to sort your photos and draft listings." },
   { icon: MapPinOff, text: 'Location data is removed from photos first.' },
-  { icon: Hand, text: 'Listly only writes facts you give it. Nothing is posted for you.' },
+  { icon: Hand, text: 'Listly only writes facts you give it. Nothing is posted until you say so.' },
 ]
 
-// R-33 step 4 · S-03 · R-23 · C-04, C-72 · DD-36: the explanation, then the camera prompt, then the microphone prompt.
-export default function Permissions() {
+// Before the first haul (DD-47) · S-03 · R-23 · C-04, C-72 · DD-36: the explanation, then the camera prompt, then the microphone prompt.
+// Shown once, the first time a haul starts, so the AI notice comes right before the first upload (R-23).
+export default function BeforeHaul() {
   const { s, set, startHaul } = useStore()
   const [busy, setBusy] = useState(false)
   const begin = () => {
     acknowledgeNotice(s.userId) // recorded on the account with its version (S-03 c5)
-    set({ onboarded: true, noticeAt: new Date().toISOString() })
-    startHaul()
-    router.replace('/haul') // onboarding ends in a new haul (R-33)
+    set({ noticeAt: new Date().toISOString() })
+    if (!s.haul) startHaul()
+    router.replace('/haul')
   }
   const allow = async () => {
     setBusy(true)
@@ -42,6 +43,7 @@ export default function Permissions() {
   }
   return (
     <Screen
+      back={{ label: 'Home', onPress: () => router.replace('/(tabs)') }}
       footer={
         <>
           <Button size="lg" disabled={busy} onPress={allow}>
@@ -60,7 +62,6 @@ export default function Permissions() {
         </>
       }
     >
-      <Stepper step={4} total={4} />
       <Title sub="Your phone will ask for each one next.">Camera and microphone</Title>
       <View className="gap-4">
         <View className="flex-row items-center gap-3" accessible>

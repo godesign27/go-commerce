@@ -12,14 +12,14 @@ import { CircleAlert, Lock, Mail } from 'lucide-react-native'
 import { useState } from 'react'
 import { View } from 'react-native'
 
-// R-33 step 3 · S-02 · C-03 · DD-34
+// Setup step 1 of 3 (DD-47) · S-02 · C-03 · DD-34
 export default function Account() {
   const { set } = useStore()
   const [failed, setFailed] = useState(false)
   const done = (method: 'apple' | 'google', email: string) => {
     set({ account: { method, email } })
-    announce('Account created. Step 4 of 4.')
-    router.push('/permissions')
+    announce('Account created. Step 2 of 3.')
+    router.replace('/markets')
   }
   const apple = async () => {
     const r = await signInWithApple()
@@ -33,7 +33,7 @@ export default function Account() {
   }
   return (
     <Screen
-      back={{ label: 'Marketplaces', onPress: () => router.back() }}
+      back={{ label: 'Welcome', onPress: () => router.back() }}
       footer={
         <>
           <AppleButton onPress={apple} />
@@ -49,8 +49,8 @@ export default function Account() {
         </>
       }
     >
-      <Stepper step={3} total={4} />
-      <Title sub="Create an account so your items, listings and sales are kept if you change phones.">Save your listings</Title>
+      <Stepper step={1} total={3} />
+      <Title sub="So your items, listings and sales are kept if you change phones.">Create your account</Title>
       {failed ? (
         <Alert icon={CircleAlert} variant="destructive">
           <AlertTitle>Couldn't create your account.</AlertTitle>
