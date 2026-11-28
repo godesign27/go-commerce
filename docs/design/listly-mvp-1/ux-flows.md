@@ -42,11 +42,11 @@ paywall, drafting, and full-screen system states (DD-02; S-04 `[H]`).
 
 | Screen | Reached from | Returns to |
 |---|---|---|
-| Onboarding (3 steps, DD-47) | First launch; after Sign out or Delete account (Welcome) | **Home**, with the new-seller welcome card. (Before DD-47: New haul. Photo-first variant: Copy listings, DD-41, PQ-33) |
+| Onboarding (3 steps, DD-47) | First launch; after Sign out or Delete account (Welcome) | **Home**, with the new-seller welcome card. (Before DD-47: New haul. Setup-later test variant, prototype only: Home after Create your account, DD-41) |
 | Camera, mic and AI notice (DD-47) | The first haul start, from anywhere (Home, the + tab, Listings) | New haul |
 | Sign in | Welcome → I already have an account; session expired `[H]` | Home for the seller's plan (DD-31); step 2 if they choose to create an account (DD-32) |
 | Camera and mic on a new phone | The first New haul after signing in on a new phone (DD-38) | New haul |
-| Finish setting up | A card on Home after the first haul (DD-42) | Home; each row opens its screen, which returns to Home |
+| Finish setting up | A card on Home after the first haul (DD-42): Set selling defaults only | Home; the row opens Selling defaults, which returns to Home |
 | Restore purchases | Profile → Plan; the paywall | The same screen, with the outcome shown there (DD-39) |
 | New haul (capture → grouping → facts → drafting → copy) | Tab bar New haul; Home Start a haul; Home Unfinished haul → Continue; empty states' Start a haul | **The tab it started from** (R-32), on Finish haul or Close |
 | Paywall | Drafting item 4 on the trial; Finish haul with undrafted items; Finish haul with exactly 3 drafted (proposed, DD-08); New haul on an ended Pass; Profile → See plans or See the Reseller plan; Home's plan card | **The haul**, if opened mid-haul (R-32, D-7); otherwise where it was opened from |
@@ -227,28 +227,31 @@ Item not listed anywhere yet → `itemNoListings`. Clear-out Pass → `itemDetai
 | Restore purchases (DD-39) | Checking… → restored, already active, nothing found, or on another account | `profileRestored`, `profileRestoreNone`, `profileRestoreOther` | C-83 |
 | Session expired `[H — eng lead]` | Sign in, with "You've been signed out" | — (not prototyped) | C-59 |
 
-### Flow 11 — Onboarding, photo first (test variant; PQ-14, Q-11; DD-41)
+### Flow 11 — Onboarding, setup later (test variant, prototype only; PQ-14, Q-11; DD-41)
 
-Compared with Flow 0 in Phase 0. Prototype: Simulate → Test variants → Onboarding: photo first.
+Compared with Flow 0 in the Phase 0 prototype test; only the winner is built (DD-41, decided 2026-11-28).
+Prototype: Simulate → Test variants → Onboarding: setup later.
 
-1. **Welcome** (C-76), no step dots: Photograph my first items · I already have an account.
-2. **Camera, microphone and the AI notice**: the same screen as step 4, without step dots. The notice must come
-   before the first upload (R-23).
-3. **Capture → grouping → facts**, as Flow 1. The drafting set is all five.
-4. **Save your 5 items** (C-77): Apple · Google · email. This is the account step, just before drafting, because
-   the trial counter belongs to an account (R-1). Grouping before this needs an anonymous session (PQ-28).
-5. **Drafting**, then **Copy listings** with a one-time sheet, **Where will you post these?** (C-78): pick
-   marketplaces → Show these listings, or Show all five. The choice becomes the drafting set.
+1. **Welcome** (C-76), no step dots: Get started · I already have an account.
+2. **Create your account** (C-77): Apple · Google · email. This is the only setup step. Because the account
+   exists before any upload, no anonymous session is needed (PQ-28 isn't needed for this variant).
+3. **Home**, with the new-seller card, as in Flow 0.
+4. **The first haul start** shows the camera, microphone and AI notice, as in Flow 0 (R-23). Then capture →
+   grouping → facts → drafting, as Flow 1. The drafting set is all five.
+5. **Copy listings**, with a one-time sheet, **Where will you post these?** (C-78): pick marketplaces → Show these
+   listings, or Show all five. The choice becomes the drafting set. Connections happen on each marketplace's card
+   on the copy screen (Connect eBay, or the extension steps) `[prototype gap: DD-46's cards aren't on its copy
+   screen yet]`.
 
-Measure against Flow 0: time from install to first listing copied (KR3), and how many start sign-up and
-finish it.
+Measure against Flow 0: time from install to first listing copied (KR3), how many start sign-up and finish it,
+and how many connect a marketplace.
 
 ### Flow 12 — Finish setting up, and the plan welcome (R-31, R-34, R-3, R-18; DD-42, DD-43; agreed, PQ-24, PQ-29)
 
 - **After the first haul is finished**, Home shows **Finish setting up** (C-79), below Needs action and an
-  unfinished haul: Link your shops → Marketplaces and connections (back goes to Home) · Set selling defaults →
-  **Selling defaults** (C-80) → Save → Home, with the row marked Done · eBay sales tracked for you: Coming soon
-  (no action). Dismissing it says where the settings live. It goes away when both rows are done.
+  unfinished haul, with one row (DD-42, decided 2026-11-28): Set selling defaults → **Selling defaults** (C-80)
+  → Save → Home, and the card goes away. Hide says where the settings live. A connect row for marketplaces
+  skipped in setup step 3 returns once the app can tell the Safari extension is on (PQ-34).
 - **After buying**, Home shows a one-time welcome card. Bought mid-haul: back to the haul first (DD-09); the card
   waits for Home. **Reseller plan** (C-81): Profit, By item, stale items, 500 a month; Add what you paid →
   Add costs. **Clear-out Pass** (C-82): when it ends, 100 listings, reminders still on; no cost prompt.
@@ -289,7 +292,7 @@ Every screen against the six state types. "—" means the state can't occur on t
 | **Reminder notification** (`reminderNotif`) | — | — | — | Not sent when denied | — | Both plans |
 | **Save your items** (`pfAccount`, test variant) | — | Signing in | Failed (`pfAccountFail`, C-03 wording, "Your photos and answers are still here") | — | — | Trial counter starts here (R-1) |
 | **Where will you post these?** (`pfMarkets`, sheet) | None picked: Show these listings disabled; Show all five | — | — | — | — | — |
-| **Finish setting up** (card on Home) | Every row done: card gone | — | — | — | One row done: marked Done | Trial, Reseller, active Pass. Not on an ended Pass |
+| **Finish setting up** (card on Home) | Defaults saved: card gone | — | — | — | — (one row) | Trial, Reseller, active Pass. Not on an ended Pass |
 | **Selling defaults** (`setupDefaults`) | Bin blank: allowed | Saving | Couldn't save `[H]` | — | — | All plans |
 | **Plan welcome** (card on Home) | — | — | — | — | — | Reseller card or Pass card; one per purchase (DD-43) |
 | **Restore purchases** (Profile, paywall) | — | "Checking…" | Nothing found (C-83); on another account (C-83); store unavailable `[H]` | — | — | Restored or already active (C-83) |

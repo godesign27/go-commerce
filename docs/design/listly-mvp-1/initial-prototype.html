@@ -11,7 +11,7 @@ updated: 2026-11-14 (v3: brought up to PRD v8 — item detail and Flow 9, Undo, 
   reminders and notification permission, locked trial items, return to the haul, Pass checklist, bin, condition, grouping failed, step n of 4;
   see docs/design/listly-mvp-1/ux-listly-mvp-1-design.md for DD-nn decisions;
   v3.1: onboarding, sign-in and setup for every path — camera and mic prompts with four outcomes, email link and code, sign in on a
-  new phone, restore purchases, photo-first test variant, Finish setting up, plan welcome; DD-31 to DD-43, Flows 10 to 12)
+  new phone, restore purchases, setup-later test variant (DD-41), Finish setting up, plan welcome; DD-31 to DD-43, Flows 10 to 12)
 source: [docs/prd/listly-mvp-1.md (v8), docs/stories/listly-mvp-1-stories.md, docs/ideas/listly.md, docs/strategy/listly-recommendation-2026-11.md, docs/personas/part-time-reseller.md, docs/personas/closet-clearer.md]
 design_system: GO Mobile Design System 0.1.0 (listly/packages/go-mobile-design-system) — GoButton, GoCard, light theme tokens
 published: []
@@ -417,7 +417,7 @@ body:not(.show-record) #record{display:none}
       <span class="pm-help">Default is Needs action first (R-29)</span></label>
     <label class="pm-check"><input type="checkbox" id="simProfitInHome"> Profit inside Home, no Profit tab (Q-14)
       <span class="pm-help">4 tabs for everyone; Home's This month card opens Profit</span></label>
-    <label class="pm-check"><input type="checkbox" id="simPhotoFirst"> Onboarding: photo first (PQ-14)
+    <label class="pm-check"><input type="checkbox" id="simPhotoFirst"> Onboarding: setup later (DD-41)
       <span class="pm-help">Account just before drafting; marketplaces asked on the first copy (DD-41)</span></label>
   </div>
 
@@ -456,7 +456,7 @@ body:not(.show-record) #record{display:none}
     <li><span class="tag-h">[H]</span> The 3 free listings are the first 3 items drafted; the rest of the haul is saved and locked until a plan is chosen (D-1). The sample haul has 5 items so this shows.</li>
     <li><span class="tag-h">[H]</span> <b>Agreed by the PM (A-19):</b> a trial seller who drafts exactly 3 items sees the plans at Finish haul, without anything being blocked (DD-08). Turn on "Haul has exactly 3 items" under Simulate.</li>
     <li><span class="tag-h">[H]</span> <b>Decided (A-20):</b> Undo has a 10-second countdown (decided 2026-11-14) that pauses while it's touched or focused; Profile → Accessibility → Keep Undo until I dismiss it turns the timer off (WCAG 2.2.1, DD-14).</li>
-    <li><span class="tag-h">[H]</span> Onboarding asks for marketplaces, an account, then camera and microphone, before the first haul (R-33). Maya's persona argues for setup after the first listing (PQ-14). Turn on <b>Onboarding: photo first</b> under Test variants to compare (DD-41).</li>
+    <li><span class="tag-h">[H]</span> Onboarding asks for an account, marketplaces and connections before Home, and the camera, microphone and AI notice at the first haul start (R-33, DD-47). Maya's persona argues for setup after the first listing (PQ-14). <b>Decided (DD-41, 2026-11-28):</b> Phase 0 tests a lighter order in this prototype only, and only the winner is built: account first, then Home, with marketplaces asked on the first copy. Turn on <b>Onboarding: setup later</b> under Test variants to compare.</li>
     <li><span class="tag-h">[H]</span> Home's order and whether Profit stays a tab are decided by the prototype test. Both variants are under Simulate → Test variants (Q-09, Q-14).</li>
     <li><span class="tag-h">[H]</span> Sellers save photos to their library to post them (D-3). The album is "Listly – {item name}"; with add-only or limited access, photos go to Recents (DD-10).</li>
     <li><span class="tag-h">[H]</span> A three-way shipping choice, preselected from Selling defaults, is quick enough that sellers rarely skip it. Skipped shipping is an estimate, never $0 (D-9).</li>
@@ -594,17 +594,15 @@ const pf = () => sim('simPhotoFirst');
 const appleBtn = (id, act, label='Continue with Apple') => `<button type="button" class="sysbtn-apple" id="${id}" data-act="${act}" data-mf="System / AppleSignInButton" data-mf-props="platform UI · Apple's own button style, not GoButton (§9c)">${label}</button>`;
 const camPrompt = () => sysPrompt('“Listly” Would Like to Access the Camera', 'Listly uses the camera to photograph the items you\'re selling.', 'camAllow', 'camDeny');
 const micPrompt = () => sysPrompt('“Listly” Would Like to Access the Microphone', 'Listly uses the microphone so you can say each item\'s brand, size and condition.', 'micAllow', 'micDeny');
-function setupCard(){ if (!S.setupCard) return ''; const shops = Object.keys(S.links).length > 0, defs = S.defaultsSet;
-  if (shops && defs) return '';
+function setupCard(){ if (!S.setupCard) return ''; const defs = S.defaultsSet;
+  if (defs) return '';   /* DD-42 (decided 2026-11-28): selling defaults only; a connect row returns once PQ-34's check-in ships */
   const row = (id, act, title, sub, done) => done
     ? `<div class="row" data-mf="Gap / ListRow" data-mf-props="not in GO · done"><span class="grow"><b>${title}</b><span class="small muted">${sub}</span></span><span class="done-tag">Done</span></div>`
     : `<button type="button" class="row" id="${id}" data-act="${act}" data-mf="Gap / ListRow" data-mf-props="not in GO"><span class="grow"><b>${title}</b><span class="small muted">${sub}</span></span><span aria-hidden="true">›</span></button>`;
   return `<section class="gocard" id="setupCard" aria-labelledby="setupH" data-mf="GoCard" data-mf-props="state: default · Finish setting up (DD-42, PQ-24) · dismissible">
     <div class="topline"><h3 class="t" id="setupH">Finish setting up</h3><button type="button" class="gap-btn link" data-act="dismissSetup" aria-label="Dismiss Finish setting up">×</button></div>
-    <p class="small">Optional. Each takes under a minute.</p>
-    ${row('setupShops','setupShops','Link your shops','So Listly can open your listings on each marketplace', shops)}
+    <p class="small">Optional. Takes under a minute.</p>
     ${row('setupDefs','toSetupDefaults','Set selling defaults','Who usually pays shipping, and your default bin', defs)}
-    <div class="row" data-mf="Gap / ListRow" data-mf-props="not in GO · static, no action (PQ-20)"><span class="grow"><b>eBay sales, tracked for you</b><span class="small muted">Coming soon</span></span></div>
   </section>`; }
 function welcomeCard(kind){ if (S.welcomePlan !== kind) return '';
   return `<section class="gocard" id="welcomeCard" aria-labelledby="welH" data-mf="GoCard" data-mf-props="state: default · plan welcome, one time (DD-43, PQ-29)">
@@ -767,21 +765,21 @@ const screens = {
     </div>
     <div class="scr-foot">${gobtn('npAllow', changed ? 'Agree, allow and start the haul' : 'Allow and start the haul','data-act="allowPerms"')}${link("Not now — I'll use my photo library and type",'data-act="denyPerms"')}</div>`; },
 
-  /* ---------- Flow 11 · Photo-first onboarding, test variant (PQ-14, DD-41) ---------- */
+  /* ---------- Flow 11 · Setup-later onboarding, test variant (PQ-14, DD-41; was photo first) ---------- */
   pfWelcome(){ return `<div class="scr">
-      <span class="variant">Test variant: photo first (PQ-14, DD-41)</span>
+      <span class="variant">Test variant: setup later (PQ-14, DD-41)</span>
       <div class="topline"><span class="brand">Listly</span></div>
       <h1 class="t">List a whole haul from your phone.</h1>
-      <p>Photograph what you're selling first. Set things up later, and only if you want to.</p>
+      <p>Create your account, then photograph what you're selling. You'll pick your marketplaces when you copy your first listing.</p>
       <div class="gocard" data-mf="GoCard" data-mf-props="state: default"><h3 class="t">Your first 3 listings are free</h3><p>No card needed. Photograph a few items and see the listings before you decide.</p></div>
     </div>
-    <div class="scr-foot">${gobtn('pfStartBtn','Photograph my first items','data-act="pfStart"')}${link('I already have an account','data-act="signIn"')}</div>`; },
+    <div class="scr-foot">${gobtn('pfStartBtn','Get started','data-act="pfStart"')}${link('I already have an account','data-act="signIn"')}</div>`; },
   pfPerms(){ return screens.obPerms('pf'); },
   pfAccount(fail){ return `<div class="scr">
-      <span class="variant">Test variant: photo first (DD-41)</span>
-      <h2 class="t">Save your ${haulN()} items</h2>
-      <p>Create an account to draft them. Your photos and answers are kept if you change phones.</p>
-      ${fail ? notice("Couldn't create your account.", 'Your photos and answers are still here. Check your connection and try again.', 'alert') : ''}
+      <span class="variant">Test variant: setup later (DD-41)</span>
+      <h2 class="t">Create your account</h2>
+      <p>So your listings and your free listings are kept if you change phones. That's all the setup there is.</p>
+      ${fail ? notice("Couldn't create your account.", 'Check your connection and try again.', 'alert') : ''}
       <p class="small muted">Still free: your first 3 listings need no card.</p>
     </div>
     <div class="scr-foot">${appleBtn('pfApple','authApple')}${sec('pfGoogle','Continue with Google','data-act="authGoogle"')}${link('Use email instead','data-act="toEmailUp"')}</div>`; },
@@ -1472,7 +1470,7 @@ function homeFor(){ return S.plan === 'pass' ? (S.passEnded ? 'passEnded' : 'pas
 function tabFor(t){ return { home:homeFor(), listings:isPass()?'listingsPass':'listings', profit:'profit', profile:'profile' }[t] || homeFor(); }
 
 /* drafting: the first S.freeLeft items for a trial seller (D-1), else every undrafted item */
-function startDraft(){ if (pf() && !S.account) { show('pfAccount'); say('Create an account to draft your items.'); return; }   /* photo-first variant (DD-41) */
+function startDraft(){ if (pf() && !S.account) { show('pfAccount'); say('Create an account to draft your items.'); return; }   /* setup-later variant (DD-41): the account now comes first, so this is a safety net */
   const n = haulN(); const cap = isTrial() ? Math.min(n, S.drafted + S.freeLeft) : n;
   if (S.plan === 'reseller' && sim('simLimit')) { show('limitReached'); say("You've reached this month's limit."); return; }
   S.draftCount = cap - S.drafted; if (S.draftCount <= 0) { show('draft'); return; }
@@ -1501,11 +1499,13 @@ function authWith(method){
   if (sim('simSignFail')) { show(signingIn ? 'signInFail' : (pfv ? 'pfAccountFail' : 'obAccountFail')); say(signingIn ? "Couldn't sign you in." : "Couldn't create your account."); return; }
   if (signingIn) { if (sim('simNoAccount')) { S.email = method === 'Apple' ? 'k7x2pq@privaterelay.appleid.com' : 'sam.r@example.com'; show('signInNoAccount'); return; } signInSuccess(); return; }
   S.account = true; S.method = method;
-  if (pfv) { startDraft(); return; }
+  if (pfv) { pfSetupDone(); return; }
   show('obMarkets'); say('Account created. Step 2 of 3.'); }
+/* setup-later variant (DD-41): the account is all the setup; marketplaces are asked on the first copy (pfSheet) */
+function pfSetupDone(){ S.setupDone = true; S.noticeSeen = false; S.markets = []; S.pfAsked = false; show('homeNew'); say('Account created. Home.'); }
 function emailDone(){
   if (S.emailMode === 'in') { if (sim('simNoAccount')) { show('signInNoAccount'); return; } signInSuccess(); return; }
-  S.account = true; S.method = 'email'; if (pf()) { startDraft(); return; } show('obMarkets'); say('Account created. Step 2 of 3.'); }
+  S.account = true; S.method = 'email'; if (pf()) { pfSetupDone(); return; } show('obMarkets'); say('Account created. Step 2 of 3.'); }
 function signInSuccess(){ S.plan = null; S.cam = S.mic = 'unasked'; S.newDevice = true; S.tipsSeenAccount = true; show('signInLoading'); say('Getting your items.');
   clearTimeout(timer); timer = setTimeout(() => { if (S.screen !== 'signInLoading') return;
     if (sim('simReturnTrial')) { S.drafted = 2; S.freeLeft = 1; show('homeReturnTrial'); }
@@ -1570,7 +1570,7 @@ function goto(id){
     case 'newPhonePerms': case 'newPhoneNotice': S.plan = 'reseller'; S.newDevice = true; S.cam = S.mic = 'unasked'; S.tipsSeenAccount = true; S.haulFrom = 'home'; break;
     case 'homeReturnTrial': S.drafted = 2; S.freeLeft = 1; S.newDevice = true; S.cam = S.mic = 'unasked'; S.tipsSeenAccount = true; break;
     case 'pfWelcome': case 'pfPerms': S.markets = []; S.pfAsked = false; break;
-    case 'pfAccount': filledAll(); S.markets = []; S.pfAsked = false; break;
+    case 'pfAccount': S.markets = []; S.pfAsked = false; S.account = false; break;
     case 'pfMarkets': trialDrafted(); S.markets = []; S.pfAsked = false; S.account = true; break;
     case 'homeSetup': case 'setupDefaults': S.drafted = 3; S.freeLeft = 0; S.setupCard = true; break;
     case 'homeWelcomeReseller': S.plan = 'reseller'; S.welcomePlan = 'reseller'; break;
@@ -1676,13 +1676,13 @@ document.addEventListener('click', e => {
     case 'openEmailLink': if (sim('simLinkExpired')) { show('obEmailExpired'); say('That link has expired.'); } else emailDone(); break;
     case 'newEmailLink': show('obEmailSent'); toast('New link and code sent to ' + (S.email || 'seller@example.com') + '.'); break;
     case 'createFromSignIn': S.account = true; show('obMarkets'); toast('Your sign-in is kept. Pick where you sell, then connect.'); break;
-    case 'pfStart': S.markets = []; S.pfAsked = false; show('pfPerms'); break;
+    case 'pfStart': S.markets = []; S.pfAsked = false; show('pfAccount'); break;
     case 'pfMarketsDone': S.pfAsked = true; render(); toast('Showing listings for ' + S.markets.map(MNAME).join(', ') + '. Change this in Profile.'); break;
     case 'pfMarketsAll': S.pfAsked = true; S.markets = []; render(); toast('Showing all five. Change this in Profile.'); break;
     case 'setupShops': S.back = 'home'; S.linking = null; show('connectors'); break;
     case 'toSetupDefaults': show('setupDefaults'); break;
     case 'saveDefaults': S.defaultsSet = true; show(homeFor()); toast('Selling defaults saved.'); break;
-    case 'dismissSetup': S.setupCard = false; S.setupDismissed = true; render(); toast('Find these any time in Profile.'); break;
+    case 'dismissSetup': S.setupCard = false; S.setupDismissed = true; render(); toast('Find selling defaults any time in Profile.'); break;
     case 'dismissWelcome': S.welcomePlan = null; render(); break;
     case 'welcomeCosts': S.costIdx = 0; S.costQ = S.L.filter(x=>x.status!=='listed' && x.cost===null).map(x=>x.key); show('addCosts'); break;
     case 'restore': doRestore(); break;
@@ -1885,8 +1885,8 @@ const PROTO = {
     {id:'signInNoAccount', label:'Sign in · no Listly account for it (S-02, DD-32)'}, {id:'signInLoading', label:'Sign in · getting your items (DD-31)'},
     {id:'homeReturnTrial', label:'Home · returning trial seller, new phone (R-1, DD-40)'},
     {id:'newPhonePerms', label:'New phone · first haul asks for camera and mic again (S-03, DD-38)'}, {id:'newPhoneNotice', label:'New phone · AI notice changed, shown in full (S-03, DD-38)'},
-    {id:'pfWelcome', label:'Test variant · photo first: Welcome (PQ-14, DD-41)'}, {id:'pfPerms', label:'Test variant · photo first: camera, mic and AI notice (DD-41)'},
-    {id:'pfAccount', label:'Test variant · photo first: Save your items (DD-41)'}, {id:'pfMarkets', label:'Test variant · photo first: Where will you post these? (DD-41)'},
+    {id:'pfWelcome', label:'Test variant · setup later: Welcome (PQ-14, DD-41)'},
+    {id:'pfAccount', label:'Test variant · setup later: Create your account (DD-41)'}, {id:'pfMarkets', label:'Test variant · setup later: Where will you post these? (DD-41)'},
     {id:'capture', label:'Haul · camera (S-05, R-4)'}, {id:'group', label:'Haul · check grouping: move, split, merge (S-07, S-08, M-05)'},
     {id:'groupFail', label:'Haul · grouping failed (S-07, M-10)'},
     {id:'facts', label:'Haul · item facts, condition and bin (S-09, S-10, R-6)'}, {id:'factsMissing', label:'Haul · asked once for flaws and condition (S-11)'},
@@ -1940,8 +1940,8 @@ const PROTO = {
     signIn:{label:'Flow 10 · Sign in'}, signInFail:{label:'Flow 10 · Sign-in failed'}, signInNoAccount:{label:'Flow 10 · No account'},
     signInLoading:{label:'Flow 10 · Getting your items'}, homeReturnTrial:{label:'Flow 10 · Returning trial seller'},
     newPhonePerms:{label:'Flow 10 · Permissions on a new phone'}, newPhoneNotice:{label:'Flow 10 · AI notice changed'},
-    pfWelcome:{label:'Flow 11 · Photo first: Welcome'}, pfPerms:{label:'Flow 11 · Photo first: permissions'},
-    pfAccount:{label:'Flow 11 · Photo first: Save your items'}, pfAccountFail:{label:'Flow 11 · Sign-up failed'}, pfMarkets:{label:'Flow 11 · Where will you post?'},
+    pfWelcome:{label:'Flow 11 · Setup later: Welcome'},
+    pfAccount:{label:'Flow 11 · Setup later: Create your account'}, pfAccountFail:{label:'Flow 11 · Sign-up failed'}, pfMarkets:{label:'Flow 11 · Where will you post?'},
     homeSetup:{label:'Flow 12 · Finish setting up'}, setupDefaults:{label:'Flow 12 · Selling defaults'},
     homeWelcomeReseller:{label:'Flow 12 · Reseller welcome'}, homeWelcomePass:{label:'Flow 12 · Pass welcome'},
     profileRestored:{label:'Flow 10 · Restored'}, profileRestoreNone:{label:'Flow 10 · Nothing to restore'}, profileRestoreOther:{label:'Flow 10 · On another account'},
@@ -1972,7 +1972,7 @@ const PROTO = {
     howTo:{label:'Flow 8 · How-to'}
   },
   next: {
-    welcome:['Tap <b>Get started</b> (in the photo-first variant, <b>Photograph my first items</b>).', '#startBtn'], obMarkets:['Pick the marketplaces you sell on, then <b>Continue</b>.', '#obMarketsNext'], obConnect:['Tap <b>Connect with eBay</b> (try "eBay connection fails"), then <b>Finish setup</b>. Nothing here is required.', '#obFinish'],
+    welcome:['Tap <b>Get started</b>.', '#startBtn'], obMarkets:['Pick the marketplaces you sell on, then <b>Continue</b>.', '#obMarketsNext'], obConnect:['Tap <b>Connect with eBay</b> (try "eBay connection fails"), then <b>Finish setup</b>. Nothing here is required.', '#obFinish'],
     obAccount:['Tap <b>Continue with Apple</b>.', '#obApple'], obAccountFail:['Tap <b>Continue with Apple</b> to try again.', '#obApple'],
     obPerms:['Tap <b>Allow and start my first haul</b>, then answer the camera and microphone prompts. Try <b>Don\'t Allow</b> on either, or <b>Not now</b>.', '#obAllow'],
     obEmail:['Type an email, then <b>Send link and code</b>. Try a bad address to see the error.', '#emailNext'],
@@ -1993,7 +1993,7 @@ const PROTO = {
     homeReturnTrial:['Tap <b>Start a haul</b>: this phone asks for the camera and microphone again.', '#homeHaul'],
     newPhonePerms:['Tap <b>Allow and start the haul</b>, then answer both prompts.', '#npAllow'],
     newPhoneNotice:['The notice changed, so it shows in full. Tap the main button.', '#npAllow'],
-    pfWelcome:['Tap <b>Photograph my first items</b>.', '#pfStartBtn'],
+    pfWelcome:['Tap <b>Get started</b>.', '#pfStartBtn'],
     pfPerms:['Tap <b>Allow and start my first haul</b>, then answer both prompts.', '#obAllow'],
     pfAccount:['Tap <b>Continue with Apple</b> to save the items and draft them.', '#pfApple'],
     pfAccountFail:['Turn off "Sign-in or sign-up fails", then try again.', '#pfApple'],
@@ -2132,11 +2132,11 @@ const PROTO = {
       { cond:'On the trial (DD-40)', steps:[{label:'What\'s left, never reset',state:'homeReturnTrial',kind:'end'}] },
       { cond:'AI notice changed (DD-38)', steps:[{label:'Full notice again',state:'newPhoneNotice',kind:'end'}] },
       { cond:'Restore purchases (DD-39)', steps:[{label:'Restored',state:'profileRestored'},{label:'Nothing found',state:'profileRestoreNone'},{label:'On another account',state:'profileRestoreOther',kind:'end'}] } ] },
-    { title:'11. Onboarding, photo first (test variant, for Maya)', source:'PQ-14, Q-11 · R-33, R-23, R-1 · DD-41. A Phase 0 test against Flow 0: turn on under Simulate → Test variants.', rows:[
-      { steps:[{label:'Welcome',state:'pfWelcome'},{label:'Camera, mic and AI notice',state:'pfPerms',kind:'decision'},{label:'Photograph haul',state:'capture'},{label:'Grouping and facts',state:'facts'},{label:'Save your items (account)',state:'pfAccount',kind:'decision'},{label:'Drafting',state:'drafting'},{label:'Where will you post these?',state:'pfMarkets',kind:'decision'},{label:'Copy listings',state:'draft',kind:'end'}] },
+    { title:'11. Onboarding, setup later (test variant, for Maya)', source:'PQ-14, Q-11 · R-33, R-23, R-1 · DD-41 (decided 2026-11-28): a Phase 0 prototype test against Flow 0; only the winner is built. Turn on under Simulate → Test variants.', rows:[
+      { steps:[{label:'Welcome',state:'pfWelcome'},{label:'Create your account',state:'pfAccount',kind:'decision'},{label:'Home',state:'homeNew'},{label:'Camera, mic and AI notice',state:'obPerms',kind:'decision'},{label:'Photograph haul',state:'capture'},{label:'Grouping and facts',state:'facts'},{label:'Drafting',state:'drafting'},{label:'Where will you post these?',state:'pfMarkets',kind:'decision'},{label:'Copy listings',state:'draft',kind:'end'}] },
       { cond:'Shows all five', steps:[{label:'Copy listings, every tab',state:'draft',kind:'end'}] } ] },
     { title:'12. Finish setting up, and the plan welcome', source:'R-31, R-34, R-3, R-18 · DD-42, DD-43 (agreed: PQ-24, PQ-29).', rows:[
-      { steps:[{label:'First haul finished',state:'homeSetup'},{label:'Set selling defaults',state:'setupDefaults'},{label:'Link your shops',state:'connectors'},{label:'Card goes when done',state:'homeTrial',kind:'end'}] },
+      { steps:[{label:'First haul finished',state:'homeSetup'},{label:'Set selling defaults',state:'setupDefaults'},{label:'Card goes when done',state:'homeTrial',kind:'end'}] },
       { cond:'Dismisses the card', steps:[{label:'Every setting stays in Profile',state:'profile',kind:'end'}] },
       { cond:'Bought the Reseller plan', steps:[{label:'Reseller welcome',state:'homeWelcomeReseller'},{label:'Add what you paid',state:'addCosts',kind:'end'}] },
       { cond:'Bought the Clear-out Pass', steps:[{label:'Pass welcome',state:'homeWelcomePass',kind:'end'}] } ] }

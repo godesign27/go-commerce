@@ -11,7 +11,7 @@ import { liveElsewhere, marketName, type MarketId } from '@/src/model'
 import { useStore } from '@/src/store'
 import { announce, tap } from '@/src/ui/feedback'
 import { router } from 'expo-router'
-import { Camera, Link2, Package, PartyPopper, PlayCircle, RefreshCw, SlidersHorizontal, TriangleAlert, X } from 'lucide-react-native'
+import { Camera, Package, PartyPopper, PlayCircle, SlidersHorizontal, TriangleAlert, X } from 'lucide-react-native'
 import { Pressable, View } from 'react-native'
 import Animated, { FadeInDown } from 'react-native-reanimated'
 
@@ -25,7 +25,9 @@ export default function Home() {
   }
   const unfinished = s.haul && s.haul.photos.length > 0
   const brandNew = !s.listings.length && !unfinished
-  const showSetup = s.listings.length > 0 && !s.setupDismissed && !(s.defaultsSet && s.ebay?.status === 'connected')
+  // DD-42 (decided 2026-11-28): after the first haul, selling defaults only. Connections live in setup step 3,
+  // Profile and each marketplace's card on the copy screen; a connect row returns once PQ-34's check-in ships.
+  const showSetup = s.listings.length > 0 && !s.setupDismissed && !s.defaultsSet
   const marketsLine = s.markets.length ? s.markets.map((m: MarketId) => marketName(m)).join(' · ') : 'All five marketplaces'
   const atRisk = s.listings.filter((it) => liveElsewhere(it).length > 0)
 
@@ -164,24 +166,21 @@ export default function Home() {
         <View className="gap-2">
           <Overline
             right={
-              <Button variant="link" size="sm" className="h-8 px-0" onPress={() => { set({ setupDismissed: true }); announce('Find these any time in Profile.') }}>
+              <Button variant="link" size="sm" className="h-8 px-0" onPress={() => { set({ setupDismissed: true }); announce('Find selling defaults any time in Profile.') }}>
                 <Text className="text-sm">Hide</Text>
               </Button>
             }
           >
             Finish setting up
           </Overline>
-          <ListGroup footer="Optional. Each takes under a minute.">
-            <ListRow title="Connect your marketplaces" subtitle="Post to eBay in one tap" leading={<IconBadge icon={Link2} size={36} tone={s.ebay?.status === 'connected' ? 'success' : 'accent'} />} trailing={s.ebay?.status === 'connected' ? <Badge variant="success"><Text>Done</Text></Badge> : undefined} chevron={s.ebay?.status !== 'connected'} onPress={() => router.push('/connections')} />
+          <ListGroup footer="Optional. Takes under a minute.">
             <ListRow
               title="Set selling defaults"
               subtitle="Who pays shipping, and your default bin"
-              leading={<IconBadge icon={SlidersHorizontal} size={36} tone={s.defaultsSet ? 'success' : 'accent'} />}
-              trailing={s.defaultsSet ? <Badge variant="success"><Text>Done</Text></Badge> : undefined}
-              chevron={!s.defaultsSet}
-              onPress={s.defaultsSet ? undefined : () => router.push('/setup-defaults')}
+              leading={<IconBadge icon={SlidersHorizontal} size={36} />}
+              chevron
+              onPress={() => router.push('/setup-defaults')}
             />
-            <ListRow title="eBay sales, tracked for you" subtitle="Coming soon" leading={<IconBadge icon={RefreshCw} size={36} tone="muted" />} />
           </ListGroup>
         </View>
       ) : null}
