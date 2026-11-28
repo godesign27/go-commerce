@@ -7,11 +7,11 @@ aliases: [Listly reseller-first MVP 1 stories, Listly haul to paid stories]
 status: draft
 author: product-lead (story-generator)
 created: 2026-11-13
-updated: 2026-11-13
+updated: 2026-11-28
 epics: 15
-stories: 59 # P0 47 (S-01 to S-44, S-57 to S-59) · P1 11 (S-45 to S-55) · P1 separate-PRD enabler 1 (S-56) · P2 0
+stories: 60 # P0 48 (S-01 to S-44, S-57 to S-60) · P1 11 (S-45 to S-55) · P1 separate-PRD enabler 1 (S-56) · P2 0
 source:
-  - docs/prd/listly-mvp-1.md (version 8, R-1 to R-42, M-01 to M-13, PM decisions D-1 to D-11 in §9.6, feature_type agentic, side-effect type advisory)
+  - docs/prd/listly-mvp-1.md (version 9, R-1 to R-42, M-01 to M-13, PM decisions D-1 to D-12 in §9.6, feature_type agentic, side-effect type advisory)
   - docs/design/listly-mvp-1/initial-prototype.html (used for state coverage only, not as the spec)
   - docs/personas/part-time-reseller.md
   - docs/personas/closet-clearer.md
@@ -22,7 +22,7 @@ published: []
 
 # Listly MVP 1: story set
 
-**Product:** Listly (GO Commerce, not a ZAIDYN product) · **Source:** [PRD v8](../prd/listly-mvp-1.md) ·
+**Product:** Listly (GO Commerce, not a ZAIDYN product) · **Source:** [PRD v9](../prd/listly-mvp-1.md) ·
 **Prototype:** [initial-prototype.html](../design/listly-mvp-1/initial-prototype.html) · **Target release:**
 Phase 1 closed beta (all P0), Phase 3 fast-follow (P1), Later (P2), per PRD §13. There are no hard dates.
 
@@ -86,7 +86,7 @@ What each plan state can do. Cells marked TBD are not settled in the PRD; see G-
 
 | Epic | Name | Phase | Priority | Stories |
 |---|---|---|---|---|
-| E-01 | Onboarding, sign-in and navigation | 1 | P0 | S-01 to S-04 |
+| E-01 | Onboarding, sign-in and navigation | 1 | P0 | S-01 to S-04, S-60 |
 | E-02 | Haul capture and item facts | 1 | P0 | S-05 to S-11 |
 | E-03 | Drafting, copy and photos for every marketplace | 1 | P0 | S-12 to S-17, S-57 |
 | E-04 | Trial, plans and entitlements | 1 | P0 | S-18 to S-22 |
@@ -153,67 +153,68 @@ and costs; a sale can link to several items). S-05, S-17, S-27 and S-48 account 
 
 # E-01 Onboarding, sign-in and navigation (Phase 1 · P0)
 
-**Goal:** a first-time seller gets from install to their first haul with marketplaces chosen, an account,
-and the AI notice seen, without being asked to pay. KR3 (first listing copied within 3 minutes of install)
-depends on this epic.
+**Goal:** a first-time seller gets from install to Home with an account, marketplaces chosen and, where they
+want, connected, without being asked to pay; the AI notice is seen at the first haul start, before any upload.
+KR3 (first listing copied within 3 minutes of install) depends on this epic.
 **Out of scope:** the paywall (E-04); payment of any kind during onboarding (R-33).
-**Sequencing:** S-01 → S-02 → S-03 → handoff to S-05. S-04 can be built in parallel.
+**Sequencing (PRD v9, D-12):** Welcome and S-02 (step 1 of 3) → S-01 (step 2) → S-60 (step 3) → Home
+(S-24) → S-03 on the first haul start → S-05. S-04 can be built in parallel.
 
-## [S-01] Choose where I sell during onboarding
+## [S-01] Choose where I sell during setup
 
 **Format:** User story · **Dimensions:** UI · Backend · Data
-**Story Summary (Description):** As a new seller opening Listly for the first time, I want to see what Listly
-does and pick the marketplaces I sell on, so that my drafts are made for the places I actually use.
-**Design:** prototype states `welcome` and `obMarkets`
-**Traces to:** R-33 steps 1–2 · R-34 (drafting set) · R-22 (onboarding step events) · Flow 0
-**Applicable for:** first launch on iOS and Android, before an account exists. Not shown to a returning user
-who signs in (S-02).
-**Impact areas:** drafting set used by S-12 and S-15 · Marketplaces and connections (S-34) · instrumentation
+**Story Summary (Description):** As a new seller who has just created an account, I want to pick the
+marketplaces I sell on, so that my drafts are made for the places I actually use and setup only asks me to
+connect those.
+**Design:** prototype state `obMarkets` · DD-47
+**Traces to:** R-33 setup step 2 · R-34 (drafting set) · R-22 (onboarding step events) · D-12 · Flow 0
+**Applicable for:** first launch on iOS and Android, after the account exists (S-02). Not shown to a returning
+user who signs in and has finished setup.
+**Impact areas:** drafting set used by S-12 and S-15 · Marketplaces and connections (S-34) · the connect step
+(S-60) · instrumentation
 
 **Acceptance Criteria**
 
 *Functional Requirements*
-1. Given a first launch, when the app opens, then the Welcome step shows the promise and the "your first 3
-   listings are free, no card needed" message, with "Get started" and "I already have an account" actions.
-   `[copy — ux-lead]` for the promise.
-2. Given Welcome, when the seller taps "Get started", then the Where-do-you-sell step lists eBay, Poshmark,
-   Mercari, Depop and Facebook Marketplace, each selectable, with a progress indicator showing step n of 4
-   (R-33, D-7).
-3. Given one or more marketplaces are selected, when the seller continues, then the selection is saved as the
-   drafting set and carried to the account once it's created in S-02.
-4. Given no selection, when the seller chooses Skip, then the drafting set is all five marketplaces.
-5. Given Welcome, when the seller taps "I already have an account", then sign-in (S-02) opens and
-   onboarding is skipped after a successful sign-in.
+1. Given an account was just created (S-02), when setup continues, then the Where-do-you-sell step lists
+   eBay, Poshmark, Mercari, Depop and Facebook Marketplace, each selectable, with a progress indicator
+   showing step 2 of 3 (R-33, D-12).
+2. Given one or more marketplaces are selected, when the seller continues, then the selection is saved to the
+   account as the drafting set and the connect step (S-60) opens.
+3. Given no selection, when the seller chooses Skip, then the drafting set is all five marketplaces and the
+   connect step shows all five.
 - [ ] Validation: Continue is unavailable with zero marketplaces selected. Skip is the only way forward
   without a selection.
-- [ ] Edge: if the app is closed during onboarding, it reopens at Welcome with the selection kept on the
-  device until the account exists `[H — confirm with eng lead]`.
+- [ ] Edge: if the app is closed at this step, it reopens here, because setup isn't finished until S-60's
+  Finish setup is saved to the account `[H — confirm with eng lead]`.
 - [ ] Must not: no step asks for payment or card details (R-33).
 - [ ] Must not: the generic format is not offered as a choice here. Whether it's always drafted is Q-15.
 - [ ] Events: each onboarding step completed or skipped (EVT).
 - [ ] Rest of the functionality should remain As-Is: this is a new app; nothing existing changes.
 
 *Non-Functional Requirements*
-- [ ] A11Y-BASE. The progress indicator announces the current step and the total of 4 `[copy — ux-lead]`.
-- [ ] NFR: Welcome is interactive within `[NFR TBD — eng lead]` of a cold start. KR3's 3-minute budget
-  starts at install.
+- [ ] A11Y-BASE. The progress indicator announces the current step and the total of 3 `[copy — ux-lead]`
+  (C-02).
 
-**Out of scope (this story):** account creation (S-02); permissions (S-03); changing the set later (S-34).
-**Optional engineering subtasks:** local persistence of the selection before sign-up; migrate it to the
-account on creation.
-**Dependencies:** S-44 (selection chips, progress dots).
-**Open questions:** Q-15 (generic format), Q-11 (account before first photo is [H]; prototype test decides).
-**Test data needs:** fresh install, no account.
+**Out of scope (this story):** Welcome and account creation (S-02); connecting marketplaces (S-60);
+permissions (S-03); changing the set later (S-34).
+**Optional engineering subtasks:** save the selection straight to the profile.
+**Dependencies:** S-02, S-44 (selection chips, progress dots).
+**Open questions:** Q-15 (generic format), Q-11 (account and connections before the first photo are [H];
+prototype test decides).
+**Test data needs:** fresh install; a newly created test account.
 **Labels / components:** phase-1 · onboarding · **Estimate:** —
 
 ## [S-02] Create an account or sign in
 
 **Format:** User story · **Dimensions:** UI · Backend · Integration · Data
-**Story Summary (Description):** As a new seller, I want to create an account with Apple, Google or email,
-so that my items, trial count and settings are kept across phones.
-**Design:** prototype state `obAccount`
-**Traces to:** R-33 step 3 · R-31 (Account: email, sign-in method, sign out) · R-1 (trial bound to the
-account) · R-36 (tips seen state saved to the account) · R-27 and R-39 (don't preclude other clients in auth)
+**Story Summary (Description):** As a new seller opening Listly for the first time, I want to see what Listly
+does and then create an account with Apple, Google or email, so that my items, trial count and settings are
+kept across phones.
+**Design:** prototype states `welcome` and `obAccount` · DD-31 to DD-35, DD-47
+**Traces to:** R-33 Welcome and setup step 1 · R-31 (Account: email, sign-in method, sign out) · R-1 (trial
+bound to the account) · R-36 (tips seen state saved to the account) · R-27 and R-39 (don't preclude other
+clients in auth) · D-12
 **Applicable for:** iOS and Android. Continue with Apple on iOS; whether it's offered on Android is
 `[TBD — eng lead]`.
 **Impact areas:** auth · trial counter (S-18) · entitlements (S-20) · row-level security on every table ·
@@ -222,25 +223,32 @@ sign-out in Profile (S-33)
 **Acceptance Criteria**
 
 *Functional Requirements*
-1. Given the Create-an-account step, when the seller picks "Continue with Apple", "Continue with Google" or
-   email, then an account is created through that method and onboarding moves to S-03.
-2. Given an account is created, then the drafting set from S-01 is saved to it, and the trial counter starts
-   at 3 free listings (S-18).
-3. Given a returning seller who signs in, when sign-in succeeds, then onboarding is skipped and Home (S-23)
-   opens with their existing items.
-4. Given sign-in or sign-up fails (cancelled, network error, provider error), then the seller stays on this
+1. Given a first launch, when the app opens, then Welcome shows the promise and the "your first 3 listings
+   are free, no card needed" message, with "Get started" and "I already have an account", and no progress
+   indicator. `[copy — ux-lead]` for the promise (C-01).
+2. Given Welcome, when the seller taps "Get started", then the Create-your-account step opens with a
+   progress indicator showing step 1 of 3 (R-33, D-12).
+3. Given the Create-your-account step, when the seller picks "Continue with Apple", "Continue with Google" or
+   email, then an account is created through that method, the trial counter starts at 3 free listings
+   (S-18), and setup moves to Where do you sell? (S-01).
+4. Given Welcome, when the seller taps "I already have an account" and sign-in succeeds, then setup is
+   skipped and Home (S-23) opens with their existing items. A signed-in account that hasn't finished setup
+   reopens at S-01.
+5. Given sign-in or sign-up fails (cancelled, network error, provider error), then the seller stays on this
    step, sees what failed and can try again `[copy — ux-lead]`. No partial account is created.
-5. Given a signed-in seller, when they choose Sign out in Profile, then local data is cleared from the device
+6. Given a signed-in seller, when they choose Sign out in Profile, then local data is cleared from the device
    and Welcome shows.
 - [ ] Validation: email sign-up validates the address format and shows an inline error `[copy — ux-lead]`.
   Password or magic-link rules: `[TBD — eng lead]`.
 - [ ] Edge: an Apple sign-in with a hidden relay email works the same as any other email.
 - [ ] Edge: the same person signing in with a second method creates a second account unless the emails match
   `[rule TBD — eng lead]`.
+- [ ] Edge: if the app is closed before the account exists, it reopens at Welcome.
 - [ ] Must not: no trial reset by creating a new account on the same device is detectable or prevented in
   the PRD. Whether to prevent it is `[rule TBD — PM]`.
 - [ ] Must not: one account can never read another account's items, photos, sales or settings (row-level
   security).
+- [ ] Must not: no step asks for payment or card details (R-33).
 - [ ] Rest of the functionality should remain As-Is: no existing auth to change.
 
 *Non-Functional Requirements*
@@ -248,44 +256,102 @@ sign-out in Profile (S-33)
   assistant access (R-39) can reuse. See S-56.
 - [ ] NFR: account isolation is verified by an automated test that attempts cross-account reads on every
   table and storage bucket.
+- [ ] NFR: Welcome is interactive within `[NFR TBD — eng lead]` of a cold start. KR3's 3-minute budget
+  starts at install.
 - [ ] A11Y-BASE.
 
 **Out of scope (this story):** account deletion (S-36); plan purchase (S-20).
 **Optional engineering subtasks:** Supabase auth providers; RLS policies; session refresh.
 **Dependencies:** Supabase project; Apple and Google sign-in configuration.
 **Open questions:** Q-11 (account timing [H]); trial abuse rule above.
-**Test data needs:** synthetic test accounts per provider.
-**Labels / components:** phase-1 · auth · **Estimate:** —
+**Test data needs:** fresh install; synthetic test accounts per provider.
+**Labels / components:** phase-1 · auth · onboarding · **Estimate:** —
 
-## [S-03] Explain camera, microphone and AI processing before asking
+## [S-60] Connect my marketplaces during setup
 
-**Format:** User story · **Dimensions:** UI · Backend
-**Story Summary (Description):** As a new seller, I want to know why Listly needs my camera and microphone,
-and that a third-party AI processes my photos and answers, before my phone asks me, so that I can decide
-with the facts in front of me.
-**Design:** prototype state `obPerms`; the "Denies camera and mic" branch in Flow 0
-**Traces to:** R-33 step 4 · R-23 (AI notice before first upload) · R-4, R-6 (denied fallbacks) · R-22
-(permission outcome events) · §10
-**Applicable for:** first launch; again from a denied state when the seller tries the camera or microphone.
-**Impact areas:** capture (S-05) · voice (S-09) · Profile → Privacy and data (S-33) · app-store privacy labels
+**Format:** User story · **Dimensions:** UI · Backend · Integration · Data
+**Story Summary (Description):** As a new seller who has picked where I sell, I want to connect those
+marketplaces before I start, so that Listly is ready to post or fill in my listings when my first haul is
+done, without me having to find the settings later.
+**Design:** prototype state `obConnect` `[TBD — ux-lead: add to the prototype]` · C-87 · DD-46, DD-47
+**Traces to:** R-33 setup step 3 · R-34 (connections) · R-35 (Connect with eBay) · R-22 (events) · D-12
+**Applicable for:** first launch on iOS and Android, after S-01. Not shown to a returning user who has
+finished setup.
+**Impact areas:** Marketplaces and connections (S-34) · eBay connection (S-54) · Home (S-24) · the
+"Finish setting up" card (DD-42, PQ-33)
 
 **Acceptance Criteria**
 
 *Functional Requirements*
-1. Given the Camera-and-microphone step, then it shows why each permission is needed and the AI processing
-   notice, before any system permission prompt appears `[copy — ux-lead; notice wording to Legal]`.
+1. Given S-01 is done, then Connect your marketplaces shows step 3 of 3 and only the marketplaces in the
+   drafting set (all five if the seller skipped).
+2. Given eBay is in the set and not connected, then it offers Connect with eBay, which follows S-54 (what
+   Listly can and can't do, then eBay's own sign-in). On success it shows Connected; on cancel or failure the
+   seller stays on this step and nothing changes.
+3. Given any other marketplace in the set, then it shows how that marketplace is connected, as R-34 defines it
+   `[TBD — PM: R-34 still says "link your shop"; DD-46's Safari extension steps are built, pending PQ-32]`.
+4. Given this step, when the seller taps Finish setup, then setup is recorded on the account as finished and
+   Home (S-24) opens, whether or not anything was connected.
+5. Given a seller who finished setup, when they sign in on a new phone, then setup is skipped (S-02 c4).
+- [ ] Edge: a marketplace a seller doesn't connect here can be connected later in Profile (S-34); the step
+  says so `[copy — ux-lead]` (C-87).
+- [ ] Edge: if the app is closed at this step, it reopens here `[H — confirm with eng lead]`.
+- [ ] Must not: Listly never asks for or stores a marketplace password (R-34).
+- [ ] Must not: no connection is required to finish setup.
+- [ ] Must not: no step asks for payment or card details (R-33).
+- [ ] Events: each connection started, completed, cancelled or failed; setup finished, with how many
+  connected (EVT).
+- [ ] Rest of the functionality should remain As-Is.
+
+*Non-Functional Requirements*
+- [ ] A11Y-BASE. The progress indicator announces step 3 of 3.
+- [ ] NFR: marketplace tokens are stored encrypted on the server, never on the phone (R-35).
+
+**Out of scope (this story):** Profile → Marketplaces and connections (S-34); disconnecting (S-54); posting
+itself.
+**Optional engineering subtasks:** reuse S-34's connection components; `profiles.onboarded_at`.
+**Dependencies:** S-01, S-54 (eBay connection), S-34.
+**Open questions:** Q-11; PQ-32 (how Poshmark, Mercari and Facebook are connected); PQ-34 (the app can't see
+whether the Safari extension is on).
+**Test data needs:** eBay sandbox seller; fresh test account.
+**Labels / components:** phase-1 · onboarding · marketplaces · **Estimate:** —
+
+## [S-03] Explain camera, microphone and AI processing before asking
+
+**Format:** User story · **Dimensions:** UI · Backend
+**Story Summary (Description):** As a seller starting my first haul, I want to know why Listly needs my
+camera and microphone, and that a third-party AI processes my photos and answers, before my phone asks me,
+so that I can decide with the facts in front of me.
+**Design:** prototype state `obPerms`; the "Denies camera and mic" branch in Flow 0 · DD-36 to DD-38, DD-47
+**Traces to:** R-33 (first haul start) · R-23 (AI notice before first upload) · R-4, R-6 (denied fallbacks) ·
+R-22 (permission outcome events) · D-12 · §10
+**Applicable for:** the first haul start on an account that hasn't acknowledged the current notice version,
+from any entry point (Home, the New haul tab, Listings); the first haul on a new phone (permissions only,
+DD-38); again from a denied state when the seller tries the camera or microphone.
+**Impact areas:** capture (S-05) · voice (S-09) · Home (S-24) · Profile → Privacy and data (S-33) ·
+app-store privacy labels
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given a seller starts a haul and hasn't acknowledged the current AI notice, then the Camera-and-microphone
+   screen shows why each permission is needed and the AI processing notice, before the haul and before any
+   system permission prompt `[copy — ux-lead; notice wording to Legal]`. It isn't part of setup (D-12).
 2. Given the seller accepts, when they continue, then the system camera prompt and then the microphone
-   prompt appear, and onboarding ends in a new haul (S-05).
+   prompt appear, and the haul (S-05) opens.
 3. Given the seller taps "Not now", then no system prompt appears, and the haul opens with the photo library
    and typing as the input methods.
 4. Given the seller denies either system prompt, then the haul still works with the library (camera denied)
    or typing (microphone denied), and says how to turn access on, with a link to the phone's Settings.
 5. Given the notice has been shown, then the acknowledgement is recorded on the account with a timestamp, and
    no photo or answer is uploaded for AI processing before it.
+6. Given the seller leaves this screen without continuing, then Home shows and no haul is started.
 - [ ] Edge: camera allowed and microphone denied (and the reverse) each give the matching single fallback.
 - [ ] Edge: permission granted later in Settings is picked up when the seller returns to the app, without a
   restart.
 - [ ] Must not: no photo or audio leaves the device before the notice is acknowledged (R-23).
+- [ ] Must not: the notice doesn't say nothing is posted for the seller; it says nothing is posted until they
+  say so (DD-46) `[copy — ux-lead]` (C-04).
 - [ ] Events: camera and microphone permission outcome (EVT).
 - [ ] Rest of the functionality should remain As-Is.
 
@@ -297,10 +363,11 @@ with the facts in front of me.
 **Out of scope (this story):** notification permission, asked on the first "Remind me in 1 hour" (S-29,
 D-7); photo-library permission, asked on the first Save photos (S-57); the second AI provider notice for
 R-38 (S-51).
-**Optional engineering subtasks:** permission-state hook shared by S-05 and S-09.
+**Optional engineering subtasks:** permission-state hook shared by S-05 and S-09; one gate in front of every
+haul entry point.
 **Dependencies:** Legal wording for the notice (§10).
 **Open questions:** audio retention (Q-07).
-**Test data needs:** device with permissions reset.
+**Test data needs:** device with permissions reset; an account with no notice acknowledgement.
 **Labels / components:** phase-1 · onboarding · privacy · **Estimate:** —
 
 ## [S-04] Move around the app with the main tab bar
@@ -1308,20 +1375,23 @@ stale; money made instead); trial (`[rule TBD — PM]`, G-09).
 ## [S-24] Start from an empty Home as a new seller
 
 **Format:** User story · **Dimensions:** UI
-**Story Summary (Description):** As a new seller with no items, I want Home to show one thing, start my first
-haul, with the 3-free-listings note and a way to watch how Listly works, so that I know exactly what to do.
-**Design:** prototype state `homeNew`
-**Traces to:** R-29 (new-user card) · R-37 ("Watch how Listly works" link) · §9.1 empty states
-**Applicable for:** any account with no items.
-**Impact areas:** How-to (S-38)
+**Story Summary (Description):** As a new seller who has just finished setup, I want Home to welcome me, show
+how a haul works and give me one thing to do, start my first haul, so that I know exactly what to do.
+**Design:** prototype state `homeNew` · C-88 · DD-47
+**Traces to:** R-29 (new-user welcome and card) · R-33 (setup ends on Home) · R-37 (how-to on Home) · D-12 ·
+§9.1 empty states
+**Applicable for:** any account with no items; first shown when setup finishes (S-60).
+**Impact areas:** How-to (S-38) · the AI notice gate (S-03)
 
 **Acceptance Criteria**
 
 *Functional Requirements*
-1. Given an account with no items, when Home opens, then it shows one card to start the first haul, with the
-   3-free-listings note, and the "Watch how Listly works" link.
-2. Given the card, when the seller taps Start a haul, then haul mode (S-05) opens.
-3. Given the link, when tapped, then the how-to (S-38) opens.
+1. Given an account with no items, when Home opens, then it shows "Welcome to Listly" and one card with how a
+   haul works in three steps, Watch the video (R-37), Start your first haul, and the 3-free-listings note
+   `[copy — ux-lead]` (C-88).
+2. Given the card, when the seller taps Start your first haul, then the Camera-and-microphone screen (S-03)
+   opens if the AI notice hasn't been acknowledged, otherwise haul mode (S-05).
+3. Given Watch the video, when tapped, then the how-to (S-38) opens.
 - [ ] Edge: a seller who discards their only haul returns to this empty state.
 - [ ] Must not: no empty sections are shown.
 - [ ] Rest of the functionality should remain As-Is.
@@ -1881,7 +1951,7 @@ know Listly can't post for me.
 **Traces to:** R-34 · R-33 (drafting set) · R-12, R-30 (open listings) · R-26 (matching forwarded emails,
 P1) · R-22 (shop linked or unlinked) · §14 risk "sellers expect connect to mean Listly posts" · Flow 7
 **Applicable for:** all plan states.
-**Impact areas:** drafting set (S-12, S-15) · eBay row (S-54, P1)
+**Impact areas:** drafting set (S-12, S-15) · eBay row (S-54, P1) · setup step 3 reuses these connections (S-60, v9)
 
 **Acceptance Criteria**
 
@@ -2659,7 +2729,7 @@ granting.
 **Traces to:** R-35 · R-34 · §9.4 (tokens encrypted on the server, never on the phone, never to the AI) ·
 §10 (eBay API licence) · R-22 (eBay connection events) · Flow 7
 **Applicable for:** all plans `[H]`.
-**Impact areas:** S-55 · deletion (S-36)
+**Impact areas:** S-55 · deletion (S-36) · Connect with eBay in setup step 3 (S-60, v9)
 
 **Acceptance Criteria**
 
@@ -2810,7 +2880,7 @@ can later use Listly from ChatGPT or Claude, and from a web companion, without L
 | R-20 | P0 | S-22, S-39, S-12 |
 | R-21 | P0 | S-40 |
 | R-22 | P0 | S-41 (and the EVT lines it maps) |
-| R-23 | P0 | S-03, S-05, S-35, S-36, S-39 |
+| R-23 | P0 | S-03, S-05, S-35, S-36, S-39, S-24 |
 | R-24 | P0 | S-43 (and A11Y-BASE in every UI story) |
 | R-25 | P1 | S-50 |
 | R-26 | P1 | S-53 |
@@ -2820,9 +2890,9 @@ can later use Listly from ChatGPT or Claude, and from a web companion, without L
 | R-30 | P0 | S-25, S-21 |
 | R-31 | P0 | S-33, S-36, S-02, S-29, S-10, S-27 |
 | R-32 | P0 | S-04, S-19 |
-| R-33 | P0 | S-01, S-02, S-03 |
-| R-34 | P0 | S-34, S-01 |
-| R-35 | P1 | S-54, S-55 |
+| R-33 | P0 | S-02, S-01, S-60, S-24, S-03 |
+| R-34 | P0 | S-34, S-01, S-60 |
+| R-35 | P1 | S-54, S-55, S-60 |
 | R-36 | P0 | S-37 |
 | R-37 | P0 | S-38, S-24 |
 | R-38 | P1 | S-51, S-52 |
@@ -2833,10 +2903,10 @@ can later use Listly from ChatGPT or Claude, and from a web companion, without L
 
 **Uncovered:** none. R-27 is deliberately deferred.
 
-**PM decisions applied (PRD v8 §9.6):** D-1 → S-18, S-19, S-12, S-15, S-06 · D-2 → S-21, S-25, S-28, S-29,
+**PM decisions applied (PRD v8 and v9 §9.6):** D-1 → S-18, S-19, S-12, S-15, S-06 · D-2 → S-21, S-25, S-28, S-29,
 S-23 · D-3 → S-57 · D-4 → S-58 · D-5 → S-27, S-10, S-33 · D-6 → S-59, S-27, S-28, S-49 · D-7 → S-01, S-04,
 S-07, S-11, S-19, S-28, S-29, S-51 · D-8 → no story (other docs) · D-9 → S-27, S-31, S-46 · D-10 → S-59,
-S-46, S-55 · D-11 → S-10, S-09, S-26, S-46, S-58.
+S-46, S-55 · D-11 → S-10, S-09, S-26, S-46, S-58 · D-12 (v9) → S-01, S-02, S-03, S-24, S-60.
 
 **Stories not traced to an R-n:** S-44 traces to §9.4 and §14 (design-system work named in the PRD as part
 of this release). S-42 traces to §9.3 Evaluation and the §13 Phase 1 gate. Both are kept, not cut.
@@ -2933,6 +3003,6 @@ Rows that PRD v8 resolved are kept, marked **Resolved** with the D-ID.
   permission request (S-29), cost entry (S-30), merge (S-08), condition and bin on the fact screen (S-10,
   S-11), Save photos (S-57), item detail (S-58), Undo and change back to listed (S-59), the shipping choice
   (S-27), locked items and the return to the haul after purchase (S-18, S-19), the Pass checklist (S-21,
-  S-28), and "step n of 4" (S-01). PRD v8 §9.1 says the prototype must follow v8.
+  S-28), "step n of 3" (S-01, S-02, S-60) and the connect step (S-60, v9). PRD v8 §9.1 says the prototype must follow v8.
 - [ ] The G-xx scope gaps that touch the story are decided or deferred by the PM.
 - [ ] Every NFR marked `[NFR TBD — eng lead]` has a number, or is accepted as unmeasured for beta.
