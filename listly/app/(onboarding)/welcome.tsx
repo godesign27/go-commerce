@@ -5,14 +5,14 @@ import { Button } from '@/components/ui/button'
 import { Icon } from '@/components/ui/icon'
 import { Text } from '@/components/ui/text'
 import { router } from 'expo-router'
-import { Camera, CircleCheck, Copy, Gift, Mic, Tags } from 'lucide-react-native'
+import { Camera, CircleCheck, Gift, Mic, Send, Tags } from 'lucide-react-native'
 import { View } from 'react-native'
 import Animated, { FadeInDown } from 'react-native-reanimated'
 
 const STEPS = [
   { icon: Camera, title: 'Photograph the pile', body: '2 to 4 photos of each item. Listly sorts them into items.' },
   { icon: Mic, title: 'Say what you know', body: 'Brand, size, flaws and condition. Listly never makes facts up.' },
-  { icon: Copy, title: 'Copy to every marketplace', body: 'A listing drafted for each one, ready to paste.' },
+  { icon: Send, title: 'List on every marketplace', body: 'Listly posts to eBay and fills in Poshmark, Mercari and Facebook. You check, then post.' },
 ]
 
 /** A preview of the result, so a new seller sees the payoff before any setup. Synthetic. */
