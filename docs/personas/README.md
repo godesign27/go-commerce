@@ -11,7 +11,7 @@ Proto-personas for **Listly**, including its photo-cleanup step (formerly the se
 
 Updated 2026-11-13 after the [Listly recommendation](../strategy/listly-recommendation-2026-11.md).
 
-- **One Listly app** for iOS and Android. Every new user gets **3 free listings**, then picks a plan at the paywall. There's no free tier and no "How do you sell?" question at signup.
+- **One Listly app**, launching on iOS, with Android later (PRD v10, D-13). Every new user gets **3 free listings**, then picks a plan at the paywall. There's no free tier and no "How do you sell?" question at signup.
 - **The plan sets which screens show.** The Clear-out Pass shows haul mode, copy for every marketplace, mark sold, the sold-everywhere checklist and money made. The Reseller plan adds the ledger, the stale filter and the profit tracker. Both plans get the checklist because it prevents double sales, and occasional sellers are the most likely to make one (PRD D-2). A Clear-out Pass can be upgraded at any time, and Listly suggests it when behavior shows it (for example 10+ active items or a second marketplace).
 - **One data model underneath.** Every item is a canonical record with many marketplace listings. Changing plans never loses anything.
 

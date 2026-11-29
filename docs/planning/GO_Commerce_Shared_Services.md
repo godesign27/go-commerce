@@ -180,3 +180,22 @@ Do not move the existing `go-commerce/listly` folder until code dependencies and
 - AI image provider and cost ceilings.
 - Exact purchase/credit model per app and shared services.
 - Whether a combined GO Commerce web dashboard is phase 2 or phase 3.
+
+## 14. Marketplace data and integration rules every app inherits (added 2026-11-28)
+
+From the Listly pre-launch compliance update (`docs/compliance/`). They're written so they can move into the
+shared services layer unchanged:
+
+- **Integration registry.** Each marketplace's integration method (`OFFICIAL_API`, `MANUAL_ASSIST`,
+  `AUTHORIZED_EXTENSION`), authorization status and capabilities live in one registry
+  (`listly/supabase/functions/_shared/marketplaces.ts`). Services check it before acting (`can()`), and
+  production availability is fixed at build and deploy time, with no remote switch. `PublishChannelListing`
+  (§5) must check it.
+- **Data origins and the AI gate** (`_shared/data-governance.ts`). Marketplace-derived listing and order data,
+  buyer personal data, credentials and restricted API data never go to an AI provider, shared agent memory,
+  model training, pricing intelligence or another GO Commerce app. Seller-provided facts and photos may be
+  used only for that seller's drafting. The lead agent and specialist agents (§4) must call `gate()` before
+  sending anything to a model.
+- **Statuses.** Seller-confirmed and API-verified marketplace states stay distinct (`_shared/listing-status.ts`).
+- **Draft checks.** AI listing drafts pass the deterministic checks in `_shared/listing-safeguards.ts`.
+- **Log redaction.** Every service log goes through `redact()`.

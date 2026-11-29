@@ -1,16 +1,21 @@
 {
-  "version": 1,
+  "version": 2,
+  "guide": "DESIGN.md",
   "components": {
     "GoButton": {
-      "purpose": "Trigger a user-initiated action.",
+      "purpose": "Trigger a user-initiated action. Pill-shaped.",
       "props": {
-        "label": { "type": "string", "required": true, "description": "Visible, localized action label." },
+        "label": { "type": "string", "required": true, "description": "Visible, localized action label naming the outcome." },
         "onPress": { "type": "() => void", "required": true, "description": "Callback supplied by the app." },
-        "disabled": { "type": "boolean", "required": false, "default": false }
+        "disabled": { "type": "boolean", "required": false, "default": false },
+        "variant": { "type": "'primary' | 'secondary' | 'ghost'", "required": false, "default": "primary", "description": "primary for the one main action in a section; secondary outlined; ghost text-only." },
+        "size": { "type": "'md' | 'lg'", "required": false, "default": "lg", "description": "lg (56 pt) for a screen's main action, md (44 pt) inside cards." },
+        "loading": { "type": "boolean", "required": false, "default": false, "description": "Spinner in place of the label; presses blocked." },
+        "icon": { "type": "ReactNode", "required": false, "description": "Leading icon supplied by the app." }
       },
-      "states": ["default", "pressed", "disabled"],
+      "states": ["default", "pressed", "disabled", "loading"],
       "accessibility": { "role": "button", "minimumTarget": 44 },
-      "usage": "Use an action verb. Keep navigation and domain behavior in the app callback."
+      "usage": "One primary button per section. Use an action verb that names the outcome. Keep navigation and domain behavior in the app callback."
     },
     "GoCard": {
       "purpose": "Group related content in a themed surface.",
@@ -18,7 +23,92 @@
         "children": { "type": "ReactNode", "required": true }
       },
       "states": ["default"],
-      "usage": "Put a labeled control inside the card when the content needs an action."
+      "usage": "Put a labeled control inside the card when the content needs an action. Cards sit on groupedBackground."
+    },
+    "GoBrandMark": {
+      "purpose": "Say which app this is: the app's glyph in an accent-coloured rounded square, then its name.",
+      "props": {
+        "name": { "type": "string", "required": true, "description": "The app's name; also the accessible label." },
+        "glyph": { "type": "ReactNode", "required": true, "description": "The app's icon, in the action foreground colour, about 56% of the box." },
+        "size": { "type": "'sm' | 'md' | 'lg'", "required": false, "default": "md", "description": "sm for setup steps and Plans, md for Home, lg for Welcome." }
+      },
+      "states": ["default"],
+      "accessibility": { "role": "header" },
+      "usage": "Required at the top of Welcome, every setup step, Home and Plans. Not on task screens (camera, forms)."
+    },
+    "GoGlassFooter": {
+      "purpose": "The sticky action area at the bottom of a screen. Liquid Glass on iOS 26+, solid elsewhere.",
+      "props": {
+        "children": { "type": "ReactNode", "required": true, "description": "One primary GoButton, at most one secondary or ghost." },
+        "bottomInset": { "type": "number", "required": true, "description": "Bottom safe-area inset." },
+        "onHeight": { "type": "(height: number) => void", "required": false, "description": "Footer height when floating (0 when solid), to pad the scroll content." }
+      },
+      "states": ["glass", "solid (Reduce Transparency, older iOS, Android)"],
+      "usage": "Absolutely positioned inside a flex container with the scroll view. Pad the scroll content by onHeight so nothing is hidden."
+    },
+    "GoPhotoGrid": {
+      "purpose": "Photos large enough to judge, filling the available width.",
+      "props": {
+        "uris": { "type": "string[]", "required": true },
+        "columns": { "type": "number", "required": false, "description": "Default 2, or 3 above four photos." },
+        "gap": { "type": "number", "required": false, "default": 8 }
+      },
+      "states": ["default"],
+      "usage": "Wherever the person must check photos (grouping, review). Decorative: the surrounding card carries the label."
+    },
+    "GoHeroPhoto": {
+      "purpose": "One big square photo first, the rest as thumbnails that switch it.",
+      "props": {
+        "uris": { "type": "string[]", "required": true },
+        "subject": { "type": "string", "required": true, "description": "What the photos show; used in accessible labels." }
+      },
+      "states": ["default", "thumbnail selected"],
+      "accessibility": { "role": "image", "thumbnails": "button with selected state" },
+      "usage": "At the top of an item's own page. Renders nothing with no photos; the app shows its empty-state icon."
+    },
+    "GoConfirmSheet": {
+      "purpose": "Confirm that something left the app or reached its destination.",
+      "props": {
+        "visible": { "type": "boolean", "required": true },
+        "title": { "type": "string", "required": true, "description": "What happened, no more than is confirmed." },
+        "body": { "type": "string", "required": true },
+        "mark": { "type": "ReactNode", "required": true, "description": "Success icon supplied by the app." },
+        "summary": { "type": "ReactNode", "required": false, "description": "A photo, name and price row for the thing it happened to." },
+        "action": { "type": "{ label: string; onPress: () => void }", "required": false, "description": "One optional next step above Done." },
+        "onClose": { "type": "() => void", "required": true },
+        "bottomInset": { "type": "number", "required": true }
+      },
+      "states": ["hidden", "visible"],
+      "accessibility": { "modal": true, "dismiss": "Done, tap outside, or the system back gesture" },
+      "usage": "After an external result (posted, sent, paid). Not for errors or questions. Keep confirmed-by-the-service and confirmed-by-the-person wording apart."
+    },
+    "GoCoachmark": {
+      "purpose": "A first-run tip pointing at one control: 'Tip n of N', the tip, Next ('Got it' on the last) and 'Skip tips'.",
+      "props": {
+        "targetRef": { "type": "RefObject<HostInstance | null>", "required": true, "description": "Host view of the control the tip points at. Measured in window coordinates; the bubble never covers it." },
+        "text": { "type": "string", "required": true, "description": "The tip, in plain words. Supplied by the app." },
+        "index": { "type": "number", "required": true, "description": "Zero-based position in the set." },
+        "total": { "type": "number", "required": true, "description": "Tips in the set. At most 3 per screen, enforced by the app's tips manager." },
+        "onNext": { "type": "() => void", "required": true, "description": "Next, or Got it on the last tip." },
+        "onSkip": { "type": "() => void", "required": true, "description": "Skip tips: the app turns off every remaining tip." },
+        "onDismiss": { "type": "() => void", "required": true, "description": "Escape, the VoiceOver escape gesture, Android back, or a tap outside (through GoCoachmarkLayer)." },
+        "onTargetMissing": { "type": "() => void", "required": false, "description": "The target is unmounted or has no size. The app decides whether to skip the tip." },
+        "labels": { "type": "Partial<{ position: (n: number, total: number) => string; next: string; done: string; skip: string }>", "required": false, "description": "Localised chrome; defaults to English." },
+        "insets": { "type": "{ top: number; bottom: number }", "required": false, "description": "Safe-area insets the bubble stays inside." }
+      },
+      "states": ["below target", "above target (flipped)", "scrolling (taller than the space on either side)", "hidden (target missing)"],
+      "accessibility": { "role": "text group plus two buttons", "label": "Tip n of N: <text>", "announce": "announceForAccessibility, then focus moves to the tip; on close focus returns to the target", "dismiss": "Escape, VoiceOver escape (two-finger Z), Android back, tap outside", "minimumTarget": 44, "reducedMotion": "no fade", "modal": false },
+      "usage": "Draw it through GoCoachmarkLayer. One tip at a time, at most 3 per screen, never on onboarding, a paywall, a walkthrough or a confirmation. Re-anchors on rotation, resize, Dynamic Type and scroll. Which tips show, and when, belongs to the app's tips manager."
+    },
+    "GoCoachmarkLayer": {
+      "purpose": "Hosts the current GoCoachmark above the content and closes it on a tap outside the bubble, without taking the tap.",
+      "props": {
+        "children": { "type": "ReactNode", "required": true },
+        "tip": { "type": "GoCoachmarkProps | null", "required": true, "description": "The tip to show, or null." }
+      },
+      "states": ["no tip", "tip shown"],
+      "accessibility": { "modal": false, "dismiss": "Tap outside closes the tip; the tap still reaches the control underneath" },
+      "usage": "Wrap the app once, inside the TamaguiProvider and the safe-area provider, so tips are drawn in window coordinates."
     }
   }
 }
