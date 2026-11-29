@@ -4,6 +4,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Icon } from '@/components/ui/icon'
 import { Text } from '@/components/ui/text'
+import { backendConfigured } from '@/lib/supabase'
 import { useStore } from '@/src/store'
 import { AppleButton, signInWithApple } from '@/src/ui/AppleSignIn'
 import { announce, warn } from '@/src/ui/feedback'
@@ -37,11 +38,14 @@ export default function Account() {
       footer={
         <>
           <AppleButton onPress={apple} />
-          {/* Google Sign-In isn't connected yet; this stands in for it. */}
-          <Button size="lg" variant="outline" onPress={() => done('google', 'seller@example.com')}>
-            <Text className="text-lg font-bold">G</Text>
-            <Text>Continue with Google</Text>
-          </Button>
+          {/* Google Sign-In isn't connected yet. Its stand-in makes no Listly account, so it only shows in on-device
+              builds with no backend; with a backend, setup never moves on without a real account (eBay needs one). */}
+          {backendConfigured ? null : (
+            <Button size="lg" variant="outline" onPress={() => done('google', 'seller@example.com')}>
+              <Text className="text-lg font-bold">G</Text>
+              <Text>Continue with Google</Text>
+            </Button>
+          )}
           <Button variant="ghost" onPress={() => router.push({ pathname: '/email', params: { mode: 'up' } })}>
             <Icon as={Mail} size={18} />
             <Text>Continue with email</Text>
@@ -55,9 +59,11 @@ export default function Account() {
         <Alert icon={CircleAlert} variant="destructive">
           <AlertTitle>Couldn't create your account.</AlertTitle>
           <AlertDescription>Nothing was saved. Check your connection and try again.</AlertDescription>
-          <Button variant="outline" size="sm" className="mt-3 self-start" onPress={() => done('apple', 'Not signed in')}>
-            <Text>Continue without signing in (prototype)</Text>
-          </Button>
+          {backendConfigured ? null : (
+            <Button variant="outline" size="sm" className="mt-3 self-start" onPress={() => done('apple', 'Not signed in')}>
+              <Text>Continue without signing in (prototype)</Text>
+            </Button>
+          )}
         </Alert>
       ) : null}
       <View className="flex-row items-center gap-3">
