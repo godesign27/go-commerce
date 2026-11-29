@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
-import { themes } from './src/themes/index.ts'
+import { goThemes, themes } from './src/themes/index.ts'
 
 const read = (path) => readFile(new URL(path, import.meta.url), 'utf8')
 const skill = await read('./skills/tamagui-theme-generator/SKILL.md')
@@ -19,10 +19,20 @@ function luminance(hex) {
   return channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722
 }
 
-for (const [name, theme] of Object.entries(themes)) {
+// Every app accent, light and dark, must keep the same roles and pass text contrast (DESIGN.md, "Colour").
+const allThemes = Object.entries(goThemes).flatMap(([accent, pair]) => {
+  assert.deepEqual(Object.keys(pair.light).sort(), Object.keys(pair.dark).sort(), `${accent} light and dark roles differ`)
+  assert.deepEqual(Object.keys(pair.light).sort(), Object.keys(themes.light).sort(), `${accent} roles differ from the default`)
+  return Object.entries(pair).map(([scheme, theme]) => [`${accent} ${scheme}`, theme])
+})
+
+for (const [name, theme] of allThemes) {
   const textPairs = [
     ['color', 'background'],
     ['color', 'surface'],
+    ['color', 'groupedBackground'],
+    ['mutedColor', 'surface'],
+    ['mutedColor', 'background'],
     ['actionColor', 'actionBackground'],
     ['actionColor', 'actionPressed'],
   ]

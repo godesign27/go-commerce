@@ -2,11 +2,15 @@
 
 A private, source-first React Native package for Listly and other GO apps. Tamagui provides themed layout and typography, and React Native Pressable handles the button interaction and accessibility state.
 
+**Start with [DESIGN.md](DESIGN.md)**: the principles, colour, type, shape, components and patterns every GO app
+shares. All GO apps share the system; each picks one accent colour (`createGoConfig('listly')`).
+
 | Location | Contents |
 | --- | --- |
-| `src/components` | GoButton and GoCard |
-| `src/tokens` | Spacing, sizing, radii, stacking, and typography |
-| `src/themes` | Light and dark semantic roles and the original Emerald Cyber generator input |
+| `DESIGN.md` | The GO design guide: principles, foundations, components and patterns |
+| `src/components` | GoButton (pill), GoCard, GoBrandMark, GoGlassFooter, GoPhotoGrid, GoHeroPhoto, GoConfirmSheet |
+| `src/tokens` | Spacing, sizing (44 and 56 pt), radii (including pill), stacking, and body and heading type |
+| `src/themes` | Per-app accents (`listly`, `emerald`) with the same light and dark semantic roles, and the original Emerald Cyber generator input |
 | `contracts/components.json` | Component props, states, usage, and accessibility requirements for coding agents |
 | `skills/tamagui-theme-generator/SKILL.md` | Supplied v3.0.0 skill |
 
