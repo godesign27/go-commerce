@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { goThemes, themes } from './src/themes/index.ts'
+import { placeCoachmark, rectsOverlap } from './src/components/coachmarkLayout.ts'
 
 const read = (path) => readFile(new URL(path, import.meta.url), 'utf8')
 const skill = await read('./skills/tamagui-theme-generator/SKILL.md')
@@ -50,4 +51,26 @@ for (const component of Object.keys(manifest.components)) {
   assert.match(entry, new RegExp(`export \\{ ${component},`))
 }
 
-console.log('Theme example, text contrast, and component contract exports passed.')
+// GoCoachmark never covers its target: below by default, flipped above near the bottom, capped and scrolling when
+// it fits on neither side (largest Dynamic Type on a landscape phone), on portrait and landscape phones.
+const containers = [{ width: 390, height: 844 }, { width: 844, height: 390 }, { width: 320, height: 568 }]
+const insets = { top: 47, bottom: 34 }
+for (const container of containers) {
+  for (const bubbleHeight of [120, 260, 900]) {
+    for (const y of [60, container.height / 2, container.height - 120]) {
+      for (const x of [0, container.width / 2 - 22, container.width - 44]) {
+        const target = { x, y, width: 44, height: 44 }
+        const p = placeCoachmark({ target, bubbleHeight, container, insets })
+        const bubble = { x: p.left, y: p.top, width: p.width, height: p.maxHeight ?? bubbleHeight }
+        const where = `${container.width}x${container.height} target ${x},${y} bubble ${bubbleHeight}`
+        assert.ok(!rectsOverlap(bubble, target), `coachmark covers its target at ${where}`)
+        assert.ok(p.left >= 16 && p.left + p.width <= container.width - 16, `coachmark leaves the gutter at ${where}`)
+        assert.ok(p.arrowLeft >= 12 && p.arrowLeft <= p.width - 24, `coachmark arrow sits on a corner at ${where}`)
+      }
+    }
+  }
+}
+assert.equal(placeCoachmark({ target: { x: 100, y: 100, width: 44, height: 44 }, bubbleHeight: 120, container: containers[0], insets }).side, 'below')
+assert.equal(placeCoachmark({ target: { x: 100, y: 760, width: 44, height: 44 }, bubbleHeight: 120, container: containers[0], insets }).side, 'above')
+
+console.log('Theme example, text contrast, component contract exports, and coachmark placement passed.')

@@ -91,6 +91,7 @@ System font (SF Pro on iOS). Headings tighten slightly as they grow.
 | `GoPhotoGrid` | Photos people must judge: two across, three above four photos. |
 | `GoHeroPhoto` | An item's page: one big square photo, thumbnails that switch it. |
 | `GoConfirmSheet` | After an external result: check mark, plain title, a summary of the thing, Done. |
+| `GoCoachmark` | A first-run tip pointing at one control: "Tip n of N", the tip, Next (Got it on the last), Skip tips. Drawn through `GoCoachmarkLayer`. |
 
 Props, states and accessibility for each are in `contracts/components.json`.
 
@@ -114,6 +115,21 @@ lists. Sample or demo data uses product-only stock photos with no people in them
 
 `GoConfirmSheet` after something leaves the app (posted, sent, paid). One optional next step ("View on eBay")
 above Done. Errors and questions are not sheets: errors stay inline next to what failed.
+
+### First-run tips
+
+Every main screen can teach itself with up to 3 tips, shown one at a time on the first visit (`GoCoachmark`).
+
+- **Where:** main screens and key moments. Never on onboarding, a paywall, a walkthrough or a confirmation.
+- **How it looks:** a `surface` bubble with a border and an arrow to the control, below it by default and above it
+  when it doesn't fit. It never covers the control; at the largest text sizes it scrolls instead.
+- **How it behaves:** non-blocking. A tap outside, Escape, the VoiceOver escape gesture or Android back closes it,
+  and the tap still reaches what was tapped. Skip tips turns off every remaining tip in the app; Profile → Help →
+  Show tips again brings them back. Each set shows once per person.
+- **Accessibility:** announced as "Tip 1 of 3: …", focus moves to the tip and back to the control when it closes,
+  44 pt buttons, no fade with Reduce Motion.
+- **Words:** plain and short; name the control and what it does for the person. Each app's copy deck holds them.
+- **Ownership:** the package draws the tip; the app decides which tips exist, when they show and what was seen.
 
 ### Say which app this is
 

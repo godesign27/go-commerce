@@ -81,6 +81,34 @@
       "states": ["hidden", "visible"],
       "accessibility": { "modal": true, "dismiss": "Done, tap outside, or the system back gesture" },
       "usage": "After an external result (posted, sent, paid). Not for errors or questions. Keep confirmed-by-the-service and confirmed-by-the-person wording apart."
+    },
+    "GoCoachmark": {
+      "purpose": "A first-run tip pointing at one control: 'Tip n of N', the tip, Next ('Got it' on the last) and 'Skip tips'.",
+      "props": {
+        "targetRef": { "type": "RefObject<HostInstance | null>", "required": true, "description": "Host view of the control the tip points at. Measured in window coordinates; the bubble never covers it." },
+        "text": { "type": "string", "required": true, "description": "The tip, in plain words. Supplied by the app." },
+        "index": { "type": "number", "required": true, "description": "Zero-based position in the set." },
+        "total": { "type": "number", "required": true, "description": "Tips in the set. At most 3 per screen, enforced by the app's tips manager." },
+        "onNext": { "type": "() => void", "required": true, "description": "Next, or Got it on the last tip." },
+        "onSkip": { "type": "() => void", "required": true, "description": "Skip tips: the app turns off every remaining tip." },
+        "onDismiss": { "type": "() => void", "required": true, "description": "Escape, the VoiceOver escape gesture, Android back, or a tap outside (through GoCoachmarkLayer)." },
+        "onTargetMissing": { "type": "() => void", "required": false, "description": "The target is unmounted or has no size. The app decides whether to skip the tip." },
+        "labels": { "type": "Partial<{ position: (n: number, total: number) => string; next: string; done: string; skip: string }>", "required": false, "description": "Localised chrome; defaults to English." },
+        "insets": { "type": "{ top: number; bottom: number }", "required": false, "description": "Safe-area insets the bubble stays inside." }
+      },
+      "states": ["below target", "above target (flipped)", "scrolling (taller than the space on either side)", "hidden (target missing)"],
+      "accessibility": { "role": "text group plus two buttons", "label": "Tip n of N: <text>", "announce": "announceForAccessibility, then focus moves to the tip; on close focus returns to the target", "dismiss": "Escape, VoiceOver escape (two-finger Z), Android back, tap outside", "minimumTarget": 44, "reducedMotion": "no fade", "modal": false },
+      "usage": "Draw it through GoCoachmarkLayer. One tip at a time, at most 3 per screen, never on onboarding, a paywall, a walkthrough or a confirmation. Re-anchors on rotation, resize, Dynamic Type and scroll. Which tips show, and when, belongs to the app's tips manager."
+    },
+    "GoCoachmarkLayer": {
+      "purpose": "Hosts the current GoCoachmark above the content and closes it on a tap outside the bubble, without taking the tap.",
+      "props": {
+        "children": { "type": "ReactNode", "required": true },
+        "tip": { "type": "GoCoachmarkProps | null", "required": true, "description": "The tip to show, or null." }
+      },
+      "states": ["no tip", "tip shown"],
+      "accessibility": { "modal": false, "dismiss": "Tap outside closes the tip; the tap still reaches the control underneath" },
+      "usage": "Wrap the app once, inside the TamaguiProvider and the safe-area provider, so tips are drawn in window coordinates."
     }
   }
 }
