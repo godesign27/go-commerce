@@ -6,7 +6,7 @@ aliases: [Bizly MVP 1, Bizly V1, bizly-mvp-1]
 status: draft                    # draft | in-review | approved | superseded
 author: ux-lead (confluence-brief-extraction)
 created: 2026-11-28
-updated: 2026-11-28
+updated: 2026-11-28 (research plan and ux-flows added)
 source:
   - bizly/docs/prd/bizly-mvp-1.md (v3, 2026-11-28; R-1 to R-66, M-01 to M-30, G-01 to G-09, D-1 to D-13)
   - bizly/docs/jtbd/bizly-jtbd.md (2026-11-28; JS-1 to JS-7, DO-1 to DO-25)
@@ -51,6 +51,8 @@ it in place: research → §3/§5, flows → §8, decisions → §9, design sour
 | Stories / epic | None yet. Stories wait on D-5 to D-9 (PRD §15) | — |
 | Confluence page | None. GO Commerce has no Confluence space or Tier 2 catalogue (see §10) | — |
 | Initial prototype | `bizly/docs/design/bizly-mvp-1/initial-prototype.html` | 35 assumptions, checked against PRD v3 in §5; 53 states; 11 key task flows |
+| Research plan | `bizly/docs/design/bizly-mvp-1/research-plan.md` (2026-11-28) | Phase 0 prototype test (study 11.7): RQ-1 to RQ-12, 10 tradespeople in two rounds; closes Q-1, Q-3, Q-5, Q-7, Q-8, Q-17, Q-23, Q-25 and informs Q-10 (D-5 to D-9) |
+| UX flows | `bizly/docs/design/bizly-mvp-1/ux-flows.md` (2026-11-28) | F-14 to F-20: the P0 flows not yet designed, and PRD changes C-1 to C-14 |
 | Source package v0.1 | `bizly/docs/source/` (Bizly_PRD, Roadmap, Agent_Architecture, GO_Commerce_Product_Roadmap, GO_Commerce_Shared_Services) | History only. The PRD supersedes its V1 scope; its business rules carry over through PRD §9.2b `[PKG]` |
 
 ## 2. Problem
@@ -66,13 +68,19 @@ There's **no user research yet**: every user claim is [H] until Phase 0 reports 
 ## 3. Users
 | Persona (file) | Role in this feature | Evidence |
 |---|---|---|
-| Solo residential tradesperson — handyman, painter, small remodeler, flooring (JTBD §1.1; no persona file yet) | **Primary.** Buyer and user. Quotes from the truck; does paperwork at night (PRD §6, D-1). **Not confident with technology** (D-10), so tips, a walkthrough and "?" help are P0 | Proto-persona [H] `[PKG]`. D-10 is the PM's own observation, not research |
-| The operator's client (homeowner) | **Recipient.** Gets the estimate and invoice through the operator's own share sheet, and pays on the provider's page (R-19, R-28). Never uses Bizly | [H] |
+| Solo residential tradesperson — handyman, painter, small remodeler, flooring (JTBD §1.1; persona: `bizly/docs/personas/tradesperson.md`, Jess) | **Primary.** Buyer and user. Quotes from the truck; does paperwork at night (PRD §6, D-1). **Not confident with technology** (D-10), so tips, a walkthrough and "?" help are P0 | Proto-persona [H] `[PKG]`. D-10 is the PM's own observation, not research |
+| The operator's client (homeowner; anti-persona `client-recipient.md`, Pat) | **Recipient.** Gets the estimate and invoice through the operator's own share sheet, and pays on the provider's page (R-19, R-28). Never uses Bizly | [H] |
 | The operator's accountant or partner | **Recipient** of the export (R-40, P1). Not designed in V1 | [H]; 3 accountant conversations in Phase 0 |
 | Solo consultant or designer (JTBD §1.2) | **Not designed for** in V1 (D-1). Can sign up; nothing adapts | `[PKG]` [H] |
 
-There are no Bizly persona files. `go-commerce/docs/personas/` holds Listly's only. A tradesperson persona file
-should come out of the Phase 0 switch interviews.
+**Persona files** (proto-personas, all [H], 2026-11-28) are in `bizly/docs/personas/`:
+- [`tradesperson.md`](../../personas/tradesperson.md): **Jess, the solo painter**. Primary; the beachhead. Tech comfort 2 of 5 (D-10). iPhone, sometimes an iPad (D-11).
+- [`consultant.md`](../../personas/consultant.md): Sam. Secondary; later (V1.2).
+- [`photographer.md`](../../personas/photographer.md): Noor. Later; waits for R-42 and R-43.
+- [`client-recipient.md`](../../personas/client-recipient.md): Pat, the homeowner. Anti-persona: reads every document, never uses the app.
+- [`README.md`](../../personas/README.md): the build order and the plan mapping (D-1, D-2).
+
+The Phase 0 prototype sessions (`research-plan.md`) recruit against Jess and validate it. `research-synthesis` then replaces the [H] tags with evidence.
 
 ## 4. Jobs and use cases
 | ID | Use case | Traces to (job story / requirement) | Priority |
@@ -208,7 +216,7 @@ From PRD §9.3. GO has no AI components, so patterns describe behaviour, not imp
   - **P1 (V1.1):** R-14 to R-16, R-26, R-34, R-40 to R-43.
   - **P2:** R-53 to R-60.
   - **Non-goals (§8):** a free monthly tier, configuration by business type, market pricing, payroll, tax filing, bookkeeping, Android and web.
-  - **Not in V1 design:** decline, expiry and revise screens exist in the PRD (R-20, R-21, flow 3a) but **aren't designed yet**. They're in scope and need flows (Q-15).
+  - **Designed after the prototype:** decline, expiry and revise (R-20, R-21, flow 3a), customers (R-6), notifications, "check this", unassigned costs, Pro lapsed, and privacy and data are designed in `ux-flows.md` (F-14 to F-20), not yet in the prototype.
 
 ## 8. Key flows
 From PRD §9.1. The prototype covers each as a key task flow, with its state IDs in brackets.
@@ -218,7 +226,7 @@ From PRD §9.1. The prototype covers each as a key task flow, with its state IDs
 | F-0 | Onboarding (R-1) | Welcome → account → business basics → default tax → saved rates → getting paid → mic and AI notice → iOS prompt → **walkthrough offer** [wtOffer] | Skip rates → all lines unpriced; card payments Later; mic denied → type (R-52) |
 | F-1 | Quote it from the driveway (JS-1, JS-2) | New → tap to talk → "Heard:" → drafting (M-01, Cancel) → **new customer from the name heard** and quantity (G-01) → draft with an unpriced line (M-04) → Set rate ("Save for next time") → review → Issue (G-04, M-06) | Voice not understood (M-12); AI unavailable or capped → manual editor (M-11, M-20); offline (M-25); cancel (M-18); G-03 block (M-04, M-05); later job → G-02 (M-03) |
 | F-2 | Look like a real business (JS-3) | PDF preview (Draft watermark) → issued → share sheet (G-05) → "shared, not delivered" (M-09) | Share cancelled → issued, not shared (M-13) |
-| F-3 | The client says yes (JS-4) | Job → Mark accepted (G-07, M-21) → Convert (every line carried) → extra work → review changes → Issue invoice (G-04) | Void (G-08, M-23) → reissue; **revise / decline / expire not designed (Q-15)** |
+| F-3 | The client says yes (JS-4) | Job → Mark accepted (G-07, M-21) → Convert (every line carried) → extra work → review changes → Issue invoice (G-04) | Void (G-08, M-23) → reissue; revise, decline and expire: see F-14 to F-16 |
 | F-4 | Getting paid (JS-5) | **After Issue:** "Include a pay link for $balance?" (G-06, M-07) → creating → share → client pays (off-screen) → pending (M-14) → verified (M-15) | Link failed (M-10); ambiguous → check before retry (G-09, M-17); no provider → payment instructions → manual (G-07, M-22); smaller confirmed payment → part-paid, link off, new link needs approval; void after payment blocked **[depends on D-9]** |
 | F-5 | Know who owes me (JS-5) | Money → Owed (manual vs confirmed labelled) → invoice → Record a payment (G-07) | Nothing owed (empty) |
 | F-6 | Know what the job made (JS-6) | Add a cost (+ receipt photo) → profit card: billed, costs, fees, profit before your own time, cash view, what's missing | No costs → "no costs recorded yet", never 100% |
@@ -228,6 +236,13 @@ From PRD §9.1. The prototype covers each as a key task flow, with its state IDs
 | F-10 | Manage the business (R-66) | **My Biz** tab (avatar + label) → profile and logo, customers [H], saved rates, tax, getting paid, plan and free-job counter, Help, export, privacy, sign out | Customer management has no flow (Q-2) |
 | F-11 | Learn how to use Bizly (R-61, R-62) | Walkthrough offer → steps 1 to 6 (M-26) → done (M-29) | Leave (M-28); practice variant (M-27); Skip → first-run tips; How-to card → video and steps; "?" on any main screen; My Biz → Help |
 | F-12 | Find a job (R-65) | Jobs (10+ jobs) → search → highlighted matches with the status filter → open | No match → Clear search; under 10 jobs → no field; offline → cached jobs |
+| F-14 | Estimate declined (R-20, D-8) — **designed in `ux-flows.md` §2** | Job → Mark declined (G-07, M-21) → Declined card → revise or leave | Undo decline [H]; free job still available (M-32 proposed) **[depends on D-8]** |
+| F-15 | Estimate expired (R-20) — **`ux-flows.md` §3** | Derived on the date → Expired card → Extend (new version) or revise | Expiring-soon on Home [H]; accepting after expiry (Q-27) |
+| F-16 | Revise → new version, old superseded (R-21, flow 3a) — **`ux-flows.md` §4** | Revise → v2 draft with changes listed → Issue (G-04, M-06) → v1 superseded → share | Re-acceptance after revision; numbering (Q-26); free job keeps (Q-32) |
+| F-17 | Customers (R-6, R-66 [H]) — **`ux-flows.md` §5** | My Biz → Customers → detail (jobs, documents, owed) → add, edit, archive | Duplicates (M-33 proposed); delete only without issued documents; merge later (Q-29) |
+| F-18 | Notification permission (flow 4) — **`ux-flows.md` §6** | After the first shared invoice → pre-permission (M-34 proposed) → iOS prompt → payment notifications | Denied → in-app only; lock-screen privacy (Q-30) |
+| F-19 | "Check this" line (§9.3) — **`ux-flows.md` §7** | Flagged line with a reason (M-31 proposed) → Looks right / Edit → blocks Issue until cleared [H] | Blocking vs warning (Q-28) |
+| F-20 | Unassigned cost, Pro lapsed, privacy and data (R-36, R-5, R-51) — **`ux-flows.md` §8** | Short specs | — |
 | F-13 | iPad (R-63, R-64) | Regular width: Jobs list + job; Owed + invoice; editor + live preview; top tab bar; popovers | Compact width (Slide Over, narrow Split View) → phone layout |
 
 ## 9. Design decisions
@@ -270,7 +285,7 @@ until the Phase 0 prototype test.
 | # | Question | Blocking? | Owner |
 |---|---|---|---|
 | 1 | **Walkthrough shape:** a guided real first job, or a practice job? A real job spreads steps 4–6 over days (they wait for the client's yes and payment). How does the walkthrough resume across sessions, and what does Leave mean while it's waiting? (R-62, PRD §15, H-10) | No (Phase 0 test decides) | ux-lead + PM |
-| 2 | **Customer management has no flow.** Customers live under My Biz [H] (R-66, §15), but there's no flow to view, edit, archive or merge them (R-6). Is a Customers list in V1, and what's in it? | No (before stories) | PM + ux-lead |
+| 2 | **[Designed in `ux-flows.md` F-17; PRD change C-7 pending]** **Customer management has no flow.** Customers live under My Biz [H] (R-66, §15), but there's no flow to view, edit, archive or merge them (R-6). Is a Customers list in V1, and what's in it? | No (before stories) | PM + ux-lead |
 | 3 | **iPad navigation:** the top tab bar (R-39 [H]) vs a sidebar on iPad landscape with a full "New estimate" button (DD-12). Test both | No | ux-lead |
 | 4 | **R-64 keyboard shortcuts:** confirm ⌘N, ⌘F, ⌘S, Esc and add any others. ⌘N clashes with the browser in web-based tests | No | ux-lead + eng lead |
 | 5 | **Search threshold:** do drafts and declined or expired estimates count toward the 10 jobs? PRD §15 proposes "every job counts, except the practice job" [H] | No (pilot data) | PM |
@@ -282,9 +297,9 @@ until the Phase 0 prototype test.
 | 11 | **Client stack:** Expo (React Native) or native iOS? It must handle Stage Manager, Split View, keyboard and pointer (R-63, R-64) | **Yes**, for build start | Eng lead |
 | 12 | **Payment provider:** fees, onboarding, webhook guarantees; whether a payment below the link amount is possible (fix 4); whether pay links can be made while "Pending verification" (R-27) | **Yes**, for R-27 to R-32 | Eng lead + Legal |
 | 13 | **Rounding rule, and invoice status after a refund** (R-13, R-30) | **Yes**, for R-13, R-30 | Eng lead |
-| 14 | **The "check this" low-confidence line state** (§9.3 failure behaviour, P-01 slots) has no message ID or design | No | PM + ux-lead |
-| 15 | **Decline, expiry and revise (R-20, R-21, flow 3a)** and the terminal document states (declined, expired, superseded) are P0 but not yet designed | No (before stories) | ux-lead |
-| 16 | **Notifications:** flow 4 expects a "payment confirmed" notification, but onboarding (R-1) never asks for notification permission | No | PM + ux-lead |
+| 14 | **[Designed in `ux-flows.md` F-19, M-31 proposed; PRD change C-10 pending]** **The "check this" low-confidence line state** (§9.3 failure behaviour, P-01 slots) has no message ID or design | No | PM + ux-lead |
+| 15 | **[Designed in `ux-flows.md` F-14 to F-16; PRD changes C-1 to C-4 pending]** **Decline, expiry and revise (R-20, R-21, flow 3a)** and the terminal document states (declined, expired, superseded) are P0 but not yet designed | No (before stories) | ux-lead |
+| 16 | **[Designed in `ux-flows.md` F-18, M-34 proposed; PRD change C-9 pending]** **Notifications:** flow 4 expects a "payment confirmed" notification, but onboarding (R-1) never asks for notification permission | No | PM + ux-lead |
 | 17 | **Approval Request density** (PRD §15): DD-01 proposes Rich on a phone; confirm in the prototype test | No | ux-lead |
 | 18 | **Defaults** for estimate expiry (30 days?) and payment terms (14 days?) (R-2) | No | PM |
 | 19 | **Cost categories:** which short fixed list (R-36)? | No (diary study) | PM |
@@ -294,3 +309,22 @@ until the Phase 0 prototype test.
 | 23 | **Target times** to record a cost (R-36) and to correct a draft (DO-25) | No (prototype and side-by-side test) | ux-lead + eng lead |
 | 24 | **Email sending:** should Bizly send email itself, or is the share sheet enough (PRD §15)? | No | PM + eng lead |
 | 25 | **"Biz" tone:** does "My Biz" read as too casual on a business tool for this segment? (DD-15) | No (Phase 0 test) | PM |
+| 26 | **Version numbering:** does a revised estimate keep its number with a version suffix (E-0001 v2) or get a new number? (`ux-flows.md` C-1) | No (before stories) | PM + eng lead |
+| 27 | **Accepting an expired estimate:** allowed with a warning, or Extend first? (C-4) | No | PM |
+| 28 | **Unchecked "check this" lines:** block Issue (proposed) or warn? (C-10) | No | PM + ux-lead |
+| 29 | **Merging duplicate customers:** later, or never? (F-17) | No | PM |
+| 30 | **Notification timing and lock-screen privacy** (amounts but no customer name) (C-9) | No | PM + Legal |
+| 31 | **Undo decline:** allowed, and until when? (C-11) | No | PM |
+| 32 | **The free job and revisions:** does revising keep the free job, and does D-8's replacement only apply to a different job? (C-3) **[depends on D-8]** | No (before stories) | PM |
+
+**Research plan coverage** (`research-plan.md` §10):
+- **Closes:** Q-1, Q-3, Q-5, Q-7, Q-8, Q-17, Q-23, Q-25.
+- **Informs:** Q-2, Q-6, Q-10, Q-19.
+- **PM decisions before recruiting:**
+  - **Decided by the PM on 2026-11-28:**
+    - D-R1: the pre-sale runs under a neutral working title;
+    - D-R2: the sessions use a neutral-name build (QuoteBook [H]), keeping "My Biz";
+    - D-R4: practice-job flow only if Round 1 triggers it;
+    - D-R5: in person, at most 3 remote;
+    - D-R6: Android applicants excluded and counted.
+  - **Still open, and blocking recruiting:** D-R3, the incentive, budget and moderator [TBD — PM].

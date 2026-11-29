@@ -287,6 +287,14 @@ mark{background:var(--go-surface);color:inherit;font-weight:var(--go-w-3);text-d
 .phone:not(.dev-iphone) .gap-btn:hover,.phone:not(.dev-iphone) .row:hover,.phone:not(.dev-iphone) .chip:hover,.phone:not(.dev-iphone) .tabbar button:hover,.phone:not(.dev-iphone) .help-q:hover{background:var(--go-surface)}
 .phone:not(.dev-iphone) .chip[aria-pressed="true"]:hover{background:var(--go-color)}
 .phone:not(.dev-iphone) :focus-visible{outline:2px solid var(--go-action-bg);outline-offset:2px}
+/* RQ-5 test variant: sidebar on iPad landscape (GO gap: no sidebar) */
+.withside{display:flex;flex:1;min-height:0;min-width:0}
+.sidebar{flex:0 0 200px;display:flex;flex-direction:column;gap:var(--go-space-1);padding:var(--go-space-4) var(--go-space-3);border-right:1px solid var(--go-border);background:var(--go-surface)}
+.sidebar .gobtn{margin-bottom:var(--go-space-3)}
+.sidebar .side-item{display:flex;align-items:center;gap:var(--go-space-2);min-height:var(--go-size-4);border:0;border-radius:var(--go-radius-2);background:transparent;font:inherit;color:var(--go-color);padding:0 var(--go-space-3);cursor:pointer;text-align:left}
+.sidebar .side-item[aria-current="page"]{background:var(--go-bg);font-weight:var(--go-w-3);box-shadow:inset 3px 0 0 var(--go-action-bg)}
+.sidebar .side-item:hover{background:var(--go-bg)}
+.sidemain{flex:1;min-width:0;display:flex;flex-direction:column}
 </style>
 <style>
 /* ============ SHELL: prototype menu (hamburger) — do not edit ============ */
@@ -401,12 +409,19 @@ body:not(.show-record) #record{display:none}
     <button type="button" id="resetTips" class="pm-link" style="align-self:flex-start">Reset first-run tips (show them again)</button>
     <label class="pm-check"><input type="checkbox" id="simJobs12"> Account with 12 jobs (Jobs search, R-65)
       <span class="pm-help">Synthetic jobs; the search field shows from 10 jobs</span></label>
+    <label class="pm-check"><input type="checkbox" id="simNeutral"> Session build: neutral name (QuoteBook [H])
+      <span class="pm-help">D-R2: replaces the product name everywhere a participant can see it, including PDFs, prompts and the page title. "My Biz" stays. Turn on for every research session</span></label>
     <label class="pm-field">Device (D-11, R-63)
       <select id="deviceSel" aria-label="Device">
         <option value="iphone">iPhone (compact width)</option>
         <option value="ipadP">iPad portrait, 768 × 1024 (regular width)</option>
         <option value="ipadL">iPad landscape, 1024 × 768 (regular width)</option>
         <option value="ipadC">iPad Slide Over / narrow Split View (compact width)</option>
+      </select></label>
+    <label class="pm-field">iPad navigation (RQ-5, R-39)
+      <select id="navSel" aria-label="iPad navigation">
+        <option value="top">Top tab bar (R-39 as written)</option>
+        <option value="sidebar">Sidebar on iPad landscape (test variant)</option>
       </select></label>
     <label class="pm-check"><input type="checkbox" id="simEmpty"> New account, nothing yet (empty states)
       <span class="pm-help">Home, Jobs and Money show their empty states</span></label>
@@ -477,6 +492,8 @@ body:not(.show-record) #record{display:none}
     <li><span class="tag-h">[H]</span> <b>Keyboard and pointer (R-64):</b> ⌘N new job, ⌘F search jobs, ⌘S save the open form, Esc closes a sheet or tip. The keys are a proposal; in a browser, ⌘N or Ctrl+N may be taken by the browser itself. Every control has a hover state and a visible focus ring on iPad. Right-click is not prototyped.</li>
     <li><span class="tag-h">[H]</span> <b>D-12, Jobs search (R-65):</b> shown from 10 jobs (the default first-job account has 1, so no field). It matches any part of the customer name, job title, address, or estimate or invoice number; updates as you type; highlights the first match in each field; and combines with All / Open / Paid. "Open" means Draft, Sent, Accepted, Invoiced and Part-paid. Turn on "Account with 12 jobs" to see it. Only job 1 opens; the other 11 are synthetic rows.</li>
     <li><span class="tag-h">[H]</span> <b>D-13, the avatar tab (R-66):</b> the fifth tab shows the logo, or the initials "CP", with the visible label <b>"My Biz"</b> under it (beside it on the iPad top bar). The screen it opens is titled "My Biz". The screen-reader label is "My Biz: business profile and settings". <b>The label is the PM's decision (2026-11-28)</b>, made so the avatar isn't missed by less confident users (D-10); "My Business" was considered and not chosen. What to watch in Phase 0: whether people find settings and Help under "My Biz", and whether "Biz" reads as too casual on a business tool. Customers live here [H, PRD §15].</li>
+    <li><span class="tag-h">[H]</span> <b>Research session build (D-R2, decided by the PM 2026-11-28):</b> Simulate → "Session build: neutral name" replaces the product name with the working title "QuoteBook" [H] in the product screens, PDFs, prompts, spoken announcements, this page's title and these notes. It's off by default. "My Biz" stays: it's the PM's label, and RQ-6 tests it. Check that the working title isn't someone else's product before sessions.</li>
+    <li><span class="tag-h">[H]</span> <b>iPad navigation test variant (RQ-5):</b> Simulate → "iPad navigation" switches iPad landscape between the top tab bar (R-39 as written) and a sidebar with "New estimate" as a full button. The sidebar is a test variant, not a decision; portrait keeps the top bar.</li>
     <li><span class="tag-h">[H]</span> Light theme only; GO's dark theme isn't applied here. All businesses, customers, addresses, phone numbers and amounts are invented.</li>
   </ul>
 </section>
@@ -513,7 +530,7 @@ function totals(lines, tax){ let sub = 0, taxable = 0, unpriced = 0;
   const t = tax && !tax.none && tax.rate ? Math.round(taxable * tax.rate) : 0;
   return { sub, taxable, tax:t, total:sub + t, unpriced }; }
 const taxLabel = t => t == null ? 'Not set' : t.none ? 'No tax on this job (your choice)' : t.name + ' ' + t.label;
-function say(msg){ const l = document.getElementById('live'); l.textContent = ''; setTimeout(() => l.textContent = msg, 30); }
+function say(msg){ const l = document.getElementById('live'); if (neutral()) msg = String(msg).replace(/Bizly/g, WORKING_TITLE); l.textContent = ''; setTimeout(() => l.textContent = msg, 30); }
 function flash(msg){ S.toast = msg; say(msg); }
 const msg = id => `<span class="msgid" title="Message ${id} (PRD §9.3e) — draft copy">${id} · draft copy</span>`;
 const gobtn = (id, label, act, extra = '') => `<button type="button" class="gobtn" id="${id}" data-act="${act}" data-mf="GoButton" data-mf-props="GO · default${/disabled/.test(extra) ? ' · disabled' : ''} · label '${esc(label)}'" ${extra}>${label}</button>`;
@@ -1188,7 +1205,25 @@ function render(){
   PROTO.next[currentState()] = hint();
   PROTO_UPDATE();
   showTip();
+  if (neutral()) swapName(document.getElementById('app'), 'Bizly', WORKING_TITLE);
 }
+/* D-R2 session build: neutral working title everywhere a participant can see it */
+const WORKING_TITLE = 'QuoteBook'; /* [H] working title — check it isn't someone's product before sessions */
+const neutral = () => { const el = document.getElementById('simNeutral'); return !!(el && el.checked); };
+function swapName(root, from, to){ if (!root) return; const re = new RegExp(from, 'g');
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) if (n.nodeValue.includes(from)) n.nodeValue = n.nodeValue.replace(re, to);
+  root.querySelectorAll('[aria-label],[title],[placeholder],[data-mf-props]').forEach(e => ['aria-label','title','placeholder'].forEach(a => { const v = e.getAttribute(a); if (v && v.includes(from)) e.setAttribute(a, v.replace(re, to)); })); }
+const STATIC_TITLE = document.title;
+function applyNeutralStatic(){ const on = neutral(); const [f, t] = on ? ['Bizly', WORKING_TITLE] : [WORKING_TITLE, 'Bizly'];
+  ['#assumptions', '#taskflows'].forEach(sel => swapName(document.querySelector(sel), f, t));
+  document.title = on ? STATIC_TITLE.replace(/Bizly/g, WORKING_TITLE) : STATIC_TITLE; }
+const navMode = () => { const el = document.getElementById('navSel'); return el ? el.value : 'top'; };
+function sidebarHtml(cur, body){ const it = (id, label) => `<button type="button" class="side-item" id="tab-${id}" data-act="tab" data-arg="${id}" ${cur === id ? 'aria-current="page"' : ''}>${label}</button>`;
+  return `<div class="withside"><nav class="sidebar" aria-label="Main" data-mf="Gap / Sidebar" data-mf-props="not in GO · RQ-5 test variant: iPad landscape sidebar, New as a full button">
+    <button type="button" class="gobtn" id="tab-new" data-act="tab" data-arg="new" data-mf="GoButton" data-mf-props="GO · default · label 'New estimate'">+ New estimate</button>
+    ${it('home','Home')}${it('jobs','Jobs')}${it('money','Money')}
+    <button type="button" class="side-item" id="tab-settings" data-act="tab" data-arg="settings" aria-label="My Biz: business profile and settings" ${cur === 'settings' ? 'aria-current="page"' : ''}>${avatar()} My Biz</button></nav>
+    <div class="sidemain">${body}</div></div>`; }
 /* D-11 iPad (R-63): regular width = two columns for Jobs, Owed and the editor; Home is one wider column; compact = phone layout */
 const JOB_DETAIL = ['accept','payment','paid','partialPaid','voided','voidBlocked','voidConfirm','profit','noCosts','manualPay','cost','shareCancelled','linkFail','linkAmbiguous','noProvider','paylink','invoice','share'];
 const split = (l, r, cls = '') => `<div class="split ${cls}"><div class="pane list" data-mf="Gap / SplitView" data-mf-props="not in GO · list column (R-63)">${l}</div><div class="pane detail">${r}</div></div>`;
@@ -1200,13 +1235,14 @@ function layout(s, html){ if (!isRegular()) return html; const mainTab = S._tab;
   else if (['draft','noRates','manual'].includes(s)) body = split(html, `<div class="scr"><span class="pane-label">Live preview — updates as you edit</span>${docPreview('est')}</div>`, 'editor');
   else body = `<div class="single">${html}</div>`;
   S._tab = tab;
+  if (tab && S.device === 'ipadL' && navMode() === 'sidebar') return sidebarHtml(tab, body);
   return (tab ? tabbarHtml(tab, true) : '') + body; }
 function placePopover(){ const pop = document.querySelector('#app .popover'); if (!pop) return;
   const ph = document.querySelector('#app .phone'), a = S.anchor && document.getElementById(S.anchor); if (!a) return;
   const r = a.getBoundingClientRect(), pr = ph.getBoundingClientRect(); let top = r.bottom - pr.top + 10;
   if (top + pop.offsetHeight > pr.height - 8) top = Math.max(8, r.top - pr.top - pop.offsetHeight - 10);
   pop.style.top = top + 'px'; pop.style.left = Math.max(8, Math.min(r.left - pr.left, pr.width - pop.offsetWidth - 8)) + 'px'; }
-function show(screen, phase = ''){ clearTimeout(T); clearInterval(T); S.screen = screen; S.phase = phase; S.overlay = null; render(); const ph = document.querySelector('#app .scr'); if (ph) ph.scrollTop = 0; }
+function show(screen, phase = ''){ clearTimeout(T); clearInterval(T); S.alias = null; S.screen = screen; S.phase = phase; S.overlay = null; render(); const ph = document.querySelector('#app .scr'); if (ph) ph.scrollTop = 0; }
 function overlay(o){ S.overlay = o; render(); const f = document.querySelector('#app .scrim button, #app .scrim input'); if (f) f.focus(); }
 function homeDest(){ if (sim('simEmpty') || (!S.est && !S.lines)) return 'emptyHome'; return S.pro ? 'proActive' : 'home'; }
 function jobDest(){ if (!S.lines) return homeDest(); if (!S.est) return S.manual ? 'manual' : 'draft';
@@ -1266,6 +1302,8 @@ const GOTO = {
   jobsNoMatch:[12, () => { S.freeUsed = true; S.pro = true; S.many = true; S.q = 'gutter'; S.jobFilter = 'Open'; }],
   paid:[11], wtOffer:[1], wtPractice:[1], wtLeft:[3, () => { S.wtReturn = 'draft'; }], firstVisit:[1],
   clarifyMatch:[2, () => { S.customer = undefined; S.holes = undefined; S.estTax = S.tax; S.custMatch = true; }],
+  sessionStart:[0, () => { const n = document.getElementById('simNeutral'); if (!n.checked) { n.checked = true; applyNeutralStatic(); } }],
+  ipadSidebar:[12, () => { S.device = 'ipadL'; document.getElementById('deviceSel').value = 'ipadL'; document.getElementById('navSel').value = 'sidebar'; }],
   help:[12, () => { S.helpFor = 'profit'; S.helpReturn = { s:'profit', p:'' }; }], howto:[12]
 };
 /* states on the main flow run inside the walkthrough (the main path takes "Show me") */
@@ -1275,8 +1313,10 @@ function goto(id){ resetState(); const g = GOTO[id] || [0]; seed(g[0]); if (g[1]
   if (WT_FLOW.includes(id)) S.wt = { on:true };
   if (id === 'paylink' || id === 'linkFail' || id === 'linkAmbiguous' || id === 'noProvider') S.shareFor = 'inv';
   if (id === 'capture') S.phase = 'idle';
-  S.screen = (id === 'jobsSearch' || id === 'jobsNoMatch') ? 'jobs12' : id; S.phase = (id === 'capture' || id === 'firstVisit') ? 'idle' : ''; render(); const ph = document.querySelector('#app .scr'); if (ph) ph.scrollTop = 0; }
-function currentState(){ if (S.screen === 'jobs12' && (S.q || '').trim()) return jobResults().length ? 'jobsSearch' : 'jobsNoMatch'; return S.screen; }
+  const ALIAS = { sessionStart:'onboard', ipadSidebar:'jobs' }[id];
+  if (ALIAS) S.alias = { id, screen:ALIAS };
+  S.screen = ALIAS || ((id === 'jobsSearch' || id === 'jobsNoMatch') ? 'jobs12' : id); S.phase = (id === 'capture' || id === 'firstVisit') ? 'idle' : ''; render(); const ph = document.querySelector('#app .scr'); if (ph) ph.scrollTop = 0; }
+function currentState(){ if (S.alias && S.alias.screen === S.screen) return S.alias.id; if (S.screen === 'jobs12' && (S.q || '').trim()) return jobResults().length ? 'jobsSearch' : 'jobsNoMatch'; return S.screen; }
 
 /* ---------- next-step hints (the flow guide's "Next:") ---------- */
 function hint(){ const s = S.screen, p = S.phase, o = S.overlay;
@@ -1528,7 +1568,9 @@ const PROTO = {
     { id:'paywallIssue', label:'Branch · Second job: Issue shows the paywall (R-4b)' }, { id:'home', label:'Home (returning user, R-38)' },
     { id:'emptyHome', label:'Home, new account (empty)' }, { id:'jobs', label:'Jobs list (R-35)' }, { id:'emptyJobs', label:'Jobs, none yet (empty)' },
     { id:'owed', label:'Money → Owed (R-33)' }, { id:'emptyOwed', label:'Money: nothing owed (empty)' }, { id:'settings', label:'My Biz — the avatar tab (R-66)' },
-    { id:'jobs12', label:'Jobs, account with 12 jobs: search shows (R-65)' }, { id:'jobsSearch', label:'Jobs search: matches highlighted (R-65)' },
+    { id:'jobs12', label:'Jobs, account with 12 jobs: search shows (R-65)' },
+    { id:'sessionStart', label:'Research session build: first launch, neutral name on (D-R2)' },
+    { id:'ipadSidebar', label:'iPad landscape with the sidebar variant (RQ-5)' }, { id:'jobsSearch', label:'Jobs search: matches highlighted (R-65)' },
     { id:'jobsNoMatch', label:'Jobs search: no jobs match (R-65)' },
     { id:'firstVisit', label:'First visit (tips on): New job, R-61' }, { id:'wtPractice', label:'Branch · Walkthrough variant: practice job (M-27)' },
     { id:'wtLeft', label:'Branch · Left the walkthrough (M-28)' }, { id:'help', label:'"?" help: the steps for a screen (R-62)' },
@@ -1549,7 +1591,8 @@ const PROTO = {
     paywallIssue:{ label:'Second job needs Pro', returnsTo:'paywall' }, home:{ label:'Home (returning user)' }, emptyHome:{ label:'Empty Home', returnsTo:'capture' },
     jobs:{ label:'Jobs list' }, emptyJobs:{ label:'Empty Jobs', returnsTo:'capture' }, owed:{ label:'Money → Owed', returnsTo:'payment' },
     emptyOwed:{ label:'Nothing owed' }, settings:{ label:'My Biz' },
-    jobs12:{ label:'Jobs, 12 jobs — search shown' }, jobsSearch:{ label:'Jobs search — matches' }, jobsNoMatch:{ label:'Jobs search — no match' },
+    jobs12:{ label:'Jobs, 12 jobs — search shown' }, sessionStart:{ label:'Session build — neutral name', returnsTo:'onboard' },
+    ipadSidebar:{ label:'iPad sidebar variant (RQ-5)' }, jobsSearch:{ label:'Jobs search — matches' }, jobsNoMatch:{ label:'Jobs search — no match' },
     firstVisit:{ label:'First visit — tips on', returnsTo:'capture' }, wtPractice:{ label:'Practice-job variant', returnsTo:'wtOffer' },
     wtLeft:{ label:'Left the walkthrough', returnsTo:'capture' }, help:{ label:'"?" help for a screen' }, howto:{ label:'Help: video and written steps' },
     clarifyMatch:{ label:'Later job: saved customers match', returnsTo:'clarify' } },
@@ -1686,6 +1729,8 @@ function PROTO_STATUS(){
 
 PROTO_INIT();
 document.getElementById('deviceSel').addEventListener('change', e => { S.device = e.target.value; render(); say('Device: ' + e.target.selectedOptions[0].text); });
+document.getElementById('simNeutral').addEventListener('change', () => { applyNeutralStatic(); render(); });
+document.getElementById('navSel').addEventListener('change', () => render());
 document.getElementById('simJobs12').addEventListener('change', e => goto(e.target.checked ? 'jobs12' : 'jobs'));
 /* R-65: results update as you type, without losing focus */
 document.addEventListener('input', e => { if (e.target.id !== 'jobSearch') return; S.q = e.target.value;
