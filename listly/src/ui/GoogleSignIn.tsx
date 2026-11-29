@@ -1,7 +1,6 @@
 import { Button } from '@/components/ui/button'
 import { Text } from '@/components/ui/text'
 import { backendConfigured, supabase } from '@/lib/supabase'
-import * as Linking from 'expo-linking'
 import * as WebBrowser from 'expo-web-browser'
 import { useEffect, useState } from 'react'
 import Svg, { Path } from 'react-native-svg'
@@ -71,36 +70,60 @@ export function GoogleButton({ onPress, disabled }: { onPress: () => void; disab
   )
 }
 
-/** Reads tokens or a code from the redirect, whether Supabase used the implicit (#fragment) or PKCE (?code) flow. */
+/** The one redirect the app uses. It's on Supabase's allow list (listly://**); anything else falls back to the Site URL. */
+export const AUTH_CALLBACK = 'listly://auth/callback'
+
+/** Query and fragment params from a redirect URL. */
 function params(url: string) {
   const out: Record<string, string> = {}
-  for (const part of [url.split('#')[1], url.split('?')[1]?.split('#')[0]]) {
+  for (const part of [url.split('?')[1]?.split('#')[0], url.split('#')[1]]) {
     if (!part) continue
     for (const [k, v] of new URLSearchParams(part)) out[k] = v
   }
   return out
 }
 
+// A PKCE code works once. The browser sheet and the deep-link route can both see the same redirect.
+const exchanged = new Map<string, Promise<OAuthResult>>()
+
+export type OAuthResult = 'cancelled' | 'failed' | { email: string }
+
+/**
+ * Finishes an OAuth redirect (listly://auth/callback?code=…): exchanges the one-time code for a session.
+ * Used by signInWithGoogle and by app/auth/callback.tsx, which catches the same link on a cold start or resume.
+ */
+export function completeOAuthRedirect(url: string): Promise<OAuthResult> {
+  const p = params(url)
+  if (p.error || p.error_description) {
+    // Closing Google's page or declining consent is a cancel, not an error (DD-34).
+    if (p.error === 'access_denied') return Promise.resolve('cancelled')
+    console.warn('Google sign-in error:', p.error_description ?? p.error)
+    return Promise.resolve('failed')
+  }
+  if (!p.code) return Promise.resolve('failed')
+  const known = exchanged.get(p.code)
+  if (known) return known
+  const run = supabase.auth.exchangeCodeForSession(p.code).then(async ({ data, error }) => {
+    if (!error && data.user) return { email: data.user.email ?? '' }
+    // The other path may already have used the code: a live session for the same sign-in still counts.
+    const { data: now } = await supabase.auth.getSession()
+    return now.session?.user ? { email: now.session.user.email ?? '' } : ('failed' as const)
+  })
+  exchanged.set(p.code, run)
+  return run
+}
+
 /** Cancelling is not an error (DD-34). Success means a Supabase session exists: a real Listly account. */
-export async function signInWithGoogle(): Promise<'cancelled' | 'failed' | { email: string }> {
+export async function signInWithGoogle(): Promise<OAuthResult> {
   try {
-    const redirectTo = Linking.createURL('auth/callback')
     const { data, error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
-      options: { redirectTo, skipBrowserRedirect: true, queryParams: { prompt: 'select_account' } },
+      options: { redirectTo: AUTH_CALLBACK, skipBrowserRedirect: true, queryParams: { prompt: 'select_account' } },
     })
     if (error || !data.url) return 'failed'
-    const res = await WebBrowser.openAuthSessionAsync(data.url, redirectTo)
+    const res = await WebBrowser.openAuthSessionAsync(data.url, AUTH_CALLBACK)
     if (res.type !== 'success') return 'cancelled'
-    const p = params(res.url)
-    if (p.error) return p.error === 'access_denied' ? 'cancelled' : 'failed'
-    const session = p.code
-      ? await supabase.auth.exchangeCodeForSession(p.code)
-      : p.access_token && p.refresh_token
-        ? await supabase.auth.setSession({ access_token: p.access_token, refresh_token: p.refresh_token })
-        : null
-    if (!session || session.error || !session.data.user) return 'failed'
-    return { email: session.data.user.email ?? '' }
+    return await completeOAuthRedirect(res.url)
   } catch {
     return 'failed'
   }

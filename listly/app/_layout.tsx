@@ -46,6 +46,8 @@ function Navigator() {
       <Stack.Screen name="connections" options={{ presentation: 'card' }} />
       <Stack.Screen name="sold/[id]" options={{ presentation: 'modal' }} />
       <Stack.Screen name="checklist/[id]" options={{ gestureEnabled: false }} />
+      {/* listly://auth/callback arriving as a deep link (Google sign-in, cold start or resume). */}
+      <Stack.Screen name="auth/callback" options={{ animation: 'fade', gestureEnabled: false }} />
       {/* Development only: the first-run tips demo (R-36). */}
       <Stack.Screen name="dev/tips" />
     </Stack>

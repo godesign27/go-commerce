@@ -14,6 +14,9 @@ export const supabase = createClient(url ?? 'http://localhost', key ?? 'missing'
     autoRefreshToken: true,
     persistSession: true,
     detectSessionInUrl: false,
+    // PKCE: OAuth (Google) returns a one-time ?code that the app exchanges, never tokens in the URL.
+    // Email codes (verifyOtp) and Apple (signInWithIdToken) don't use a redirect and work the same.
+    flowType: 'pkce',
   },
 })
 
