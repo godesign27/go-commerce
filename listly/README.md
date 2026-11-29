@@ -26,7 +26,8 @@ const tips = useTips('home', [{ id: 'start', text: 'Start here. Take photos of e
 
 Onboarding, the camera notice, the paywall and confirmations call `useNoTips()`. Screens in a native modal stack
 (the haul) render inside `TipsHost`. Profile → Help → Show tips again calls `useTipsControls().reset()`.
-Seen state is on the phone for now (`TODO(R-36)`: save it to the account). Events go to the console in development.
+Seen state is on the phone for now (decision 2026-11-28), so a new phone shows tips again; R-36 and S-37 ask for
+the account, kept as `TODO(R-36)` in `src/tips/storage.ts`. Events go to the console in development.
 
 Demo: `npm run web`, then open `/dev/tips` (on a device: `listly://dev/tips`). Tests: `npm test`.
 
