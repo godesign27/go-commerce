@@ -11,7 +11,7 @@ import { AppleButton, signInWithApple } from '@/src/ui/AppleSignIn'
 import { GoogleButton, signInWithGoogle, useGoogleAvailable } from '@/src/ui/GoogleSignIn'
 import { announce, warn } from '@/src/ui/feedback'
 import { router } from 'expo-router'
-import { CircleAlert, Lock, Mail } from 'lucide-react-native'
+import { CircleAlert, Mail, ShieldCheck, Tag, type LucideIcon } from 'lucide-react-native'
 import { useState } from 'react'
 import { View } from 'react-native'
 
@@ -78,10 +78,27 @@ export default function Account() {
           )}
         </Alert>
       ) : null}
-      <View className="flex-row items-center gap-3">
-        <Icon as={Lock} size={18} className="text-muted-foreground" />
-        <Text className="text-muted-foreground flex-1 text-sm">Still free: your first 3 listings need no card. Listly never asks for your marketplace passwords.</Text>
+      {/* C-03: two separate promises, each with its own icon, grouped so they read as facts about the account. */}
+      <View className="bg-muted/60 dark:bg-muted/40 rounded-2xl px-4">
+        <Reassurance icon={Tag} title="Your first 3 listings are free" body="No card needed to start." />
+        <View className="bg-border h-px" />
+        <Reassurance icon={ShieldCheck} title="Your passwords stay yours" body="Listly never asks for your marketplace passwords." />
       </View>
     </Screen>
+  )
+}
+
+/** One reassurance row: a decorative icon (hidden from VoiceOver) beside a short title and one line of detail. */
+function Reassurance({ icon, title, body }: { icon: LucideIcon; title: string; body: string }) {
+  return (
+    <View className="flex-row items-center gap-3 py-3.5" accessible accessibilityLabel={`${title}. ${body}`}>
+      <View className="bg-background size-9 items-center justify-center rounded-full" importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+        <Icon as={icon} size={18} className="text-foreground" />
+      </View>
+      <View className="flex-1 gap-0.5">
+        <Text className="text-[15px] font-semibold leading-5">{title}</Text>
+        <Text className="text-muted-foreground text-sm leading-5">{body}</Text>
+      </View>
+    </View>
   )
 }
