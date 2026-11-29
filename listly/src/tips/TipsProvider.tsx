@@ -72,7 +72,7 @@ export function TipsProvider({ children, userId, suppressed = false, store = asy
           onDismiss: dismiss,
           onTargetMissing: missing,
           labels,
-          insets: { top: insets.top, bottom: insets.bottom },
+          insets: { top: insets.top, bottom: insets.bottom, left: insets.left, right: insets.right },
         }
       : null
 

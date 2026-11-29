@@ -22,8 +22,8 @@ export type CoachmarkLayoutInput = {
   /** Measured bubble height (0 before the first layout). */
   bubbleHeight: number
   container: { width: number; height: number }
-  /** Safe-area insets the bubble must stay inside. */
-  insets?: { top: number; bottom: number }
+  /** Safe-area insets the bubble must stay inside. left/right matter where a camera sits on the side (iPhone Duo). */
+  insets?: { top: number; bottom: number; left?: number; right?: number }
   /** Widest the bubble gets. */
   maxWidth?: number
   /** Screen gutter (DESIGN.md: 16). */
@@ -53,7 +53,9 @@ export function placeCoachmark({
   arrow = 12,
   radius = 12,
 }: CoachmarkLayoutInput): CoachmarkPlacement {
-  const width = Math.max(0, Math.min(maxWidth, container.width - margin * 2))
+  const insetLeft = insets.left ?? 0
+  const insetRight = insets.right ?? 0
+  const width = Math.max(0, Math.min(maxWidth, container.width - insetLeft - insetRight - margin * 2))
   const targetBottom = target.y + target.height
   const spaceBelow = container.height - insets.bottom - margin - targetBottom - gap
   const spaceAbove = target.y - insets.top - margin - gap
@@ -80,7 +82,7 @@ export function placeCoachmark({
   let top = side === 'below' ? targetBottom + gap : target.y - gap - height
   if (offscreen) top = side === 'above' ? visibleBottom - height : visibleTop
   const centre = target.x + target.width / 2
-  const left = clamp(centre - width / 2, margin, container.width - margin - width)
+  const left = clamp(centre - width / 2, insetLeft + margin, container.width - insetRight - margin - width)
   const arrowLeft = clamp(centre - left - arrow / 2, radius, width - radius - arrow)
 
   return { side, top, left, width, maxHeight, arrowLeft, offscreen }

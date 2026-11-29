@@ -54,7 +54,7 @@ export type GoCoachmarkProps = {
   /** Localised chrome. Defaults to English. */
   labels?: Partial<GoCoachmarkLabels>
   /** Safe-area insets the bubble must stay inside. */
-  insets?: { top: number; bottom: number }
+  insets?: { top: number; bottom: number; left?: number; right?: number }
   /** Window offset of the container the bubble is drawn in. GoCoachmarkLayer supplies it. */
   origin?: RefObject<{ x: number; y: number }>
   /** The bubble's frame in container coordinates, for outside-tap detection. GoCoachmarkLayer supplies it. */

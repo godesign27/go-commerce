@@ -33,7 +33,7 @@ export function PostedSheet({ item, posted, onClose, onView }: { item: Item; pos
     <Modal visible={!!posted} transparent animationType="slide" onRequestClose={onClose}>
       <View className="flex-1 justify-end">
         <Pressable className="absolute inset-0 bg-black/40" onPress={onClose} accessibilityRole="button" accessibilityLabel="Close" />
-        <View accessibilityViewIsModal className="bg-card gap-5 rounded-t-[28px] px-5 pt-3" style={{ paddingBottom: Math.max(insets.bottom, 16) }}>
+        <View accessibilityViewIsModal className="bg-card gap-5 rounded-t-[28px] px-5 pt-3" style={{ paddingBottom: Math.max(insets.bottom, 16), paddingLeft: 20 + insets.left, paddingRight: 20 + insets.right }}>
           <View className="bg-muted-foreground/30 h-1.5 w-10 self-center rounded-full" />
           <View className="items-center gap-3">
             <View className="size-14 items-center justify-center rounded-full bg-emerald-100 dark:bg-emerald-900/50">

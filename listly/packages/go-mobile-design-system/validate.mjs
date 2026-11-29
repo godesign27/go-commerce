@@ -72,6 +72,11 @@ for (const container of containers) {
 }
 assert.equal(placeCoachmark({ target: { x: 100, y: 100, width: 44, height: 44 }, bubbleHeight: 120, container: containers[0], insets }).side, 'below')
 assert.equal(placeCoachmark({ target: { x: 100, y: 760, width: 44, height: 44 }, bubbleHeight: 120, container: containers[0], insets }).side, 'above')
+// A side camera (iPhone Duo outer screen, 84 pt on the right): the bubble stays clear of it.
+for (const x of [0, 200, 382]) {
+  const p = placeCoachmark({ target: { x, y: 200, width: 44, height: 44 }, bubbleHeight: 120, container: { width: 466, height: 678 }, insets: { top: 0, bottom: 34, right: 84 } })
+  assert.ok(p.left >= 16 && p.left + p.width <= 466 - 84 - 16, `coachmark enters the side inset at target x ${x}`)
+}
 // A control scrolled out of view: the bubble stays on screen at the nearest edge.
 for (const y of [-200, 1200]) {
   const p = placeCoachmark({ target: { x: 100, y, width: 44, height: 44 }, bubbleHeight: 120, container: containers[0], insets })

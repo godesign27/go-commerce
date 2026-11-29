@@ -94,7 +94,7 @@
         "onDismiss": { "type": "() => void", "required": true, "description": "Escape, the VoiceOver escape gesture, Android back, or a tap outside (through GoCoachmarkLayer)." },
         "onTargetMissing": { "type": "() => void", "required": false, "description": "The target is unmounted or has no size. The app decides whether to skip the tip." },
         "labels": { "type": "Partial<{ position: (n: number, total: number) => string; next: string; done: string; skip: string }>", "required": false, "description": "Localised chrome; defaults to English." },
-        "insets": { "type": "{ top: number; bottom: number }", "required": false, "description": "Safe-area insets the bubble stays inside." }
+        "insets": { "type": "{ top: number; bottom: number; left?: number; right?: number }", "required": false, "description": "Safe-area insets the bubble stays inside, including side insets where the camera sits on the side (iPhone Duo outer screen)." }
       },
       "states": ["below target", "above target (flipped)", "scrolling (taller than the space on either side)", "hidden (target missing)"],
       "accessibility": { "role": "text group plus two buttons", "label": "Tip n of N: <text>", "announce": "announceForAccessibility, then focus moves to the tip; on close focus returns to the target", "dismiss": "Escape, VoiceOver escape (two-finger Z), Android back, tap outside", "minimumTarget": 44, "reducedMotion": "no fade", "modal": false },

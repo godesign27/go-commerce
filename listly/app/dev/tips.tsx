@@ -45,7 +45,7 @@ function Demo() {
 
   return (
     <YStack flex={1} backgroundColor="$groupedBackground">
-      <ScrollView contentContainerStyle={{ paddingTop: insets.top + 16, paddingBottom: insets.bottom + 24, paddingHorizontal: 16, gap: 24 }}>
+      <ScrollView contentContainerStyle={{ paddingTop: insets.top + 16, paddingBottom: insets.bottom + 24, paddingLeft: 16 + insets.left, paddingRight: 16 + insets.right, gap: 24 }}>
         <YStack gap="$2">
           <Text role="heading" color="$color" fontFamily="$heading" fontSize="$3" lineHeight="$3" fontWeight="$3">
             First-run tips

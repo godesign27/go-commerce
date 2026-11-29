@@ -68,7 +68,7 @@ export default function Paywall() {
   }
 
   return (
-    <View className="bg-background flex-1">
+    <View className="bg-background flex-1" style={{ paddingLeft: insets.left, paddingRight: insets.right }}>
       <View className="flex-row justify-end px-4 pt-3">
         <Pressable accessibilityRole="button" accessibilityLabel={s.haul ? 'Not now, back to my haul' : 'Close'} onPress={() => router.back()} hitSlop={8} className="bg-muted size-9 items-center justify-center rounded-full active:opacity-70">
           <Icon as={X} size={18} className="text-muted-foreground" />

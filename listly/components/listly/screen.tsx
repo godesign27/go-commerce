@@ -41,7 +41,10 @@ export function Screen({ children, footer, back, navTitle, right, tone = 'defaul
   const [footerH, setFooterH] = useState(0)
   const bar = !!(back || navTitle || right)
   return (
-    <View className={cn('flex-1', tone === 'grouped' ? 'bg-muted/60 dark:bg-background' : 'bg-background')} style={{ paddingTop: insets.top }}>
+    // Side insets too: some phones (iPhone Duo's outer screen) put the camera on the side, not the top.
+    <View
+      className={cn('flex-1', tone === 'grouped' ? 'bg-muted/60 dark:bg-background' : 'bg-background')}
+      style={{ paddingTop: insets.top, paddingLeft: insets.left, paddingRight: insets.right }}>
       {bar ? (
         <View className="h-11 flex-row items-center px-2">
           <View className="flex-1 flex-row">
