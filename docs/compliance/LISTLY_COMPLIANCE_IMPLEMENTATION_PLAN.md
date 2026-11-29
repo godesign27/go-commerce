@@ -16,7 +16,7 @@ Status key: **Done** (in this change, verified as noted) · **Blocked** (needs a
 | P0-1 | Exclude the Safari extension from production | Done | `npx expo config` for all four variable combinations; registry tests; iOS export bundles |
 | P0-2 | Manual listing assistance: copy title, description, price, item details, all; Save photos; Open marketplace; instructions; I posted it; listing link | Done | `tsc`, iOS export; **not run on a device** |
 | P0-3 | Verify eBay production integration | Blocked (B-2) | Founder: keyset, entitlements, limits, Growth Check, licence |
-| P0-4 | Reduce eBay OAuth scopes | Done: `sell.fulfillment` removed | Registry test. Added `commerce.identity.readonly` for deletion notices (decision F-2) |
+| P0-4 | Reduce eBay OAuth scopes | Done: `sell.fulfillment` removed | Registry test. Added `commerce.identity.readonly` for deletion notices (founder-approved, D-15) |
 | P0-5 | eBay account-deletion notifications | Done, UNCONFIRMED against eBay's live test | Unit tests: challenge, signature (ECDSA P-256, SHA-1, DER), parsing |
 | P0-6 | Token security audit | Done | Encrypted at rest, never to the client or AI, redacted from logs; see audit §2 |
 | P0-7 | AI listing accuracy safeguards and disclosure | Done (checks); model not built | 13 safeguard tests |

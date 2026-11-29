@@ -4,6 +4,13 @@ title: Compliance changelog
 
 # Compliance changelog
 
+## 2026-11-29: founder decisions (PRD D-15) and stories
+
+- Android follows the iOS launch; the Clear-out Pass is a non-renewing 30-day subscription; the eBay
+  `commerce.identity.readonly` scope is approved.
+- Stories: S-60 c3, S-34 c6, S-61 (review, duplicate guard, no extra confirm) and S-62 (development only, P2)
+  rewritten; new S-64 (manual listing tools, R-45) and S-65 (draft checks and disclosures, R-46). 65 stories.
+
 ## 2026-11-28: pre-launch compliance foundations
 
 Baseline tagged locally as `listly-pre-compliance-2026-11-28` (not pushed).

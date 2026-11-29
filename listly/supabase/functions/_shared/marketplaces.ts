@@ -73,7 +73,7 @@ export const EBAY_SCOPES = [
   'https://api.ebay.com/oauth/api_scope', // [UNCONFIRMED] whether a user consent needs the base scope
   'https://api.ebay.com/oauth/api_scope/sell.inventory', // create and publish listings
   'https://api.ebay.com/oauth/api_scope/sell.account', // read business policies; opt in to policy management [UNCONFIRMED: .readonly can't opt in]
-  'https://api.ebay.com/oauth/api_scope/commerce.identity.readonly', // the eBay user id, to honour account-deletion notices
+  'https://api.ebay.com/oauth/api_scope/commerce.identity.readonly', // the eBay user id, to honour account-deletion notices (founder-approved, PRD D-15)
 ]
 
 export const MARKETPLACES: Marketplace[] = [

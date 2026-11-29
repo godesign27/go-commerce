@@ -9,9 +9,9 @@ author: product-lead (story-generator)
 created: 2026-11-13
 updated: 2026-11-28
 epics: 16
-stories: 63 # P0 51 (S-01 to S-44, S-54, S-57 to S-62) · P1 11 (S-45 to S-53, S-55, S-63) · P1 separate-PRD enabler 1 (S-56) · P2 0
+stories: 65 # P0 52 (S-01 to S-44, S-54, S-57 to S-61, S-64, S-65) · P1 11 (S-45 to S-53, S-55, S-63) · P1 separate-PRD enabler 1 (S-56) · P2 1 (S-62)
 source:
-  - docs/prd/listly-mvp-1.md (version 10, R-1 to R-44, M-01 to M-13, PM decisions D-1 to D-13 in §9.6, feature_type agentic, side-effect type advisory)
+  - docs/prd/listly-mvp-1.md (version 11, R-1 to R-46, M-01 to M-13, PM decisions D-1 to D-15 in §9.6, feature_type agentic, side-effect type advisory)
   - docs/design/listly-mvp-1/initial-prototype.html (used for state coverage only, not as the spec)
   - docs/personas/part-time-reseller.md
   - docs/personas/closet-clearer.md
@@ -22,7 +22,7 @@ published: []
 
 # Listly MVP 1: story set
 
-**Product:** Listly (GO Commerce, not a ZAIDYN product) · **Source:** [PRD v10](../prd/listly-mvp-1.md) ·
+**Product:** Listly (GO Commerce, not a ZAIDYN product) · **Source:** [PRD v11](../prd/listly-mvp-1.md) ·
 **Prototype:** [initial-prototype.html](../design/listly-mvp-1/initial-prototype.html) · **Target release:**
 Phase 1 closed beta (all P0), Phase 3 fast-follow (P1), Later (P2), per PRD §13. There are no hard dates.
 
@@ -31,15 +31,17 @@ Phase 1 closed beta (all P0), Phase 3 fast-follow (P1), Later (P2), per PRD §13
 - **Epics follow feature areas, tagged with their PRD §13 phase.** Epics E-01 to E-10 and E-16 are Phase 1
   (P0). E-11 to E-14 are Phase 3 fast-follow (P1). E-15 is the P2 placeholder. E-16 (posting) was added for
   PRD v10 and holds one P1 story, S-63.
-- **Platform: MVP 1 launches on iOS only** (PRD v10, D-13), because the Safari extension (R-43) exists only
-  on iOS. Where a story still mentions Android or Google Play, it applies when Android ships.
+- **Platform: MVP 1 launches on iOS only; Android follows the iOS launch** (PRD D-13, D-15). Where a story
+  mentions Android or Google Play, it applies when Android ships.
+- **Posting (PRD v11, D-14):** eBay is published through its API (S-61). Every other marketplace is posted by
+  the seller with Listly's tools (S-64). The Safari extension (S-62) is development-only, P2 until authorized.
 - **Every story traces to R-n IDs**, plus the P-xx prompts, M-xx messages and N-xx nodes from §9.3 where it
   touches AI.
 - **No UI copy is invented here.** Messages are cited by M-ID (M-01 to M-13 in PRD §9.3e). Every other
   message is described by intent and marked `[copy — ux-lead]`. Where a criterion names a control or label
   in quotation marks, it's the PRD's own requirement term, used so the criterion is testable. It isn't final
   wording; ux-lead writes the wording and the detailed design from these stories.
-- **PM decisions D-1 to D-13** (PRD v8 to v10 §9.6) are cited where they change a story. Decisions marked [H] are
+- **PM decisions D-1 to D-15** (PRD v8 to v11 §9.6) are cited where they change a story. Decisions marked [H] are
   checked in the Phase 0 prototype test.
 - **Side-effect type is `advisory`** (PRD §9.3). So there are no gates, no commit boundary and no
   traceability spine (§9.3d and §9.3f say these don't apply). The *AI states, state-changing only* block of
@@ -104,7 +106,7 @@ What each plan state can do. Cells marked TBD are not settled in the PRD; see G-
 | E-13 | Automatic sale detection (fast-follow) | 3 | P1 | S-53, S-55 |
 | E-14 | Don't preclude Listly for ChatGPT and Claude | 1 (design constraint) | P1 (separate PRD) | S-56 |
 | E-15 | Deferred: web companion | Later | P2 | none (placeholder) |
-| E-16 | Posting to marketplaces (PRD v10) | 1 | P0 (S-63 is P1) | S-54, S-61 to S-63 |
+| E-16 | Posting to marketplaces (PRD v10, v11) | 1 | P0 (S-63 is P1, S-62 is P2) | S-54, S-61 to S-65 |
 
 **Sequencing (the real dependencies):**
 1. **Foundations first:** S-39 (AI gateway), S-44 (design-system components), S-02 (accounts) and S-20
@@ -118,8 +120,8 @@ What each plan state can do. Cells marked TBD are not settled in the PRD; see G-
 4. **Profit:** S-32 (fee table) → S-31. S-30 (cost entry) can be built in parallel.
 5. **Fast-follow:** S-52 (photo-edit eval) gates the release of S-51. S-50 ships before S-51 (§13).
    S-55 needs S-54 (E-16).
-6. **Posting (E-16):** S-54 → S-61. S-62 follows S-15 and needs the iOS Safari extension. S-63 waits on
-   Depop's partner approval. S-17 records the listings S-61 and S-62 produce.
+6. **Posting (E-16):** S-54 → S-61. S-64 follows S-15, S-17 and S-57. S-65 extends S-14. S-62 is
+   development-only (P2). S-63 waits on Depop's partner approval. S-17 records the listings S-61 and S-64 produce.
 
 **Traceability spine:** not applicable. The PRD's side-effect type is `advisory` and §9.3f says the spine
 doesn't apply at this capability type.
@@ -174,7 +176,7 @@ marketplaces I sell on, so that my drafts are made for the places I actually use
 connect those.
 **Design:** prototype state `obMarkets` · DD-47
 **Traces to:** R-33 setup step 2 · R-34 (drafting set) · R-22 (onboarding step events) · D-12 · Flow 0
-**Applicable for:** first launch on iOS (Android when it ships, D-13), after the account exists (S-02). Not shown to a returning
+**Applicable for:** first launch on iOS (Android after the iOS launch, D-15), after the account exists (S-02). Not shown to a returning
 user who signs in and has finished setup.
 **Impact areas:** drafting set used by S-12 and S-15 · Marketplaces and connections (S-34) · the connect step
 (S-60) · instrumentation
@@ -221,7 +223,7 @@ kept across phones.
 **Traces to:** R-33 Welcome and setup step 1 · R-31 (Account: email, sign-in method, sign out) · R-1 (trial
 bound to the account) · R-36 (tips seen state saved to the account) · R-27 and R-39 (don't preclude other
 clients in auth) · D-12
-**Applicable for:** iOS (Android when it ships, D-13). Whether Continue with Apple is offered on Android
+**Applicable for:** iOS (Android after the iOS launch, D-15). Whether Continue with Apple is offered on Android
 then is `[TBD — eng lead]`.
 **Impact areas:** auth · trial counter (S-18) · entitlements (S-20) · row-level security on every table ·
 sign-out in Profile (S-33)
@@ -282,7 +284,7 @@ done, without me having to find the settings later.
 **Design:** prototype state `obConnect` · C-87 · DD-46, DD-47
 **Traces to:** R-33 setup step 3 · R-34 (connections) · R-35 (Connect with eBay) · R-43 (Safari extension) ·
 R-44 (Depop) · R-22 (events) · D-12, D-13
-**Applicable for:** first launch on iOS (Android when it ships, D-13), after S-01. Not shown to a returning user who has
+**Applicable for:** first launch on iOS (Android after the iOS launch, D-15), after S-01. Not shown to a returning user who has
 finished setup.
 **Impact areas:** Marketplaces and connections (S-34) · eBay connection (S-54) · Home (S-24) · the
 "Finish setting up" card (DD-42, PQ-33)
@@ -295,8 +297,9 @@ finished setup.
 2. Given eBay is in the set and not connected, then it offers Connect with eBay, which follows S-54 (what
    Listly can and can't do, then eBay's own sign-in). On success it shows Connected; on cancel or failure the
    seller stays on this step and nothing changes.
-3. Given Poshmark, Mercari or Facebook Marketplace in the set, then it shows the steps to turn on the Listly
-   Safari extension once, for all of them (R-43, S-62). Given Depop, then it shows "Coming soon" (R-44, S-63).
+3. Given Poshmark, Mercari, Facebook Marketplace or Depop in the set, then it shows them under "You post these
+   yourself", with how posting works (R-45, S-64), and the general marketplace disclosure (S-65). The Safari
+   extension steps show only in development builds (R-43, S-62).
 4. Given this step, when the seller taps Finish setup, then setup is recorded on the account as finished and
    Home (S-24) opens, whether or not anything was connected.
 5. Given a seller who finished setup, when they sign in on a new phone, then setup is skipped (S-02 c4).
@@ -1078,7 +1081,7 @@ listing into each marketplace app.
 **Traces to:** R-41 · D-3 [H] · R-18 (included in the Clear-out Pass) · §10 (location metadata stripped) ·
 R-25, R-38 (original stays first) · R-22 (photos saved; photo-library permission outcome)
 **Applicable for:** Reseller plan and Clear-out Pass; trial `[rule TBD — PM]` (entitlement matrix). iOS
-(Android when it ships, D-13).
+(Android after the iOS launch, D-15).
 **Impact areas:** copy screen (S-15) · device photo library · permissions
 
 **Acceptance Criteria**
@@ -1987,9 +1990,9 @@ to post and remove everywhere" · Flow 7
 4. Given the screen, then it states what each connection can and can't do, and that Listly never asks for
    marketplace passwords `[copy — ux-lead]` (C-89).
 5. Given a drafting switch is turned off, then new drafts skip that marketplace; existing drafts are kept.
-6. Given Poshmark, Mercari and Facebook Marketplace, then the screen shows the steps to turn on the Listly
-   Safari extension (R-43, S-62), the same steps as setup step 3 (C-87). It shows no on/off status yet
-   `[TBD — eng lead: design PQ-34]`.
+6. Given Poshmark, Mercari, Facebook Marketplace and Depop, then the screen lists them under "You post these
+   yourself" (R-45, S-64), and shows the general marketplace disclosure (S-65). Development builds also show the
+   Safari extension steps (R-43, S-62).
 - [ ] Validation: at least one marketplace must stay switched on `[H]`.
 - [ ] Validation: a shop link that isn't for that marketplace's domain `[rule TBD — eng lead]`.
 - [ ] Must not: no field ever asks for or stores a marketplace password.
@@ -2240,7 +2243,7 @@ seller's complaint about a draft can be traced and AI cost per listing can be me
 conversion and checklist use from launch day.
 **Design:** none
 **Traces to:** R-22 · §12 · KR3, KR4
-**Applicable for:** iOS (Android when it ships, D-13).
+**Applicable for:** iOS (Android after the iOS launch, D-15).
 **Impact areas:** every story that lists EVT
 
 **Acceptance Criteria**
@@ -2324,7 +2327,7 @@ compliance) · §13 Phase 1 gate ("eval pass thresholds met")
 labeled and every status change announced, so that I can run my whole selling loop.
 **Design:** all screens
 **Traces to:** R-24 · GO Mobile Design System standard
-**Applicable for:** iOS (Android when it ships, D-13), all screens.
+**Applicable for:** iOS (Android after the iOS launch, D-15), all screens.
 **Impact areas:** every UI story (A11Y-BASE)
 
 **Acceptance Criteria**
@@ -2385,13 +2388,13 @@ group at grooming)
 
 # E-16 Posting to marketplaces (Phase 1 · P0)
 
-**Goal:** a seller gets a drafted listing live without retyping it. Listly posts to eBay through its official
-API, fills Poshmark's, Mercari's and Facebook Marketplace's own sell pages for the seller to post, and posts
-to Depop once Depop approves Listly. Listly never asks for a marketplace password, and never posts without
-the seller's tap (PRD v10, D-13: R-35, R-43, R-44).
+**Goal:** a seller gets a drafted listing live without retyping it. Listly publishes to eBay through its
+official API after a review, and makes every other listing quick to post by hand. Listly never asks for a
+marketplace password, and never posts without the seller's tap (PRD v11, D-14: R-35, R-45, R-46; R-43 in
+development builds; R-44 once Depop approves).
 **Out of scope:** ending or removing listings (PRD §8 non-goal); automatic eBay sales (S-55, P1); Android
-(MVP 1 launches on iOS only, D-13; Q-18).
-**Sequencing:** S-54 → S-61. S-62 follows S-15 and needs the iOS Safari extension target. S-63 waits on
+(after the iOS launch, D-15).
+**Sequencing:** S-54 → S-61. S-64 follows S-15. S-65 extends S-14. S-62 is development-only. S-63 waits on
 Depop's partner approval.
 **Note:** E-16 was added for PRD v10. S-54 moved here from E-13 and keeps its ID.
 
@@ -2405,7 +2408,7 @@ granting before Listly posts for me.
 `ebayFail` (pre-v10 wording, design PQ-35)
 **Traces to:** R-35 · R-34 · §9.4 (tokens encrypted on the server, never on the phone, never to the AI) ·
 §10 (eBay API licence) · R-22 (eBay connection events) · Flow 7 · D-13 (posting is P0)
-**Applicable for:** all plans `[H]`. iOS (Android when it ships, D-13).
+**Applicable for:** all plans `[H]`. iOS (Android after the iOS launch, D-15).
 **Impact areas:** posting (S-61) · automatic sales (S-55) · deletion (S-36) · Connect with eBay in setup step 3
 (S-60)
 
@@ -2441,28 +2444,31 @@ granting before Listly posts for me.
 **Test data needs:** eBay sandbox accounts only.
 **Labels / components:** phase-1 · marketplaces · integration · **Estimate:** —
 
-## [S-61] Post a listing to eBay in one tap
+## [S-61] Publish a listing to eBay after a review
 
 **Format:** User story · **Dimensions:** UI · Backend · Integration · Data
 **Story Summary (Description):** As a part-time reseller with eBay connected, I want to post an item's eBay
-draft to eBay in one tap, after seeing what Listly will send, so that it's live without retyping it.
-**Design:** app copy screen, eBay card ("Post this listing to eBay") · DD-46 · `[TBD — ux-lead: add to the
-prototype]`
+draft to eBay in one tap, after reviewing what Listly will send, so that it's live without retyping it.
+**Design:** app copy screen, eBay review ("Review before publishing", "Publish to eBay") · DD-46 · D-14 ·
+`[TBD — ux-lead: add to the prototype]`
 **Traces to:** R-35 (posting, P0) · R-12 (marked listed with the link) · R-8 · R-22 (eBay post events) ·
 §9.3 governance (explicit approval before an external action) · §9.4 · D-13
 **Applicable for:** Reseller plan and Clear-out Pass with eBay connected; trial `[rule TBD — PM: can a trial
-seller post their 3 free listings?]` (entitlement matrix). iOS (Android when it ships, D-13).
+seller post their 3 free listings?]` (entitlement matrix). iOS (Android after the iOS launch, D-15).
 **Impact areas:** listing records (S-17) → Listings (S-25), ledger (S-26), checklist (S-28) · eBay
 connection (S-54)
 
 **Acceptance Criteria**
 
 *Functional Requirements*
-1. Given eBay is connected and an item has an eBay draft, then the copy screen offers Post to eBay and says
-   what it sends: the title, description, photos, condition and the seller's price, and that eBay picks the
-   category from the title, which the seller can change on eBay `[copy — ux-lead]`.
+1. Given eBay is connected and an item has an eBay draft, then the copy screen shows a review: the connected
+   eBay account, title, description, photos, price, quantity, condition, item specifics, the seller's
+   shipping, payment and return policies (read from eBay), and a note on eBay's fees. It says eBay picks the
+   category from the title, which the seller can change on eBay, and shows the eBay disclosure ("This will
+   create a live listing on your connected eBay account…", S-65) beside **Publish to eBay**. No extra
+   confirmation dialog (D-14).
 2. Given eBay isn't connected, then the eBay card offers Connect eBay (S-54) instead.
-3. Given the seller taps Post to eBay, then Listly saves the item first, so the post uses what's on screen,
+3. Given the seller taps Publish to eBay, then Listly saves the item first, so the post uses what's on screen,
    then posts it, with progress shown while it runs.
 4. Given success, then the item is marked listed on eBay with the listing ID and link (S-17), and the result
    is announced with the category eBay chose.
@@ -2472,29 +2478,33 @@ connection (S-54)
 7. Given any other failure, then nothing is lost, the error says what to fix, and the seller can try again
    or use Copy listing (S-15).
 - [ ] Edge: on a sandbox connection the card is labeled "Test site", and posts go to eBay's test site.
-- [ ] Edge: posting the same item to eBay twice `[rule TBD — PM: blocked, or warned]`.
+- [ ] Edge: publishing an item that's already live returns the existing listing, never a second one; a
+  publish already running is refused; a failed one can be retried and reuses its eBay offer (D-14).
+- [ ] Edge: a draft with a blocking issue (S-65) can't be published.
+- [ ] Edge: in production, publishing stays off until the eBay production checks are signed off.
 - [ ] Edge: the token has expired or was revoked on eBay's side. Nothing is posted, and the seller is asked
   to reconnect (S-54).
 - [ ] Must not: Listly never posts without the seller's tap, and never sends a field the seller can't see on
   the copy screen.
 - [ ] Must not: bin, cost and profit never go to eBay (R-6, §9.3 data boundaries).
 - [ ] Must not: the eBay token never reaches the phone or the AI (§9.4).
+- [ ] Data: each publish is recorded with its state, offer and listing ids, times and the disclosure version;
+  each eBay action writes an audit event, with tokens and buyer data redacted.
 - [ ] Events: eBay post started, succeeded or failed, with the reason (EVT).
 - [ ] Rest of the functionality should remain As-Is.
 
 *Non-Functional Requirements*
 - [ ] A11Y-BASE. The post's progress and result are announced.
 - [ ] NFR: time from tap to result `[NFR TBD — eng lead]`.
-- [ ] `[H — PRD §9.3: is a confirm step needed before Post to eBay? A post is public at once.]`
 
 **Out of scope (this story):** ending or revising an eBay listing; choosing the eBay category in Listly;
 automatic sales (S-55).
 **Dependencies:** S-54, S-15, S-17. **Blocked by Q-03.**
-**Open questions:** Q-03; the trial rule; the duplicate rule; the confirm step.
+**Open questions:** Q-03; the trial rule.
 **Test data needs:** eBay sandbox accounts and the prototype sample items. No real listings.
 **Labels / components:** phase-1 · marketplaces · integration · posting · **Estimate:** —
 
-## [S-62] Fill a marketplace's own sell page with the Listly Safari extension
+## [S-62] Fill a marketplace's own sell page with the Listly Safari extension (development builds only, P2)
 
 **Format:** User story · **Dimensions:** UI · Integration · Data
 **Story Summary (Description):** As a part-time reseller who sells on Poshmark, Mercari or Facebook
@@ -2502,10 +2512,12 @@ Marketplace, I want Listly to fill that marketplace's own sell page in Safari, w
 so that I only check it and tap Post.
 **Design:** app copy screen ("Fill on {marketplace}", "First time?") · setup step 3 and Profile →
 Marketplaces (C-87, C-89) · DD-46
-**Traces to:** R-43 · R-8 (Copy listing as the fallback) · R-12 (the seller marks it listed) · R-22 · §10
-(what the extension handles) · D-13
-**Applicable for:** iOS only (D-13). Reseller plan and Clear-out Pass; trial `[rule TBD — PM]` (entitlement
-matrix).
+**Traces to:** R-43 (P2 in production, D-14) · R-8 (Copy listing as the fallback) · R-12 (the seller marks it
+listed) · R-22 · §10 (what the extension handles) · D-13, D-14
+**Applicable for:** **development builds only** (`LISTLY_BUILD=development`, `LISTLY_DEV_EXTENSION=1`), iOS.
+Production uses S-64 until each marketplace authorizes the extension
+(docs/compliance/MARKETPLACE_AUTHORIZATION_REGISTER.md). Before production, also the hand-off redesign
+(docs/compliance/SAFARI_EXTENSION_SECURITY_PLAN.md X-1 to X-8) and the extension disclosure (S-65).
 **Impact areas:** copy screen (S-15) · setup step 3 (S-60) · Marketplaces (S-34) · listing records (S-17)
 
 **Acceptance Criteria**
@@ -2548,14 +2560,14 @@ matrix).
 **Open questions:** Q-17; design PQ-34 (extension status) and PQ-31 (legal review).
 **Test data needs:** the prototype sample items, filled into each sell page with a test account `[TBD — eng
 lead]`. Never tap Post during tests, and never use real seller accounts.
-**Labels / components:** phase-1 · marketplaces · posting · safari-extension · **Estimate:** —
+**Labels / components:** later · marketplaces · posting · safari-extension · **Estimate:** —
 
 ## [S-63] Post to Depop once Depop approves Listly
 
 **Format:** User story · **Dimensions:** UI · Backend · Integration
 **Story Summary (Description):** As a seller on Depop, I want to post to Depop from Listly the way I post to
 eBay, so that I don't paste it in. Until then, I want the whole listing in one tap.
-**Design:** app copy screen (Depop card) · Marketplaces and setup step 3 ("Coming soon") · DD-46
+**Design:** app copy screen (manual card, S-64) · Marketplaces ("Not yet") · DD-46
 **Traces to:** R-44 (P1) · R-8 · R-34 · D-13
 **Applicable for:** all plans with Depop in the drafting set.
 **Impact areas:** copy screen (S-15) · Marketplaces (S-34) · setup step 3 (S-60)
@@ -2580,6 +2592,94 @@ eBay, so that I don't paste it in. Until then, I want the whole listing in one t
 **Open questions:** approval timing; Partner API scope.
 **Test data needs:** synthetic items only.
 **Labels / components:** phase-3 · marketplaces · posting · **Estimate:** —
+
+## [S-64] Post a listing by hand with Listly's tools
+
+**Format:** User story · **Dimensions:** UI · Data
+**Story Summary (Description):** As a seller on Poshmark, Mercari, Facebook Marketplace or Depop, I want
+Listly to get each listing ready to post by hand, with the text, photos and the marketplace one tap away, so
+that posting takes a minute and Listly still knows where it's listed.
+**Design:** app copy screen, manual card ("Post it on {marketplace}") · C-89 · design PQ-36
+`[TBD — ux-lead: design the card and add it to the prototype]`
+**Traces to:** R-45 · R-8 · R-12 · R-41 (Save photos, S-57) · R-15 (the checklist needs the listing records) ·
+D-14
+**Applicable for:** every plan state with drafted items; every marketplace Listly doesn't publish to in this
+build (registry). iOS (Android after the iOS launch, D-15).
+**Impact areas:** copy screen (S-15) · listing records (S-17) · Save photos (S-57) · checklist (S-28)
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given a marketplace Listly doesn't publish to, then the copy screen shows four steps (copy the listing,
+   save the photos, open the marketplace and paste, post and come back) `[copy — ux-lead]`.
+2. Given the manual card, then it offers **Copy listing**, **Copy item details** (brand, department, size,
+   condition, measurements, flaws), **Save photos** and **Open {marketplace}**, and per-field Copy stays below
+   (S-15).
+3. Given Open {marketplace}, then the marketplace's sell page opens in its app or site, and the listing
+   shows "Posted it? Mark it listed".
+4. Given **I posted it on {marketplace}**, then the listing is recorded as listed by the seller (S-17), shown
+   as "Listed (you confirmed)", with an optional listing-link field.
+5. Given a pasted listing link, then it's saved for that marketplace and the checklist opens it (S-28).
+6. Given Depop before partner approval (S-63), then the card says Listly isn't a Depop partner.
+- [ ] Edge: Save photos with photo access denied says how to allow it, and nothing else changes.
+- [ ] Edge: a draft with a blocking issue (S-65) can still be copied, with the issues shown above it.
+- [ ] Must not: a seller-confirmed listing never reads as verified by Listly or the marketplace.
+- [ ] Must not: Listly never fills, submits or reads the marketplace's page in a production build.
+- [ ] Events: Copy listing, Copy item details, photos saved, marketplace opened, marked listed (EVT).
+- [ ] Rest of the functionality should remain As-Is.
+
+*Non-Functional Requirements*
+- [ ] A11Y-BASE. Each copy and save is announced with what was copied or how many photos.
+
+**Out of scope (this story):** the Safari extension (S-62, development only); eBay (S-61).
+**Dependencies:** S-15, S-17, S-57.
+**Open questions:** whether to validate a pasted link's domain `[rule TBD — eng lead]`.
+**Test data needs:** the prototype sample items; synthetic listing links.
+**Labels / components:** phase-1 · marketplaces · posting · manual · **Estimate:** —
+
+## [S-65] See what to check in an AI draft, and what I was told
+
+**Format:** User story · **Dimensions:** UI · Backend · Data
+**Story Summary (Description):** As a seller, I want Listly to flag anything in a draft I didn't say, tell
+me the draft was AI-made, and keep a record of what it told me, so that I post accurate listings and know
+where I stand with each marketplace.
+**Design:** app copy screen (AI notice, "Check this listing before you post it"), eBay review, setup step 3,
+Profile → Marketplaces, checklist · docs/compliance/SELLER_DISCLOSURES.md
+**Traces to:** R-46 · R-10 · S-14 (the validator this extends) · §9.3 data boundaries · D-14
+**Applicable for:** all plan states. iOS (Android after the iOS launch, D-15).
+**Impact areas:** drafting (S-12, S-14) · eBay publish (S-61) · extension fill (S-62) · AI gateway (S-39)
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given any drafted listing, then the review screen shows the AI notice (R-46 text, `ai-draft` v1).
+2. Given a draft that drops a stated flaw, lacks condition or flaws, has a title over the limit, names a brand
+   the seller didn't give, or claims authenticity, new or flawless condition, origin, retail price or included
+   accessories the seller didn't, then it's listed as an issue and Publish to eBay and Fill are disabled.
+3. Given a material or rarity word the seller didn't use, then it's shown as "check it's right", without
+   blocking.
+4. Given Finish setup, then the general marketplace disclosure (v1) is recorded for the seller.
+5. Given Publish to eBay, then the eBay disclosure version is recorded with the publication.
+6. Given the checklist, then it says Listly doesn't remove listings automatically.
+7. Given a disclosure's text changes, then its version rises and the seller sees it again.
+- [ ] Data: acknowledgments hold user, disclosure, version, marketplace and time; sellers can add and read
+  their own, never change them.
+- [ ] Must not: an acknowledgment is never treated as a marketplace's permission.
+- [ ] Must not: marketplace-derived, buyer and credential data never reach an AI provider, shared agent
+  memory, training, pricing intelligence or another GO Commerce app (`gate()`).
+- [ ] Must not: the seller's own words are never flagged.
+- [ ] Rest of the functionality should remain As-Is.
+
+*Non-Functional Requirements*
+- [ ] NFR: the checks also run on the server before a draft is saved, once the AI gateway exists (S-39).
+- [ ] NFR: the eval set (S-42) gates on zero unstated claims.
+
+**Out of scope (this story):** the model itself (S-39); export (S-35).
+**Dependencies:** S-14, S-15.
+**Open questions:** counsel on disclosure wording and whether continuing counts as agreement
+(docs/compliance/LEGAL_COUNSEL_REVIEW.md).
+**Test data needs:** drafts with planted claims and dropped flaws (`supabase/functions/_shared/safeguards.test.ts`).
+**Labels / components:** phase-1 · ai · compliance · **Estimate:** —
 
 ---
 
@@ -3086,15 +3186,17 @@ can later use Listly from ChatGPT or Claude, and from a web companion, without L
 | R-40 | P1 | S-49, S-59 |
 | R-41 | P0 | S-57, S-15 |
 | R-42 | P0 | S-58, S-59, S-25, S-26, S-30 |
-| R-43 | P0 | S-62, S-60, S-34, S-15 |
+| R-43 | P2 in production; development builds only (D-14) | S-62, S-60, S-34 |
 | R-44 | P1 | S-63, S-34, S-60 |
+| R-45 | P0 | S-64, S-15, S-17, S-60, S-34 |
+| R-46 | P0 | S-65, S-14, S-61, S-28 |
 
 **Uncovered:** none. R-27 is deliberately deferred.
 
 **PM decisions applied (PRD v8 to v10 §9.6):** D-1 → S-18, S-19, S-12, S-15, S-06 · D-2 → S-21, S-25, S-28, S-29,
 S-23 · D-3 → S-57 · D-4 → S-58 · D-5 → S-27, S-10, S-33 · D-6 → S-59, S-27, S-28, S-49 · D-7 → S-01, S-04,
 S-07, S-11, S-19, S-28, S-29, S-51 · D-8 → no story (other docs) · D-9 → S-27, S-31, S-46 · D-10 → S-59,
-S-46, S-55 · D-11 → S-10, S-09, S-26, S-46, S-58 · D-12 (v9) → S-01, S-02, S-03, S-24, S-60 · D-13 (v10) → S-15, S-17, S-20, S-34, S-54, S-60, S-61, S-62, S-63,
+S-46, S-55 · D-11 → S-10, S-09, S-26, S-46, S-58 · D-12 (v9) → S-01, S-02, S-03, S-24, S-60 · D-14 (v11) → S-34, S-60, S-61, S-62, S-63, S-64, S-65 · D-15 → the "Android after the iOS launch" lines · D-13 (v10) → S-15, S-17, S-20, S-34, S-54, S-60, S-61, S-62, S-63,
 and the iOS-only "Applicable for" lines.
 
 **Stories not traced to an R-n:** S-44 traces to §9.4 and §14 (design-system work named in the PRD as part
@@ -3112,7 +3214,7 @@ M-13 → S-59.
 | ID | Question | Owner | Blocks | Needed by |
 |---|---|---|---|---|
 | Q-03 | Do eBay's current API terms allow posting listings and reading a seller's orders (R-35)? | Eng lead + Legal | S-54, S-61, S-55 | Phase 1 (per §15) |
-| Q-17 | Does filling Poshmark's, Mercari's and Facebook's sell pages through the Safari extension fit their terms (R-43)? (design PQ-31) | Legal + founder | S-62 (launch) | Phase 2 (per §15) |
+| Q-17 | Does filling Poshmark's, Mercari's and Facebook's sell pages through the Safari extension fit their terms (R-43)? (design PQ-31) | Legal + founder | S-62 (before production; not launch, D-14) | Before R-43 ships |
 | Q-04 | Verified fee rates and title limits per marketplace, and who keeps them current | Eng lead | S-14, S-15, S-31, S-32 | Phase 1 |
 | Q-05 | Who makes the how-to video, and who updates it when flows change? | Founder | S-38 | Phase 1 |
 | Q-07 | Retention of voice audio and AI logs | Legal | S-09, S-35, S-36, S-40 | Phase 1 |
@@ -3148,7 +3250,7 @@ Q-08 (Pass checklist) is closed in PRD v8 by D-2.
 | Q-15 | Is the generic format always drafted? (raised by this set, see A-05; not in §15) | n/a |
 | Q-16 | Image provider for R-25 and R-38, and the edit allowance | No |
 | Q-17 | Safari extension and the marketplaces' terms (R-43) | Yes, for launch |
-| Q-18 | When Android ships, and how it posts without the Safari extension | No |
+| Q-18 | Android: **decided (D-15)**, after the iOS launch | Closed |
 
 Not referenced by any story: the automatic delisting question (a non-goal, §8), demand for ChatGPT and Claude (gates
 R-39's own PRD, not S-56), and the trade survey (sets R-40's priority).

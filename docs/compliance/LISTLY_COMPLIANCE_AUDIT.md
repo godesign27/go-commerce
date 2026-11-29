@@ -48,7 +48,7 @@ This change fixes items 1 to 6 in code. Item 7 is the largest remaining blocker 
 |---|---|---|---|---|
 | G-1 | The Safari extension target ships in every build | Marketplace terms (FOR_COUNSEL), App Review 4.4.2 / 5.2.2 | `app.config.js` compiles the target only when `LISTLY_BUILD=development` and `LISTLY_DEV_EXTENSION=1`; registry refuses it in production; `fillOnMarketplace` refuses when not allowed | Low |
 | G-2 | No capability model; posting rules hard-coded in the app | Can't enforce server-side or add marketplaces cleanly | `supabase/functions/_shared/marketplaces.ts` registry, used by the app and the eBay function | Medium |
-| G-3 | eBay asked for `sell.fulfillment` (unused) | Over-broad consent | Removed. `commerce.identity.readonly` added for deletion notices (see D-2) | Low |
+| G-3 | eBay asked for `sell.fulfillment` (unused) | Over-broad consent | Removed. `commerce.identity.readonly` added for deletion notices (founder-approved, D-15) | Low |
 | G-4 | No duplicate-publish guard; offer id saved only on success | Duplicate eBay listings; orphan offers on partial failure | `marketplace_publications` row per item: one publish at a time, already-published refused, offer id saved at creation, publish reconciled from the offer | Medium |
 | G-5 | No eBay Marketplace Account Deletion endpoint | Required for production keysets `[UNCONFIRMED]` | `/ebay/account-deletion`: challenge, signature verification, deletes the connection | Medium |
 | G-6 | No production sign-off for eBay | Publishing before entitlements are checked | `EBAY_PRODUCTION_VERIFIED=true` required in production | Low |
@@ -88,8 +88,8 @@ shared memory, training, pricing intelligence or other apps) should become share
 ## 6. Conflicts with earlier decisions
 
 - **PRD v10 D-13** made the Safari extension P0 for launch, and launched on iOS only *because* the extension
-  is iOS only. This update makes the extension development-only. PRD v11 D-14 records the change. **The
-  reason for an iOS-only launch no longer holds** for posting: REQUIRES_FOUNDER_APPROVAL (decision F-1).
-- **Stories** S-60 c3, S-62 and S-34 c6 describe the extension as the production route. They need rewriting.
-  Per the working rules, the stories weren't edited without asking (decision F-6).
+  is iOS only. This update makes the extension development-only. PRD v11 D-14 records the change.
+  **Resolved 2026-11-29 (D-15):** finish the iOS launch, then Android.
+- **Stories:** resolved 2026-11-29. S-60 c3, S-34 c6, S-61 and S-62 rewritten; new S-64 (manual tools) and
+  S-65 (checks and disclosures).
 - **Design doc** DD-46 and PQ-34: PQ-34's check-in proposal now applies only to development builds.

@@ -24,8 +24,7 @@ current wording was **not re-read for this audit** (UNCONFIRMED). Re-read them b
 ## 3.1 Payments (B-1: not implemented)
 
 - [ ] App Store Connect products: Reseller plan monthly ($12.99) and yearly ($99) as an auto-renewable
-  subscription group; Clear-out Pass ($6.99) as a **non-renewing subscription** of 30 days
-  `[REQUIRES_FOUNDER_APPROVAL: confirm product types]`.
+  subscription group; Clear-out Pass ($6.99) as a **non-renewing subscription** of 30 days (**decided by the founder, 2026-11-29, PRD D-15**).
 - [ ] Purchase library chosen and built (for example StoreKit 2 through `expo-iap` or `react-native-iap`)
   `[TBD — eng lead]`.
 - [ ] Server receipt validation and App Store Server Notifications v2: renewals, expiry, refunds,
@@ -64,8 +63,8 @@ current wording was **not re-read for this audit** (UNCONFIRMED). Re-read them b
 ## eBay production (B-2)
 
 - [ ] Production keyset approved; RuName set with the production callback.
-- [ ] Scopes approved for the production keyset: `sell.inventory`, `sell.account`, `commerce.identity.readonly`,
-  base scope `[UNCONFIRMED: whether each needs approval]`.
+- [ ] Scopes approved for the production keyset: `sell.inventory`, `sell.account`, `commerce.identity.readonly`
+  (founder-approved for Listly's use, D-15), base scope `[UNCONFIRMED: whether each needs eBay's approval]`.
 - [ ] API call limits known for Inventory, Account, Taxonomy, Identity, Notification.
 - [ ] Application Growth Check, if required for these limits `[UNCONFIRMED]`.
 - [ ] Marketplace Account Deletion: endpoint registered
