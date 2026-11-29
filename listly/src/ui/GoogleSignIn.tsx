@@ -124,7 +124,8 @@ export async function signInWithGoogle(): Promise<OAuthResult> {
     const res = await WebBrowser.openAuthSessionAsync(data.url, AUTH_CALLBACK)
     if (res.type !== 'success') return 'cancelled'
     return await completeOAuthRedirect(res.url)
-  } catch {
+  } catch (e) {
+    console.warn('Google sign-in failed:', e instanceof Error ? e.message : e)
     return 'failed'
   }
 }

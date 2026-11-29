@@ -3,10 +3,12 @@ import { createClient } from '@supabase/supabase-js'
 import { AppState } from 'react-native'
 import * as ExpoCrypto from 'expo-crypto'
 
-// React Native has no WebCrypto, so supabase-js would fall back to a "plain" PKCE challenge. Give it SHA-256
-// (expo-crypto, native) so the Google sign-in uses the S256 challenge. Only digest is provided; nothing else uses it.
-const g = globalThis as unknown as { crypto?: { subtle?: { digest?: unknown } } & Record<string, unknown> }
+// React Native has no WebCrypto, so supabase-js would fall back to a "plain" PKCE challenge and a Math.random
+// verifier. Give it both pieces it uses, from expo-crypto (native): getRandomValues for the verifier and SHA-256 for
+// the S256 challenge. Once `crypto` exists supabase-js calls getRandomValues, so the two must come together.
+const g = globalThis as unknown as { crypto?: { subtle?: { digest?: unknown }; getRandomValues?: unknown } & Record<string, unknown> }
 g.crypto ??= {}
+if (typeof g.crypto.getRandomValues !== 'function') g.crypto.getRandomValues = ExpoCrypto.getRandomValues
 if (!g.crypto.subtle?.digest) {
   g.crypto.subtle = {
     ...(g.crypto.subtle ?? {}),
