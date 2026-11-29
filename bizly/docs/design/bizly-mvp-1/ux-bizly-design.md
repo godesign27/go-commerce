@@ -1,0 +1,296 @@
+---
+type: design
+product: go-commerce-bizly
+feature: bizly                   # inherited verbatim from the JTBD/PRD — never re-derived
+aliases: [Bizly MVP 1, Bizly V1, bizly-mvp-1]
+status: draft                    # draft | in-review | approved | superseded
+author: ux-lead (confluence-brief-extraction)
+created: 2026-11-28
+updated: 2026-11-28
+source:
+  - bizly/docs/prd/bizly-mvp-1.md (v3, 2026-11-28; R-1 to R-66, M-01 to M-30, G-01 to G-09, D-1 to D-13)
+  - bizly/docs/jtbd/bizly-jtbd.md (2026-11-28; JS-1 to JS-7, DO-1 to DO-25)
+  - bizly/docs/design/bizly-mvp-1/initial-prototype.html (2026-11-28; PRD v1 to v3 and the "My Biz" label)
+  - bizly/docs/source/ (v0.1 package; history only, superseded by the PRD for V1 scope)
+published: []
+ticket: "none (GO Commerce uses no tracker yet)"
+release: "V1 (MVP 1)"            # PRD §13, Phase 1 pilot then Phase 2 launch
+design_system: GO Mobile Design System (go-commerce/listly/packages/go-mobile-design-system @ 9835021) — not ZDS
+---
+
+<!-- ux-feature-design — the ux-lead working design doc.
+Created at workflow step 2 from the PM's PRD v3 and JTBD, plus the initial prototype. Later ux-lead tools update
+it in place: research → §3/§5, flows → §8, decisions → §9, design sources → §10, questions → §11. -->
+
+# UX feature design: Bizly MVP 1 — quote to paid, and what you made
+**Product:** Bizly (GO Commerce; not a ZAIDYN product) · **Ticket:** none (GO Commerce uses no tracker yet) · **Release:** V1 (MVP 1) · **Designer:** [TBD — owner]
+**Status:** Draft · **Last updated:** 2026-11-28
+
+> **Name-clearance blocker (PRD §14, §15).** Another company called Bizly operates in corporate event and
+> venue booking [W-17]. Trademark, App Store and domain clearance are **blocking for any public use**, the
+> pre-sale page included (owners: founder + Legal; needed by the start of Phase 0). Every screen, the
+> "My Biz" label, the how-to video and the PDF header carry the product name, so a rename touches all of them.
+> Design work continues under the working name.
+
+> **What rests on unconfirmed PM decisions.** D-5 to D-9 are PM-proposed and **not confirmed** (PRD §9.6,
+> §15 says they block stories). Everything in this doc that depends on them carries the tag
+> **[depends on D-n]**:
+> - **D-5:** V1 scope.
+> - **D-6:** a quote is the job.
+> - **D-7:** positioning on job profit.
+> - **D-8:** the free-job replacement rule.
+> - **D-9:** refunds in the provider's dashboard.
+>
+> D-1 to D-4 and D-10 to D-13 are decided.
+
+## 1. Source
+| Artifact | Path / link | Used for |
+|---|---|---|
+| JTBD | `bizly/docs/jtbd/bizly-jtbd.md` (local; the PM's own file, not an imported copy) | Core job (§2), proto-personas (§1), desired outcomes DO-1 to DO-25 (§5), job stories JS-1 to JS-7 (§8.1) |
+| PRD | `bizly/docs/prd/bizly-mvp-1.md` v3 (local) | Problem (§4), scope (§8), flows 0 to 12 (§9.1), R-1 to R-66 (§9.2), AI design G-/M-/N-/P- IDs (§9.3), decisions D-1 to D-13 (§9.6), data (§10), risks (§14), open questions (§15) |
+| Stories / epic | None yet. Stories wait on D-5 to D-9 (PRD §15) | — |
+| Confluence page | None. GO Commerce has no Confluence space or Tier 2 catalogue (see §10) | — |
+| Initial prototype | `bizly/docs/design/bizly-mvp-1/initial-prototype.html` | 35 assumptions, checked against PRD v3 in §5; 53 states; 11 key task flows |
+| Source package v0.1 | `bizly/docs/source/` (Bizly_PRD, Roadmap, Agent_Architecture, GO_Commerce_Product_Roadmap, GO_Commerce_Shared_Services) | History only. The PRD supersedes its V1 scope; its business rules carry over through PRD §9.2b `[PKG]` |
+
+## 2. Problem
+A solo residential tradesperson quotes from memory at night, retypes the quote into an invoice, chases payment
+by text, and rarely finds out what a job actually made (PRD §1, §4).
+
+The core job: *"Turn a client's request for work into money in the bank, without underpricing it or losing track
+of what it cost"* (JTBD §2). Bizly MVP 1 takes one job from a spoken description to paid, then shows an honest
+profit for it. The profit card is the positioning **[depends on D-7]**; voice quoting is the way in.
+
+There's **no user research yet**: every user claim is [H] until Phase 0 reports (PRD header, §13).
+
+## 3. Users
+| Persona (file) | Role in this feature | Evidence |
+|---|---|---|
+| Solo residential tradesperson — handyman, painter, small remodeler, flooring (JTBD §1.1; no persona file yet) | **Primary.** Buyer and user. Quotes from the truck; does paperwork at night (PRD §6, D-1). **Not confident with technology** (D-10), so tips, a walkthrough and "?" help are P0 | Proto-persona [H] `[PKG]`. D-10 is the PM's own observation, not research |
+| The operator's client (homeowner) | **Recipient.** Gets the estimate and invoice through the operator's own share sheet, and pays on the provider's page (R-19, R-28). Never uses Bizly | [H] |
+| The operator's accountant or partner | **Recipient** of the export (R-40, P1). Not designed in V1 | [H]; 3 accountant conversations in Phase 0 |
+| Solo consultant or designer (JTBD §1.2) | **Not designed for** in V1 (D-1). Can sign up; nothing adapts | `[PKG]` [H] |
+
+There are no Bizly persona files. `go-commerce/docs/personas/` holds Listly's only. A tradesperson persona file
+should come out of the Phase 0 switch interviews.
+
+## 4. Jobs and use cases
+| ID | Use case | Traces to (job story / requirement) | Priority |
+|---|---|---|---|
+| UC-1 | Set up the business: profile, tax, saved rates, card payments, microphone and AI notice | R-1, R-2, R-7, R-8, R-27, R-51; JS-1, JS-3 | Must |
+| UC-2 | Describe a job by voice or text; answer clarifying questions; get a draft priced only from saved rates, with unpriced lines flagged | JS-1, JS-2; R-9 to R-13, R-44, R-45; DO-1, DO-3, DO-4, DO-6, DO-25; G-01 to G-03 | Must |
+| UC-3 | Review, issue and share a branded estimate | JS-3; R-17 to R-19; DO-8, DO-9, DO-10, DO-24; G-04, G-05 | Must |
+| UC-4 | Record acceptance; convert to an invoice with extra work, nothing retyped | JS-4; R-20, R-22 to R-25; DO-11, DO-14, DO-15; G-07, G-08 | Must |
+| UC-5 | Get paid: a pay link for the full balance after Issue, verified events, part and manual payments, void | JS-5; R-27 to R-32; DO-16, DO-17, DO-19; G-06, G-09 **[depends on D-9 for refunds]** | Must |
+| UC-6 | Know who owes me (Money → Owed) | JS-5; R-33, R-38; DO-19 | Must |
+| UC-7 | Record job costs; see the job profit card with its basis and what's missing | JS-6; R-32, R-36, R-37; DO-12, DO-13, DO-20 **[depends on D-6, D-7]** | Must |
+| UC-8 | First job free → costs prompt (M-30) → first job summary → Pro; second job's Issue → paywall | D-2; R-3, R-4, R-5 **[depends on D-8]** | Must |
+| UC-9 | Learn the app: walkthrough, first-run tips, How-to card, "?" help, Help | D-10; R-61, R-62; flow 11; M-26 to M-29 | Must |
+| UC-10 | Use Bizly on iPad: two columns at regular width, phone layout at compact width; keyboard and pointer | D-11; R-63, R-64, R-39 | Must |
+| UC-11 | Find a job by search once there are 10 or more jobs | D-12; R-65, R-35; flow 12; JS-5 | Must |
+| UC-12 | Manage the business from My Biz (the avatar tab) | D-13; R-66, flow 10 | Must |
+| UC-13 | Rate hints, missing-line suggestions, voice edits, reminders, export, import, online acceptance, deposits | JS-2, JS-5, JS-7; R-14 to R-16, R-34, R-40 to R-43 | Should (P1, V1.1) |
+
+## 5. Hypotheses
+Below are the initial prototype's 35 assumptions, each marked against PRD v3.
+- **Confirmed:** the PRD now states it, possibly still as [H].
+- **Contradicted:** the PRD says otherwise.
+- **Unaddressed:** the PRD is silent, or leaves it to `ux-lead`.
+
+Everything is still [H] until Phase 0; "confirmed" means agreed in writing, not validated with users.
+
+| ID | Hypothesis [H] (prototype assumption) | Validation method | Status vs PRD v3 |
+|---|---|---|---|
+| H-1 | V1 scope is the whole MVP; P1 items aren't prototyped | PM confirms D-5 | **Unaddressed** — D-5 still PM-proposed **[depends on D-5]** |
+| H-2 | A quote is the job; no project object | PM confirms D-6; prototype test | **Unaddressed** — D-6 still PM-proposed (R-35) **[depends on D-6]** |
+| H-3 | "Know what you actually made" drives the welcome, the paid prompt and the summary | Pre-sale message test | **Unaddressed** — D-7 still PM-proposed **[depends on D-7]** |
+| H-4 | Free-job replacement once, if declined or expired; not prototyped | PM confirms D-8 | **Unaddressed** — D-8 still PM-proposed (R-3); §15 asks for confirmation **[depends on D-8]** |
+| H-5 | Refunds start in the provider's dashboard; "void blocked" sends the operator there | PM confirms D-9; Legal | **Unaddressed** — D-9 still PM-proposed (R-30, R-60) **[depends on D-9]** |
+| H-6 | Tab order Home · Jobs · New · Money · My Biz; capture, clarify, draft and review are full-screen with no tab bar | Prototype test | **Confirmed** (order, R-39, still PM-proposed). The full-screen capture is **unaddressed** |
+| H-7 | Onboarding order, ending in the walkthrough offer, then the first estimate | Prototype test | **Confirmed** (R-1 v2; order [H]) |
+| H-8 | Tap to start and tap to stop; hold-to-talk not simulated | Device test | **Confirmed** (R-52 requires the tap alternative). Hold gesture behaviour is **unaddressed** |
+| H-9 | First-run tips, the walkthrough and help are MVP | — | **Confirmed** (D-10 decided; R-61, R-62 P0) |
+| H-10 | Walkthrough shape: a guided real first job; practice job as a variant | Phase 0 prototype test | **Unaddressed** — R-62 leaves the shape to Phase 0; open in PRD §15 (see Q-1) |
+| H-11 | Tips on the R-61 controls, at most 3 per screen; a tap outside closes them | Phase 0 test | **Confirmed** (R-61 lists the same controls, as [H]) |
+| H-12 | A screen visited during the walkthrough counts as seen; its tips don't repeat | Prototype test | **Unaddressed** (Q-7) |
+| H-13 | Issue, void, pay link, markup and processing fee are explained in plain words the first time, including in M-06, M-07, M-23 | Copy review; prototype test | **Confirmed** (R-61 wording rule). The copy is `ux-lead`'s, still draft |
+| H-14 | How-to card until dismissed; ~2-min video, captions on, transcript, no autoplay; "?" opens that screen's steps | Prototype test | **Confirmed** (R-62). Video owner open (PRD §15) |
+| H-15 | First job: the name heard becomes a new customer; G-02 only on later jobs; Set rate with "Save for next time" ticked; no rate hints | — | **Confirmed** (PRD §9.1 "First job on a new account", fix 2) |
+| H-16 | Clarifying questions one at a time, before the draft; a skipped gap blocks Issue | Prototype test | **Confirmed** (R-11 "in turn", G-03) |
+| H-17 | The draft shows "Heard:" and a price source per line; the "check this" low-confidence state isn't shown | Eval + prototype test | **Confirmed** (§9.3 Explainability). "Check this" is **unaddressed**: it has no message ID (Q-14) |
+| H-18 | Approval Request at Rich density on a phone; no Action Commit Pill | Prototype test | **Unaddressed** — PRD §15 leaves it to `ux-lead` (DD-01 records the call) |
+| H-19 | Rounding per line, tax once per document, half up | Eng fixtures | **Unaddressed** — R-13 rounding [TBD — eng lead]; blocking for R-13 |
+| H-20 | Defaults: 30-day expiry, 14-day terms, E-/INV- numbering | PM | **Unaddressed** — R-2 makes them settings without defaults |
+| H-21 | Fee placeholder 2.9% + $0.30, "estimated" until reported | Provider choice | **Unaddressed** — provider [TBD — eng lead + Legal]; R-32 sets the labelling only |
+| H-22 | Pay-link decision after Issue, on its own screen, then Share | — | **Confirmed** (R-28 v2, fix 3; G-06 options now "share without a link") |
+| H-23 | Link always for the full balance; a smaller confirmed payment deactivates it; a new link needs approval; pro-rata pre-tax split | Provider check; accountant | **Confirmed** (R-28, R-30, R-37 v2, fix 4). Provider support [TBD — eng lead] |
+| H-24 | A manual payment is labelled "Manual", counts as cash and carries no fee | — | **Confirmed** for the labelling (R-31). "No fee" is **unaddressed** (R-32 covers provider payments only) |
+| H-25 | Cost categories: Materials, Equipment rental, Subcontractor, Fuel and travel, Other | Diary study | **Unaddressed** — R-36 says "short fixed list [H]" without naming one |
+| H-26 | Paid free job → M-30 costs prompt → summary → Pro; Skip leaves a Needs-action item | Phase 0 prototype test | **Confirmed** (R-4a v2, fix 1, [H]); timing alternatives open (§15, Q-8) |
+| H-27 | Pro $14.99/month, App Store auto-renew; "Not now" never blocks issued records | Pre-sale | **Confirmed as a hypothesis** (R-4, R-5). Price [TBD — PM] |
+| H-28 | Share recorded only on completion, "shared" not "delivered"; platform UI labelled `System /` | — | **Confirmed** (R-19) |
+| H-29 | GO has only GoButton and GoCard; every other part is a gap; no status colours | Design-system work | **Confirmed** (§9.4, §14 risk). Full list in §6 |
+| H-30 | iPad: two columns for Jobs, Owed and the editor; Home one wider column; other screens one centred column; form sheets and popovers | Phase 0 screener; device QA | **Confirmed** (R-63, §9.1 iPad layouts). Centred-column width and column ratios **unaddressed** |
+| H-31 | iPad tab bar at the top (iPadOS position), challenged; a sidebar alternative to test | Prototype test on iPad | **Unaddressed** — R-39 says "system iPad tab-bar position [H — `ux-lead`]" (Q-3) |
+| H-32 | ⌘N, ⌘F, ⌘S, Esc; hover on every control; no right-click yet | Device QA | **Unaddressed** — R-64 leaves the keys to `ux-lead` (Q-4). Right-click required by R-64 but not prototyped |
+| H-33 | Search from 10 jobs; part-of-word match; first match highlighted; with the status filter | Pilot data | **Confirmed** (R-65; threshold [H]). Whether drafts count is open (§15, Q-5) |
+| H-34 | My Biz avatar tab with a visible label; customers under My Biz | Prototype test | **Confirmed** (D-13 label decision 2026-11-28, R-66 "My Biz"). Customers are [H] (§15, Q-2) |
+| H-35 | Light theme only in the prototype | Design-system work | **Unaddressed** — the PRD is silent on dark mode; GO ships a dark theme |
+
+**Contradicted: none in v3.** Earlier contradictions were all resolved in v2 or v3 or by the PM's label decision:
+- **Resolved in v2:** summary timing (fix 1); the first-job customer (fix 2); one place for the pay-link decision (fix 3); part payments (fix 4).
+- **Resolved in v3:** "More" (D-13); G-06 and G-09 now say "share without a link".
+- **Resolved by the PM's decision:** the avatar-only label.
+
+Two stale prototype notes were corrected on 2026-11-28 (the onboarding end, and "My Biz → Plan").
+
+## 5b. AI experience
+From PRD §9.3. GO has no AI components, so patterns describe behaviour, not imports.
+
+| Field | Value |
+|---|---|
+| Maturity level | **Adaptive** for the assistant (it proposes; the user approves every commit). The drafting surface is **AI Assisted** (a draft inside the standard editor). Not AI Led |
+| Experience mode and behaviors | **Review** · Generate (drafts; reminder text, P1) · Suggest (rate hints, missing lines; P1, and not on a first job) · Confirm (every issue, share, pay link, money record). No Execute |
+| Pattern(s) | Processing (transcribing, drafting; Simple; progress within 1 s, Cancel throughout, M-01) · AI Assisted Outputs (the draft; Simple; "Heard:" plus a source per line) · **Approval Request** (G-04, G-06, G-07, G-08; Rich on a phone, DD-01) · Recommendation Prompt (P1) · **Escalation** (mandatory: M-10, M-11, M-12, M-17, M-20, M-25). Action Commit Pill not used (no audit purpose for a solo operator; §9.3, DD-01) |
+| Accountability mechanisms | All four, as Approval Request requires:<br>• **Traceability:** R-46 AI logs, R-12 source labels, R-48 audit.<br>• **Explainability:** "Heard:", price sources, what's missing, and the profit basis (R-10 to R-12, R-37).<br>• **Reversibility:** drafts editable; issued documents revised or voided; links deactivatable; manual records deletable with audit (R-21, R-25, R-28, R-31, R-36).<br>• **Escalation:** every failure has a manual path (R-45, §9.3e) |
+| Surfaces | GO Mobile only (no ZSUI or ZSAI). AI attribution, source labels and the approval sheet are GO design-system gaps (§6) |
+| Hard guardrails | Never invent a price (R-12); never compute a total in the model (R-13); never infer tax (R-8); nothing sent, issued or charged without a gate. Eval hard gates: 0 invented prices, 0 model totals, 100% gated actions only through a gate (§9.3) |
+| Messages | M-01 to M-30 are defined by intent in §9.3e. The wording is `ux-lead`'s. The prototype carries **draft copy tagged by M-ID**; final copy is the `ux-copy` step. Stories must cite IDs, never quote copy |
+
+## 6. Constraints
+- **Technical:**
+  - **Platform:** one universal iOS app, iPhone and iPad (D-11, R-63). The client stack is undecided: Expo (React Native, as Listly) or native iOS. It's blocking for build start and must handle iPad multitasking, keyboard and pointer (PRD §15).
+  - **Shared services:** GO Commerce's API/BFF, AI gateway, approvals, audit and entitlements (§9.4).
+  - **Money:** a deterministic money engine in integer cents; rounding rule [TBD — eng lead] (R-13).
+  - **Payments:** one payment provider, hosted onboarding and checkout, verified webhooks [TBD — eng lead + Legal] (D-3, R-27 to R-29).
+  - **Offline:** drafts, costs and manual payments work offline (R-44); search runs on cached jobs (R-65).
+  - **Accessibility:** VoiceOver labels, Dynamic Type to the largest size, 44 × 44 pt targets, announced status changes (R-52), on both devices (§13).
+- **Design system (GO Mobile, not ZDS):** `listly/packages/go-mobile-design-system` @ 9835021 provides only **GoButton** and **GoCard**, the Emerald Cyber light and dark roles (background, surface, color, borderColor, actionBackground, actionPressed, actionColor), and metrics (space 4–24, radius 4–16, size 24–52, type 14/16/20). PRD §14 rates "the design system lacks the components Bizly needs" High likelihood; plan the work into V1. The gaps the prototype found:
+  - **Buttons:** SecondaryButton, TextButton, DestructiveButton, IconButton, HelpButton ("?").
+  - **Inputs:** TextField, TextArea, SearchField, ChoiceChips, FilterChips, RadioList, Checkbox, PhotoPicker, ImageThumb, MicButton (hold or tap to talk).
+  - **Status and feedback:** InlineNotice (status and error), StatusTag, ProgressBar, ProgressDots, ValidationSheet, EmptyState, Toast.
+  - **Containers and navigation:** BottomSheet, ListRow (with a selected state), TabBar (iPhone bottom, plus an iPad top variant), Avatar (logo or initials, with the "My Biz" label), Disclosure, SplitView (list and detail), and form-sheet and popover presentation.
+  - **AI and documents:** AIAttribution, LiveTranscript, LineItem (with a price-source label and the unpriced flag), MoneyBreakdown (totals with basis), DocumentPreview (branded PDF, Draft watermark), StatusTimeline, ProfitCard, ApprovalRequest (a review-and-approve sheet), PlanCard.
+  - **Learning:** Coachmark (first-run tip), WalkthroughBar (step n of 6 with Leave), HowToCard, VideoPlayer (captions, transcript).
+  - **Tokens and states:**
+    - Colour roles GO lacks: error, warning, success, muted/helper text (Listly found borderColor fails 4.5:1 for small text), highlight (search match), scrim.
+    - Type: no display size; nothing below 14.
+    - States: no focus-ring token; no hover state (GO's contract lists default, pressed, disabled only).
+  - **Not checked:** the dark theme isn't applied or checked in the prototype.
+- **Regulatory / data:**
+  - **Data held:** personal data of the operator's customers; Bizly's processor role goes to Legal (§10).
+  - **Payments:** card and bank data stay with the provider. Possible money-transmission obligations depend on the provider model; blocking for launch.
+  - **Tax:** taxes are user-set and labelled "Bizly doesn't check tax rules" (R-8). Export is "a record, not tax advice" (R-40).
+  - **AI processing:** disclosed before the first recording (R-51). Audio, AI-log and record retention are [TBD — Legal], blocking for R-46 and R-51.
+  - **Billing:** App Store subscription separate from service payments; to Legal.
+  - **Product name:** not cleared (see the blocker above).
+
+## 7. Scope
+- **In (V1, P0):** R-1 to R-13, R-17 to R-25, R-27 to R-33, R-35 to R-39, R-44 to R-52, R-61 to R-66. That covers:
+  - onboarding and saved rates;
+  - voice, text and manual estimates;
+  - clarifying questions and unpriced flags;
+  - issue, PDF and share;
+  - acceptance and convert, extra work, void;
+  - pay links and verified, part and manual payments;
+  - Owed;
+  - costs and the profit card;
+  - first job free, then Pro;
+  - Home;
+  - offline and manual fallbacks;
+  - tips, the walkthrough and help;
+  - iPad;
+  - Jobs search;
+  - My Biz.
+
+  **[depends on D-5 for the set, D-6 for the job model]**
+- **Out:**
+  - **P1 (V1.1):** R-14 to R-16, R-26, R-34, R-40 to R-43.
+  - **P2:** R-53 to R-60.
+  - **Non-goals (§8):** a free monthly tier, configuration by business type, market pricing, payroll, tax filing, bookkeeping, Android and web.
+  - **Not in V1 design:** decline, expiry and revise screens exist in the PRD (R-20, R-21, flow 3a) but **aren't designed yet**. They're in scope and need flows (Q-15).
+
+## 8. Key flows
+From PRD §9.1. The prototype covers each as a key task flow, with its state IDs in brackets.
+
+| ID | Flow | Entry → steps → exit | Alternate / failure |
+|---|---|---|---|
+| F-0 | Onboarding (R-1) | Welcome → account → business basics → default tax → saved rates → getting paid → mic and AI notice → iOS prompt → **walkthrough offer** [wtOffer] | Skip rates → all lines unpriced; card payments Later; mic denied → type (R-52) |
+| F-1 | Quote it from the driveway (JS-1, JS-2) | New → tap to talk → "Heard:" → drafting (M-01, Cancel) → **new customer from the name heard** and quantity (G-01) → draft with an unpriced line (M-04) → Set rate ("Save for next time") → review → Issue (G-04, M-06) | Voice not understood (M-12); AI unavailable or capped → manual editor (M-11, M-20); offline (M-25); cancel (M-18); G-03 block (M-04, M-05); later job → G-02 (M-03) |
+| F-2 | Look like a real business (JS-3) | PDF preview (Draft watermark) → issued → share sheet (G-05) → "shared, not delivered" (M-09) | Share cancelled → issued, not shared (M-13) |
+| F-3 | The client says yes (JS-4) | Job → Mark accepted (G-07, M-21) → Convert (every line carried) → extra work → review changes → Issue invoice (G-04) | Void (G-08, M-23) → reissue; **revise / decline / expire not designed (Q-15)** |
+| F-4 | Getting paid (JS-5) | **After Issue:** "Include a pay link for $balance?" (G-06, M-07) → creating → share → client pays (off-screen) → pending (M-14) → verified (M-15) | Link failed (M-10); ambiguous → check before retry (G-09, M-17); no provider → payment instructions → manual (G-07, M-22); smaller confirmed payment → part-paid, link off, new link needs approval; void after payment blocked **[depends on D-9]** |
+| F-5 | Know who owes me (JS-5) | Money → Owed (manual vs confirmed labelled) → invoice → Record a payment (G-07) | Nothing owed (empty) |
+| F-6 | Know what the job made (JS-6) | Add a cost (+ receipt photo) → profit card: billed, costs, fees, profit before your own time, cash view, what's missing | No costs → "no costs recorded yet", never 100% |
+| F-7 | First job done → Pro (D-2) | Free job paid → **M-30: add what it cost?** → costs → first job summary → Pro offer → App Store sheet | Skip costs → summary says so, Home keeps Needs action; Not now → Home; purchase fails (not charged); second job's Issue → paywall (R-4b) |
+| F-8 | Open the app (R-38) | Home: needs action, this month, recent jobs, How-to card | New account → empty Home with "Watch how Bizly works" |
+| F-9 | Hand over the year (R-40, P1) | My Biz → Export | Not designed (P1) |
+| F-10 | Manage the business (R-66) | **My Biz** tab (avatar + label) → profile and logo, customers [H], saved rates, tax, getting paid, plan and free-job counter, Help, export, privacy, sign out | Customer management has no flow (Q-2) |
+| F-11 | Learn how to use Bizly (R-61, R-62) | Walkthrough offer → steps 1 to 6 (M-26) → done (M-29) | Leave (M-28); practice variant (M-27); Skip → first-run tips; How-to card → video and steps; "?" on any main screen; My Biz → Help |
+| F-12 | Find a job (R-65) | Jobs (10+ jobs) → search → highlighted matches with the status filter → open | No match → Clear search; under 10 jobs → no field; offline → cached jobs |
+| F-13 | iPad (R-63, R-64) | Regular width: Jobs list + job; Owed + invoice; editor + live preview; top tab bar; popovers | Compact width (Slide Over, narrow Split View) → phone layout |
+
+## 9. Design decisions
+Decisions taken while building the initial prototype. They're `ux-lead`'s calls unless marked PM; each stays [H]
+until the Phase 0 prototype test.
+
+| Date | Decision | Why | Alternatives rejected | Decided by |
+|---|---|---|---|---|
+| 2026-11-28 | **DD-01** Approval Request at **Rich** density on a phone, as a bottom sheet: amount, recipient, what becomes fixed and what can be undone stay visible; price sources sit behind "Where the prices came from" | PRD §15 leaves density to `ux-lead`. Robust buries the irreversible facts on a small screen | Robust (too dense); Action Commit Pill (typed reason has no audit value here, §9.3) | ux-lead |
+| 2026-11-28 | **DD-02** Issue (G-04) and the pay-link decision (G-06) are separate screens, in that order | §9.3d N-10 → N-11; adopted by the PM as fix 3 (R-28 v2) | One combined review with both decisions | ux-lead → PM (v2) |
+| 2026-11-28 | **DD-03** The first job never shows G-02: the name heard becomes a new customer to confirm and complete | A new account has no customers to match | Seeding sample customers | ux-lead → PM (fix 2) |
+| 2026-11-28 | **DD-04** Free job paid → M-30 costs prompt first, then the summary, then Pro | A summary at "paid" would usually say "no costs recorded", undercutting the moment of value | Summary at paid (R-4a v1); at the first cost; n days later | ux-lead → PM (fix 1, [H]) |
+| 2026-11-28 | **DD-05** The walkthrough is prototyped as a guided **real** first job; the practice job is shown only as its intro (M-27) | Reuses the real flow; nothing invented to delete later | Practice job as the default (still a Phase 0 variant) | ux-lead [H] (Q-1) |
+| 2026-11-28 | **DD-06** Tips: one at a time, at most 3 per screen, never covering the control, non-blocking; a tap outside closes that screen's tips; never on gates, overlays, onboarding, the walkthrough or the paywall | R-61 rules | A modal coach overlay | ux-lead (per R-61) |
+| 2026-11-28 | **DD-07** A screen visited during the walkthrough counts as seen for tips | Avoids teaching the same control twice | Tips on every first visit after the walkthrough | ux-lead [H] (Q-7) |
+| 2026-11-28 | **DD-08** Plain-language first-use explanations of issue, void, pay link, markup and processing fee, in tips or inside M-06, M-07 and M-23 | R-61 wording rule; D-10 users | A glossary screen | ux-lead (per R-61) |
+| 2026-11-28 | **DD-09** Status is shown with words, weight and borders, never colour alone | GO has no status colour roles; also WCAG 1.4.1 | Inventing status colours | ux-lead |
+| 2026-11-28 | **DD-10** Every total shows "How this is calculated"; markup is shown only with its definition (profit ÷ cost), never as margin; the profit card says "this is a figure, not a margin" | R-13, R-37; trust | Hiding the basis | ux-lead |
+| 2026-11-28 | **DD-11** iPad regular width: two columns only for Jobs, Owed and the editor; Home one wider column; every other screen (gates, walkthrough, paywall) one centred column, max 640 px; sheets as form sheets; the share sheet as a popover anchored to Share | R-63, R-64; keeps one adaptive layout system (PRD §14) | Two columns everywhere | ux-lead [H] |
+| 2026-11-28 | **DD-12** iPad tab bar at the top (iPadOS position), as R-39 asks, **flagged for testing** against a sidebar on iPad landscape | Follows R-39 [H]; a top bar weakens the centre "New" | — (to test) | ux-lead [H] (Q-3) |
+| 2026-11-28 | **DD-13** Keyboard: ⌘N new job, ⌘F search jobs, ⌘S save, Esc closes a sheet or tip | R-64 asks `ux-lead` to propose keys | — (Q-4) | ux-lead [H] |
+| 2026-11-28 | **DD-14** Search highlights the first match in each field; "No jobs match" with Clear search, noting when a filter is also narrowing it | R-65 | Highlighting every occurrence | ux-lead |
+| 2026-11-28 | **DD-15** The fifth tab is the business avatar with the visible label **"My Biz"**; the screen is titled "My Biz"; the screen-reader label is "My Biz: business profile and settings". "My Business" was considered | Less confident users may miss an avatar with no word (D-10) | Avatar only; "My Business" | **PM** (D-13, 2026-11-28) |
+| 2026-11-28 | **DD-16** The prototype carries draft copy for every message, tagged with its M-ID | The PRD defines messages by intent only; stories must cite IDs | Placeholder lorem | ux-lead |
+| 2026-11-28 | **DD-17** shadcn/ui was considered (2026-11-28) and not adopted: it's web-first and Bizly is an iPhone and iPad app; see PRD D-14. | The design system of record stays GO Mobile | shadcn/ui | **PM** (D-14) |
+
+## 10. Design sources
+| Source | Location | Notes |
+|---|---|---|
+| Figma file | None | No designer file exists yet |
+| Prototype (designer's) | **None yet** | No handoff design source exists. `ux-handoff` needs one (a Figma link or a runnable prototype folder) |
+| Initial prototype (PM-facing) | `bizly/docs/design/bizly-mvp-1/initial-prototype.html` | **Not a handoff design source.** Disposable, PM-facing, built to make the PRD discussable; synthetic data; GO token roles only |
+| Design system | `go-commerce/listly/packages/go-mobile-design-system` @ 9835021 (shared with Listly) | GoButton, GoCard, light and dark theme roles, metrics; `contracts/components.json` is the contract. Gaps in §6 |
+| Design-context pack | `zaidyn-pm-os/plugins/zaidyn-pm-os/shared/design-context/` (`ai-experience/patterns.md`, `voice-and-tone.md` §4–11) | Used for AI patterns and voice only; **no ZDS components or tokens** |
+| Confluence | **None — skipped.** GO Commerce has no Confluence space and no Tier 2 catalogue | No feature page to read; no `fetched_at` to record |
+| Jira / ticket | **None — skipped.** GO Commerce uses no tracker yet | Ticket recorded as "none". No ticket will be offered or created |
+| Imported copies | None | The JTBD and PRD are the PM's own local files, not `status: imported` copies |
+
+## 11. Open questions
+| # | Question | Blocking? | Owner |
+|---|---|---|---|
+| 1 | **Walkthrough shape:** a guided real first job, or a practice job? A real job spreads steps 4–6 over days (they wait for the client's yes and payment). How does the walkthrough resume across sessions, and what does Leave mean while it's waiting? (R-62, PRD §15, H-10) | No (Phase 0 test decides) | ux-lead + PM |
+| 2 | **Customer management has no flow.** Customers live under My Biz [H] (R-66, §15), but there's no flow to view, edit, archive or merge them (R-6). Is a Customers list in V1, and what's in it? | No (before stories) | PM + ux-lead |
+| 3 | **iPad navigation:** the top tab bar (R-39 [H]) vs a sidebar on iPad landscape with a full "New estimate" button (DD-12). Test both | No | ux-lead |
+| 4 | **R-64 keyboard shortcuts:** confirm ⌘N, ⌘F, ⌘S, Esc and add any others. ⌘N clashes with the browser in web-based tests | No | ux-lead + eng lead |
+| 5 | **Search threshold:** do drafts and declined or expired estimates count toward the 10 jobs? PRD §15 proposes "every job counts, except the practice job" [H] | No (pilot data) | PM |
+| 6 | **M-30 for later jobs:** M-30 fires on "any job's first payment in full [H]", but R-4(a) defines it only for the free job. Later jobs get the prompt without a summary? | No | PM + ux-lead |
+| 7 | **Tips after the walkthrough:** do screens seen during the walkthrough still get their tips? The prototype assumes not (DD-07); R-61 is silent | No | ux-lead |
+| 8 | **First-job summary timing:** costs prompt first (current), at the first cost, or n days after paid? (R-4a, §15) | No (Phase 0 test) | PM + ux-lead |
+| 9 | **Name clearance:** "Bizly" is used by a company in event and venue booking [W-17]. Trademark, App Store, domain | **Yes**, for any public use, including the pre-sale page | Founder + Legal |
+| 10 | **D-5 to D-9 confirmation** (scope, quote-is-the-job, positioning, free-job replacement, refunds). Everything tagged [depends on D-n] waits on it | **Yes**, for stories | PM |
+| 11 | **Client stack:** Expo (React Native) or native iOS? It must handle Stage Manager, Split View, keyboard and pointer (R-63, R-64) | **Yes**, for build start | Eng lead |
+| 12 | **Payment provider:** fees, onboarding, webhook guarantees; whether a payment below the link amount is possible (fix 4); whether pay links can be made while "Pending verification" (R-27) | **Yes**, for R-27 to R-32 | Eng lead + Legal |
+| 13 | **Rounding rule, and invoice status after a refund** (R-13, R-30) | **Yes**, for R-13, R-30 | Eng lead |
+| 14 | **The "check this" low-confidence line state** (§9.3 failure behaviour, P-01 slots) has no message ID or design | No | PM + ux-lead |
+| 15 | **Decline, expiry and revise (R-20, R-21, flow 3a)** and the terminal document states (declined, expired, superseded) are P0 but not yet designed | No (before stories) | ux-lead |
+| 16 | **Notifications:** flow 4 expects a "payment confirmed" notification, but onboarding (R-1) never asks for notification permission | No | PM + ux-lead |
+| 17 | **Approval Request density** (PRD §15): DD-01 proposes Rich on a phone; confirm in the prototype test | No | ux-lead |
+| 18 | **Defaults** for estimate expiry (30 days?) and payment terms (14 days?) (R-2) | No | PM |
+| 19 | **Cost categories:** which short fixed list (R-36)? | No (diary study) | PM |
+| 20 | **Dark mode:** GO ships a dark theme; is it in V1, and does every gap component get checked in both? | No | PM + ux-lead |
+| 21 | **How-to video owner and upkeep** (R-62, PRD §15) | **Yes**, for R-62 (P0) | Founder |
+| 22 | **Retention** of audio, AI logs and issued records on account deletion (R-46, R-51) | **Yes**, before the pilot | Legal |
+| 23 | **Target times** to record a cost (R-36) and to correct a draft (DO-25) | No (prototype and side-by-side test) | ux-lead + eng lead |
+| 24 | **Email sending:** should Bizly send email itself, or is the share sheet enough (PRD §15)? | No | PM + eng lead |
+| 25 | **"Biz" tone:** does "My Biz" read as too casual on a business tool for this segment? (DD-15) | No (Phase 0 test) | PM |
