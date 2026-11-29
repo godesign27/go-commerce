@@ -49,7 +49,7 @@ paywall, drafting, and full-screen system states (DD-02; S-04 `[H]`).
 | Finish setting up | A card on Home after the first haul (DD-42): Set selling defaults only | Home; the row opens Selling defaults, which returns to Home |
 | Restore purchases | Profile → Plan; the paywall | The same screen, with the outcome shown there (DD-39) |
 | New haul (capture → grouping → facts → drafting → copy) | Tab bar New haul; Home Start a haul; Home Unfinished haul → Continue; empty states' Start a haul | **The tab it started from** (R-32), on Finish haul or Close |
-| Paywall | Drafting item 4 on the trial; Finish haul with undrafted items; Finish haul with exactly 3 drafted (proposed, DD-08); New haul on an ended Pass; Profile → See plans or See the Reseller plan; Home's plan card | **The haul**, if opened mid-haul (R-32, D-7); otherwise where it was opened from |
+| Paywall | Drafting item 4 on the trial; Finish haul with undrafted items; Finish haul with exactly 3 drafted (proposed, DD-08); New haul on an ended Pass; Profile → See plans or See the Listly Reseller plan; Home's plan card | **The haul**, if opened mid-haul (R-32, D-7); otherwise where it was opened from |
 | Item detail | A row in Listings, the ledger, Profit's recent sales; Home's Needs action (via the checklist) | Where it was opened from (back label names it) |
 | Mark sold / traded | Listings row → Mark sold; item detail → Mark sold, Mark traded | Checklist (if listed elsewhere), else the sold confirmation |
 | Checklist | After Mark sold or traded; Home Needs action → Remove it now; Listings sold-but-still-live row → Remove it; item detail footer; the reminder notification | Sold confirmation on Done; Home on Remind me |
@@ -65,12 +65,12 @@ Each flow is in the prototype's Key task flows, step by step, with the same IDs.
 ### Flow 0 — Onboarding (R-33, R-23, R-34; S-01 to S-03; DD-31 to DD-37)
 
 > **Superseded by DD-47 (2026-11-28; differs from R-33, PQ-33).** The built order is:
-> 1. **Welcome** (no step dots; C-01). Get started · I already have an account (→ Flow 10).
+> 1. **Welcome** (no step dots; C-01). Get started · I already have an account (→ Flow 10). **The identity moment** (DD-54, guideline §2 row 5): the Listly mark (and the app icon once it exists), the promise, the free-listings line. The launch screen before it is a plain background with no logo. "from GO Commerce" appears only if one shared account is confirmed (PQ-38).
 > 2. **Create your account**: step 1 of 3 (C-03). Apple · Google · email (branches below unchanged).
 > 3. **Where do you sell?**: step 2 of 3 (C-02). Continue · Skip — draft for all five.
 > 4. **Connect your marketplaces**: step 3 of 3 (C-87), only those picked. eBay → Connect with eBay; Poshmark,
 >    Mercari, Facebook → turn on the Safari extension; Depop → Coming soon. Finish setup (always enabled).
-> 5. **Home** (C-88): Welcome to Listly, How it works, Start your first haul.
+> 5. **Home** (C-88): the Listly mark as the heading, read "Listly, Home" (DD-53, C-91), then Welcome to Listly, How it works, Start your first haul. The setup steps (2 to 4) also carry the small mark beside "Step n of 3" (DD-51, a Listly exception to guideline row 7).
 > 6. **Start your first haul** → **Camera and microphone** with the AI notice (C-04) → system prompts → New haul
 >    (Flow 1). Shown once per account notice version, from any haul start.
 >
@@ -179,7 +179,7 @@ first (`homeMonthFirst`, Q-09).
 ### Flow 6 — Manage my account (R-31, R-23; S-33, S-35, S-36)
 
 Profile → Account · Plan · Marketplaces · Selling defaults (shipping, default bin) · Notifications · Privacy and
-data (export, delete) · Help (how-to, Show tips again, contact).
+data (export, delete) · Help (how-to, Show tips again, contact) · **About Listly** (last row; R-31 "app version", DD-56, C-90): opens name, version and build, "from GO Commerce", privacy, terms and licences. Contact us pre-fills the same version and build, so support knows which app and build it is (guideline rows 13, 14).
 
 ### Flow 7 — Connect marketplaces (R-34, R-35; S-34, S-54)
 
@@ -274,7 +274,7 @@ Every screen against the six state types. "—" means the state can't occur on t
 | **Facts** (`facts`) | Before answering: fields "Not answered yet" | Transcribing and extracting: "Listening…" then "Filling in what you said…" | Voice not understood (`factsRetry`, M-02); ambiguous value (M-02) | Mic denied (`factsMicDenied`, C-06): typing, Open Settings; **not asked yet** (C-71): Turn on microphone | Missing flaws or condition (`factsMissing`, C-12, C-13); blank brand or size (C-20) | Items past the free 3 carry C-15 (D-1) |
 | **Drafting** (`drafting`) | — | M-01 with progress and Cancel | → `draftFail` (M-03), `draftPartial` (M-04) | — | — | Limit or cap (`limitReached`, M-06); trial drafts only the first 3 (D-1) |
 | **Copy listings** (`draft`) | Fields not given (C-20); no price yet: Copy disabled (C-21) | Switching item or marketplace: instant `[NFR TBD — eng lead]` | Copy failed to clipboard (C-18 error) `[H]`; a failed item (`draftPartial`) | Photo access denied (`photoDenied`, C-23); limited (`photoLimited`, C-22) | Fields the seller didn't give (G-16, DD-12); title over the limit after an edit (C-19) | Trial: locked items (`draftLocked`, C-17), counter (C-16); after a plan: Draft n more (`draftAfterBuy`, C-27) |
-| **Paywall** (`paywall`) | — | Purchase in progress: plan buttons disabled, "Waiting for the App Store…" | Purchase failed (`payFail`, C-26); restore found nothing (C-26) | — | — | Variants: finish, draft4, trialDone (proposed), passEnded, upgrade (C-25) |
+| **Paywall** (`paywall`) | — | Purchase in progress: plan buttons disabled, "Waiting for the App Store…" | Purchase failed (`payFail`, C-26); restore found nothing (C-26) | — | — | Variants: finish, draft4, trialDone (proposed), passEnded, upgrade (C-25). **Plan names** (R-2, R-3, R-18; DD-55): "Listly Reseller plan" and "Listly Clear-out Pass", matching the App Store product names `[TBD — PM]`; the paywall also carries the small Listly mark (DD-51) |
 | **Home** (`home`) | New user (`homeNew`, C-29); empty sections hidden (R-29) | Skeleton cards for 1 s `[H]` | Couldn't load (C-53): last known figures with "Updated {time}" | Reminders off (`homeFlagged`, C-31) | "This month" net profit marked "(estimate)" if any sale has no cost or shipping | Trial used (`homeTrial`, proposed); Pass (`passHome`): money made, no stale, no net profit; Pass ended (`passEnded`, C-52) |
 | **Listings** (`listings`) | Nothing live (`listingsEmpty`, C-41); filter no match (C-41) | Skeleton rows | Couldn't load (C-53) | — | Row without a saved link: no Open listing; checklist uses the fallback | Pass (`listingsPass`): no By item, no stale filter; sold-but-still-live kept (D-2) |
 | **Ledger** (`ledger`) | No items (C-42) | Skeleton rows | Couldn't load (C-53) | — | Item with no bin: "No bin" (S-26) | Reseller only (R-18); trial `[TBD — PM]` (DD-26 proposes yes) |
