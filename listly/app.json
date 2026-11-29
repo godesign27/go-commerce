@@ -63,6 +63,12 @@
     },
     "experiments": {
       "typedRoutes": false
+    },
+    "owner": "go-design-inc",
+    "extra": {
+      "eas": {
+        "projectId": "318bc3bb-e73d-4da9-9912-f3428412e7f0"
+      }
     }
   }
 }
