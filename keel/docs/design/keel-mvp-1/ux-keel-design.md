@@ -6,9 +6,10 @@ aliases: [Keel MVP 1, Keel V1, keel-mvp-1]
 status: draft                    # draft | in-review | approved | superseded
 author: ux-lead (confluence-brief-extraction)
 created: 2026-11-28
-updated: 2026-11-28 (research plan and ux-flows added)
+updated: 2026-11-29 (PM decisions D-33 to D-37 applied: DD-20 to DD-29, F-21, F-22, status inventory §8.1, Q-33 to Q-41)
 source:
-  - keel/docs/prd/keel-mvp-1.md (v3, 2026-11-28; R-1 to R-66, M-01 to M-30, G-01 to G-09, D-1 to D-13)
+  - PM decisions D-33 to D-37 (2026-11-29), cited by ID as recorded in keel/docs/prd/keel-mvp-1.md v6 §9.6
+  - keel/docs/prd/keel-mvp-1.md (v6, 2026-11-29; R-1 to R-67, M-01 to M-35, G-01 to G-09, D-1 to D-37. This doc was created from v3)
   - keel/docs/jtbd/keel-jtbd.md (2026-11-28; JS-1 to JS-7, DO-1 to DO-25)
   - keel/docs/design/keel-mvp-1/initial-prototype.html (2026-11-28; PRD v1 to v3 and the "My Biz" label)
   - keel/docs/source/ (v0.1 package; history only, superseded by the PRD for V1 scope)
@@ -24,7 +25,7 @@ it in place: research → §3/§5, flows → §8, decisions → §9, design sour
 
 # UX feature design: Keel MVP 1 — quote to paid, and what you made
 **Product:** Keel (GO Commerce; not a ZAIDYN product) · **Ticket:** none (GO Commerce uses no tracker yet) · **Release:** V1 (MVP 1) · **Designer:** [TBD — owner]
-**Status:** Draft · **Last updated:** 2026-11-28
+**Status:** Draft · **Last updated:** 2026-11-29
 
 > **Name-clearance blocker (PRD §14, §15, D-32).** The product is now **Keel** (PM, 2026-11-28, PRD D-32).
 > It was called Bizly until then; that name clashed with a corporate event and venue booking company [W-17].
@@ -33,28 +34,31 @@ it in place: research → §3/§5, flows → §8, decisions → §9, design sour
 > start of Phase 0). The quick check (2026-11-28) found other iOS apps named Keel (a planner, a weight tracker, and KEEL Works, boat maintenance with payments); Keel, a Manchester banking-as-a-service fintech (May 2026); and an operations platform called Keel.
 > So the App Store name will need a distinctive subtitle [H]. Every screen, the how-to video and the PDF
 > header carry the product name, so the prototype takes it from one constant. Sessions use "QuoteBook".
+>
+> **New conflict, 2026-11-29 (Q-33):** "Keel Mobile" (Keel Solutions, LLC) is a builder and homeowner app with
+> estimates and change orders, in the same market. Clearance now waits on a trademark attorney. The design keeps
+> the name swappable: one wordmark and one app-name string, never baked into artwork (DD-29).
 
-> **What rests on unconfirmed PM decisions.** D-5 to D-9 are PM-proposed and **not confirmed** (PRD §9.6,
-> §15 says they block stories). Everything in this doc that depends on them carries the tag
-> **[depends on D-n]**:
+> **PM decisions are confirmed (PRD v6, 2026-11-29).** D-5 to D-9 and D-15 to D-22 were proposals the PM
+> confirmed as written on 2026-11-28 (PRD §9.6), so the earlier "[depends on D-n]" tags are removed. The decisions:
 > - **D-5:** V1 scope.
 > - **D-6:** a quote is the job.
 > - **D-7:** positioning on job profit.
 > - **D-8:** the free-job replacement rule.
 > - **D-9:** refunds in the provider's dashboard.
 >
-> D-1 to D-4 and D-10 to D-13 are decided.
+> D-1 to D-37 are now all decided. D-34's numbers stay provisional [H — eng lead]. Every user claim stays [H] until Phase 0.
 
 ## 1. Source
 | Artifact | Path / link | Used for |
 |---|---|---|
 | JTBD | `keel/docs/jtbd/keel-jtbd.md` (local; the PM's own file, not an imported copy) | Core job (§2), proto-personas (§1), desired outcomes DO-1 to DO-25 (§5), job stories JS-1 to JS-7 (§8.1) |
-| PRD | `keel/docs/prd/keel-mvp-1.md` v3 (local) | Problem (§4), scope (§8), flows 0 to 12 (§9.1), R-1 to R-66 (§9.2), AI design G-/M-/N-/P- IDs (§9.3), decisions D-1 to D-13 (§9.6), data (§10), risks (§14), open questions (§15) |
+| PRD | `keel/docs/prd/keel-mvp-1.md` v6, 2026-11-29 (local; this doc was created from v3) | Problem (§4), scope (§8), flows 0 to 12 (§9.1), R-1 to R-66 (§9.2), AI design G-/M-/N-/P- IDs (§9.3), decisions D-1 to D-13 (§9.6), data (§10), risks (§14), open questions (§15) |
 | Stories / epic | None yet. Stories wait on D-5 to D-9 (PRD §15) | — |
 | Confluence page | None. GO Commerce has no Confluence space or Tier 2 catalogue (see §10) | — |
 | Initial prototype | `keel/docs/design/keel-mvp-1/initial-prototype.html` | 35 assumptions, checked against PRD v3 in §5; 53 states; 11 key task flows |
 | Research plan | `keel/docs/design/keel-mvp-1/research-plan.md` (2026-11-28) | Phase 0 prototype test (study 11.7): RQ-1 to RQ-12, 10 tradespeople in two rounds; closes Q-1, Q-3, Q-5, Q-7, Q-8, Q-17, Q-23, Q-25 and informs Q-10 (D-5 to D-9) |
-| UX flows | `keel/docs/design/keel-mvp-1/ux-flows.md` (2026-11-28) | F-14 to F-20: the P0 flows not yet designed, and PRD changes C-1 to C-14 |
+| UX flows | `keel/docs/design/keel-mvp-1/ux-flows.md` (2026-11-28, updated 2026-11-29) | F-14 to F-22: the P0 flows not yet designed (F-21 refunds and F-22 AI drafting allowance added for D-34, D-35), and PRD changes C-1 to C-19 |
 | Source package v0.1 | `keel/docs/source/` (Bizly_PRD, Roadmap, Agent_Architecture, GO_Commerce_Product_Roadmap, GO_Commerce_Shared_Services) | History only. The PRD supersedes its V1 scope; its business rules carry over through PRD §9.2b `[PKG]` |
 
 ## 2. Problem
@@ -63,7 +67,7 @@ by text, and rarely finds out what a job actually made (PRD §1, §4).
 
 The core job: *"Turn a client's request for work into money in the bank, without underpricing it or losing track
 of what it cost"* (JTBD §2). Keel MVP 1 takes one job from a spoken description to paid, then shows an honest
-profit for it. The profit card is the positioning **[depends on D-7]**; voice quoting is the way in.
+profit for it. The profit card is the positioning (D-7, confirmed); voice quoting is the way in.
 
 There's **no user research yet**: every user claim is [H] until Phase 0 reports (PRD header, §13).
 
@@ -91,10 +95,10 @@ The Phase 0 prototype sessions (`research-plan.md`) recruit against Jess and val
 | UC-2 | Describe a job by voice or text; answer clarifying questions; get a draft priced only from saved rates, with unpriced lines flagged | JS-1, JS-2; R-9 to R-13, R-44, R-45; DO-1, DO-3, DO-4, DO-6, DO-25; G-01 to G-03 | Must |
 | UC-3 | Review, issue and share a branded estimate | JS-3; R-17 to R-19; DO-8, DO-9, DO-10, DO-24; G-04, G-05 | Must |
 | UC-4 | Record acceptance; convert to an invoice with extra work, nothing retyped | JS-4; R-20, R-22 to R-25; DO-11, DO-14, DO-15; G-07, G-08 | Must |
-| UC-5 | Get paid: a pay link for the full balance after Issue, verified events, part and manual payments, void | JS-5; R-27 to R-32; DO-16, DO-17, DO-19; G-06, G-09 **[depends on D-9 for refunds]** | Must |
+| UC-5 | Get paid: a pay link for the full balance after Issue, verified events, part and manual payments, void | JS-5; R-27 to R-32; DO-16, DO-17, DO-19; G-06, G-09 | Must |
 | UC-6 | Know who owes me (Money → Owed) | JS-5; R-33, R-38; DO-19 | Must |
-| UC-7 | Record job costs; see the job profit card with its basis and what's missing | JS-6; R-32, R-36, R-37; DO-12, DO-13, DO-20 **[depends on D-6, D-7]** | Must |
-| UC-8 | First job free → costs prompt (M-30) → first job summary → Pro; second job's Issue → paywall | D-2; R-3, R-4, R-5 **[depends on D-8]** | Must |
+| UC-7 | Record job costs; see the job profit card with its basis and what's missing | JS-6; R-32, R-36, R-37; DO-12, DO-13, DO-20 | Must |
+| UC-8 | First job free → costs prompt (M-30) → first job summary → Pro; second job's Issue → paywall | D-2; R-3, R-4, R-5 | Must |
 | UC-9 | Learn the app: walkthrough, first-run tips, How-to card, "?" help, Help | D-10; R-61, R-62; flow 11; M-26 to M-29 | Must |
 | UC-10 | Use Keel on iPad: two columns at regular width, phone layout at compact width; keyboard and pointer | D-11; R-63, R-64, R-39 | Must |
 | UC-11 | Find a job by search once there are 10 or more jobs | D-12; R-65, R-35; flow 12; JS-5 | Must |
@@ -111,11 +115,11 @@ Everything is still [H] until Phase 0; "confirmed" means agreed in writing, not 
 
 | ID | Hypothesis [H] (prototype assumption) | Validation method | Status vs PRD v3 |
 |---|---|---|---|
-| H-1 | V1 scope is the whole MVP; P1 items aren't prototyped | PM confirms D-5 | **Unaddressed** — D-5 still PM-proposed **[depends on D-5]** |
-| H-2 | A quote is the job; no project object | PM confirms D-6; prototype test | **Unaddressed** — D-6 still PM-proposed (R-35) **[depends on D-6]** |
-| H-3 | "Know what you actually made" drives the welcome, the paid prompt and the summary | Pre-sale message test | **Unaddressed** — D-7 still PM-proposed **[depends on D-7]** |
-| H-4 | Free-job replacement once, if declined or expired; not prototyped | PM confirms D-8 | **Unaddressed** — D-8 still PM-proposed (R-3); §15 asks for confirmation **[depends on D-8]** |
-| H-5 | Refunds start in the provider's dashboard; "void blocked" sends the operator there | PM confirms D-9; Legal | **Unaddressed** — D-9 still PM-proposed (R-30, R-60) **[depends on D-9]** |
+| H-1 | V1 scope is the whole MVP; P1 items aren't prototyped | PM confirms D-5 | **Confirmed** — D-5 confirmed by the PM 2026-11-28 |
+| H-2 | A quote is the job; no project object | PM confirms D-6; prototype test | **Confirmed** — D-6 confirmed by the PM 2026-11-28 (R-35) |
+| H-3 | "Know what you actually made" drives the welcome, the paid prompt and the summary | Pre-sale message test (still [H]) | **Confirmed** — D-7 confirmed by the PM 2026-11-28 |
+| H-4 | Free-job replacement once, if declined or expired; not prototyped | PM confirms D-8 | **Confirmed** — D-8 confirmed by the PM 2026-11-28 (R-3) |
+| H-5 | Refunds start in the provider's dashboard; "void blocked" sends the operator there | PM confirms D-9; Legal | **Confirmed** — D-9 confirmed by the PM 2026-11-28 (R-30, R-60) |
 | H-6 | Tab order Home · Jobs · New · Money · My Biz; capture, clarify, draft and review are full-screen with no tab bar | Prototype test | **Confirmed** (order, R-39, still PM-proposed). The full-screen capture is **unaddressed** |
 | H-7 | Onboarding order, ending in the walkthrough offer, then the first estimate | Prototype test | **Confirmed** (R-1 v2; order [H]) |
 | H-8 | Tap to start and tap to stop; hold-to-talk not simulated | Device test | **Confirmed** (R-52 requires the tap alternative). Hold gesture behaviour is **unaddressed** |
@@ -138,13 +142,13 @@ Everything is still [H] until Phase 0; "confirmed" means agreed in writing, not 
 | H-25 | Cost categories: Materials, Equipment rental, Subcontractor, Fuel and travel, Other | Diary study | **Unaddressed** — R-36 says "short fixed list [H]" without naming one |
 | H-26 | Paid free job → M-30 costs prompt → summary → Pro; Skip leaves a Needs-action item | Phase 0 prototype test | **Confirmed** (R-4a v2, fix 1, [H]); timing alternatives open (§15, Q-8) |
 | H-27 | Pro $14.99/month, App Store auto-renew; "Not now" never blocks issued records | Pre-sale | **Confirmed as a hypothesis** (R-4, R-5). Price [TBD — PM] |
-| H-28 | Share recorded only on completion, "shared" not "delivered"; platform UI labelled `System /` | — | **Confirmed** (R-19) |
+| H-28 | Share recorded only on completion, "shared" not "delivered"; platform UI labelled `System /` | — | **Confirmed** (R-19); D-36 (2026-11-29) makes the share sheet the only channel and retires "Sent" for "Shared" (DD-27) |
 | H-29 | GO has only GoButton and GoCard; every other part is a gap; no status colours | Design-system work | **Confirmed** (§9.4, §14 risk). Full list in §6 |
 | H-30 | iPad: two columns for Jobs, Owed and the editor; Home one wider column; other screens one centred column; form sheets and popovers | Phase 0 screener; device QA | **Confirmed** (R-63, §9.1 iPad layouts). Centred-column width and column ratios **unaddressed** |
 | H-31 | iPad tab bar at the top (iPadOS position), challenged; a sidebar alternative to test | Prototype test on iPad | **Unaddressed** — R-39 says "system iPad tab-bar position [H — `ux-lead`]" (Q-3) |
 | H-32 | ⌘N, ⌘F, ⌘S, Esc; hover on every control; no right-click yet | Device QA | **Unaddressed** — R-64 leaves the keys to `ux-lead` (Q-4). Right-click required by R-64 but not prototyped |
 | H-33 | Search from 10 jobs; part-of-word match; first match highlighted; with the status filter | Pilot data | **Confirmed** (R-65; threshold [H]). Whether drafts count is open (§15, Q-5) |
-| H-34 | My Biz avatar tab with a visible label; customers under My Biz | Prototype test | **Confirmed** (D-13 label decision 2026-11-28, R-66 "My Biz"). Customers are [H] (§15, Q-2) |
+| H-34 | My Biz avatar tab with a visible label; customers under My Biz | Prototype test | **Confirmed** (D-13 label decision 2026-11-28, R-66 "My Biz"). Customers under My Biz confirmed by D-37 (2026-11-29, DD-28) |
 | H-35 | Light theme only in the prototype | Design-system work | **Unaddressed** — the PRD is silent on dark mode; GO ships a dark theme |
 
 **Contradicted: none in v3.** Earlier contradictions were all resolved in v2 or v3 or by the PM's label decision:
@@ -214,7 +218,7 @@ From PRD §9.3. GO has no AI components, so patterns describe behaviour, not imp
   - Jobs search;
   - My Biz.
 
-  **[depends on D-5 for the set, D-6 for the job model]**
+  (D-5 sets the scope and D-6 the job model; both confirmed 2026-11-28)
 - **Out:**
   - **P1 (V1.1):** R-14 to R-16, R-26, R-34, R-40 to R-43.
   - **P2:** R-53 to R-60.
@@ -227,26 +231,43 @@ From PRD §9.1. The prototype covers each as a key task flow, with its state IDs
 | ID | Flow | Entry → steps → exit | Alternate / failure |
 |---|---|---|---|
 | F-0 | Onboarding (R-1) | Welcome → account → business basics → default tax → saved rates → getting paid → mic and AI notice → iOS prompt → **walkthrough offer** [wtOffer] | Skip rates → all lines unpriced; card payments Later; mic denied → type (R-52) |
-| F-1 | Quote it from the driveway (JS-1, JS-2) | New → tap to talk → "Heard:" → drafting (M-01, Cancel) → **new customer from the name heard** and quantity (G-01) → draft with an unpriced line (M-04) → Set rate ("Save for next time") → review → Issue (G-04, M-06) | Voice not understood (M-12); AI unavailable or capped → manual editor (M-11, M-20); offline (M-25); cancel (M-18); G-03 block (M-04, M-05); later job → G-02 (M-03) |
-| F-2 | Look like a real business (JS-3) | PDF preview (Draft watermark) → issued → share sheet (G-05) → "shared, not delivered" (M-09) | Share cancelled → issued, not shared (M-13) |
+| F-1 | Quote it from the driveway (JS-1, JS-2) | New → tap to talk → "Heard:" → drafting (M-01, Cancel) → **new customer from the name heard** and quantity (G-01) → draft with an unpriced line (M-04) → Set rate ("Save for next time") → review → Issue (G-04, M-06) | Voice not understood (M-12); AI unavailable → manual editor (M-11); the free account's 10 AI drafts used, or Pro's fair-use limit reached → manual editor (M-20; F-22, D-34); offline (M-25); cancel (M-18); G-03 block (M-04, M-05); later job → G-02 (M-03) |
+| F-2 | Look like a real business (JS-3) | PDF preview (Draft watermark) → issued → iOS share sheet (G-05, a `publish` action) → status **Shared**, "shared, not delivered" (M-09). **V1 shares only through the iOS share sheet (D-36, DD-27):** no email from Keel, no delivered, opened or read state | Share cancelled → issued, not shared (M-13); share again any time |
 | F-3 | The client says yes (JS-4) | Job → Mark accepted (G-07, M-21) → Convert (every line carried) → extra work → review changes → Issue invoice (G-04) | Void (G-08, M-23) → reissue; revise, decline and expire: see F-14 to F-16 |
-| F-4 | Getting paid (JS-5) | **After Issue:** "Include a pay link for $balance?" (G-06, M-07) → creating → share → client pays (off-screen) → pending (M-14) → verified (M-15) | Link failed (M-10); ambiguous → check before retry (G-09, M-17); no provider → payment instructions → manual (G-07, M-22); smaller confirmed payment → part-paid, link off, new link needs approval; void after payment blocked **[depends on D-9]** |
-| F-5 | Know who owes me (JS-5) | Money → Owed (manual vs confirmed labelled) → invoice → Record a payment (G-07) | Nothing owed (empty) |
-| F-6 | Know what the job made (JS-6) | Add a cost (+ receipt photo) → profit card: billed, costs, fees, profit before your own time, cash view, what's missing | No costs → "no costs recorded yet", never 100% |
+| F-4 | Getting paid (JS-5) | **After Issue:** "Include a pay link for $balance?" (G-06, M-07) → creating → share → client pays (off-screen) → pending (M-14) → verified (M-15) | Link failed (M-10); ambiguous → check before retry (G-09, M-17); no provider → payment instructions → manual (G-07, M-22); smaller confirmed payment → part-paid, link off, new link needs approval; void after payment blocked; a later refund → **Refunded** or **Partly refunded**, never reopened (F-21, D-35) |
+| F-5 | Know who owes me (JS-5) | Money → Owed (manual vs confirmed labelled) → invoice → Record a payment (G-07) | Nothing owed (empty). A refund never puts an invoice into Owed (D-35, DD-24) |
+| F-6 | Know what the job made (JS-6) | Add a cost (+ receipt photo) → profit card: billed, costs, fees, profit before your own time, cash view, what's missing. **Profit uses net received** (payments minus refunds, D-35, DD-25) | No costs → "no costs recorded yet", never 100%; refunded → a refund line and, if it applies, a loss stated in words |
 | F-7 | First job done → Pro (D-2) | Free job paid → **M-30: add what it cost?** → costs → first job summary → Pro offer → App Store sheet | Skip costs → summary says so, Home keeps Needs action; Not now → Home; purchase fails (not charged); second job's Issue → paywall (R-4b) |
 | F-8 | Open the app (R-38) | Home: needs action, this month, recent jobs, How-to card | New account → empty Home with "Watch how Keel works" |
 | F-9 | Hand over the year (R-40, P1) | My Biz → Export | Not designed (P1) |
-| F-10 | Manage the business (R-66) | **My Biz** tab (avatar + label) → profile and logo, customers [H], saved rates, tax, getting paid, plan and free-job counter, Help, export, privacy, sign out | Customer management has no flow (Q-2) |
+| F-10 | Manage the business (R-66) | **My Biz** tab (avatar + label) → profile and logo, customers (**D-37: the list stays under My Biz, confirmed**), saved rates, tax, getting paid, plan with the free-job counter and, on a free account, the AI drafts left (DD-21), notifications, Help, export, privacy, sign out | Customers: F-17 (Q-2 closed) |
 | F-11 | Learn how to use Keel (R-61, R-62) | Walkthrough offer → steps 1 to 6 (M-26) → done (M-29) | Leave (M-28); practice variant (M-27); Skip → first-run tips; How-to card → video and steps; "?" on any main screen; My Biz → Help |
 | F-12 | Find a job (R-65) | Jobs (10+ jobs) → search → highlighted matches with the status filter → open | No match → Clear search; under 10 jobs → no field; offline → cached jobs |
-| F-14 | Estimate declined (R-20, D-8) — **designed in `ux-flows.md` §2** | Job → Mark declined (G-07, M-21) → Declined card → revise or leave | Undo decline [H]; free job still available (M-32 proposed) **[depends on D-8]** |
+| F-14 | Estimate declined (R-20, D-8) — **designed in `ux-flows.md` §2** | Job → Mark declined (G-07, M-21) → Declined card → revise or leave | Undo decline [H]; free job still available (M-32 proposed) |
 | F-15 | Estimate expired (R-20) — **`ux-flows.md` §3** | Derived on the date → Expired card → Extend (new version) or revise | Expiring-soon on Home [H]; accepting after expiry (Q-27) |
 | F-16 | Revise → new version, old superseded (R-21, flow 3a) — **`ux-flows.md` §4** | Revise → v2 draft with changes listed → Issue (G-04, M-06) → v1 superseded → share | Re-acceptance after revision; numbering (Q-26); free job keeps (Q-32) |
-| F-17 | Customers (R-6, R-66 [H]) — **`ux-flows.md` §5** | My Biz → Customers → detail (jobs, documents, owed) → add, edit, archive | Duplicates (M-33 proposed); delete only without issued documents; merge later (Q-29) |
-| F-18 | Notification permission (flow 4) — **`ux-flows.md` §6** | After the first shared invoice → pre-permission (M-34 proposed) → iOS prompt → payment notifications | Denied → in-app only; lock-screen privacy (Q-30) |
+| F-17 | Customers (R-6, R-66; **D-37 confirms the list under My Biz**, DD-28) — **`ux-flows.md` §5** | My Biz → Customers → detail (jobs, documents, owed) → add, edit, archive | Duplicates (M-33 proposed); delete only without issued documents; merge later (Q-29) |
+| F-18 | Notification permission (flow 4) — **`ux-flows.md` §6** | After the first shared invoice → pre-permission (M-34) → iOS prompt → payment notifications. **PRD flow 17, D-33:** the lock screen says only "Payment received", with no amount, invoice number or customer; details after unlock and in the app (DD-20). A second copy version (amount + invoice number) is held for Legal | Denied → in-app only; previews hidden → iOS "Notification"; failed and refunded notifications follow the same rule |
 | F-19 | "Check this" line (§9.3) — **`ux-flows.md` §7** | Flagged line with a reason (M-31 proposed) → Looks right / Edit → blocks Issue until cleared [H] | Blocking vs warning (Q-28) |
-| F-20 | Unassigned cost, Pro lapsed, privacy and data (R-36, R-5, R-51) — **`ux-flows.md` §8** | Short specs | — |
+| F-20 | Unassigned cost, Pro lapsed, privacy and data (R-36, R-5, R-51) — **`ux-flows.md` §8** | Short specs | Pro lapsed → the free account's AI cap applies (D-34, F-22; Q-40) |
+| F-21 | Refunds (R-30, R-31, D-35) — **`ux-flows.md` §8a** | A verified provider refund event, or **Record a refund** by hand (G-07, labelled **Manual**) → invoice **Refunded** (full) or **Partly refunded** (amount refunded, net received) → timeline row → profit on net received → M-16 notification (verified only) | Never reopens the invoice or returns it to Owed; amount above net received (M-22); delete a manual refund (audited); refund on a part-paid invoice (Q-36); void after refund (Q-37) |
+| F-22 | AI drafting allowance (R-47, D-34 [H]) — **`ux-flows.md` §8b** | **Free:** 10 AI drafts in total; drafts-left shown in My Biz → Plan always and on New from 3 left (DD-21) → cap reached: manual editor or See Pro (M-20, DD-22). **Pro:** no visible cap; fair use 300 a month, server-side | Pro fair use reached → AI drafting paused until the reset date, manual editor, no upsell (M-20, DD-23); lapsed Pro (Q-40); what counts as a draft (Q-34) |
 | F-13 | iPad (R-63, R-64) | Regular width: Jobs list + job; Owed + invoice; editor + live preview; top tab bar; popovers | Compact width (Slide Over, narrow Split View) → phone layout |
+
+### 8.1 Status inventory (2026-11-29)
+This is the one list that every status badge, filter, state menu and job or invoice state inventory uses
+(D-35, D-36; DD-24, DD-27). Status is shown as a word with weight and border, never by colour alone (DD-09).
+"Overdue" is a derived badge, never a stored state (R-24).
+
+| Object | Statuses | Shown on | Notes |
+|---|---|---|---|
+| Estimate version | Draft · Issued, not shared · **Shared** · Accepted · Declined · Expired (derived) · Superseded | Job detail, Versions list, PDF preview | "Sent" is retired (DD-27). There is no Delivered, Opened, Viewed or Read status anywhere (D-36) |
+| Invoice | Draft · Issued, not shared · **Shared** · Part-paid · Paid · **Partly refunded** · **Refunded** · Void; plus the derived **Overdue** badge | Invoice, Owed, job detail, timeline | **Partly refunded** always shows its two figures: "Refunded $200.00 · Net received $968.88". Overdue never shows on Refunded or Partly refunded (no balance is due after a refund, R-30) |
+| Job row (R-35) | Draft · Issued, not shared · Shared · Accepted · Declined · Expired · Invoiced · Part-paid · Paid · **Partly refunded** · **Refunded** · Void | Jobs list, search results, Home recent jobs, customer detail | Precedence, highest first: Void · Refunded · Partly refunded · Paid · Part-paid · Invoiced · Accepted · Shared · Issued, not shared · Draft. Declined and Expired apply only before an invoice exists [H] |
+| Payment row | Pending · Confirmed · Failed; **Manual** label on hand-recorded rows | Invoice timeline, Owed, profit card | Unchanged (R-29, R-31) |
+| Refund row (new) | Refund (verified provider event) · Refund · **Manual** | Invoice timeline, profit card | No "pending refund" state: Keel shows a refund only once it's verified or recorded (R-30) [H] |
+| Filters | **Open** = Draft to Part-paid. **All** adds Declined, Expired, Partly refunded, Refunded and Void. "Not won" [H] = Declined and Expired | Jobs, search status filter | A refund never moves a job back to Open (D-35) |
+| Owed and Home | Owed lists Issued, Part-paid and Overdue invoices only. Home "Needs action" never lists Refunded or Partly refunded | Money → Owed, Home | A refund doesn't create a balance due (R-30, R-33) |
 
 ## 9. Design decisions
 Decisions taken while building the initial prototype. They're `ux-lead`'s calls unless marked PM; each stays [H]
@@ -273,6 +294,16 @@ until the Phase 0 prototype test.
 | 2026-11-28 | **DD-17** shadcn/ui was considered (2026-11-28) and not adopted: it's web-first and Keel is an iPhone and iPad app; see PRD D-14. | The design system of record stays GO Mobile | shadcn/ui | **PM** (D-14) |
 | 2026-11-28 | **DD-18** Keel's accent is **#1F4FB8** (pressed #183E91, dark mode #8CB2FF); Listly keeps GO green (#006840); per-app accent tokens sit on one GO Mobile base | Sibling apps on one design system and one theme looked the same; the accent separates them while the shared tokens and components keep them one family. Contrast: white text on it 7.32:1, 7.18:1 as a non-text mark on the background; dark 8.08:1 and 9.61:1. Source: `docs/design/go-commerce-app-identity.md` §3, §7 (G-2) and "Applied" | Sharing GO green with Listly; a "GO Commerce <App>" name everywhere instead | PM ("Keep the blue"), 2026-11-28 |
 | 2026-11-28 | **DD-19** The product is renamed from Bizly to **Keel** (PRD D-32). The design files, prototype, wordmark, About row, plan name ("Keel Pro") and the `--keel-accent` token follow. "My Biz" and the "QuoteBook" session build stay | "Bizly" clashed with an existing company [W-17]. The app-identity guideline puts the name in one constant (`docs/design/go-commerce-app-identity.md` §4.3), so the rename touches one place in the prototype. Keel still needs clearance (§11 row 9) | Keeping "Bizly" | PM ("Rename now"), 2026-11-28 |
+| 2026-11-29 | **DD-20** **Lock-screen notifications (PRD flow 17 / F-18, D-33).** By default the notification body says only what happened: "Payment received". A failed payment says "A payment didn't go through", a refund "A refund was recorded" [H]. None shows an amount, invoice number or customer. The details (amount, invoice number) show after unlock, in the expanded notification [H — eng: needs a notification content extension; if Expo can't do it, the details show only in the app], and on the job the notification opens. **Copy version B**, "Payment received: $1,168.88 for INV-0001", is written and held behind one copy switch (a config value, not a redesign or an app update [H — eng]) in case Legal loosens the rule. The customer's name is in neither version. The VoiceOver label matches the visible text, so it never reads out a hidden amount. Previews hidden → iOS shows "Notification" | D-33. A lock screen is seen by anyone nearby, and the customer is a third party (PRD §10). Holding version B keeps Legal's call from becoming design rework | Amount + invoice number as the default (the earlier D-20 [H] and the prototype's current state); a generic "Keel update" (doesn't say what happened) | ux-lead, applying **PM** D-33 |
+| 2026-11-29 | **DD-21** **Free drafts-left indicator (D-34 [H]).** On a free account only; Pro never sees a count. Shown in two places: **My Biz → Plan**, always ("AI drafts: 7 of 10 left · The manual editor is always free"), and **New** (the capture screen), under Talk and Type, from **3 left** ("3 free AI drafts left"). After the draft that uses the last one, the draft screen shows one quiet line: "That was your last free AI draft." Plain text, no meter or progress bar. **Never** on gates, onboarding, the paywall or during the walkthrough. What counts as one draft is proposed as: a drafting run that returns a draft (Draft again counts; cancelled, failed and manual drafts don't) (Q-34) | Honest about a limit without making scarcity the first thing a new user sees (D-10 users; the first job is where value lands). From 3 left gives warning before the cap without nagging | A count on every New screen from 10; a progress meter; no indicator until the cap (a surprise block) | ux-lead [H], applying **PM** D-34 |
+| 2026-11-29 | **DD-22** **Free cap reached (D-34, M-20 free variant).** With 0 drafts left, Talk and Type stay visible; tapping one shows the cap state instead of recording, so nothing is lost: "Your 10 free AI drafts are used. Everything you've made is still here. Write this estimate in the manual editor; it does everything except the drafting. Pro includes AI drafting." Actions: **Write it in the manual editor** (primary) · **See Pro** (opens the paywall with a reason line, "AI drafting is part of Pro", and Restore purchases) · Not now. A run already started when the cap is hit on another device finishes [H — eng]. Offline, the cached count is used; the server's answer wins when it disagrees | R-47: reaching a cap keeps all work and leaves the manual editor. Work comes first, the purchase second, so the operator is never stuck mid-job | Pro as the primary action; hiding Talk and Type once capped (users wouldn't know why they vanished) | ux-lead [H], applying **PM** D-34 |
+| 2026-11-29 | **DD-23** **Pro fair-use limit reached (D-34, M-20 Pro variant).** No count and no warning before the limit (Pro has no visible cap). At 300 drafts in the month, enforced server-side: "AI drafting is paused until Dec 29. You've drafted a lot this month. Everything else works, including the manual editor." Actions: **Write it in the manual editor** · **Contact support**. No Pro offer or upsell, and no number shown. The date comes from the server (Q-35) | D-34 says Pro has no visible cap. Escalation pattern: say what stopped, what still works, and when it comes back | Showing "300 of 300"; an upgrade offer (there's nothing to upgrade to) | ux-lead [H], applying **PM** D-34 |
+| 2026-11-29 | **DD-24** **Refund statuses (D-35).** **Refunded** (full) and **Partly refunded** join every status list, badge set, filter and state inventory (§8.1). Partly refunded always shows the amount refunded and the net received. A refund **never reopens** an invoice: there's no Reopen action, no new balance due, no return to Owed, Open or Home "Needs action", and no Overdue badge. Each refund adds a timeline row ("Refund $200.00 · Stripe · Dec 3", or "Refund $200.00 · Manual · Dec 3") | D-35; R-24, R-30, R-33, R-35. One inventory stops the new statuses from being missed on some screens | Reopening the invoice; showing a refund only in the timeline with the status left as Paid | ux-lead, applying **PM** D-35 |
+| 2026-11-29 | **DD-25** **Job profit uses net received (D-35).** The profit card shows Billed · Received · **Refunded (−)** · **Net received** · Costs · Fees · Profit before your own time. A manual refund is labelled "Refunded (manual)". Processing fees on a refunded payment stay as a cost unless the provider reports them returned [H — provider] (Q-38). A full refund with costs recorded states the loss in words ("This job lost $240.00 before your own time"), never by colour alone. The cash view and the first-job summary use the same figures | D-35; R-32, R-37. An honest profit figure is the positioning (D-7) | Profit on billed amount; hiding a loss | ux-lead, applying **PM** D-35 |
+| 2026-11-29 | **DD-26** **A refund recorded by hand (D-35, R-31).** On an invoice with a confirmed or manual payment: **Record a refund** → G-07 sheet (amount, date, note) with the line "This only changes your records. Keel doesn't send money back; refund your customer yourself, or in Stripe or Square." An amount above the net received asks for confirmation (M-22). The row is labelled **Manual** everywhere it appears. It can be deleted, with an audit entry, and the invoice goes back to its earlier status. A manual refund never sends a notification (R-67) | D-35; R-31. Users who aren't confident with technology (D-10) could read "Record a refund" as "send a refund", so the sheet says plainly that no money moves | A separate refunds screen; letting Keel start a refund (R-60, P2) | ux-lead, applying **PM** D-35 |
+| 2026-11-29 | **DD-27** **Sharing is through the iOS share sheet only (D-36).** No email from Keel, no "Resend email", no delivery status. The status after a completed share is **Shared**; **"Sent" is retired** from every list and badge set (§8.1), along with any Delivered, Opened, Viewed or Read state. The timeline records the fact the share sheet reports: "Shared via Messages · Nov 28, 6:02 pm". Sharing stays an approval-gated `publish` action: the user's tap → G-05 (the share sheet, where they choose the app and recipient) → M-09; Share again is always available. "?" help says "Keel can't tell whether your customer opened it" | D-36; R-19. "Sent" implies delivery that Keel can't confirm | Keeping "Sent" as the label; an in-app email composer | ux-lead, applying **PM** D-36 |
+| 2026-11-29 | **DD-28** **Customers stay under My Biz (D-37).** F-17's entry points stand: My Biz → Customers, a tap on the customer from a job, and inline creation while drafting. No Customers tab is added; the five tabs are unchanged (H-6). Q-2 closes | D-37 confirms R-66's placement | A Customers tab; customers under Money | **PM** (D-37) |
+| 2026-11-29 | **DD-29** **The product name is swappable (Q-33).** The name lives in one wordmark asset and one app-name string, and is never baked into artwork: not in the app icon, illustrations, how-to video graphics, PDF header art or screenshots. The PDF header renders the name as text. The App Store subtitle is a separate string. The how-to video's voice-over and captions say "the app" where they can, so a rename doesn't mean a re-record [H]. Research sessions keep the neutral "QuoteBook" build (D-R2) | "Keel Mobile" (Keel Solutions, LLC) is in the same market with estimates and change orders, and clearance waits on a trademark attorney. A rename must cost one constant, not an asset redraw | Designing a name-led icon or wordmark now | ux-lead, following the app-identity guideline (§4.3) |
 
 ## 10. Design sources
 | Source | Location | Notes |
@@ -290,7 +321,7 @@ until the Phase 0 prototype test.
 | # | Question | Blocking? | Owner |
 |---|---|---|---|
 | 1 | **Walkthrough shape:** a guided real first job, or a practice job? A real job spreads steps 4–6 over days (they wait for the client's yes and payment). How does the walkthrough resume across sessions, and what does Leave mean while it's waiting? (R-62, PRD §15, H-10) | No (Phase 0 test decides) | ux-lead + PM |
-| 2 | **[Designed in `ux-flows.md` F-17; PRD change C-7 pending]** **Customer management has no flow.** Customers live under My Biz [H] (R-66, §15), but there's no flow to view, edit, archive or merge them (R-6). Is a Customers list in V1, and what's in it? | No (before stories) | PM + ux-lead |
+| 2 | **[Closed 2026-11-29: D-37 keeps the list under My Biz (DD-28); designed in `ux-flows.md` F-17]** **Customer management has no flow.** Customers live under My Biz [H] (R-66, §15), but there's no flow to view, edit, archive or merge them (R-6). Is a Customers list in V1, and what's in it? | No (before stories) | PM + ux-lead |
 | 3 | **iPad navigation:** the top tab bar (R-39 [H]) vs a sidebar on iPad landscape with a full "New estimate" button (DD-12). Test both | No | ux-lead |
 | 4 | **R-64 keyboard shortcuts:** confirm ⌘N, ⌘F, ⌘S, Esc and add any others. ⌘N clashes with the browser in web-based tests | No | ux-lead + eng lead |
 | 5 | **Search threshold:** do drafts and declined or expired estimates count toward the 10 jobs? PRD §15 proposes "every job counts, except the practice job" [H] | No (pilot data) | PM |
@@ -298,10 +329,10 @@ until the Phase 0 prototype test.
 | 7 | **Tips after the walkthrough:** do screens seen during the walkthrough still get their tips? The prototype assumes not (DD-07); R-61 is silent | No | ux-lead |
 | 8 | **First-job summary timing:** costs prompt first (current), at the first cost, or n days after paid? (R-4a, §15) | No (Phase 0 test) | PM + ux-lead |
 | 9 | **Name clearance:** the product is now **Keel** (PRD D-32, 2026-11-28; formerly Bizly, which clashed with an event and venue booking company [W-17]). Keel needs a USPTO search (classes 9, 35, 36, 42), plus App Store and domain checks. The quick check found other iOS apps named Keel (a planner, a weight tracker, and KEEL Works, boat maintenance with payments); Keel, a Manchester banking-as-a-service fintech (May 2026); and an operations platform called Keel. The App Store name will need a distinctive subtitle [H] | **Yes**, for any public use, including the pre-sale page | Founder + Legal |
-| 10 | **D-5 to D-9 confirmation** (scope, quote-is-the-job, positioning, free-job replacement, refunds). Everything tagged [depends on D-n] waits on it | **Yes**, for stories | PM |
+| 10 | **[Closed 2026-11-28: the PM confirmed D-5 to D-9, and D-15 to D-22, as written (PRD v6 §9.6)]** **D-5 to D-9 confirmation** (scope, quote-is-the-job, positioning, free-job replacement, refunds). Everything tagged [depends on D-n] waits on it | **Yes**, for stories | PM |
 | 11 | **Client stack:** Expo (React Native) or native iOS? It must handle Stage Manager, Split View, keyboard and pointer (R-63, R-64) | **Yes**, for build start | Eng lead |
 | 12 | **Payment provider:** fees, onboarding, webhook guarantees; whether a payment below the link amount is possible (fix 4); whether pay links can be made while "Pending verification" (R-27) | **Yes**, for R-27 to R-32 | Eng lead + Legal |
-| 13 | **Rounding rule, and invoice status after a refund** (R-13, R-30) | **Yes**, for R-13, R-30 | Eng lead |
+| 13 | **[Refund status decided 2026-11-29 by D-35 (DD-24): Refunded or Partly refunded, never reopened. Still open: a refund on a part-paid invoice (Q-36) and voiding after a refund (Q-37)]** **Rounding rule, and invoice status after a refund** (R-13, R-30) | **Yes**, for R-13, R-30 | Eng lead |
 | 14 | **[Designed in `ux-flows.md` F-19, M-31 proposed; PRD change C-10 pending]** **The "check this" low-confidence line state** (§9.3 failure behaviour, P-01 slots) has no message ID or design | No | PM + ux-lead |
 | 15 | **[Designed in `ux-flows.md` F-14 to F-16; PRD changes C-1 to C-4 pending]** **Decline, expiry and revise (R-20, R-21, flow 3a)** and the terminal document states (declined, expired, superseded) are P0 but not yet designed | No (before stories) | ux-lead |
 | 16 | **[Designed in `ux-flows.md` F-18, M-34 proposed; PRD change C-9 pending]** **Notifications:** flow 4 expects a "payment confirmed" notification, but onboarding (R-1) never asks for notification permission | No | PM + ux-lead |
@@ -312,15 +343,24 @@ until the Phase 0 prototype test.
 | 21 | **How-to video owner and upkeep** (R-62, PRD §15) | **Yes**, for R-62 (P0) | Founder |
 | 22 | **Retention** of audio, AI logs and issued records on account deletion (R-46, R-51) | **Yes**, before the pilot | Legal |
 | 23 | **Target times** to record a cost (R-36) and to correct a draft (DO-25) | No (prototype and side-by-side test) | ux-lead + eng lead |
-| 24 | **Email sending:** should Keel send email itself, or is the share sheet enough (PRD §15)? | No | PM + eng lead |
+| 24 | **[Closed 2026-11-29: D-36, the iOS share sheet only; no email from Keel, no delivery status (DD-27)]** **Email sending:** should Keel send email itself, or is the share sheet enough (PRD §15)? | No | PM + eng lead |
 | 25 | **"Biz" tone:** does "My Biz" read as too casual on a business tool for this segment? (DD-15) | No (Phase 0 test) | PM |
 | 26 | **Version numbering:** does a revised estimate keep its number with a version suffix (E-0001 v2) or get a new number? (`ux-flows.md` C-1) | No (before stories) | PM + eng lead |
 | 27 | **Accepting an expired estimate:** allowed with a warning, or Extend first? (C-4) | No | PM |
 | 28 | **Unchecked "check this" lines:** block Issue (proposed) or warn? (C-10) | No | PM + ux-lead |
 | 29 | **Merging duplicate customers:** later, or never? (F-17) | No | PM |
-| 30 | **Notification timing and lock-screen privacy** (amounts but no customer name) (C-9) | No | PM + Legal |
+| 30 | **[Lock-screen content decided 2026-11-29 by D-33 (DD-20): "Payment received" only by default; version B (amount + invoice number) held. Still open: who confirms a switch to version B, and how it's switched without an app update (Legal + eng)]** **Notification timing and lock-screen privacy** (amounts but no customer name) (C-9) | No | PM + Legal |
 | 31 | **Undo decline:** allowed, and until when? (C-11) | No | PM |
-| 32 | **The free job and revisions:** does revising keep the free job, and does D-8's replacement only apply to a different job? (C-3) **[depends on D-8]** | No (before stories) | PM |
+| 32 | **The free job and revisions:** does revising keep the free job, and does D-8's replacement only apply to a different job? (C-3) | No (before stories) | PM |
+| 33 | **Name conflict, "Keel Mobile" (2026-11-29):** Keel Solutions, LLC has a builder and homeowner app called "Keel Mobile", with estimates and change orders, in the same market as Keel. Name clearance is pending a trademark attorney (with the USPTO search in row 9). The design keeps the name as a swappable wordmark and app-name string, never baked into artwork (DD-29); research sessions still use the neutral build "QuoteBook" | **Yes**, for any public use, including the pre-sale page and the App Store listing | Founder + trademark attorney |
+| 34 | **What counts as one AI draft** (D-34)? Proposed: a drafting run that returns a draft; Draft again counts; cancelled (M-18), failed (M-11, M-12) and manual drafts don't; answering clarifying questions doesn't (DD-21) | No (before stories for R-47) | PM + eng lead |
+| 35 | **Pro fair-use reset:** calendar month, billing month or a rolling 30 days, and which date the paused state shows (DD-23). Is reaching 300 a hard stop or a slowdown? | No (before stories) | Eng lead + PM |
+| 36 | **A refund on a part-paid invoice** (PRD §15): proposed [H] that Partly refunded takes precedence and the row still shows "Still owed $X" for the unpaid part, which stays in Owed because it was never paid. The refund itself adds nothing to Owed | No (before stories) | PM |
+| 37 | **Voiding after a refund** (PRD §15): once an invoice is fully Refunded, is Void offered, or is Refunded final? Proposed [H]: Refunded is final, and the records stay | No (before stories) | PM + eng lead |
+| 38 | **Processing fees on a refunded payment:** do Stripe and Square return the fee? It decides whether the profit card keeps the fee as a cost (DD-25) | No (before build of R-32) | Eng lead |
+| 39 | **Details after unlock:** can the expanded notification show the amount and invoice number once the phone is unlocked (a notification content extension, with the Expo stack), or do details show only in the app (DD-20)? | No (before stories for R-67) | Eng lead |
+| 40 | **Lapsed Pro and the free drafts:** do drafts made while on Pro count toward the free 10? If they do, almost every lapsed user lands straight on the cap-reached state (DD-22). Proposed [H]: they don't count | No (before stories) | PM |
+| 41 | **"Sent" vs "Shared":** PRD R-35 still lists "sent" as a job status. D-36 removes sent states, so the design uses **Shared** (DD-27). Align the PRD wording (`ux-flows.md` C-15) | No | PM + product-lead |
 
 **Research plan coverage** (`research-plan.md` §10):
 - **Closes:** Q-1, Q-3, Q-5, Q-7, Q-8, Q-17, Q-23, Q-25.
@@ -332,3 +372,42 @@ until the Phase 0 prototype test.
   - D-R4: practice-job flow only if Round 1 triggers it.
   - D-R5: in person, at most 3 remote.
   - D-R6: Android applicants excluded and counted.
+## 12. Detailed design to-do (from the 2026-11-29 update)
+These are the screens and states detailed design must cover that `initial-prototype.html` doesn't have yet, or
+has wrong. The list was taken from the prototype as it stood on 2026-11-29; the prototype itself wasn't edited.
+
+**Fix first: the prototype contradicts a decision**
+1. `lockNotif` shows the amount and invoice number by default (copy version B), and its VoiceOver label reads the amount. Make "Payment received" the default — DD-20, F-18, R-67 (D-33).
+2. `aiCap` copy is monthly ("comes back on Dec 1", "Pro raises the allowance"). Replace it with the free total of 10 — DD-22, F-22, R-47 (D-34).
+3. `jobStatus()` and the flow guide use "Sent" ("Job: Sent"). Use **Shared** — DD-27, §8.1, R-19, R-35 (D-36).
+
+**New from D-33 to D-36**
+4. Lock-screen notification, payment failed ("A payment didn't go through") — DD-20, F-18, R-67.
+5. Lock-screen notification, refund ("A refund was recorded") — DD-20, F-18, F-21, R-67.
+6. Expanded notification after unlock, with the amount and invoice number — DD-20, F-18, R-67 (Q-39).
+7. Copy version B as a switchable variant (amount + invoice number, never the customer) — DD-20, F-18, R-67.
+8. Drafts-left line on New, from 3 left — DD-21, F-22, R-47.
+9. AI drafts left in My Biz → Plan — DD-21, F-22, R-47, R-66.
+10. "That was your last free AI draft" line on the draft screen — DD-21, F-22, R-47.
+11. Free cap reached, with the manual editor and See Pro (M-20 free variant) — DD-22, F-22, R-47.
+12. Paywall with the AI-drafting reason line and Restore purchases — DD-22, F-22, R-4, R-5.
+13. Pro fair use reached: drafting paused until a server date, no upsell (M-20 Pro variant) — DD-23, F-22, R-47.
+14. Lapsed Pro, cap reached ("Renew Pro for AI drafting") — DD-22, F-20.2, F-22, R-47 (Q-40).
+15. Invoice, **Refunded** — DD-24, F-21, R-24, R-30.
+16. Invoice, **Partly refunded**, with the amount refunded and the net received — DD-24, F-21, R-30.
+17. Refund timeline rows, verified and **Manual** — DD-24, DD-26, F-21, R-30, R-31.
+18. Record a refund, the G-07 sheet ("Keel doesn't send money back") — DD-26, F-21, R-31.
+19. Confirmation when a refund is above the net received (M-22) — DD-26, F-21, R-31.
+20. Delete a manual refund: destructive confirmation, audited, earlier status restored — DD-26, F-21, R-31, R-48.
+21. Profit card with Refunded (−) and Net received rows, plus the loss state in words — DD-25, F-6, F-21, R-37.
+22. Refunded and Partly refunded badges in Jobs, search and customer detail — DD-24, §8.1, R-35, R-65.
+23. Refunded jobs under All only, and Owed and Home leaving refunded invoices out — DD-24, §8.1, R-33, R-35, R-38.
+
+**Designed in `ux-flows.md` but not yet prototyped**
+24. Decline: Mark declined (G-07), the Declined card, Undo decline, M-32 — F-14, R-20, R-3.
+25. Expiry: expiring soon, the Expired card, Extend — F-15, R-20, R-38.
+26. Revise: the version 2 draft with its changes list, the versioned G-04, Superseded, the Versions section — F-16, R-21.
+27. Customers under My Biz: list, detail, add and edit, the M-33 duplicate check, archive and delete, the empty state — DD-28, F-17, R-6, R-66.
+28. Notifications: the M-34 pre-permission card, permission denied, My Biz → Notifications — F-18, R-67.
+29. "Check this" line and its G-03 block (M-31) — F-19, §9.3.
+30. Unassigned costs, the Pro lapsed notice and paywall, Privacy and data (export, delete account) — F-20, R-36, R-5, R-51.

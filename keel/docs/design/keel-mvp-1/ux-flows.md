@@ -6,8 +6,9 @@ aliases: [Keel MVP 1, Keel V1, keel-mvp-1]
 status: draft
 author: ux-lead (ux-design)
 created: 2026-11-28
-updated: 2026-11-28
+updated: 2026-11-29
 source:
+  - PM decisions D-33 to D-37 (2026-11-29), cited by ID as recorded in keel/docs/prd/keel-mvp-1.md v6 §9.6; design consequences in ux-keel-design.md §9 DD-20 to DD-29
   - keel/docs/prd/keel-mvp-1.md (v3; R-3, R-5, R-6, R-17, R-20, R-21, R-29 to R-31, R-35 to R-38, R-44, R-51, R-61 to R-66; §9.1; §9.3)
   - keel/docs/design/keel-mvp-1/ux-keel-design.md (§8 F-0 to F-13; §11 Q-2, Q-14, Q-15, Q-16)
   - keel/docs/jtbd/keel-jtbd.md (JS-3 to JS-6; DO-2, DO-10, DO-11, DO-12, DO-19, DO-24)
@@ -36,7 +37,9 @@ in **§9 PRD changes needed**. Message IDs proposed here (**M-31 to M-35**) are 
 |---|---|---|
 | F-0 Onboarding · F-1 Quote it · F-2 Send it · F-3 The yes → invoice (accept, convert, void) · F-4 Get paid · F-5 Who owes me · F-6 Job profit · F-7 First job → Pro · F-8 Home · F-10 My Biz · F-11 Learn Keel · F-12 Find a job · F-13 iPad | Design doc §8; prototype "Key task flows" view (11 flows) | 53 states in the prototype's state menu |
 
-The new flows below are **F-14 to F-20**.
+The new flows below are **F-14 to F-20**, plus **F-21** (refunds) and **F-22** (AI drafting allowance), added on 2026-11-29 for D-34 and D-35.
+
+**2026-11-29 changes (D-33 to D-37):** F-14 and F-16 use the status **Shared**, not "Sent" (D-36, DD-27). F-17 is confirmed under My Biz (D-37). F-18's lock-screen copy changes (D-33, DD-20). F-20.2 takes the D-34 cap. §8.1 of the design doc is the status inventory every flow now uses.
 
 | ID | Flow | Settles | Priority |
 |---|---|---|---|
@@ -47,19 +50,21 @@ The new flows below are **F-14 to F-20**.
 | F-18 | Notification permission and payment notifications | Q-16 (flow 4, R-29, R-30) | P0 [H] |
 | F-19 | "Check this" low-confidence line | Q-14 (§9.3 failure behaviour, P-01 slots) | P0 |
 | F-20 | Other P0 gaps: an unassigned cost (R-36), Pro lapsed (R-5), privacy and data (R-51) | Not yet raised; found in this pass | P0 |
+| F-21 | Refunds: verified and recorded by hand; Refunded and Partly refunded (§8a) | D-35; Q-13 (R-30, R-31) | P0 |
+| F-22 | AI drafting allowance: free drafts left, free cap reached, Pro fair use reached (§8b) | D-34 [H] (R-47) | P0 |
 
 ---
 
 ## 2. F-14 Estimate declined
 
-**Traces to:** R-20, R-3, D-8 **[depends on D-8]**, R-35, R-38, R-48, G-07, M-21 · JS-3, JS-4 · DO-10
+**Traces to:** R-20, R-3, D-8 (confirmed 2026-11-28), R-35, R-38, R-48, G-07, M-21 · JS-3, JS-4 · DO-10
 
 **Who records it, and how.** The **operator** records a decline. The client tells them by phone or text; Keel
 has no client-side decline in V1 (online acceptance is R-42, P1). **The client sees nothing new**: they still
 have the PDF they were sent, and Keel never contacts them.
 
 **Steps**
-1. Job detail, estimate **Sent** (or Issued, not shared) → **Mark declined** (a secondary action beside Mark accepted).
+1. Job detail, estimate **Shared** (or Issued, not shared) → **Mark declined** (a secondary action beside Mark accepted).
 2. **G-07** sheet, M-21 (decline variant): "Record that Pat Henley declined estimate E-0001 (version 1, $1,113.88)?"
    - Date (default today).
    - Optional reason [H]: Price · Timing · Went with someone else · No answer · Other. The reasons feed later pricing insight.
@@ -103,7 +108,7 @@ have the PDF they were sent, and Keel never contacts them.
 
 ## 3. F-15 Estimate expired
 
-**Traces to:** R-20, R-2, R-3, D-8 **[depends on D-8]**, R-35, R-38, R-17 · JS-3 · DO-10
+**Traces to:** R-20, R-2, R-3, D-8 (confirmed 2026-11-28), R-35, R-38, R-17 · JS-3 · DO-10
 
 **What it is.** Expiry is **derived** from the version's "valid until" date (R-20). Nothing is sent to anyone, and
 **no event or notification fires** [H]. **The client sees** the date printed on their PDF ("Valid until Dec 28,
@@ -146,7 +151,7 @@ have the PDF they were sent, and Keel never contacts them.
 **Traces to:** R-21, R-17, R-18, R-19, R-20, R-3, R-48, G-04, G-05, M-06, M-08, M-09, M-13, M-18, M-25 · flow 3a · JS-3, JS-4 · DO-10, DO-11, DO-24
 
 **Steps**
-1. **Entry:** job detail, from an issued estimate that is Sent, Issued not shared, Declined, Expired, or Accepted-not-invoiced → **Revise**. From F-15, "Extend" enters at step 2 with only the date changed.
+1. **Entry:** job detail, from an issued estimate that is Shared, Issued not shared, Declined, Expired, or Accepted-not-invoiced → **Revise**. From F-15, "Extend" enters at step 2 with only the date changed.
 2. A **new draft version** opens in the estimate editor: "Version 2 (draft) — from version 1".
    - Every line is copied and editable.
    - Lines changed from version 1 carry a "Changed" tag, and a **Changes from version 1** list sits above the totals (the same pattern as the invoice's changes list, R-23).
@@ -192,7 +197,7 @@ gets a **Versions** section: v2 Current · v1 Superseded (tap to view the read-o
 
 ## 5. F-17 Customers
 
-**Traces to:** R-6, R-66 [H, PRD §15], R-11, R-19, R-33, R-35, R-44, R-48, R-63 · P-02, G-02, M-02, M-03 · JS-5 · DO-2, DO-19
+**Traces to:** R-6, R-66, **D-37** (2026-11-29: the list stays under My Biz, confirmed; DD-28), R-11, R-19, R-33, R-35, R-44, R-48, R-63 · P-02, G-02, M-02, M-03 · JS-5 · DO-2, DO-19
 
 **Entry points**
 - My Biz → **Customers** (count).
@@ -279,19 +284,25 @@ this follows the same pattern.
 3. **Not now:** asked again **once**, after the next invoice with a pay link. After that, only from My Biz → Notifications [H].
 4. **Notifications sent:**
    - **payment confirmed** (M-15);
-   - **payment failed or refunded** (M-16);
+   - **payment failed or refunded** (M-16), from verified events only; a refund recorded by hand never notifies (F-21);
    - **free job paid** — deep-links to the paid job, where **M-30** asks for costs.
    - No marketing, no reminders (R-34 reminders are one-off and in-app, P1).
-5. **Lock-screen privacy** [H]:
-   - the notification shows the amount and invoice number, not the customer's name — "A payment came in: $1,168.88 (INV-0001)". The customer is a third party (PRD §10);
-   - the full detail opens in the app;
-   - it respects iOS preview settings.
+5. **Lock-screen content (PRD flow 17, D-33, 2026-11-29; DD-20):**
+   - **Default:** the body says only what happened — "Payment received" · "A payment didn't go through" · "A refund was recorded" [H]. No amount, no invoice number, no customer name. The customer is a third party (PRD §10);
+   - **after unlock:** the amount and invoice number show in the expanded notification [H — eng: a notification content extension; Q-39], and on the job the notification opens;
+   - **copy version B, held for Legal:** "Payment received: $1,168.88 for INV-0001". It sits behind one copy switch [H — eng], so it can go live without a redesign. The customer's name is never in either version;
+   - the VoiceOver label matches the visible text;
+   - it respects iOS preview settings (previews hidden → iOS shows "Notification").
 
 **Screen states**
 
 | State | What shows |
 |---|---|
 | Permission denied | In-app only; the My Biz row shows "Off — turn on in iOS Settings", with a link to Settings |
+| Locked (default, D-33) | "Payment received" (or the failed or refund wording) with the app icon and name supplied by iOS; nothing else |
+| Unlocked / expanded | Amount and invoice number [H — eng, Q-39]; tapping opens the job |
+| Version B (held) | Amount + invoice number on the lock screen; off until Legal says otherwise |
+| Previews hidden | iOS shows only the icon and "Notification" |
 | Offline | Push needs a connection on the device. Payments are reconciled when the app opens (R-29); nothing is lost |
 | Error | A notification for a payment the app later shows differently (out-of-order events): the app is the source of truth (R-29 state precedence) |
 | Entitlement | Notifications work with or without Pro [H] |
@@ -377,7 +388,7 @@ These are short specs. Each is P0 in the PRD but absent from the prototype and f
 1. When Pro ends (cancelled or payment failed in the App Store), Home shows a notice: "Pro has ended. Your jobs and records are all still here. To issue new estimates or invoices, renew Pro."
 2. **Viewing, sharing again, recording payments, recording costs and export** keep working (R-4, R-5).
 3. **Issue** on an estimate or invoice → the **paywall** (R-4b variant: "Renew Pro to issue"). "Not now" returns to the saved draft.
-4. **AI drafting** follows the free account's cap (R-47) [H].
+4. **AI drafting** follows the free account's cap: 10 AI drafts in total (R-47, D-34 [H]). If they're used, the F-22 cap-reached state shows, with the Pro wording "Renew Pro for AI drafting". Whether drafts made on Pro count toward the 10 is open (Q-40).
 5. Restore purchases (R-5) is on the paywall and in My Biz → Plan.
 
 **Screen states**
@@ -404,6 +415,101 @@ These are short specs. Each is P0 in the PRD but absent from the prototype and f
 
 ---
 
+## 8a. F-21 Refunds (added 2026-11-29)
+
+**Traces to:** R-24, R-29, R-30, R-31, R-32, R-33, R-35, R-37, R-48, R-67, G-07, M-16, M-22 · **D-35** · JS-5, JS-6 · DO-12, DO-19 · design doc DD-24 to DD-26, §8.1
+
+**What it is.** Keel never sends money back in V1. Refunds are issued in Stripe or Square (R-30; starting one from
+Keel is R-60, P2). Keel **records** a refund in one of two ways, and **a refund never reopens the invoice**.
+
+**Steps: a verified provider refund**
+1. The provider reports a refund (a verified event, R-29). Nothing is asked of the user.
+2. The invoice status becomes **Refunded** (the whole of net received) or **Partly refunded**.
+3. A timeline row: "Refund $200.00 · Stripe · Dec 3".
+4. A notification if they're on (M-16; lock-screen wording per F-18 step 5, D-33).
+
+**Steps: a refund recorded by hand (R-31)**
+1. Invoice (with a confirmed or manual payment) → **Record a refund**.
+2. **G-07** sheet: amount, date, note.
+   - The plain line: "This only changes your records. Keel doesn't send money back; refund your customer yourself, or in Stripe or Square."
+   - Options: **Record refund** · Cancel.
+   - An amount above the net received asks for confirmation (M-22 pattern).
+3. The status changes as above. The row reads "Refund $200.00 · **Manual** · Dec 3".
+4. No notification (R-67: manual records never notify).
+5. **Delete** the manual refund: a destructive confirmation (G-08 pattern), audited (R-48). The invoice goes back to its earlier status.
+
+**What changes on each screen**
+
+| Screen | Refunded | Partly refunded |
+|---|---|---|
+| Invoice header | Badge **Refunded**; "Refunded $1,168.88 · Net received $0.00" | Badge **Partly refunded**; "Refunded $200.00 · Net received $968.88" |
+| Invoice actions | No Reopen, no pay link, no Record a payment [H]. Share again stays (the PDF shows the refund) [H] | Record a refund stays available up to the net received. No Reopen |
+| Job row (Jobs, search, customer detail) | **Refunded**; under All only | **Partly refunded**; under All only |
+| Money → Owed | Not listed | Not listed (unless an unpaid part remains: Q-36) |
+| Home | Never in Needs action; "this month" received figures use net received [H] | Same |
+| Profit card (DD-25) | Received · Refunded (−) · Net received $0 · Costs · Fees → a loss stated in words | Net received used for profit |
+
+**Screen states**
+
+| State | What shows |
+|---|---|
+| Offline | Recording a manual refund works offline (a `write` record, queued and synced) [H — R-44 lists manual payments, not refunds: PRD change C-17] |
+| Error | The sync fails → "The refund wasn't saved to your account yet. It's kept on this phone. Try again." |
+| Out-of-order events | A refund event before its payment event: state precedence per R-29; the app shows the reconciled status |
+| Partial data | A provider refund with no fee report → the fee stays as a cost, marked "estimated" (R-32, Q-38) |
+| Entitlement | Recording a refund is never behind Pro (R-4: records stay usable) |
+
+**Edge cases sent to the PM:** a refund on a part-paid invoice (design doc Q-36); voiding after a refund (Q-37).
+
+**iPad.** The invoice in the right column beside Owed or Jobs; the G-07 sheet is a form sheet.
+
+**Tips and help.** No tip. "?" (invoice) gains: *"If you give money back, refund it in Stripe or Square, or record it here if you paid it back yourself. The invoice shows Refunded; it doesn't go back to owed."*
+
+---
+
+## 8b. F-22 AI drafting allowance (added 2026-11-29)
+
+**Traces to:** R-47, R-5, R-9, R-45, M-11, M-18, M-20 · **D-34 [H]** · design doc DD-21 to DD-23
+
+**The rule (D-34, provisional).** The free account gets **10 AI drafts in total** (not per month). Pro has **no
+visible cap**, with a fair-use limit of **300 a month** handled server-side. The manual editor is always available.
+
+**Steps: free account**
+1. **Drafts left** shows in:
+   - **My Biz → Plan**, always: "AI drafts: 7 of 10 left · The manual editor is always free";
+   - **New**, under Talk and Type, from **3 left**: "3 free AI drafts left".
+2. After the draft that uses the last one, the draft screen shows one line: "That was your last free AI draft."
+3. **Cap reached** (0 left): tapping Talk or Type shows the M-20 free variant instead of recording:
+   - "Your 10 free AI drafts are used. Everything you've made is still here. Write this estimate in the manual editor; it does everything except the drafting. Pro includes AI drafting."
+   - **Write it in the manual editor** (primary) · **See Pro** (the paywall, with the reason line "AI drafting is part of Pro", and Restore purchases) · Not now.
+4. **Buys Pro** → back to New with drafting on, and the indicator gone.
+5. **Never shown:** on gates, onboarding, the paywall itself, or during the walkthrough.
+
+**Steps: Pro**
+1. No count anywhere.
+2. **Fair use reached** (the server says so): the M-20 Pro variant:
+   - "AI drafting is paused until Dec 29. You've drafted a lot this month. Everything else works, including the manual editor." (the date comes from the server, Q-35)
+   - **Write it in the manual editor** · **Contact support**. No upsell and no number.
+
+**Steps: Pro lapsed** (F-20.2): the free rule applies. If the 10 are used, the cap-reached state shows with "Renew Pro for AI drafting" (Q-40).
+
+**What counts** (proposed, Q-34): a drafting run that returns a draft counts, including Draft again. Cancelled (M-18), failed (M-11, M-12) and manual drafts don't.
+
+**Screen states**
+
+| State | What shows |
+|---|---|
+| Offline | Drafting needs a connection anyway (M-25). The cached count shows in My Biz → Plan |
+| Error | The count can't be checked → drafting proceeds and the server decides; if it refuses, the cap or fair-use state shows. Work is never lost |
+| Cross-device | A run started before the cap was hit on another device finishes [H — eng] |
+| Entitlement | Free: 10 in total. Pro: fair use only. Lapsed: free |
+
+**iPad.** The cap and fair-use states are form sheets; the paywall is a centred column (DD-11).
+
+**Tips and help.** No tip. "?" (New) gains: *"A free account includes 10 AI drafts. After that, write estimates in the manual editor, or get Pro for AI drafting."*
+
+---
+
 ## 9. PRD changes needed
 
 Proposals for `product-lead`. The PRD isn't edited here. Each is [H] until the PM decides.
@@ -424,10 +530,15 @@ Proposals for `product-lead`. The PRD isn't edited here. Each is [H] until the P
 | C-12 | **Pro lapsed paywall variant** ("Renew Pro to issue"); the AI cap after lapse | F-20.2 | R-4, R-5, R-47 |
 | C-13 | **Help content:** R-62's written steps need the new sections above (decline, extend, revise, customers, notifications, check this, unassigned costs) | All | R-62 |
 | C-14 | **Jobs filter for declined and expired jobs:** they show under All only; consider a "Not won" filter [H] | F-14, F-15 | R-35 |
+| C-15 | **[Applied in PRD v6]** **"Sent" → "Shared"** (2026-11-29): R-35 still lists "sent" as a job status; D-36 removes sent, delivered and opened states. Use "shared" | D-36; DD-27 | R-35 |
+| C-16 | **[Closed: PRD v6 R-67 carries D-33]** **R-67 lock-screen text:** R-67 still says the lock screen shows the amount and invoice number. D-33 makes "Payment received" the default, with details after unlock; record version B as held for Legal | D-33; F-18; DD-20 | R-67 |
+| C-17 | **[Applied in PRD v6]** **Refunds offline and in the message set:** add the hand-recorded refund to R-44's offline list; give the refund G-07 sheet ("no money moves") an M-22 variant | D-35; F-21 | R-44, R-31, M-22 |
+| C-18 | **[Closed: PRD v6 R-47 carries D-34; indicator placement is DD-21]** **Split M-20 into its two variants:** free cap reached (with the Pro path) and Pro fair use reached (no upsell, a reset date); add the drafts-left indicator and its rules to R-47 | D-34; F-22 | R-47, M-20 |
+| C-19 | **[Open: PRD §15]** **Refund edge cases:** a refund on a part-paid invoice, and void after a refund (PRD §15) | D-35; F-21 | R-30, R-25 |
 
 ## 10. New open questions
 
-These are added to design doc §11 as Q-26 to Q-32.
+These are added to design doc §11 as Q-26 to Q-32 (and, on 2026-11-29, Q-33 to Q-41).
 
 - **Q-26** Version numbering (C-1).
 - **Q-27** Accepting an expired estimate (C-4).
@@ -435,4 +546,15 @@ These are added to design doc §11 as Q-26 to Q-32.
 - **Q-29** Merging duplicate customers — later, or never?
 - **Q-30** When to ask for notification permission, and is the lock screen allowed to show amounts (C-9; Legal on privacy)?
 - **Q-31** Undo decline — allowed, and until when (C-11)?
-- **Q-32** The free job and revisions (C-3, depends on D-8).
+- **Q-32** The free job and revisions (C-3; D-8 confirmed 2026-11-28).
+
+Added 2026-11-29 (design doc §11 Q-33 to Q-41):
+- **Q-33** Name conflict with "Keel Mobile"; clearance pending a trademark attorney (DD-29).
+- **Q-34** What counts as one AI draft (F-22)?
+- **Q-35** Pro fair-use reset date and behaviour (F-22).
+- **Q-36** A refund on a part-paid invoice (F-21, C-19).
+- **Q-37** Voiding after a refund (F-21, C-19).
+- **Q-38** Processing fees on a refunded payment (F-21).
+- **Q-39** Details after unlock on the lock screen (F-18).
+- **Q-40** Lapsed Pro and the free drafts (F-20.2, F-22).
+- **Q-41** "Sent" vs "Shared" in the PRD (C-15).
