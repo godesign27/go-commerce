@@ -406,7 +406,10 @@ body:not(.show-record) #record{display:none}
       <span class="pm-help">After you stop talking</span></label>
     <label class="pm-check"><input type="checkbox" id="simAiDown"> AI drafting unavailable (M-11)
       <span class="pm-help">The transcript is kept; the manual editor opens</span></label>
-    <label class="pm-check"><input type="checkbox" id="simAiCap"> AI drafting allowance used up (M-20)</label>
+    <label class="pm-field">Free AI drafts left (D-34: 10 in total [H])
+      <select id="simDrafts" aria-label="Free AI drafts left"><option value="10">10 of 10 (new account)</option><option value="7">7 of 10</option><option value="3">3 of 10 (New starts showing it)</option><option value="1">1 of 10 (the next draft is the last)</option><option value="0">0 of 10 (cap reached, M-20)</option></select></label>
+    <label class="pm-check"><input type="checkbox" id="simFairUse"> Pro: fair-use limit reached (M-20, Pro variant)
+      <span class="pm-help">Server-side, 300 drafts a month [H]. Only on Pro; no count is ever shown</span></label>
     <label class="pm-check"><input type="checkbox" id="simOffline"> No connection (M-25)
       <span class="pm-help">At drafting, Issue, Share or pay link: the draft is saved on the phone</span></label>
     <label class="pm-check"><input type="checkbox" id="simNoRates"> No saved rates (empty state)
@@ -539,6 +542,8 @@ const FEE = { pct:0.029, fixed:30, label:'2.9% + $0.30' }; /* placeholder fee sc
 const JOB_TITLE = 'Paint living room and hallway';
 const CATS = ['Materials','Equipment rental','Subcontractor','Fuel and travel','Other']; /* [H] R-36 */
 const METHODS = ['Cash','Cheque','Bank transfer','Other app','Other'];
+const PROVIDER = 'Stripe'; /* the operator's chosen provider (D-28); Square works the same way */
+const REFUND_DATE = 'Dec 3';
 
 /* ---------- helpers ---------- */
 const S = {};
@@ -563,7 +568,7 @@ const sec = (id, label, act, extra = '') => `<button type="button" class="gap-bt
 const link = (id, label, act, extra = '') => `<button type="button" class="gap-btn link" id="${id}" data-act="${act}" data-mf="Gap / TextButton" data-mf-props="not in GO" ${extra}>${label}</button>`;
 const danger = (id, label, act) => `<button type="button" class="gap-btn danger" id="${id}" data-act="${act}" data-mf="Gap / DestructiveButton" data-mf-props="not in GO · no destructive colour role; weight and border only">${label}</button>`;
 const tag = (t, cls = '') => `<span class="tag ${cls}" data-mf="Gap / StatusTag" data-mf-props="not in GO · status shown in words, not colour">${t}</span>`;
-const notice = (title, body, kind = 'status', cls = '', extra = '') => `<div class="notice ${cls}" role="${kind}" data-mf="Gap / InlineNotice" data-mf-props="not in GO · ${kind === 'alert' ? 'error/blocking' : 'status'} · no semantic colour roles">${title ? `<b>${title}</b>` : ''}${body ? `<span>${body}</span>` : ''}${extra}</div>`;
+const notice = (title, body, kind = 'status', cls = '', extra = '', attrs = '') => `<div class="notice ${cls}" role="${kind}" ${attrs} data-mf="Gap / InlineNotice" data-mf-props="not in GO · ${kind === 'alert' ? 'error/blocking' : 'status'} · no semantic colour roles">${title ? `<b>${title}</b>` : ''}${body ? `<span>${body}</span>` : ''}${extra}</div>`;
 const card = (inner, props = 'default', extra = '') => `<div class="gocard" data-mf="GoCard" data-mf-props="GO · ${props}" ${extra}>${inner}</div>`;
 const mrow = (label, val, basis = '', cls = '') => `<div class="mrow ${cls}"><span>${label}${basis ? `<span class="basis">${basis}</span>` : ''}</span><span>${val}</span></div>`;
 const closeX = (act = 'closeFlow', label = 'Close') => `<button type="button" class="gap-btn link" id="closeBtn" data-act="${act}" aria-label="${label}" data-mf="Gap / IconButton" data-mf-props="not in GO · close">✕</button>`;
@@ -661,15 +666,25 @@ const costSum = () => (S.costs || []).reduce((a, c) => a + c.amt, 0);
 const balance = () => S.inv && S.inv.no ? invTot().total - paidSum() : 0;
 const invIssued = () => !!(S.inv && S.inv.no && !S.inv.void);
 const isPaid = () => invIssued() && balance() <= 0;
-function profitFigures(){ const it = invTot(); const billed = invIssued() ? it.sub : 0;
-  const received = it.total ? Math.round(paidSum() * it.sub / it.total) : 0;
-  return { billed, received, costs:costSum(), fees:feeSum(), profit:billed - costSum() - feeSum(), cash:received - costSum() - feeSum(), tax:it.tax, quoted:S.est ? S.est.tot.sub : 0 }; }
+/* D-35: a refund never reopens the invoice and never changes the balance due. Net received = payments − refunds. */
+const refundSum = () => (S.refunds || []).reduce((a, r) => a + r.amt, 0);
+const netReceived = () => paidSum() - refundSum();
+const isRefunded = () => invIssued() && refundSum() > 0 && netReceived() <= 0;
+const isPartRefunded = () => invIssued() && refundSum() > 0 && netReceived() > 0;
+const anyRefund = () => refundSum() > 0;
+function invStatus(){ if (S.inv && S.inv.void) return 'Void'; if (!invIssued()) return 'Draft'; if (isRefunded()) return 'Refunded'; if (isPartRefunded()) return 'Partly refunded';
+  if (isPaid()) return 'Paid'; if (paidSum()) return 'Part-paid'; return S.invShared ? 'Shared' : 'Issued, not shared'; }
+function profitFigures(){ const it = invTot(); const billed = invIssued() ? it.sub : 0; const pre = c => it.total ? Math.round(c * it.sub / it.total) : 0;
+  const received = pre(paidSum()), refunded = pre(refundSum()), net = received - refunded, refundedInv = anyRefund();
+  const base = refundedInv ? net : billed; /* R-37, D-35: after a refund, net received replaces billed */
+  return { billed, received, refunded, net, refundedInv, base, costs:costSum(), fees:feeSum(), profit:base - costSum() - feeSum(), cash:net - costSum() - feeSum(), tax:it.tax, quoted:S.est ? S.est.tot.sub : 0 }; }
 function missing(){ const m = []; if (!S.costs || !S.costs.length) m.push('No costs recorded yet — this isn\'t 100% profit');
   if (!invIssued()) m.push('Quoted, not billed: an estimate isn\'t revenue');
   else if (balance() > 0) m.push(paidSum() ? 'Invoice part-paid: ' + fmt(balance()) + ' still owed' : 'Invoice unpaid');
   if ((S.payments || []).some(p => p.feeEst)) m.push('Estimated fee: the provider hasn\'t reported it yet');
+  if ((S.refunds || []).some(r => r.kind === 'verified') && feeSum()) m.push('Card fee on the refunded payment: kept as a cost unless ' + PROVIDER + ' reports it returned [H — Q-38]');
   return m; }
-function jobStatus(){ if (S.inv && S.inv.void) return 'Void'; if (isPaid()) return 'Paid'; if (invIssued() && paidSum()) return 'Part-paid';
+function jobStatus(){ if (S.inv && S.inv.void) return 'Void'; if (isRefunded()) return 'Refunded'; if (isPartRefunded()) return 'Partly refunded'; if (isPaid()) return 'Paid'; if (invIssued() && paidSum()) return 'Part-paid';
   if (invIssued()) return 'Invoiced'; if (S.accepted) return 'Accepted'; if (S.est) return S.estShared ? 'Shared' : 'Issued, not shared'; return 'Draft'; }
 
 /* ---------- state ---------- */
@@ -677,7 +692,7 @@ function resetState(){ clearTimeout(T); clearInterval(T); const dev = S.device |
   Object.keys(S).forEach(k => delete S[k]); S.device = dev;
   Object.assign(S, { screen:'onboard', ob:'welcome', phase:'', overlay:null, rates:[], tax:null, provider:null, mic:'unasked', logo:false, trade:'Painter',
     transcript:'', heard:'', customer:undefined, holes:undefined, taxAsked:false, estTax:undefined, lines:null, manual:false,
-    est:null, estShared:null, accepted:null, inv:null, link:null, invShared:null, payments:[], costs:[], freeUsed:false, pro:false, job2:false,
+    est:null, estShared:null, accepted:null, inv:null, link:null, invShared:null, payments:[], refunds:[], refundLog:[], costs:[], freeUsed:false, draftsLeft:draftsStart(), lastDraft:false, lapsed:false, pro:false, job2:false,
     toast:'', shareFor:'est', g07how:'Text', payMethod:'Cash', costCat:'Materials', costPhoto:false, setRateKey:null, offCtx:'draft', reissue:false,
     wt:null, wtReturn:null, howtoOff:false, video:'', helpFor:'home', helpReturn:null, tipOpen:null, costsSkipped:false }); }
 function draftLines(){ const r = id => S.rates.find(x => x.id === id);
@@ -766,7 +781,7 @@ function captureScreen(){ const p = S.phase || 'idle'; let body = '', foot = '';
     body = `<h2 class="t">Describe the job</h2><p>Say what the job is: the rooms or areas, the work, how long, and the materials. Keel drafts the estimate from your saved rates.</p>
       <button type="button" class="mic" id="micBtn" data-act="talk" aria-label="Tap to start talking" data-mf="Gap / MicButton" data-mf-props="not in GO · hold to talk, or tap to start (R-52) · idle"><span aria-hidden="true">●</span>Tap to talk</button>
       <p class="small" style="text-align:center">Hold to talk, or tap to start and tap again to stop.</p>`;
-    foot = `<div class="two">${sec('typeBtn', 'Type instead', 'typeMode')}${sec('manualBtn', 'Build by hand', 'manual')}</div>`;
+    foot = `<div class="two">${sec('typeBtn', 'Type instead', 'typeMode')}${sec('manualBtn', 'Build by hand', 'manual')}</div>${draftsLine()}`;
   } else if (p === 'listening') {
     body = `<h2 class="t">Listening…</h2>${msg('M-01')}
       <div class="transcript" id="liveText" aria-live="polite" data-mf="Gap / LiveTranscript" data-mf-props="not in GO · streaming">${esc(S.heard)}</div>
@@ -799,11 +814,25 @@ function draftCancelledScreen(){ return `<div class="scr"><div class="topline">$
   ${notice('Drafting cancelled', 'What you said is kept. No draft was created, and nothing was issued or shared.', 'status')}${msg('M-18')}
   <div class="transcript">Heard: “${esc(S.transcript)}”</div></div>
   <div class="scr-foot">${gobtn('draftIt', 'Draft it again', 'draftIt')}${sec('manualBtn', 'Build by hand', 'manual')}</div>`; }
-function aiDownScreen(cap){ return `<div class="scr"><div class="topline">${closeX()}<b>New estimate</b><span></span></div>
-  ${cap ? notice('Your 10 free AI drafts are used', 'Everything you\'ve made is still here. Write this estimate in the manual editor; it does everything except the drafting. Pro includes AI drafting.', 'alert')
-        : notice('Drafting isn\'t available right now', 'What you said is kept below. Nothing was drafted. Continue in the manual editor; your saved rates are there.', 'alert')}
-  ${msg(cap ? 'M-20' : 'M-11')}<div class="transcript">Heard: “${esc(S.transcript)}”</div></div>
-  <div class="scr-foot">${gobtn('manualBtn', 'Continue in the manual editor', 'manual')}${cap && !S.pro ? sec('seePro', 'See Pro', 'seePro') : ''}</div>`; }
+function aiDownScreen(){ return `<div class="scr"><div class="topline">${closeX()}<b>New estimate</b><span></span></div>
+  ${notice('Drafting isn\'t available right now', 'What you said is kept below. Nothing was drafted. Continue in the manual editor; your saved rates are there.', 'alert')}
+  ${msg('M-11')}<div class="transcript">Heard: “${esc(S.transcript)}”</div></div>
+  <div class="scr-foot">${gobtn('manualBtn', 'Continue in the manual editor', 'manual')}</div>`; }
+/* M-20 has three variants (DD-22, DD-23, F-20.2). Shown when Talk or Type is tapped, before anything is recorded, so nothing is lost. */
+function aiCapScreen(kind){ const v = {
+    free:['Your 10 free AI drafts are used', 'Everything you\'ve made is still here. Write this estimate in the manual editor; it does everything except the drafting. Pro includes AI drafting.', sec('seePro', 'See Pro', 'seePro')],
+    lapsed:['Your free AI drafts are used', 'Pro has ended, so your account has the free 10 AI drafts, and they\'re used. Everything you\'ve made is still here. Write this estimate in the manual editor, or renew Pro for AI drafting.', sec('renewAi', 'Renew Pro for AI drafting', 'renewAi')],
+    fair:['AI drafting is paused until ' + FAIR_USE_RESET, 'You\'ve drafted a lot this month. Everything else works, including the manual editor.', sec('helpSupport', 'Contact support', 'support')] }[kind];
+  return `<div class="scr"><div class="topline">${closeX()}<b>New estimate</b><span></span></div>
+  ${notice(v[0], v[1], 'alert')}${msg('M-20')}${S.transcript ? `<div class="transcript">Heard: “${esc(S.transcript)}”</div>` : ''}
+  ${kind === 'fair' ? '<p class="small">The date comes from your account [H — Q-35]. No count is shown on Pro.</p>' : '<p class="small">The manual editor is always free.</p>'}</div>
+  <div class="scr-foot">${gobtn('manualBtn', 'Write it in the manual editor', 'manual')}${v[2]}${link('capNotNow', 'Not now', 'closeFlow')}</div>`; }
+const FAIR_USE_RESET = 'Dec 29'; /* from the server [H — Q-35] */
+function draftsStart(){ const el = document.getElementById('simDrafts'); return el ? +el.value : 10; }
+const aiGate = () => S.pro && sim('simFairUse') ? 'aiFairUse' : (!S.pro && S.draftsLeft <= 0 ? (S.lapsed ? 'aiCapLapsed' : 'aiCap') : null);
+/* DD-21: drafts left on New from 3 left; free only; never during the walkthrough, onboarding, gates or the paywall */
+const draftsLine = () => (!S.pro && !S.wt && S.draftsLeft > 0 && S.draftsLeft <= 3) ? `<p class="small" id="draftsLeft" style="text-align:center" data-mf="Gap / InlineNotice" data-mf-props="not in GO · quiet text, no meter (DD-21)">${S.draftsLeft} free AI draft${S.draftsLeft === 1 ? '' : 's'} left</p>` : '';
+const planAi = () => S.pro ? '' : ' · AI drafts: ' + Math.max(0, S.draftsLeft) + ' of 10 left · The manual editor is always free';
 function offlineScreen(){ const what = { draft:'Drafting', issue:'Issuing', share:'Sharing', link:'Creating a pay link' }[S.offCtx];
   return `<div class="scr"><div class="topline">${closeX()}<b>No connection</b><span></span></div>
   ${notice('You\'re offline. Your draft is saved on this phone.', what + ' needs a connection. Keel picks up where you left off when you\'re back online. You can edit drafts by hand, record costs and record payments offline.', 'alert')}${msg('M-25')}
@@ -868,6 +897,7 @@ function draftScreen(){ const tot = estTot(); const lines = S.lines || [];
     <div class="kv"><span>Customer</span>${S.customer ? `<span class="v">${S.customer.name}<br><span class="small">${S.customer.addr}</span></span>` : `<span class="v">${tag('Missing', 'flag')} ${link('addCust', 'Add', 'addCust')}</span>`}</div>
     <div class="kv"><span>Job</span><span class="v">${JOB_TITLE}</span></div>
     <div class="ai-note" data-mf="Gap / AIAttribution" data-mf-props="not in GO · AI Assisted Outputs, Simple density · attribution + source per line">${S.manual ? 'Built by hand.' : 'Drafted from what you said. Prices come only from your saved rates — check each line; your edits win.'}</div>
+    ${S.lastDraft && !S.manual ? `<p class="small" role="status" id="lastDraft">That was your last free AI draft.</p>` : ''}
     ${S.transcript ? `<details class="disc" data-mf="Gap / Disclosure" data-mf-props="not in GO"><summary>Heard: what you said</summary><div class="dbody transcript">${esc(S.transcript)}</div></details>` : ''}
     ${tot.unpriced ? notice(tot.unpriced + ' line' + (tot.unpriced > 1 ? 's have' : ' has') + ' no saved rate', 'Not priced, and nothing was guessed. Set a rate (and save it for next time) or remove the line.', 'status') + msg('M-04') : ''}
     <div>${lines.map(l => lineHtml(l)).join('')}</div>
@@ -919,10 +949,13 @@ function timeline(){ const t = [];
   if (S.link && S.link.status === 'off') t.push([TODAY, 'Pay link deactivated: the balance changed']);
   if (S.invShared) t.push([TODAY + ', ' + S.invShared.at, 'Invoice shared via ' + S.invShared.app]);
   (S.payments || []).forEach(p => t.push([p.at, (p.kind === 'manual' ? 'Manual payment recorded: ' + fmt(p.amt) + ' · ' + p.method : 'Payment confirmed by the provider: ' + fmt(p.amt) + ' · fee ' + fmt(p.fee))]));
+  (S.refunds || []).forEach(r => t.push([r.date, 'Refund ' + fmt(r.amt) + ' · ' + (r.kind === 'manual' ? 'Manual (recorded by you)' : r.provider + ' (verified)') + (r.note ? ' · ' + esc(r.note) : '')]));
+  (S.refundLog || []).forEach(x => t.push([x.date, x.t]));
+  if (anyRefund()) t.push([REFUND_DATE, 'Invoice ' + S.inv.no + ': ' + invStatus() + ' · net received ' + fmt(netReceived()) + '. Not reopened; nothing new is owed']);
   (S.costs || []).forEach(c => t.push([c.date, 'Cost recorded: ' + fmt(c.amt) + ' · ' + c.cat]));
   if (S.inv && S.inv.void) t.push([TODAY, 'Invoice ' + S.inv.no + ' voided; its number stays on record']);
   return `<details class="disc" data-mf="Gap / StatusTimeline" data-mf-props="not in GO · audit trail on the job (R-48)"><summary>Timeline (${t.length})</summary><ol class="timeline">${t.map(x => `<li><span class="small">${x[0]}</span><span>${x[1]}</span></li>`).join('')}</ol></details>`; }
-function jobHead(){ return `<div class="topline">${backBtn('tabJobs', 'Jobs')}<span class="tright">${tag(jobStatus(), 'strong')}${helpQ(S.screen === 'profit' || S.screen === 'noCosts' ? 'profit' : 'job')}</span></div>
+function jobHead(){ return `<div class="topline">${backBtn('tabJobs', 'Jobs')}<span class="tright">${tag(jobStatus(), 'strong')}${helpQ(['profit','noCosts','profitLoss'].includes(S.screen) ? 'profit' : 'job')}</span></div>
   <h2 class="t">${JOB_TITLE}</h2><p>${S.customer.name} · ${S.customer.addr}</p>`; }
 function acceptScreen(){ const tot = S.est.tot; const acc = !!S.accepted;
   return `<div class="scr">${jobHead()}
@@ -972,24 +1005,37 @@ function noProviderScreen(){ return `<div class="scr"><div class="topline">${clo
   ${notice('Invoice ' + S.inv.no + ' issued', 'Card payments aren\'t set up, so there\'s no pay link. The invoice shows your payment instructions instead.', 'status', 'ok')}${msg('M-08')}
   ${docPreview('inv')}<p class="small">Payment instructions are set under My Biz → Getting paid. When the client pays, record it by hand.</p></div>
   <div class="scr-foot">${gobtn('shareInvBtn', 'Share invoice', 'share', 'data-arg="inv"')}${sec('setupPay', 'Set up card payments', 'tab', 'data-arg="settings"')}</div>`; }
-function paymentScreen(){ const b = balance(); const it = invTot(); const p = S.phase; const linkOn = S.link && S.link.status === 'active';
+function refundBlock(){ if (!anyRefund()) return ''; const manualOnly = S.refunds.every(r => r.kind === 'manual');
+  return `${S.refunds.map((r, k) => `<div class="mrow"><span>Refund · ${r.kind === 'manual' ? '<b>Manual</b>' : r.provider + ' · verified'}<span class="basis">${r.date}${r.note ? ' · ' + esc(r.note) : ''}</span>${r.kind === 'manual' ? link('delRef-' + k, 'Delete', 'delRefund', `data-arg="${k}" aria-label="Delete manual refund of ${fmt(r.amt)}"`) : ''}</span><span>${fmt(r.amt)}</span></div>`).join('')}
+    ${mrow('Refunded', '− ' + fmt(refundSum()), manualOnly ? 'Refunded (manual)' : 'Back to the customer')}${mrow('Net received', fmt(netReceived()), 'Payments minus refunds', 'total')}`; }
+function paymentScreen(){ const b = balance(); const it = invTot(); const p = S.phase; const linkOn = S.link && S.link.status === 'active'; const st = invStatus();
   let top = '';
   if (p === 'pending') top = notice('Payment pending at the provider: ' + fmt(S.pendingAmt), 'It isn\'t counted as cash until the provider confirms it.', 'status') + msg('M-14') + `<div class="progress" role="progressbar" aria-label="Waiting for the provider" data-mf="Gap / ProgressBar" data-mf-props="not in GO · waiting for a verified event"><i id="payBar"></i></div>`;
-  else if (isPaid()) { const last = S.payments[S.payments.length - 1];
+  else if (S.payFailed) top = notice('A card payment didn\'t go through', S.customer.name + '\'s card payment of ' + fmt(b) + ' failed at ' + PROVIDER + '. Nothing changed: the balance is still ' + fmt(b) + ', and the pay link still works if they try again.', 'alert') + msg('M-16');
+  else if (anyRefund() && S.refNotice) { const last = S.refunds[S.refunds.length - 1];
+    top = S.refNotice === 'verified'
+      ? notice(PROVIDER + ' refunded ' + fmt(last.amt), 'Invoice ' + S.inv.no + ' now shows ' + st + ': refunded ' + fmt(refundSum()) + ' · net received ' + fmt(netReceived()) + '. Nothing is owed again, and it isn\'t back in Owed.', 'status', 'ok') + msg('M-16')
+      : notice('Refund recorded: ' + fmt(last.amt) + ' · Manual', 'Only your records changed: Keel didn\'t send any money. Invoice ' + S.inv.no + ' now shows ' + st + '.', 'status', 'ok') + msg('M-22'); }
+  else if (isPaid() && !anyRefund()) { const last = S.payments[S.payments.length - 1];
     top = notice(last.kind === 'manual' ? 'Payment recorded: ' + fmt(last.amt) + ' · Manual (' + last.method.toLowerCase() + ')' : 'Payment confirmed: ' + fmt(last.amt),
       last.kind === 'manual' ? 'Balance ' + fmt(0) + ' · Paid. Labelled manual everywhere it appears; you can delete it, and the deletion is recorded.' : 'Processing fee ' + fmt(last.fee) + ' (reported by the provider) · Balance ' + fmt(0) + ' · Paid', 'status', 'ok') + msg(last.kind === 'manual' ? 'M-22' : 'M-15'); }
+  const canRefund = netReceived() > 0 && (S.payments || []).length && !isRefunded();
   const body = `<div class="scr">${jobHead()}${top}
-    ${card(`<div class="topline"><b>Invoice ${S.inv.no}</b>${tag(isPaid() ? 'Paid' : paidSum() ? 'Part-paid' : 'Issued')}</div>
+    ${card(`<div class="topline"><b>Invoice ${S.inv.no}</b>${tag(st, anyRefund() ? 'flag' : '')}</div>
       ${mrow('Invoice total', fmt(it.total), 'Due ' + DUE)}${(S.payments || []).map(x => mrow(x.kind === 'manual' ? 'Manual payment · ' + x.method : 'Card payment · verified', '− ' + fmt(x.amt), x.at)).join('')}
-      ${mrow('Balance', fmt(b), '', 'total')}
+      ${mrow(anyRefund() ? 'Balance due' : 'Balance', fmt(b), anyRefund() ? (b > 0 ? 'The part never paid is still owed [H — Q-36]' : 'A refund doesn\'t create a new balance') : '', 'total')}
+      ${refundBlock()}
       <div class="kv" id="linkStatus"><span>Pay link</span><span class="v">${linkOn ? 'Active · ' + fmt(S.link.amt) : S.link && S.link.status === 'paid' ? 'Paid' : S.link && S.link.status === 'off' ? 'Deactivated' : 'None'}</span></div>
       <div class="kv"><span>Shared</span><span class="v">${S.invShared ? 'Via ' + S.invShared.app + ', ' + S.invShared.at : 'Not yet'}</span></div>`, 'invoice summary')}
-    ${isPaid() && !S.costs.length ? card(`<b>This job is paid. Add what it cost you?</b><span>Materials, supplies, anything you paid for this job — so your profit is real. Skipping is fine: the profit will say “no costs recorded yet”.</span>${msg('M-30')}`, 'costs prompt (M-30, R-4a fix 1)') : ''}
+    ${isPaid() && !S.costs.length && !anyRefund() ? card(`<b>This job is paid. Add what it cost you?</b><span>Materials, supplies, anything you paid for this job — so your profit is real. Skipping is fine: the profit will say “no costs recorded yet”.</span>${msg('M-30')}`, 'costs prompt (M-30, R-4a fix 1)') : ''}
     ${linkOn && p !== 'pending' && !isPaid() ? `<div class="offscreen" data-mf="Prototype / OffScreenEvent" data-mf-props="prototype control, not product UI"><span class="pane-label">Prototype only — happens outside Keel</span><span>${S.customer.name} opens the pay link and pays by card on the provider's page.</span>${sec('simPayBtn', 'Simulate the client paying', 'simPay')}</div>` : ''}
+    ${(S.payments || []).some(x => x.kind === 'verified') && !isRefunded() && p !== 'pending' ? `<div class="offscreen" data-mf="Prototype / OffScreenEvent" data-mf-props="prototype control, not product UI"><span class="pane-label">Prototype only — happens in ${PROVIDER}</span><span>You refund part or all of a card payment in ${PROVIDER}'s dashboard. Keel shows it once ${PROVIDER} reports it (a verified event).</span><div class="two">${sec('simRefPart', 'Simulate a $200 refund', 'simRefund', 'data-arg="part"')}${sec('simRefFull', 'Simulate a full refund', 'simRefund', 'data-arg="full"')}</div></div>` : ''}
     ${timeline()}</div>`;
   let foot = '';
-  if (isPaid()) foot = (S.costs.length ? sec('toProfit', 'See what the job made', 'toProfit') : gobtn('addCostBtn', 'Add costs', 'addCost') + sec('skipCosts', 'Skip for now', 'skipCosts')) + link('voidBtn', 'Void invoice', 'voidInv');
-  else if (p !== 'pending') foot = (linkOn ? sec('recordPay', 'Record a payment', 'recordPay') : gobtn('recordPay', 'Record a payment', 'recordPay')) + `<div class="two">${sec('shareAgain', S.invShared ? 'Share again' : 'Share invoice', 'share', 'data-arg="inv"')}${danger('voidBtn', 'Void invoice', 'voidInv')}</div>`;
+  if (isRefunded()) foot = sec('toProfit', 'See what the job made', 'toProfit') + sec('shareAgain', 'Share again', 'share', 'data-arg="inv"');
+  else if (anyRefund()) foot = (b > 0 ? gobtn('recordPay', 'Record a payment', 'recordPay') : '') + sec('recordRefund', 'Record a refund', 'recordRefund') + sec('toProfit', 'See what the job made', 'toProfit');
+  else if (isPaid()) foot = (S.costs.length ? sec('toProfit', 'See what the job made', 'toProfit') : gobtn('addCostBtn', 'Add costs', 'addCost') + sec('skipCosts', 'Skip for now', 'skipCosts')) + `<div class="two">${link('recordRefund', 'Record a refund', 'recordRefund')}${link('voidBtn', 'Void invoice', 'voidInv')}</div>`;
+  else if (p !== 'pending') foot = (linkOn ? sec('recordPay', 'Record a payment', 'recordPay') : gobtn('recordPay', 'Record a payment', 'recordPay')) + `<div class="two">${sec('shareAgain', S.invShared ? 'Share again' : 'Share invoice', 'share', 'data-arg="inv"')}${danger('voidBtn', 'Void invoice', 'voidInv')}</div>` + (canRefund ? link('recordRefund', 'Record a refund', 'recordRefund') : '');
   return body + (foot ? `<div class="scr-foot">${foot}</div>` : '') + tabbar('jobs'); }
 function partialScreen(){ const last = S.payments[S.payments.length - 1]; const b = balance();
   return `<div class="scr">${jobHead()}
@@ -1031,13 +1077,16 @@ function profitCard(){ const f = profitFigures(); const miss = missing(); const 
   return `<div class="gocard" data-mf="Gap / ProfitCard" data-mf-props="not in GO · GoCard + MoneyBreakdown · deterministic (R-37)">
     <span class="pane-label">What this job made</span>
     <div id="profitBig" style="display:flex;flex-direction:column">${none ? `<span class="big" style="font-size:var(--go-text-3)">Not known yet</span><span><b>No costs recorded yet.</b> This isn't 100% profit.</span>`
-           : `<span class="big">${fmt(f.profit)}</span><span><b>Profit before your own time</b> · what you billed, minus costs and card fees</span>`}</div>
+           : f.profit < 0 ? `<span>${tag('Loss', 'flag')}</span><span class="big">${fmt(f.profit)}</span><span><b>This job lost ${fmt(-f.profit)} before your own time.</b> After the refund, what you kept doesn't cover the costs and card fees.</span>`
+           : `<span class="big">${fmt(f.profit)}</span><span><b>Profit before your own time</b> · what you ${f.refundedInv ? 'kept after the refund' : 'billed'}, minus costs and card fees</span>`}</div>
     ${mrow('Billed (before tax)', fmt(f.billed), invIssued() ? 'Invoice ' + S.inv.no + ', excluding ' + fmt(f.tax) + ' tax' : 'Nothing billed yet')}
+    ${f.refundedInv ? mrow('Received (before tax)', fmt(f.received), 'Confirmed and manual payments') + mrow(S.refunds.every(r => r.kind === 'manual') ? 'Refunded (manual)' : 'Refunded', '− ' + fmt(f.refunded), 'Before tax') + mrow('Net received', fmt(f.net), 'Used for profit after a refund: payments minus refunds (D-35)') : ''}
     ${mrow('Costs recorded', none ? '—' : '− ' + fmt(f.costs), none ? 'None recorded' : S.costs.length + ' cost · ' + S.costs.map(c => c.cat).join(', '))}
     ${mrow('Card fees (processing fees)', f.fees ? '− ' + fmt(f.fees) : fmt(0), f.fees ? 'What the card company kept, as it reported' : 'No card payments')}
-    ${none ? mrow('Billed less fees', fmt(f.billed - f.fees), 'Before costs — not profit', 'total') : mrow('Profit before your own time', fmt(f.profit), '', 'total')}
+    ${none ? mrow(f.refundedInv ? 'Net received less fees' : 'Billed less fees', fmt(f.base - f.fees), 'Before costs — not profit', 'total') : mrow(f.profit < 0 ? 'Loss before your own time' : 'Profit before your own time', fmt(f.profit), '', 'total')}
     <details class="disc"><summary>Cash view and how this is calculated</summary><div class="dbody">
-      <span><b>Cash view:</b> received ${fmt(f.received)} (confirmed and manual payments, before tax) − costs ${fmt(f.costs)} − fees ${fmt(f.fees)} = ${fmt(f.cash)}.</span>
+      <span><b>Cash view:</b> ${f.refundedInv ? 'net received ' + fmt(f.net) + ' (received ' + fmt(f.received) + ' − refunded ' + fmt(f.refunded) + ', before tax)' : 'received ' + fmt(f.received) + ' (confirmed and manual payments, before tax)'} − costs ${fmt(f.costs)} − fees ${fmt(f.fees)} = ${fmt(f.cash)}.</span>
+      ${f.refundedInv ? '<span>After a refund, profit uses net received in place of the billed amount (D-35). Card fees on a refunded payment stay as a cost unless ' + PROVIDER + ' reports them returned [H — Q-38].</span>' : ''}
       <span>Before tax: each payment × the invoice's pre-tax total ÷ its total (${fmt(invTot().sub)} ÷ ${fmt(invTot().total)}), rounded to the cent, with any rounding left over on the payment that settles it. Fees come off the whole payment.</span>
       <span>Quoted ${fmt(f.quoted)} on estimate ${S.est.no} isn't counted: an estimate isn't revenue.</span>
       <span>Your own time isn't counted. This is a figure, not a margin.</span>
@@ -1064,15 +1113,21 @@ function summaryScreen(){ const f = profitFigures(); const miss = missing();
     ${miss.length ? notice('What\'s missing', `<ul>${miss.map(m => `<li>${m}</li>`).join('')}</ul>`, 'status') : ''}
     ${notice('', 'That was your free job. Everything on it stays readable, shareable and exportable.', 'note', 'ok')}</div>
     <div class="scr-foot">${gobtn('toPaywall', 'Keep going with Pro', 'toPaywall')}${link('notNowSum', 'Not now', 'notNow')}</div>`; }
-function paywallScreen(issue){ return `<div class="scr"><div class="topline">${closeX('notNow', 'Not now')}<b>Keel Pro</b><span></span></div>
-  ${issue ? notice('Issuing a second job needs Pro', 'Your draft “Fence stain” for Pat Ruiz is saved. Nothing was issued.', 'status') : ''}
+function paywallScreen(reason){ const R = {
+    issue:['Issuing a second job needs Pro', 'Your draft “Fence stain” for Pat Ruiz is saved. Nothing was issued.'],
+    ai:['AI drafting is part of Pro', 'Your 10 free AI drafts are used. Everything you\'ve made is still here, and the manual editor stays free.'],
+    renew:['Renew Pro to issue', 'Pro has ended. Your draft “Fence stain” is saved and nothing was issued. Everything you\'ve already issued still works: view it, share it again, and record payments and costs.'],
+    renewAi:['Renew Pro for AI drafting', 'Pro has ended, so your account has the free 10 AI drafts, and they\'re used. The manual editor stays free.'] }[reason];
+  const renew = /^renew/.test(reason || '');
+  return `<div class="scr"><div class="topline">${closeX('notNow', 'Not now')}<b>Keel Pro</b><span></span></div>
+  ${R ? notice(R[0], R[1], 'status', '', '', 'id="paywallReason"') : ''}
   <h2 class="t">Every job, quote to paid — and what each one made</h2>
   <div class="plan" data-mf="Gap / PlanCard" data-mf-props="not in GO · single plan (no Business tier, D-2)">
     <span class="price">$14.99 a month</span><span class="small">Price is a hypothesis for the pre-sale test [H]</span>
-    <ul><li>Unlimited estimates, invoices and pay links</li><li>Voice drafting, with a higher monthly allowance [TBD]</li><li>Costs and the profit card on every job</li></ul>
+    <ul><li>Unlimited estimates, invoices and pay links</li><li>AI drafting on every job</li><li>Costs and the profit card on every job</li></ul>
     <span class="small">Auto-renews monthly through the App Store until you cancel. Cancel any time in Settings.</span></div>
-  ${notice('', 'Without Pro, everything you\'ve issued stays readable, shareable and exportable, and you can still record payments on it. Issuing new estimates or invoices needs Pro.', 'note', 'ok')}</div>
-  <div class="scr-foot">${gobtn('buyPro', 'Start Pro — $14.99/month', 'buyPro')}<div class="two">${sec('restore', 'Restore purchases', 'restore')}${sec('notNow', 'Not now', 'notNow')}</div></div>`; }
+  ${notice('', 'Without Pro, everything you\'ve issued stays readable, shareable and exportable, and you can still record payments on it. Issuing new estimates or invoices needs Pro. The manual editor is always free.', 'note', 'ok')}</div>
+  <div class="scr-foot">${gobtn('buyPro', (renew ? 'Renew Pro' : 'Start Pro') + ' — $14.99/month', 'buyPro')}<div class="two">${sec('restore', 'Restore purchases', 'restore')}${sec('notNow', 'Not now', 'notNow')}</div></div>`; }
 function purchaseFailScreen(){ return `<div class="scr"><div class="topline">${closeX('notNow', 'Not now')}<b>Keel Pro</b><span></span></div>
   ${notice('The purchase didn\'t go through', 'You weren\'t charged. Check your App Store payment method, then try again.', 'alert')}</div>
   <div class="scr-foot">${gobtn('buyPro', 'Try again', 'buyPro')}${sec('notNow', 'Not now', 'notNow')}</div>`; }
@@ -1083,13 +1138,14 @@ function howtoCard(){ if (S.howtoOff) return '';
     <span>A 2-minute video and simple written steps show how to quote, invoice and get paid.</span><div class="two">${sec('howtoWatch', 'Watch how Keel works', 'howto')}${sec('howtoRead', 'Read the steps', 'howto', 'data-arg="steps"')}</div></div>`; }
 function homeScreen(){ const f = profitFigures(); const needs = [];
   if (S.accepted && !invIssued() && !(S.inv && S.inv.void)) needs.push(['Accepted, not invoiced', JOB_TITLE + ' · ' + S.customer.name]);
-  if (isPaid() && !S.costs.length) needs.push(['Paid — add what it cost you', JOB_TITLE + ' · ' + S.customer.name + ' · no costs recorded yet']);
-  const cash = paidSum(); const manual = (S.payments || []).filter(p => p.kind === 'manual').reduce((a, p) => a + p.amt, 0);
-  return `<div class="scr">${homeTop(S.pro ? tag('Pro', 'strong') : S.freeUsed ? tag('Free job used') : freeTag())}
+  if (isPaid() && !S.costs.length && !anyRefund()) needs.push(['Paid — add what it cost you', JOB_TITLE + ' · ' + S.customer.name + ' · no costs recorded yet']);
+  if (S.lapsed) needs.unshift(['Pro has ended — your records are all here', 'To issue new estimates or invoices, renew Pro', 'renewPro']);
+  const cash = netReceived(); const manual = (S.payments || []).filter(p => p.kind === 'manual').reduce((a, p) => a + p.amt, 0);
+  return `<div class="scr">${homeTop(S.pro ? tag('Pro', 'strong') : S.lapsed ? tag('Pro ended') : S.freeUsed ? tag('Free job used') : freeTag())}
     ${S.pro && S.screen === 'proActive' ? notice('Pro is active', 'Issue as many estimates and invoices as you need. Renews monthly; manage it in Settings.', 'status', 'ok') : ''}
-    ${needs.length ? card(`<b>Needs action</b>${needs.map((n, i) => `<button type="button" class="row" id="need-${i}" data-act="openJob"><span class="grow"><b>${n[0]}</b><span class="small">${n[1]}</span></span><span aria-hidden="true">›</span></button>`).join('')}`, 'needs action (R-38)', 'id="needsCard"') : ''}
+    ${needs.length ? card(`<b>Needs action</b>${needs.map((n, i) => `<button type="button" class="row" id="need-${i}" data-act="${n[2] || 'openJob'}"><span class="grow"><b>${n[0]}</b><span class="small">${n[1]}</span></span><span aria-hidden="true">›</span></button>`).join('')}`, 'needs action (R-38)', 'id="needsCard"') : ''}
     ${howtoCard()}
-    ${card(`<b>This month</b>${mrow('Cash collected', fmt(cash), cash ? (manual ? 'Includes ' + fmt(manual) + ' recorded by you (manual)' : 'Confirmed by the card company') : 'Confirmed and manual payments')}${mrow('Still owed to you', fmt(Math.max(0, balance())), 'Invoices sent but not yet paid')}<span class="small">Payments recorded in Keel — not your bank balance.</span>`, 'this month (R-38)')}
+    ${card(`<b>This month</b>${mrow('Cash collected', fmt(cash), anyRefund() ? 'Payments minus refunds (net received)' : cash ? (manual ? 'Includes ' + fmt(manual) + ' recorded by you (manual)' : 'Confirmed by the card company') : 'Confirmed and manual payments')}${mrow('Still owed to you', fmt(Math.max(0, balance())), 'Invoices sent but not yet paid')}<span class="small">Payments recorded in Keel — not your bank balance.</span>`, 'this month (R-38)')}
     ${card(`<b>Recent jobs</b>${jobRow()}${S.job2 ? `<div class="row static" data-mf="Gap / ListRow" data-mf-props="not in GO · draft job"><span class="grow"><b>Fence stain</b><span class="small">Pat Ruiz · Draft · ${fmt(44000)} · saved</span></span></div>${S.pro ? '' : sec('issueJob2', 'Issue “Fence stain” estimate', 'issueJob2')}` : ''}`, 'recent jobs')}</div>
     <div class="scr-foot">${gobtn('newEst', 'New estimate', 'tab', 'data-arg="new"')}</div>${tabbar('home')}`; }
 function jobRow(){ const amt = invIssued() ? invTot().total : S.est ? S.est.tot.total : estTot().total;
@@ -1102,40 +1158,41 @@ const EXTRA_JOBS = [
   ['Fence stain','Pat Ruiz','7 Quarry Road','E-0002','','Shared',44000], ['Bathroom repaint','Morgan Ellis','22 Alder Court','E-0003','INV-0002','Paid',138000],
   ['Deck seal','Sam Okafor','9 Ridge View','E-0004','','Accepted',91000], ['Kitchen cabinets paint','Lee Navarro','41 Mill Street','E-0005','INV-0003','Invoiced',225000],
   ['Exterior trim','Jordan Price','3 Harbor Lane','E-0006','','Declined',76000], ['Garage floor epoxy','Casey Lund','18 Pine Hollow','E-0007','INV-0004','Part-paid',112000],
-  ['Hallway touch-up','Riley Chen','5 Cedar Gate','E-0008','','Draft',18000], ['Stairwell paint','Avery Brooks','60 Elm Terrace','E-0009','INV-0005','Paid',164000],
-  ['Bedroom repaint','Quinn Patel','12 Larch Way','E-0010','','Expired',82000], ['Porch railing','Drew Morales','27 Oak Bend','E-0011','INV-0006','Paid',53000],
+  ['Hallway touch-up','Riley Chen','5 Cedar Gate','E-0008','','Draft',18000], ['Stairwell paint','Avery Brooks','60 Elm Terrace','E-0009','INV-0005','Partly refunded',164000],
+  ['Bedroom repaint','Quinn Patel','12 Larch Way','E-0010','','Expired',82000], ['Porch railing','Drew Morales','27 Oak Bend','E-0011','INV-0006','Refunded',53000],
   ['Drywall patching','Pat Henley','14 Birch Lane','E-0012','','Shared',31500] ].map((j, i) => ({ id:'x' + i, title:j[0], cust:j[1], addr:j[2], est:j[3], inv:j[4], status:j[5], amt:j[6] }));
-const OPEN = ['Draft','Shared','Issued, not shared','Accepted','Invoiced','Part-paid'];
+const OPEN = ['Draft','Shared','Issued, not shared','Accepted','Invoiced','Part-paid']; /* design doc §8.1: a refund never moves a job back to Open (D-35) */
+const NOT_WON = ['Declined','Expired']; /* "Not won" filter [H] (R-35) */
 function allJobs(){ const j1 = { id:'job1', title:JOB_TITLE, cust:S.customer ? S.customer.name : 'No customer', addr:S.customer ? S.customer.addr : '', est:S.est ? S.est.no : '', inv:S.inv && S.inv.no ? S.inv.no : '', status:jobStatus(), amt:invIssued() ? invTot().total : S.est ? S.est.tot.total : estTot().total };
   if (S.many) return [j1].concat(EXTRA_JOBS);
   return S.job2 ? [j1, { id:'job2', title:'Fence stain', cust:'Pat Ruiz', addr:'7 Quarry Road', est:'', inv:'', status:'Draft', amt:44000 }] : [j1]; }
 const jobFields = j => [j.cust, j.title, j.addr, j.est, j.inv];
 function jobResults(){ const q = (S.q || '').trim().toLowerCase(), f = S.jobFilter || 'All';
-  return allJobs().filter(j => (f === 'All' || (f === 'Open' ? OPEN.includes(j.status) : j.status === 'Paid')) && (!q || jobFields(j).some(x => x && x.toLowerCase().includes(q)))); }
+  return allJobs().filter(j => (f === 'All' || (f === 'Open' ? OPEN.includes(j.status) : f === 'Not won' ? NOT_WON.includes(j.status) : j.status === 'Paid')) && (!q || jobFields(j).some(x => x && x.toLowerCase().includes(q)))); }
 const hl = t => { const q = (S.q || '').trim(); const e = esc(t || ''); if (!q) return e; const i = e.toLowerCase().indexOf(esc(q).toLowerCase()); return i < 0 ? e : e.slice(0, i) + '<mark>' + e.slice(i, i + esc(q).length) + '</mark>' + e.slice(i + esc(q).length); };
 function jobListRows(){ const r = jobResults(), f = S.jobFilter || 'All';
   if (!r.length && !(S.q || '').trim()) return `<div class="notice" role="status" data-mf="Gap / EmptyState" data-mf-props="not in GO · empty filter"><b>No ${f.toLowerCase()} jobs</b>${sec('jfAll', 'Show all jobs', 'jobFilter', 'data-arg="All"')}</div>`;
   if (!r.length) return `<div class="notice" role="status" data-mf="Gap / EmptyState" data-mf-props="not in GO · no results (R-65)"><b>No jobs match “${esc(S.q)}”</b>${f !== 'All' ? `<span>The “${f}” filter is also narrowing the list.</span>` : ''}${sec('clearSearch', 'Clear search', 'clearSearch')}</div>`;
-  return r.map(j => `<button type="button" class="row ${isRegular() && j.id === 'job1' && S.screen !== 'owed' ? 'sel' : ''}" id="${j.id === 'job1' ? 'job1' : 'jr-' + j.id}" data-act="${j.id === 'job1' ? 'openJob' : 'synthJob'}" data-mf="Gap / ListRow" data-mf-props="not in GO · job row (R-35) · matches highlighted (R-65)"><span class="grow"><b>${hl(j.title)}</b><span class="small">${hl(j.cust)} · ${hl(j.addr)}${j.est ? ' · ' + hl(j.est) : ''}${j.inv ? ' · ' + hl(j.inv) : ''}</span><span class="small">${j.status}</span></span><span class="amt">${fmt(j.amt)}</span></button>`).join(''); }
+  return r.map(j => `<button type="button" class="row ${isRegular() && j.id === 'job1' && S.screen !== 'owed' ? 'sel' : ''}" id="${j.id === 'job1' ? 'job1' : 'jr-' + j.id}" data-act="${j.id === 'job1' ? 'openJob' : 'synthJob'}" data-mf="Gap / ListRow" data-mf-props="not in GO · job row (R-35) · matches highlighted (R-65)"><span class="grow"><b>${hl(j.title)}</b><span class="small">${hl(j.cust)} · ${hl(j.addr)}${j.est ? ' · ' + hl(j.est) : ''}${j.inv ? ' · ' + hl(j.inv) : ''}</span><span>${tag(j.status, /refunded/i.test(j.status) ? 'flag' : '')}</span></span><span class="amt">${fmt(j.amt)}</span></button>`).join(''); }
 function jobsListHtml(){ const n = allJobs().length, f = S.jobFilter || 'All';
   return `${brandTop('Jobs', 'jobs')}
   ${n >= 10 ? `<div class="field" data-mf="Gap / SearchField" data-mf-props="not in GO · shown from 10 jobs (R-65) · updates as you type · ⌘F focuses it on iPad"><label for="jobSearch" class="sr-only">Search jobs</label><input class="input" id="jobSearch" type="search" placeholder="Search name, job, address or number" value="${esc(S.q || '')}" autocomplete="off">${sim('simOffline') ? '<span class="small">Offline — searching the jobs saved on this device.</span>' : ''}</div>` : ''}
-  <div class="chips" role="group" aria-label="Filter by status" data-mf="Gap / FilterChips" data-mf-props="not in GO · status filter (R-35), combined with search">${['All','Open','Paid'].map(x => `<button type="button" class="chip" id="jf-${x}" aria-pressed="${f === x}" data-act="jobFilter" data-arg="${x}">${x}</button>`).join('')}</div>
+  <div class="chips" role="group" aria-label="Filter by status" data-mf="Gap / FilterChips" data-mf-props="not in GO · status filter (R-35), combined with search">${['All','Open','Paid','Not won'].map(x => `<button type="button" class="chip" id="jf-${x}" aria-pressed="${f === x}" data-act="jobFilter" data-arg="${x}">${x}</button>`).join('')}</div>
   <div id="jobList" aria-live="polite">${jobListRows()}</div>
-  <p class="small">${n} job${n === 1 ? '' : 's'}. A quote is the job: its estimate, invoice, payments, costs and profit are in one place (D-6).${n < 10 ? ' Search appears once you have 10 jobs.' : ''}</p>`; }
+  <p class="small">${n} job${n === 1 ? '' : 's'}. Open: draft to part-paid. Declined, expired, refunded and partly refunded jobs are under All. A quote is the job: its estimate, invoice, payments, costs and profit are in one place (D-6).${n < 10 ? ' Search appears once you have 10 jobs.' : ''}</p>`; }
 function jobsScreen(){ return `<div class="scr">${jobsListHtml()}</div>${tabbar('jobs')}`; }
 function emptyJobsScreen(){ return `<div class="scr">${brandTop('Jobs', 'jobs')}${card(`<h3 class="t">No jobs yet</h3><span>Each estimate you start becomes a job here, with its invoice, payments and costs.</span>${gobtn('newEst', 'Describe your first job', 'tab', 'data-arg="new"')}`, 'empty state')}</div>${tabbar('jobs')}`; }
 function owedScreen(){ return `<div class="scr">${brandTop('Money', 'money')}<b>Owed to you</b>${owedBody()}</div>${tabbar('money')}`; }
 function owedBody(){ const b = balance(); const manual = (S.payments || []).some(p => p.kind === 'manual'); if (!invIssued() || b <= 0) return card(`<h3 class="t">Nothing owed</h3>`, 'empty state'); return `
   ${card(`${mrow('Still owed', fmt(b))}${mrow('Overdue', fmt(0), 'Nothing past its due date')}<span class="small">Payments recorded in Keel — not your bank balance.</span>`, 'owed totals (R-33)')}
-  <button type="button" class="row" id="owedRow" data-act="openJob" data-mf="Gap / ListRow" data-mf-props="not in GO · sorted by days overdue · manual vs confirmed labelled"><span class="grow"><b>${S.customer.name}</b><span class="small">${S.inv.no} · due ${DUE} · not overdue${paidSum() ? ' · part-paid (' + (manual ? 'manual' : 'confirmed') + ' ' + fmt(paidSum()) + ')' : ' · no payments yet'}</span></span><span class="amt">${fmt(b)}</span></button>`; }
+  <button type="button" class="row" id="owedRow" data-act="openJob" data-mf="Gap / ListRow" data-mf-props="not in GO · sorted by days overdue · manual vs confirmed labelled"><span class="grow"><b>${S.customer.name}</b><span class="small">${S.inv.no} · due ${DUE} · not overdue${paidSum() ? ' · part-paid (' + (manual ? 'manual' : 'confirmed') + ' ' + fmt(paidSum()) + ')' : ' · no payments yet'}${anyRefund() ? ' · partly refunded: only the unpaid part is owed [H — Q-36]' : ''}</span></span><span class="amt">${fmt(b)}</span></button>`; }
 function emptyOwedScreen(){ return `<div class="scr">${brandTop('Money', 'money')}<b>Owed to you</b>${card(`<h3 class="t">Nothing owed</h3><span>${isPaid() ? 'Every invoice you sent is paid.' : 'Invoices you send show here until they\'re paid.'}</span>`, 'empty state')}
   ${isPaid() ? card(`${mrow('Cash collected this month', fmt(paidSum()))}<span class="small">Payments recorded in Keel — not your bank balance.</span>`, 'this month') : ''}</div>${tabbar('money')}`; }
 function settingsScreen(){ const rows = (t, sub) => `<div class="row static" data-mf="Gap / ListRow" data-mf-props="not in GO · settings row"><span class="grow"><b>${t}</b><span class="small">${sub}</span></span></div>`;
   const custs = S.many ? 12 : (S.customer ? 1 : 0);
   return `<div class="scr"><div class="topline"><span class="bizname">${avatar()} ${BIZ.name}</span>${helpQ('settings')}</div>
   <h2 class="t">My Biz</h2><p class="small">Your business profile and settings.</p>
-  ${card(rows('Business profile and logo', BIZ.name + ' · ' + BIZ.trade + ' · ' + (S.logo ? 'logo added' : 'no logo — your initials ' + initials() + ' show instead') + ' · estimates valid 30 days · invoices due in 14 days') + rows('Customers', custs + ' saved [H — R-66, §15]') + rows('Saved rates', S.rates.length + ' saved prices') + rows('Tax', taxLabel(S.tax) + ' · set by you; Keel doesn\'t check tax rules') + rows('Getting paid', 'Card payments: ' + (sim('simNoProvider') || S.provider !== 'connected' ? 'Not connected · invoices show your payment instructions' : 'Connected')) + rows('Plan', S.pro ? 'Keel Pro · $14.99/month · one subscription covers your iPhone and iPad' : S.freeUsed ? 'Free job used · Estimate E-0001' : 'Free job: ' + (S.est ? 'in use · Estimate ' + S.est.no : 'not started')), 'settings group (R-66)')}
+  ${card(rows('Business profile and logo', BIZ.name + ' · ' + BIZ.trade + ' · ' + (S.logo ? 'logo added' : 'no logo — your initials ' + initials() + ' show instead') + ' · estimates valid 30 days · invoices due in 14 days') + rows('Customers', custs + ' saved [H — R-66, §15]') + rows('Saved rates', S.rates.length + ' saved prices') + rows('Tax', taxLabel(S.tax) + ' · set by you; Keel doesn\'t check tax rules') + rows('Getting paid', 'Card payments: ' + (sim('simNoProvider') || S.provider !== 'connected' ? 'Not connected · invoices show your payment instructions' : 'Connected')) + rows('Plan', S.pro ? 'Keel Pro · $14.99/month · one subscription covers your iPhone and iPad' : (S.lapsed ? 'Keel Pro ended · records kept · Renew Pro to issue' : S.freeUsed ? 'Free job used · Estimate E-0001' : 'Free job: ' + (S.est ? 'in use · Estimate ' + S.est.no : 'not started')) + planAi()), 'settings group (R-66)')}
   ${card(`<button type="button" class="row" id="moreHelp" data-act="howto" data-mf="Gap / ListRow" data-mf-props="not in GO · settings row"><span class="grow"><b>Help</b><span class="small">How-to video · written steps · walkthrough · show tips again · contact support</span></span><span aria-hidden="true">›</span></button>`, 'help entry (R-62)')}
   ${card(`<b>Saved rates</b>${S.rates.map(r => rateRow(r, false)).join('') || '<span class="small">No saved rates yet.</span>'}`, 'saved rates (R-7)')}
   ${card(rows('Export for your accountant', 'P1 — not in this prototype') + rows('Privacy and data', 'Export all data · delete account') + `<button type="button" class="row" id="signOut" data-act="signOut" data-mf="Gap / ListRow" data-mf-props="not in GO"><span class="grow"><b>Sign out</b></span></button>`, 'settings group')}
@@ -1172,29 +1229,50 @@ function howtoScreen(){ const v = S.video;
 
 const SCREENS = { onboard:onboardScreen, capture:captureScreen, firstVisit:captureScreen, clarify:clarifyScreen, clarifyMatch:clarifyScreen, draft:draftScreen, noRates:draftScreen, manual:manualScreen,
   review:reviewScreen, share:shareScreen, accept:acceptScreen, invoice:invoiceScreen, paylink:paylinkScreen, payment:paymentScreen, paid:paymentScreen,
-  cost:costScreen, profit:profitScreen, noCosts:profitScreen, summary:summaryScreen, paywall:() => paywallScreen(false), paywallIssue:() => paywallScreen(true),
-  micDenied:micDeniedScreen, voiceFail:voiceFailScreen, draftCancelled:draftCancelledScreen, aiDown:() => aiDownScreen(false), aiCap:() => aiDownScreen(true),
+  cost:costScreen, profit:profitScreen, noCosts:profitScreen, summary:summaryScreen, paywall:() => paywallScreen(null), paywallIssue:() => paywallScreen('issue'),
+  micDenied:micDeniedScreen, voiceFail:voiceFailScreen, draftCancelled:draftCancelledScreen, aiDown:aiDownScreen, aiCap:() => aiCapScreen('free'),
   offline:offlineScreen, shareCancelled:shareCancelledScreen, linkFail:linkFailScreen, linkAmbiguous:ambiguousScreen, noProvider:noProviderScreen,
   partialPaid:partialScreen, manualPay:manualPayScreen, voidConfirm:voidConfirmScreen, voided:voidedScreen, voidBlocked:voidBlockedScreen,
   purchaseFail:purchaseFailScreen, proActive:homeScreen, home:homeScreen, emptyHome:emptyHomeScreen, jobs:jobsScreen, emptyJobs:emptyJobsScreen,
   owed:owedScreen, emptyOwed:emptyOwedScreen, settings:settingsScreen,
   jobs12:jobsScreen,
-  wtOffer:wtOfferScreen, wtPractice:wtPracticeScreen, wtLeft:wtLeftScreen, help:helpScreen, howto:howtoScreen, lockNotif:lockNotifScreen };
+  wtOffer:wtOfferScreen, wtPractice:wtPracticeScreen, wtLeft:wtLeftScreen, help:helpScreen, howto:howtoScreen, lockNotif:lockNotifScreen,
+  /* D-33 to D-36 (design doc §12 items 4–23) */
+  lockFailed:lockNotifScreen, lockRefund:lockNotifScreen, notifExpanded:notifExpandedScreen,
+  aiFairUse:() => aiCapScreen('fair'), aiCapLapsed:() => aiCapScreen('lapsed'), aiDraftsLow:captureScreen, aiLastDraft:draftScreen,
+  paywallAi:() => paywallScreen('ai'), paywallRenew:() => paywallScreen('renew'), paywallRenewAi:() => paywallScreen('renewAi'), proLapsed:homeScreen,
+  payFailed:paymentScreen, refunded:paymentScreen, partRefunded:paymentScreen, refundSheet:paymentScreen, refundOver:paymentScreen, refundDelete:paymentScreen, refundPartPaid:paymentScreen,
+  profitLoss:profitScreen };
 
 /* Lock-screen notification (R-67, M-15, M-16; D-33, DD-20; go-commerce-app-identity.md rows 1, 11).
    iOS supplies the icon and app name. DEFAULT (D-33): the body says only what happened — no amount, no invoice number, no customer.
    COPY VERSION B (held for Legal): adds the amount and invoice number, never the customer. One switch: NOTIF_COPY_B (a config value [H — eng]). */
 const NOTIF_COPY = {
-  paid:   { a:'Payment received', b:(amt, no) => 'Payment received: ' + amt + ' for ' + no, m:'M-15' } };
+  paid:   { a:'Payment received', b:(amt, no) => 'Payment received: ' + amt + ' for ' + no, m:'M-15', open:'Opens the job after you unlock' },
+  failed: { a:'A payment didn\'t go through', b:(amt, no) => 'A payment of ' + amt + ' for ' + no + ' didn\'t go through', m:'M-16', open:'Opens the job after you unlock' },
+  refund: { a:'A refund was recorded', b:(amt, no) => 'Refund of ' + amt + ' recorded for ' + no, m:'M-16', open:'Opens the job after you unlock' } };
 const copyB = () => sim('simCopyB');
-function notifBody(kind){ const c = NOTIF_COPY[kind]; const amt = (S.payments && S.payments.length) ? S.payments[S.payments.length - 1].amt : invTot().total; const no = (S.inv && S.inv.no) || 'INV-0001';
+function notifAmt(kind){ if (kind === 'refund' && S.refunds && S.refunds.length) return S.refunds[S.refunds.length - 1].amt; if (kind === 'failed') return balance() || invTot().total; return (S.payments && S.payments.length) ? S.payments[S.payments.length - 1].amt : invTot().total; }
+function notifBody(kind){ const c = NOTIF_COPY[kind]; const amt = notifAmt(kind); const no = (S.inv && S.inv.no) || 'INV-0001';
   return copyB() ? c.b(fmt(amt), no) : c.a; }
-function lockNotifScreen(){ const kind = 'paid', body = notifBody(kind), m = NOTIF_COPY[kind].m;
+function lockNotifScreen(){ const kind = S.notifKind || 'paid', body = notifBody(kind), m = NOTIF_COPY[kind].m;
   return `<div class="lock" data-mf="System / LockScreen" data-mf-props="iOS lock screen, outside ${APP_NAME} · shown after notifications are turned on (M-34)"><span class="pane-label">iOS lock screen (system UI)</span>
   <div class="clock" aria-hidden="true">6:02</div><div class="date">Friday, November 28</div>
-  <button type="button" class="lnotif" id="lockNotif" data-act="openLockNotif" aria-label="${APP_NAME}, now. ${body}. Opens the job after you unlock." data-mf="System / Notification" data-mf-props="iOS notification · icon and app name supplied by iOS · body: ${copyB() ? 'copy version B (amount + invoice number), held for Legal' : 'what happened only (D-33 default)'} · never the customer" style="text-align:left;border:0;font:inherit;cursor:pointer">${appIcon(true)}<span class="grow"><span class="meta"><b>${APP_NAME}</b><span>now</span></span><span>${body}</span>${msg(m)}</span></button>
+  <button type="button" class="lnotif" id="lockNotif" data-act="openLockNotif" aria-label="${APP_NAME}, now. ${body}. ${NOTIF_COPY[kind].open}." data-mf="System / Notification" data-mf-props="iOS notification · icon and app name supplied by iOS · body: ${copyB() ? 'copy version B (amount + invoice number), held for Legal' : 'what happened only (D-33 default)'} · never the customer" style="text-align:left;border:0;font:inherit;cursor:pointer">${appIcon(true)}<span class="grow"><span class="meta"><b>${APP_NAME}</b><span>now</span></span><span>${body}</span>${msg(m)}</span></button>
   <div class="lnotif" data-mf="System / Notification" data-mf-props="the same notification with previews hidden (iOS Settings): only the icon and “Notification” — the icon has to tell the apps apart">${appIcon(true)}<span class="grow"><span class="meta"><b>${APP_NAME}</b><span>now</span></span><span>Notification</span></span></div>
   <p class="small" style="margin:0">${copyB() ? 'Copy version B is on (Simulate): it adds the amount and invoice number. It stays off until Legal says otherwise.' : 'By default the lock screen says only what happened. The amount and invoice number show after you unlock, and in the app.'} The customer's name is never in a notification.</p></div>`; }
+/* After unlock: the expanded notification shows the details (DD-20) [H — eng, Q-39: needs a notification content extension; if Expo can't, the details show only in the app] */
+function notifExpandedScreen(){ const kind = S.notifKind || 'paid', no = (S.inv && S.inv.no) || 'INV-0001', amt = notifAmt(kind);
+  const detail = { paid:[fmt(amt) + ' for ' + no, 'Invoice paid · card fee ' + fmt(feeOf(amt)) + ' (reported by ' + PROVIDER + ')'],
+    failed:['A payment of ' + fmt(amt) + ' for ' + no + ' didn\'t go through', 'Nothing changed: ' + fmt(amt) + ' is still owed'],
+    refund:['Refund of ' + fmt(amt) + ' on ' + no, 'Now ' + invStatus() + ' · net received ' + fmt(netReceived()) + ' · nothing is owed again'] }[kind];
+  const title = NOTIF_COPY[kind].a;
+  return `<div class="lock" data-mf="System / NotificationExpanded" data-mf-props="iOS expanded notification after unlock · details shown here [H — eng, Q-39] · never the customer"><span class="pane-label">After unlock: expanded notification (system UI)</span>
+    <div class="lnotif" style="flex-direction:column;align-items:stretch" role="group" aria-label="${APP_NAME} notification: ${title}. ${detail[0]}. ${detail[1]}.">
+      <span class="meta">${appIcon(true)}<b style="flex:1;margin-left:8px">${APP_NAME}</b><span>now</span></span>
+      <b>${title}</b><span>${detail[0]}</span><span class="small">${detail[1]}</span>${msg(NOTIF_COPY[kind].m)}</div>
+    <button type="button" class="lnotif" id="notifOpen" data-act="openLockNotif" style="border:0;font:inherit;justify-content:center;cursor:pointer;min-height:44px" data-mf="System / NotificationAction" data-mf-props="iOS notification action · label names the action, not the app (identity row 11)">Open job</button>
+    <p class="small" style="margin:0">Shown only once the phone is unlocked. Still no customer name. If iOS can't show details here, they're in the app [H — eng, Q-39].</p></div>`; }
 /* ---------- overlays (sheets and platform UI) ---------- */
 const OVERLAYS = {
   sysMic: () => `<div class="scrim center" role="alertdialog" aria-modal="true" aria-label="Microphone permission"><div class="sysdlg" data-mf="System / PermissionPrompt" data-mf-props="platform UI, not Keel · wording from the usage string"><b>“Keel” Would Like to Access the Microphone</b><span class="small">Keel turns what you say about a job into a draft estimate.</span><div class="sysbtns">${sec('sysDeny', 'Don\'t Allow', 'sysDeny')}${sec('sysAllow', 'Allow', 'sysAllow')}</div></div></div>`,
@@ -1238,6 +1316,22 @@ const OVERLAYS = {
       <div class="field" data-mf="Gap / TextField" data-mf-props="not in GO"><label for="exDesc">What was it?</label><input class="input" id="exDesc" value="Caulk window trim"></div>
       <div class="two"><div class="field"><span class="lbl">Saved rate</span><span class="input">Painting labour · $55.00/hr</span></div><div class="field" data-mf="Gap / TextField" data-mf-props="not in GO · number"><label for="exQty">Hours</label><input class="input" id="exQty" value="1"></div></div>
       ${gobtn('confirmExtra', 'Add to invoice', 'confirmExtra')}${link('closeOv', 'Cancel', 'closeOv')}`, 'Add extra work'),
+  refund: () => { const net = netReceived(); const v = S.refAmt != null ? S.refAmt : Math.min(20000, net); const over = v > net; const next = v >= net ? 'Refunded' : 'Partly refunded';
+    return sheet(`<h3 class="t">Record a refund on ${S.inv.no}?</h3>${msg('M-22')}
+      ${notice('This only changes your records', 'Keel doesn\'t send money back. Refund ' + S.customer.name + ' yourself (cash, cheque, transfer), or in ' + PROVIDER + ' or Square, then record it here.', 'note', '')}
+      ${mrow('Received so far', fmt(net), 'Payments minus any refunds')}
+      <div class="field" data-mf="Gap / TextField" data-mf-props="not in GO · currency"><label for="refAmt">Amount refunded</label><input class="input" id="refAmt" inputmode="decimal" value="${(v / 100).toFixed(2)}"></div>
+      ${over ? notice('That\'s more than you received', fmt(v) + ' is ' + fmt(v - net) + ' more than the ' + fmt(net) + ' you received on this invoice. Record it anyway?', 'alert') : ''}
+      ${mrow('Date', 'Today, ' + REFUND_DATE + ', 2026')}
+      <div class="field" data-mf="Gap / TextField" data-mf-props="not in GO · optional"><label for="refNote">Note (optional)</label><input class="input" id="refNote" placeholder="e.g. one coat not needed"></div>
+      <ul class="small"><li>The invoice will show <b>${next}</b>. It doesn't go back to owed.</li><li>Labelled <b>manual</b> everywhere it appears. You can delete it later; the deletion is recorded.</li><li>No notification is sent for a refund you record yourself.</li></ul>
+      ${gobtn('confirmRefund', over ? 'Record ' + fmt(v) + ' refund anyway' : 'Record ' + fmt(v) + ' refund', 'confirmRefund')}${sec('cancelRefund', 'Cancel', 'closeOv')}`, 'Record a refund', 'Gap / ApprovalRequest', 'not in GO · confirmation (G-07), Rich density · bottom sheet · manual refund (R-31, D-35)'); },
+  refundDelete: () => { const r = S.refunds[S.delIdx || 0]; const after = (() => { const keep = S.refunds.filter((x, k) => k !== (S.delIdx || 0)); const net = paidSum() - keep.reduce((a, x) => a + x.amt, 0); return !keep.length ? (isPaid() ? 'Paid' : paidSum() ? 'Part-paid' : 'Issued') : net <= 0 ? 'Refunded' : 'Partly refunded'; })();
+    return sheet(`<h3 class="t">Delete this manual refund?</h3>
+      ${mrow('Refund', fmt(r.amt) + ' · Manual', r.date)}
+      <p>The invoice goes back to <b>${after}</b>. <b>This can't be undone</b>, but the deletion is recorded on the timeline.</p>
+      <p class="small">If you did give the money back, keep the refund so your profit stays right.</p>
+      ${danger('confirmDelRefund', 'Delete refund', 'confirmDelRefund')}${sec('cancelDelRefund', 'Cancel', 'closeOv')}`, 'Delete manual refund', 'Gap / ApprovalRequest', 'not in GO · destructive-action confirmation (G-08 pattern) · audited (R-48)'); },
   purchase: () => `<div class="scrim" role="dialog" aria-modal="true" aria-label="App Store"><div class="syssheet" data-mf="System / PurchaseSheet" data-mf-props="App Store purchase sheet, outside Keel">
       <span class="pane-label">App Store</span><b>Keel Pro</b><span>$14.99 per month · auto-renewable</span><span class="small">Confirm with Face ID or your password (handled by iOS).</span>
       <div class="two">${sec('buyCancel', 'Cancel', 'closeOv')}${gobtn('buyConfirm', 'Subscribe', 'confirmBuy')}</div></div></div>`
@@ -1275,10 +1369,10 @@ function sidebarHtml(cur, body){ const it = (id, label) => `<button type="button
     <button type="button" class="side-item" id="tab-settings" data-act="tab" data-arg="settings" aria-label="My Biz: business profile and settings" ${cur === 'settings' ? 'aria-current="page"' : ''}>${avatar()} My Biz</button></nav>
     <div class="sidemain">${body}</div></div>`; }
 /* D-11 iPad (R-63): regular width = two columns for Jobs, Owed and the editor; Home is one wider column; compact = phone layout */
-const JOB_DETAIL = ['accept','payment','paid','partialPaid','voided','voidBlocked','voidConfirm','profit','noCosts','manualPay','cost','shareCancelled','linkFail','linkAmbiguous','noProvider','paylink','invoice','share'];
+const JOB_DETAIL = ['payFailed','refunded','partRefunded','refundSheet','refundOver','refundDelete','refundPartPaid','profitLoss','accept','payment','paid','partialPaid','voided','voidBlocked','voidConfirm','profit','noCosts','manualPay','cost','shareCancelled','linkFail','linkAmbiguous','noProvider','paylink','invoice','share'];
 const split = (l, r, cls = '') => `<div class="split ${cls}"><div class="pane list" data-mf="Gap / SplitView" data-mf-props="not in GO · list column (R-63)">${l}</div><div class="pane detail">${r}</div></div>`;
 function layout(s, html){ if (!isRegular()) return html; const mainTab = S._tab; let tab = mainTab, body;
-  const money = S.lastTab === 'money' && ['payment','paid','partialPaid','manualPay','voidConfirm','voidBlocked','voided'].includes(s) && invIssued();
+  const money = S.lastTab === 'money' && ['payment','paid','partialPaid','manualPay','voidConfirm','voidBlocked','voided','payFailed','refunded','partRefunded','refundSheet','refundOver','refundDelete','refundPartPaid'].includes(s) && invIssued();
   if (s === 'jobs' || s === 'jobs12') { const d = jobDest(); const det = SCREENS[d] ? SCREENS[d]() : ''; body = split(`<div class="scr">${jobsListHtml()}</div>`, det); tab = 'jobs'; }
   else if (s === 'owed' || money) { const det = s === 'owed' ? SCREENS[isPaid() ? 'paid' : 'payment']() : html; body = split(`<div class="scr">${brandTop('Money', 'money')}<b>Owed to you</b>${owedBody()}</div>`, det); tab = 'money'; }
   else if (JOB_DETAIL.includes(s) && S.lines && S.est) { body = split(`<div class="scr">${jobsListHtml()}</div>`, html); tab = mainTab || 'jobs'; }
@@ -1315,8 +1409,8 @@ function startDrafting(){
   if (sim('simOffline')) { S.offCtx = 'draft'; show('offline'); say('You\'re offline. Your draft is saved on this phone.'); return; }
   show('capture', 'drafting'); say('Drafting your estimate. You can cancel; what you said is kept.');
   T = setTimeout(() => {
-    if (sim('simAiCap')) { show('aiCap'); say('Your 10 free AI drafts are used. The manual editor still works.'); return; }
     if (sim('simAiDown')) { show('aiDown'); say('Drafting isn\'t available right now. What you said is kept.'); return; }
+    if (!S.pro) { S.draftsLeft = Math.max(0, S.draftsLeft - 1); S.lastDraft = S.draftsLeft === 0; } /* Q-34 [H]: a run that returns a draft counts */
     S.customer = undefined; S.holes = undefined; S.estTax = S.tax ? S.tax : undefined; S.taxAsked = !S.tax;
     if (sim('simNoRates')) S.rates = [];
     S.custMatch = sim('simMatch'); show(S.custMatch ? 'clarifyMatch' : 'clarify'); say('A few questions before the draft.'); }, 2600); }
@@ -1354,7 +1448,20 @@ const GOTO = {
   clarifyMatch:[2, () => { S.customer = undefined; S.holes = undefined; S.estTax = S.tax; S.custMatch = true; }],
   sessionStart:[0, () => { const n = document.getElementById('simNeutral'); if (!n.checked) { n.checked = true; applyNeutralStatic(); } }],
   ipadSidebar:[12, () => { S.device = 'ipadL'; document.getElementById('deviceSel').value = 'ipadL'; document.getElementById('navSel').value = 'sidebar'; }],
-  help:[12, () => { S.helpFor = 'profit'; S.helpReturn = { s:'profit', p:'' }; }], howto:[12], lockNotif:[11]
+  help:[12, () => { S.helpFor = 'profit'; S.helpReturn = { s:'profit', p:'' }; }], howto:[12], lockNotif:[11, () => { S.notifKind = 'paid'; }],
+  /* D-33 to D-36 */
+  lockFailed:[10, () => { S.notifKind = 'failed'; }], lockRefund:[12, () => { S.notifKind = 'refund'; S.refunds = [{ amt:20000, kind:'verified', provider:PROVIDER, date:REFUND_DATE }]; }],
+  notifExpanded:[11, () => { S.notifKind = 'paid'; }], payFailed:[10, () => { S.payFailed = true; }],
+  aiCap:[1, () => { S.draftsLeft = 0; }], aiDraftsLow:[1, () => { S.draftsLeft = 3; }], aiLastDraft:[3, () => { S.draftsLeft = 0; S.lastDraft = true; }],
+  aiFairUse:[1, () => { S.pro = true; S.freeUsed = true; }], aiCapLapsed:[1, () => { S.lapsed = true; S.freeUsed = true; S.draftsLeft = 0; }],
+  paywallAi:[12, () => { S.freeUsed = true; S.draftsLeft = 0; }], paywallRenew:[12, () => { S.freeUsed = true; S.job2 = true; S.lapsed = true; }],
+  paywallRenewAi:[12, () => { S.freeUsed = true; S.lapsed = true; S.draftsLeft = 0; }], proLapsed:[12, () => { S.freeUsed = true; S.job2 = true; S.lapsed = true; }],
+  refunded:[12, () => { S.refunds = [{ amt:paidSum(), kind:'verified', provider:PROVIDER, date:REFUND_DATE }]; S.refNotice = 'verified'; }],
+  partRefunded:[12, () => { S.refunds = [{ amt:20000, kind:'manual', date:REFUND_DATE, note:'One coat not needed in the hall' }]; S.refNotice = 'manual'; }],
+  refundSheet:[11, () => { S.overlay = 'refund'; S.refAmt = null; }], refundOver:[11, () => { S.overlay = 'refund'; S.refAmt = 150000; }],
+  refundDelete:[12, () => { S.refunds = [{ amt:20000, kind:'manual', date:REFUND_DATE }]; S.overlay = 'refundDelete'; S.delIdx = 0; }],
+  refundPartPaid:[10, () => { S.payments = [{ amt:50000, fee:feeOf(50000), kind:'verified', at:'Nov 28, 6:02 PM' }]; S.link.status = 'off'; S.refunds = [{ amt:10000, kind:'verified', provider:PROVIDER, date:REFUND_DATE }]; S.refNotice = 'verified'; }],
+  profitLoss:[12, () => { S.refunds = [{ amt:paidSum(), kind:'verified', provider:PROVIDER, date:REFUND_DATE }]; }]
 };
 /* states on the main flow run inside the walkthrough (the main path takes "Show me") */
 const WT_FLOW = ['capture','clarify','draft','review','share','accept','invoice','paylink','payment','paid','cost','profit'];
@@ -1364,8 +1471,9 @@ function goto(id){ resetState(); const g = GOTO[id] || [0]; seed(g[0]); if (g[1]
   if (id === 'paylink' || id === 'linkFail' || id === 'linkAmbiguous' || id === 'noProvider') S.shareFor = 'inv';
   if (id === 'capture') S.phase = 'idle';
   const ALIAS = { sessionStart:'onboard', ipadSidebar:'jobs' }[id];
+  if (id === 'aiDraftsLow') S.phase = 'idle';
   if (ALIAS) S.alias = { id, screen:ALIAS };
-  S.screen = ALIAS || ((id === 'jobsSearch' || id === 'jobsNoMatch') ? 'jobs12' : id); S.phase = (id === 'capture' || id === 'firstVisit') ? 'idle' : ''; render(); const ph = document.querySelector('#app .scr'); if (ph) ph.scrollTop = 0; }
+  S.screen = ALIAS || ((id === 'jobsSearch' || id === 'jobsNoMatch') ? 'jobs12' : id); S.phase = (id === 'capture' || id === 'firstVisit' || id === 'aiDraftsLow') ? 'idle' : ''; render(); const ph = document.querySelector('#app .scr'); if (ph) ph.scrollTop = 0; }
 function currentState(){ if (S.alias && S.alias.screen === S.screen) return S.alias.id; if (S.screen === 'jobs12' && (S.q || '').trim()) return jobResults().length ? 'jobsSearch' : 'jobsNoMatch'; return S.screen; }
 
 /* ---------- next-step hints (the flow guide's "Next:") ---------- */
@@ -1390,7 +1498,18 @@ function hint(){ const s = S.screen, p = S.phase, o = S.overlay;
     case 'wtLeft': return ['Tap <b>Carry on</b>; tips now show on screens you haven\'t seen.', '#wtContinue'];
     case 'help': return ['Read the steps, then tap <b>Back</b>.', '#backBtn'];
     case 'howto': return neutral() ? ['Session build: the video is hidden. Open a written step.', '#howtoSteps summary'] : S.video ? ['Pause or close the video, or open a written step.', '#vidClose'] : ['Tap the video to play it, or open a written step.', '#vidPlay'];
-    case 'lockNotif': return ['Tap the notification: it opens the paid job.', '#lockNotif'];
+    case 'lockNotif': case 'lockFailed': case 'lockRefund': return ['Tap the notification: it opens the job after you unlock. Try Simulate → copy version B.', '#lockNotif'];
+    case 'notifExpanded': return ['After unlock the details show. Tap <b>Open job</b>.', '#notifOpen'];
+    case 'aiCap': case 'aiCapLapsed': case 'aiFairUse': return ['Tap <b>Write it in the manual editor</b>: the work comes first, the purchase second (DD-22).', '#manualBtn'];
+    case 'aiDraftsLow': return ['"3 free AI drafts left" sits under Talk and Type. Tap the microphone.', '#draftsLeft'];
+    case 'aiLastDraft': return ['One quiet line says this was the last free AI draft. Carry on: tap <b>Set rate</b>.', '#lastDraft'];
+    case 'paywallAi': case 'paywallRenew': case 'paywallRenewAi': return ['The reason line says why Pro is shown. <b>Restore purchases</b> is beside Not now.', '#paywallReason'];
+    case 'proLapsed': return ['Pro has ended: issuing shows "Renew Pro to issue". Tap the Fence stain Issue button.', '#issueJob2'];
+    case 'payFailed': return ['The balance is unchanged. Record a payment, or wait for another try.', '#recordPay'];
+    case 'refunded': case 'partRefunded': case 'refundPartPaid': return ['Refunds never reopen the invoice. Tap <b>See what the job made</b>.', '#toProfit'];
+    case 'refundSheet': case 'refundOver': return ['Check the amount and tap <b>Record refund</b> (G-07, M-22).', '#confirmRefund'];
+    case 'refundDelete': return ['Delete is destructive and audited (G-08 pattern). Cancel keeps it.', '#cancelDelRefund'];
+    case 'profitLoss': return ['A loss is stated in words, never by colour alone.', '#profitBig'];
     case 'clarifyMatch': return S.customer === undefined ? ['Pick <b>Pat Henley</b> (G-02, a later job).', '#cust-c1'] : ['Answer the quantity: tap <b>3</b>.', '#qty-3'];
     case 'paid': return S.costs.length ? ['Tap <b>See what the job made</b>.', '#toProfit'] : ['M-30: tap <b>Add costs</b> (Skip goes straight to the summary).', '#addCostBtn'];
     case 'capture': case 'firstVisit': return { idle:['Tap the microphone and describe the job.', '#micBtn'], listening:['Let the transcript finish, then tap <b>Tap to stop</b>.', '#micBtn'],
@@ -1427,7 +1546,7 @@ function hint(){ const s = S.screen, p = S.phase, o = S.overlay;
     case 'home': return S.job2 ? ['Try issuing the second job: it shows the paywall (R-4b).', '#issueJob2'] : ['Open a job.', '#job1'];
     case 'proActive': return ['End of the flow. Explore the tabs.', null];
     case 'emptyHome': case 'emptyJobs': return ['Tap <b>New estimate</b>.', '#newEst'];
-    case 'jobs': case 'owed': return ['Open the job.', s === 'jobs' ? '#job1' : '#owedRow'];
+    case 'jobs': case 'owed': return s === 'jobs' && !document.getElementById('job1') ? ['Paid and closed jobs are under <b>All</b>.', '#jf-All'] : ['Open the job.', s === 'jobs' ? '#job1' : '#owedRow'];
     default: return ['', null]; } }
 
 /* ---------- actions ---------- */
@@ -1455,12 +1574,13 @@ document.addEventListener('click', e => {
     case 'sysDeny': S.mic = 'denied'; S.ob = 'done'; show('micDenied'); break;
     /* capture */
     case 'closeFlow': show(homeDest()); break;
-    case 'talk': if (S.mic === 'denied' || sim('simMicDenied')) { show('micDenied'); say('Microphone access is off.'); break; }
+    case 'talk': { const g = aiGate(); if (g) { show(g); say(g === 'aiFairUse' ? 'AI drafting is paused. The manual editor still works.' : 'Your free AI drafts are used. The manual editor still works.'); break; } }
+      if (S.mic === 'denied' || sim('simMicDenied')) { show('micDenied'); say('Microphone access is off.'); break; }
       show('capture', 'listening'); say('Listening.'); streamTranscript(); break;
     case 'stopTalk': clearInterval(T); if (sim('simVoiceFail')) { show('voiceFail'); say('That didn\'t come through clearly.'); break; }
       S.transcript = TRANSCRIPT; show('capture', 'heard'); break;
     case 'cancelTalk': show('capture', 'idle'); break;
-    case 'typeMode': show('capture', 'typing'); break;
+    case 'typeMode': { const g = aiGate(); if (g) { show(g); break; } } show('capture', 'typing'); break;
     case 'backIdle': show('capture', 'idle'); break;
     case 'draftTyped': S.transcript = v('typed') || TRANSCRIPT; startDrafting(); break;
     case 'draftIt': if (!S.transcript) S.transcript = TRANSCRIPT; startDrafting(); break;
@@ -1548,13 +1668,23 @@ document.addEventListener('click', e => {
     case 'toSummary': show('summary'); break;
     /* paywall */
     case 'toPaywall': S.freeUsed = true; show('paywall'); break;
-    case 'seePro': show('paywall'); break;
+    case 'seePro': show('paywallAi'); break;
+    case 'renewAi': show('paywallRenewAi'); break;
+    case 'renewPro': show('paywallRenew'); break;
+    /* refunds (F-21, D-35) */
+    case 'recordRefund': S.refAmt = null; overlay('refund'); break;
+    case 'confirmRefund': { const x = Math.round(parseFloat(v('refAmt')) * 100); if (!x) { flash('Enter the amount refunded.'); render(); break; }
+      if (x > netReceived() && S.refAmt !== x) { S.refAmt = x; render(); say('That\'s more than you received. Record it anyway?'); break; }
+      S.refunds.push({ amt:x, kind:'manual', date:REFUND_DATE, note:v('refNote') }); S.refAmt = null; S.refNotice = 'manual'; S.toast = 'Refund recorded: ' + fmt(x) + ' · Manual. Invoice ' + S.inv.no + ' now shows ' + invStatus() + '.'; show('paid'); break; }
+    case 'delRefund': S.delIdx = +arg; overlay('refundDelete'); break;
+    case 'confirmDelRefund': { const r = S.refunds.splice(S.delIdx || 0, 1)[0]; S.refundLog.push({ date:REFUND_DATE, t:'Manual refund of ' + fmt(r.amt) + ' deleted by you; invoice back to ' + invStatus() }); S.refNotice = null; S.toast = 'Refund deleted. The deletion is on the timeline.'; show('paid'); break; }
+    case 'simRefund': { const x = arg === 'full' ? netReceived() : Math.min(20000, netReceived()); S.refunds.push({ amt:x, kind:'verified', provider:PROVIDER, date:REFUND_DATE }); S.refNotice = 'verified'; show('paid'); say(PROVIDER + ' refunded ' + fmt(x) + '. Invoice ' + invStatus() + '.'); break; }
     case 'buyPro': overlay('purchase'); break;
     case 'confirmBuy': if (sim('simPurchaseFail')) { show('purchaseFail'); say('The purchase didn\'t go through. You weren\'t charged.'); break; }
-      S.pro = true; S.freeUsed = true; S.job2 = true; show('proActive'); say('Pro is active.'); break;
+      S.pro = true; S.lapsed = false; S.freeUsed = true; S.job2 = true; show('proActive'); say('Pro is active.'); break;
     case 'restore': flash('No previous purchase found for this Apple ID.'); render(); break;
     case 'notNow': S.freeUsed = true; S.job2 = true; show('home'); break;
-    case 'issueJob2': show('paywallIssue'); break;
+    case 'issueJob2': show(S.lapsed ? 'paywallRenew' : 'paywallIssue'); break;
     /* navigation */
     case 'openJob': show(jobDest()); break;
     case 'tab': { S.lastTab = arg || 'settings'; const d = tabDest(arg);
@@ -1562,7 +1692,7 @@ document.addEventListener('click', e => {
         show('capture', 'idle'); } else show(d); break; }
     case 'tabJobs': show(tabDest('jobs')); break;
     case 'noop': break;
-    case 'openLockNotif': show('paid'); break;
+    case 'openLockNotif': { const k = S.notifKind || 'paid'; if (k === 'failed') { S.payFailed = true; show('payment'); } else { if (k === 'refund') S.refNotice = 'verified'; show('paid'); } break; }
     case 'aboutLegal': flash('Opens the privacy policy or terms (prototype) [TBD — Legal].'); render(); break;
     case 'jobFilter': S.jobFilter = arg; render(); break;
     case 'clearSearch': S.q = ''; render(); { const f = document.getElementById('jobSearch'); if (f) f.focus(); } break;
@@ -1628,7 +1758,18 @@ const PROTO = {
     { id:'firstVisit', label:'First visit (tips on): New job, R-61' }, { id:'wtPractice', label:'Branch · Walkthrough variant: practice job (M-27)' },
     { id:'wtLeft', label:'Branch · Left the walkthrough (M-28)' }, { id:'help', label:'"?" help: the steps for a screen (R-62)' },
     { id:'howto', label:'My Biz → Help: video and written steps (R-62)' }, { id:'clarifyMatch', label:'Branch · Later job: saved customers match (G-02, M-03)' },
-    { id:'lockNotif', label:'Lock screen: "Payment received" (R-67, M-15, D-33)' } ],
+    { id:'lockNotif', label:'Lock screen: "Payment received" (R-67, M-15, D-33)' },
+    { id:'lockFailed', label:'Lock screen: "A payment didn\'t go through" (M-16, D-33)' }, { id:'lockRefund', label:'Lock screen: "A refund was recorded" (M-16, D-33)' },
+    { id:'notifExpanded', label:'After unlock: expanded notification with the details (DD-20, Q-39)' }, { id:'payFailed', label:'Branch · Card payment failed: balance unchanged (M-16)' },
+    { id:'aiDraftsLow', label:'Free account: "3 free AI drafts left" on New (DD-21)' }, { id:'aiLastDraft', label:'Draft: "That was your last free AI draft" (DD-21)' },
+    { id:'aiCap', label:'Branch · Free cap reached: manual editor first (M-20, DD-22)' }, { id:'paywallAi', label:'Paywall: "AI drafting is part of Pro" + Restore (DD-22)' },
+    { id:'aiFairUse', label:'Branch · Pro fair use reached: paused until a date, no upsell (M-20, DD-23)' },
+    { id:'proLapsed', label:'Home: Pro has ended, records all here (R-5, F-20.2)' }, { id:'paywallRenew', label:'Paywall: "Renew Pro to issue" (R-4c)' },
+    { id:'aiCapLapsed', label:'Branch · Lapsed Pro, free cap reached: "Renew Pro for AI drafting" (Q-40)' }, { id:'paywallRenewAi', label:'Paywall: "Renew Pro for AI drafting"' },
+    { id:'refunded', label:'Invoice Refunded (verified, M-16, D-35)' }, { id:'partRefunded', label:'Invoice Partly refunded (manual refund, M-22)' },
+    { id:'refundSheet', label:'Record a refund: "Keel doesn\'t send money back" (G-07, DD-26)' }, { id:'refundOver', label:'Record a refund above net received: confirm (M-22)' },
+    { id:'refundDelete', label:'Delete a manual refund: destructive, audited (DD-26)' }, { id:'refundPartPaid', label:'Branch · Refund on a part-paid invoice (Q-36 [H])' },
+    { id:'profitLoss', label:'Profit card after a full refund: the loss in words (DD-25)' } ],
   flow: ['onboard','wtOffer','capture','clarify','draft','review','share','accept','invoice','paylink','payment','paid','cost','profit','summary','paywall'],
   flowLabels: { onboard:'Onboarding', wtOffer:'Walkthrough: Show me', paid:'Paid: costs prompt', capture:'New job by voice', clarify:'Questions', draft:'Draft + unpriced', review:'Review + issue', share:'Share',
     accept:'Record acceptance', invoice:'Convert to invoice', paylink:'Pay link', payment:'Client pays', cost:'Add a cost', profit:'Profit card', summary:'First job summary', paywall:'Pro offer' },
@@ -1650,7 +1791,14 @@ const PROTO = {
     firstVisit:{ label:'First visit — tips on', returnsTo:'capture' }, wtPractice:{ label:'Practice-job variant', returnsTo:'wtOffer' },
     wtLeft:{ label:'Left the walkthrough', returnsTo:'capture' }, help:{ label:'"?" help for a screen' }, howto:{ label:'Help: video and written steps' },
     clarifyMatch:{ label:'Later job: saved customers match', returnsTo:'clarify' },
-    lockNotif:{ label:'Lock-screen notification', returnsTo:'paid' } },
+    lockNotif:{ label:'Lock-screen notification', returnsTo:'paid' },
+    lockFailed:{ label:'Lock screen: payment failed', returnsTo:'payment' }, lockRefund:{ label:'Lock screen: refund', returnsTo:'paid' }, notifExpanded:{ label:'Expanded notification', returnsTo:'paid' },
+    payFailed:{ label:'Card payment failed', returnsTo:'payment' }, aiDraftsLow:{ label:'Free drafts left on New', returnsTo:'capture' }, aiLastDraft:{ label:'Last free AI draft', returnsTo:'draft' },
+    aiCap:{ label:'Free cap reached', returnsTo:'draft' }, paywallAi:{ label:'Paywall: AI drafting', returnsTo:'paywall' }, aiFairUse:{ label:'Pro fair use reached', returnsTo:'draft' },
+    proLapsed:{ label:'Pro has ended' }, paywallRenew:{ label:'Renew Pro to issue', returnsTo:'paywall' }, aiCapLapsed:{ label:'Lapsed Pro, cap reached', returnsTo:'draft' }, paywallRenewAi:{ label:'Renew Pro for AI drafting', returnsTo:'paywall' },
+    refunded:{ label:'Refunded', returnsTo:'payment' }, partRefunded:{ label:'Partly refunded', returnsTo:'payment' }, refundSheet:{ label:'Record a refund', returnsTo:'payment' },
+    refundOver:{ label:'Refund above net received', returnsTo:'payment' }, refundDelete:{ label:'Delete a manual refund', returnsTo:'payment' }, refundPartPaid:{ label:'Refund on a part-paid invoice', returnsTo:'payment' },
+    profitLoss:{ label:'Profit card: loss after a refund', returnsTo:'profit' } },
   next: {},
   taskFlows: [
     { title:'1. Quote it from the driveway (onboarding to issued)', source:'JS-1, JS-2 · R-1, R-7 to R-13, R-17, R-44, R-45, R-51 · G-01 to G-04 · M-01 to M-06', rows:[
@@ -1707,7 +1855,24 @@ const PROTO = {
       { cond:'Skip, or first visit later', steps:[{label:'Tips, one at a time (R-61)',state:'firstVisit'},{label:'Got it / Skip tips',state:'firstVisit',kind:'end'}] },
       { cond:'How-to card on Home', steps:[{label:'Home: How-to card',state:'emptyHome'},{label:'Video and written steps',state:'howto',kind:'end'}] },
       { cond:'"?" on any main screen', steps:[{label:'That screen\'s steps + contact support',state:'help',kind:'end'}] },
-      { cond:'Any time', steps:[{label:'My Biz → Help: video, steps, walkthrough, Show tips again',state:'howto',kind:'end'}] } ] }
+      { cond:'Any time', steps:[{label:'My Biz → Help: video, steps, walkthrough, Show tips again',state:'howto',kind:'end'}] } ] },
+    { title:'12. Refunds: Refunded and Partly refunded (F-21)', source:'D-35 · R-24, R-29 to R-31, R-33, R-35, R-37, R-48 · G-07, G-08 pattern · M-16, M-22 · DD-24 to DD-26. Q-36 and Q-37 are [H].', rows:[
+      { steps:[{label:'Paid invoice',state:'paid'},{label:'Refund in Stripe (outside Keel)'},{label:'Verified event'},{label:'Partly refunded or Refunded',state:'refunded'},{label:'Profit on net received',state:'profitLoss',kind:'end'}] },
+      { cond:'Refunded by hand', steps:[{label:'Record a refund (G-07)',state:'refundSheet',kind:'decision'},{label:'Manual · Partly refunded',state:'partRefunded',kind:'end'}] },
+      { cond:'More than was received', steps:[{label:'Confirm the amount (M-22)',state:'refundOver',kind:'decision'}] },
+      { cond:'Recorded by mistake', steps:[{label:'Delete the manual refund (audited)',state:'refundDelete',kind:'decision'},{label:'Back to Paid',state:'paid',kind:'end'}] },
+      { cond:'Part-paid invoice [H]', steps:[{label:'Partly refunded; unpaid part still owed',state:'refundPartPaid',kind:'end'}] },
+      { cond:'Lists', steps:[{label:'Jobs: under All only, never Open',state:'jobs12'},{label:'Owed and Home leave it out',state:'home',kind:'end'}] } ] },
+    { title:'13. AI drafting allowance (F-22)', source:'D-34 [H] · R-47, R-45, R-5 · M-20 · DD-21 to DD-23. Numbers are config values; what counts as a draft is Q-34.', rows:[
+      { steps:[{label:'My Biz → Plan: 7 of 10 left',state:'settings'},{label:'New: "3 free AI drafts left"',state:'aiDraftsLow'},{label:'"That was your last free AI draft"',state:'aiLastDraft'},{label:'Cap reached: manual editor first',state:'aiCap',kind:'decision'},{label:'Manual editor',state:'manual',kind:'end'}] },
+      { cond:'See Pro', steps:[{label:'Paywall: "AI drafting is part of Pro"',state:'paywallAi',kind:'end'}] },
+      { cond:'On Pro, fair use reached', steps:[{label:'Paused until a date; no upsell',state:'aiFairUse',kind:'end'}] },
+      { cond:'Pro lapsed', steps:[{label:'Home: Pro has ended',state:'proLapsed'},{label:'Issue → Renew Pro to issue',state:'paywallRenew'},{label:'Talk → Renew Pro for AI drafting',state:'aiCapLapsed',kind:'end'}] } ] },
+    { title:'14. Payment notifications (F-18)', source:'D-33, D-20 timing · R-67 · M-15, M-16, M-34 · DD-20. Details after unlock are [H — eng, Q-39].', rows:[
+      { steps:[{label:'Lock screen: "Payment received"',state:'lockNotif'},{label:'Unlock: amount and invoice number',state:'notifExpanded'},{label:'Open job',state:'paid',kind:'end'}] },
+      { cond:'Payment failed', steps:[{label:'"A payment didn\'t go through"',state:'lockFailed'},{label:'Balance unchanged',state:'payFailed',kind:'end'}] },
+      { cond:'Refund (verified only)', steps:[{label:'"A refund was recorded"',state:'lockRefund'},{label:'Partly refunded',state:'refunded',kind:'end'}] },
+      { cond:'Legal allows more', steps:[{label:'Copy version B: Simulate switch',state:'lockNotif',kind:'end'}] } ] }
   ]
 };
 
@@ -1801,6 +1966,8 @@ document.addEventListener('keydown', e => { if (!document.getElementById('protoM
 document.getElementById('resetTips').addEventListener('click', () => { TIPS_SEEN = {}; TIPS_OFF = false; TIP_IDX = {}; render(); say('First-run tips reset.'); });
 document.getElementById('simNoTips').addEventListener('change', () => render());
 document.getElementById('simCopyB').addEventListener('change', () => render());
+document.getElementById('simDrafts').addEventListener('change', e => { S.draftsLeft = +e.target.value; S.lastDraft = false; render(); });
+document.getElementById('simFairUse').addEventListener('change', () => render());
 goto(PROTO.states[0].id);
 </script>
 <script>
