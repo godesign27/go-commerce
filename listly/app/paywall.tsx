@@ -1,3 +1,4 @@
+import { ListlyMark } from '@/components/listly/brand'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
@@ -73,8 +74,10 @@ export default function Paywall() {
       </View>
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: insets.bottom + 24, gap: 24 }}>
         <View className="gap-2">
+          {/* DD-51: the product name on the Plans page. */}
+          <ListlyMark size="sm" className="mb-1" />
           <Text role="heading" className="text-[28px] font-bold leading-[34px] tracking-tight">
-            {fromHaul ? 'Your 3 free listings are ready to post' : 'Keep listing'}
+            {fromHaul ? 'Your 3 free listings are ready to post' : 'Keep listing with Listly'}
           </Text>
           <Text className="text-muted-foreground text-base leading-6">
             {fromHaul ? `Pick a plan to draft the other ${k} ${k === 1 ? 'item' : 'items'} in this haul. They're saved and ready.` : 'Pick the plan that fits how often you sell.'}

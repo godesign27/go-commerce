@@ -1,4 +1,5 @@
 import { IconBadge } from '@/components/listly/bits'
+import { ListlyMark } from '@/components/listly/brand'
 import { Screen } from '@/components/listly/screen'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -51,6 +52,7 @@ export default function Welcome() {
       }
     >
       <Animated.View entering={FadeInDown.duration(420)} className="gap-5">
+        <ListlyMark size="lg" />
         <Preview />
         <Text role="heading" className="text-[34px] font-bold leading-[41px] tracking-tight">
           List a whole haul from your phone.

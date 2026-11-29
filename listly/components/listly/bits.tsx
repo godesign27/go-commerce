@@ -5,6 +5,7 @@ import { Check, type LucideIcon } from 'lucide-react-native'
 import { Children, Fragment, useState, type ReactNode } from 'react'
 import { Image, Pressable, View } from 'react-native'
 import { MARKETS, type MarketId } from '@/src/model'
+import { ListlyMark } from './brand'
 
 /** An icon in a soft accent circle, for list leading slots and empty states. */
 export function IconBadge({ icon, size = 40, tone = 'accent' }: { icon: LucideIcon; size?: number; tone?: 'accent' | 'success' | 'muted' }) {
@@ -21,15 +22,19 @@ export function IconBadge({ icon, size = 40, tone = 'accent' }: { icon: LucideIc
 /** Step n of total: segments plus the words (DD-01). */
 export function Stepper({ step, total }: { step: number; total: number }) {
   return (
-    <View accessible accessibilityRole="progressbar" accessibilityLabel={`Step ${step} of ${total}`} accessibilityValue={{ min: 1, max: total, now: step }} className="gap-2">
-      <View className="flex-row gap-1">
+    <View className="gap-3">
+      {/* DD-51: setup carries the Listly mark, so a new seller always knows which app they're setting up. */}
+      <View className="flex-row items-center justify-between">
+        <ListlyMark size="sm" />
+        <Text className="text-muted-foreground text-xs font-semibold" accessible={false} importantForAccessibility="no">
+          Step {step} of {total}
+        </Text>
+      </View>
+      <View accessible accessibilityRole="progressbar" accessibilityLabel={`Step ${step} of ${total}`} accessibilityValue={{ min: 1, max: total, now: step }} className="flex-row gap-1">
         {Array.from({ length: total }, (_, i) => (
           <View key={i} className={cn('h-1 flex-1 rounded-full', i < step ? 'bg-primary' : 'bg-muted')} />
         ))}
       </View>
-      <Text className="text-muted-foreground text-xs font-semibold">
-        Step {step} of {total}
-      </Text>
     </View>
   )
 }
