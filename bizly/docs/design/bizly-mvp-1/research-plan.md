@@ -6,7 +6,7 @@ aliases: [Bizly MVP 1, Bizly V1, bizly-mvp-1]
 status: draft
 author: ux-lead (user-research)
 created: 2026-11-28
-updated: 2026-11-28 (PM decisions D-R1, D-R2, D-R4 to D-R6; Round 1 prep built)
+updated: 2026-11-28 (all PM decisions D-R1 to D-R6 recorded; incentive, free recruiting, moderator tips, working-title limits)
 source:
   - bizly/docs/design/bizly-mvp-1/ux-bizly-design.md (§5 H-1 to H-35, §11 Q-1 to Q-25)
   - bizly/docs/prd/bizly-mvp-1.md (v3; §9.5, §12, §13 Phase 0, §15)
@@ -45,11 +45,16 @@ qualitative (n = 10). It tells us what to keep, change or test again. It doesn't
 Another company called Bizly operates in corporate event booking [W-17]. Until the trademark, App Store and
 domain checks clear, **the name isn't used in anything public.**
 - **Recruiting materials:** recruitment posts, flyers at suppliers, screener pages and emails say *"a new
-  quoting and invoicing app for tradespeople (working title)"*. No product name, no logo, no domain.
-- **The pre-sale (11.5):** runs under a **neutral working title** the founder approves, not "Bizly" (**D-R1, decided by the PM, 2026-11-28**).
+  quoting and invoicing app for tradespeople"*. No brand name, no logo, no domain.
+- **The pre-sale (11.5):** runs under a **plain description with no brand name** — not "Bizly", and not the working title either (**D-R1, decided by the PM, 2026-11-28; refined the same day**).
+- **The working title "QuoteBook" is for private sessions only** (PM, 2026-11-28). It never goes in a public post, the pre-sale or recruiting. It's close to existing names:
+  - an App Store app called "Quotation Book" (https://apps.apple.com/us/app/id1444719529, accessed 2026-11-28);
+  - lapsed "QUOTEBOOKS" trademark filings for sales quoting (https://markinton.com/trademark/quotebooks-87021297, accessed 2026-11-28).
+
+  Fine as a placeholder in a room; not as a public name.
 - **Inside sessions:** the prototype uses a **session build** that swaps "Bizly" for a neutral working title, **"QuoteBook" [H — working title]**, across the product UI, the PDFs, prompts and copy (**D-R2, decided by the PM, 2026-11-28**).
   - It's a switch in the prototype's controls ("Session build: neutral name"), not a separate file, so the PM's default view still says "Bizly".
-  - **Check before using it:** "QuoteBook" is only a working title. Do a quick search before sessions so the stand-in name isn't itself someone's product [H].
+  - **Private sessions only** (see above). It's a placeholder, not a candidate name.
 - **"My Biz" stays in the session build.** It's the PM's label decision (D-13), and RQ-6 tests it.
   - *Does "Biz" hint at the real name?* Faintly. A participant who later sees "Bizly" might connect it, but "My Biz" is ordinary trade slang for "my business", and no session material links it to the real name.
   - Recommendation [H]: **keep "My Biz"** in the session build. Changing it would stop RQ-6 testing the label the PM chose. Revisit only if the trademark search rules out "Bizly" and the product name changes.
@@ -129,7 +134,9 @@ Builds on the JTBD 11.1 screener, and screens for the primary persona (Jess, `bi
 - **Where:** in person, at a supplier counter, a coffee shop or the participant's van/home office [H].
 - **Stimulus devices:** the prototype runs on a **moderator-supplied iPhone** (and iPad for the iPad block). It loads the local prototype file, so nothing is published.
 - **Remote fallback:** a video call where the participant views the moderator's shared phone screen and directs the taps. That's weaker for touch, so remote sessions are capped at 3 of 10.
-- **Team:** 1 moderator + 1 note-taker. The PM observes at least 3 sessions live.
+- **Team:** **the PM moderates** (D-R3, decided 2026-11-28), with 1 note-taker.
+  - **Agents prepare:** the discussion guide (§6.3), a moderator cheat sheet (§6.5), the note-taking template (§8), draft consent forms (Legal approves the wording), and the synthesis (`research-synthesis`).
+  - **The risk:** the PM knows the design and wants it to work. §6.4 and §6.5 are there to keep the sessions neutral.
 - **Stimulus limits to tell participants:**
   - the voice transcript is pre-recorded (they tap the mic, but the words are fixed);
   - the client paying is simulated;
@@ -177,7 +184,36 @@ The tasks use the prototype's existing states and Simulate options, so no new bu
 - Don't explain a term before the RQ-9 check.
 - Let them struggle for **60 seconds** before offering help, then record the assist.
 
-### 6.4 What to observe and measure (per task)
+### 6.4 Moderating tips for a first-time moderator
+
+The PM moderates, so these are the habits that matter most.
+- **Neutral prompts only.**
+  - Use: "What are you looking for?" · "What do you expect that to do?" · "What would you do next?" · "Tell me more about that."
+  - Never: "Did you see the button?" · "Was that easy?" · "Would you use this?"
+- **No leading questions,** and don't name the thing they're looking for. Say "Find out who still owes you", not "Open Money → Owed".
+- **Let silence work.** Count to ten in your head before speaking. People fill silence with what they're really thinking.
+- **Never help unless the protocol says so.**
+  - The rule is **60 seconds of struggle**, then one neutral nudge ("Where else might it be?"). After that, help and **record the assist**.
+  - Helping early hides the problem the session is there to find.
+- **Don't defend or explain the design.** If they criticise it, say "That's really useful — what would you expect instead?" You're not there to persuade them.
+- **Don't explain a term before the RQ-9 check** ("issue", "void", "pay link"). Ask what they think it means first.
+- **Watch, don't only listen.** What people *do* beats what they *say* they'd do. Note hesitations over 5 seconds and where their eyes or finger go.
+- **Ask about the past, not the future.** "Tell me about the last quote you sent" beats "Would you quote by voice?"
+- **Keep to time.** If a task runs long, end it kindly ("Let's move on — that's exactly what we wanted to see") and record it as not completed.
+- **Thank them for the problems.** "You're not being tested; the app is."
+
+### 6.5 Moderator cheat sheet (one page, printed for each session)
+- **Before:** prototype on the test iPhone or iPad; **Simulate → "Session build: neutral name" on**; the right device and navigation setting; state menu at "Research session build: first launch"; recording on; consent signed; incentive or founding-member offer ready.
+- **Arm:** "Show me" or "Skip" at T1 (from the rotation sheet), and which rotating tasks (T9–T12).
+- **Scenario cards:** T1–T12, read verbatim (§6.2).
+- **Pauses:**
+  - at G-04: "What happens if you tap this? Can you change it after? Has the customer got it yet?"
+  - at G-06: "How much is the link for? Who pays the card fee? Does this app see the card?"
+  - after the first "void" and "pay link": "In your own words, what does this do?"
+- **Help ladder:** silence → "What are you looking for?" → after 60 s, "Where else might it be?" → help, and mark H.
+- **Close:** SEQ 1–7; "Which part would make you pay?"; "What would stop you using this?"; "What were you looking for that wasn't there?"; pilot contact OK?
+
+### 6.6 What to observe and measure (per task)
 - **Task success:** Unaided (in-app tips, "?" or Help still count as unaided) · With moderator help · Fail.
 - **Time on task**, from the scenario read to its end state.
 - **Errors**, and the recoveries they took.
@@ -204,7 +240,11 @@ The tasks use the prototype's existing states and Simulate options, so no new bu
   - re-invites from JTBD 11.1.
   - Never through the PM's own clients in a way that exposes their data.
   - Under the working title only (§2).
-- **Incentive:** [TBD — owner] per session (in-person sessions may need more, given the trade's day rate), plus [TBD] for no-show cover. Budget: [TBD — PM].
+- **Incentive (D-R3, decided 2026-11-28):** **$50 per 75-minute session**.
+  - 10 sessions come to about **$500**.
+  - Budget about **$650–700**, to cover 2–3 no-shows or over-recruits [H].
+  - Participants recruited unpaid (§8b) may take the founding-member offer instead, or as well.
+- **Every participant's recruiting source is recorded** (paid or free; which channel; stranger or network) in the screener record and the notes, so synthesis can compare groups.
 - **Consent and recording:**
   - a written consent form [TBD — Legal wording]: screen and audio recording, use of anonymised quotes, the right to stop at any time;
   - no name-related non-disclosure line is needed: the session build hides the product name (D-R2);
@@ -212,7 +252,7 @@ The tasks use the prototype's existing states and Simulate options, so no new bu
   - no real customer names or prices captured — if a participant shows their own quote, note its shape, not its contents.
 - **Note-taking template** (one row per observation):
 
-  | Session | Participant (trade, comfort 1–5, device, arm) | Task | Observation | Verbatim | Success (U/H/F) | Time | Help used | RQ | Severity |
+  | Session | Participant (trade, comfort 1–5, device, arm, **source: paid/free · stranger/network · channel**) | Task | Observation | Verbatim | Success (U/H/F) | Time | Help used | RQ | Severity |
   |---|---|---|---|---|---|---|---|---|---|
 
 - **Synthesis approach:**
@@ -220,6 +260,32 @@ The tasks use the prototype's existing states and Simulate options, so no new bu
   - After each round, an affinity cluster by RQ produces a per-task outcome table (success, time, help) and a decision-rule check per RQ, recorded as keep / change / test again.
   - The output feeds **`research-synthesis`**, which updates the design doc's §5 hypothesis statuses and §11 question statuses.
   - Each insight carries its source (session ID) and the insight format: finding · evidence · impact · recommendation · confidence.
+
+## 8b. Recruiting unpaid participants as well
+
+The PM asked whether we can find people for free. We can, but free recruits come with a bias that works
+against the research's main audience (D-10). This section is honest about both.
+
+**Where to find them** [H]:
+- **The PM's own network and past contractors:** trades the PM has hired or worked with. Not the PM's own customers in a way that exposes their data.
+- **Local trade groups** on Facebook and Nextdoor.
+- **Supply-house counters and noticeboards:** paint stores, building suppliers. Ask the manager first.
+- **Trade-school instructors:** they know working tradespeople, and recent graduates starting solo.
+- **Trade associations:** local painting, remodeling and handyman groups.
+
+**A non-cash offer: "founding member"**:
+- **12 months of Pro free at launch**, instead of the $50 or as well as it.
+- **It can't be redeemed until launch** (PRD §13 Phase 2). Say so plainly, and don't promise a date.
+- **It needs Legal's OK** on terms, and on how it's recorded against entitlements (R-5) [TBD — Legal].
+- **Any public post** offering it must use the plain description, with no brand name (§2). The name and working-title question has to be settled before it goes anywhere public.
+
+**The risks, and how to manage them:**
+- **Unpaid and network recruits skew** towards friendly (they like the PM and won't criticise), motivated (they already want the product) and **tech-comfortable** people (active in online groups). That's the opposite of D-10's audience, and it flatters the design.
+- **Recommendation:**
+  - **at least half of the 10 (5 or more) are strangers who aren't confident with technology** (tech comfort 1–3), recruited through paid or neutral channels;
+  - **the screener applies to every recruit, paid or free,** with the same disqualifiers and quotas;
+  - **no more than 2 of the 10 from the PM's own network**, and the PM doesn't moderate someone they know well (the note-taker leads that session, or swap) [H].
+- **Every participant's source is recorded** (§8), so synthesis can check whether free or network participants answered differently. If they did, the strangers' results carry more weight.
 
 ## 9. Timeline (inside Phase 0, about 4 weeks)
 
@@ -259,13 +325,13 @@ If the name search is slow, nothing here waits on it: the study recruits under t
 
 ## 11. Decisions the PM must make before recruiting
 
-The PM accepted the recommendations on 2026-11-28 ("Accept recommendations"), except D-R3, which stays open.
+The PM accepted the recommendations on 2026-11-28 ("Accept recommendations"), then decided D-R3 the same day ("Let's do $50, also can we find FREE users?"). **No research decisions remain open.**
 
 | ID | Decision | Options | Status and answer |
 |---|---|---|---|
 | D-R1 | Pre-sale (11.5) naming while the name isn't cleared | Wait for clearance · a neutral working title approved by the founder | **Decided (PM, 2026-11-28): a neutral working title.** The founder approves the title |
 | D-R2 | Product name inside private sessions | Keep "Bizly" under consent · swap to a neutral working title in the stimulus | **Decided (PM, 2026-11-28): swap.** Built as the prototype's "Session build: neutral name" option (QuoteBook [H]); "My Biz" kept (§2) |
-| D-R3 | Incentive amount and budget; who moderates | [TBD] | **Open [TBD — PM].** Recommendation unchanged: an incentive that respects a tradesperson's lost working time; one moderator for consistency. **Blocks recruiting** |
+| D-R3 | Incentive amount and budget; who moderates | [TBD] | **Decided (PM, 2026-11-28): $50 per 75-minute session** (about $500 for 10, plus a no-show buffer); unpaid recruits as well, with a founding-member offer (§8b); **the PM moderates**, with agents preparing the guide, the cheat sheet, the notes template, draft consent forms and the synthesis (§6.1, §6.4, §6.5) |
 | D-R4 | Build the practice-job flow before Round 1, or only if Round 1 triggers it | Before Round 1 · only if needed | **Decided (PM, 2026-11-28): only if Round 1 triggers RQ-1's "change" rule** |
 | D-R5 | In-person vs remote mix | In person · up to 3 remote | **Decided (PM, 2026-11-28): in person, at most 3 of 10 remote** |
 | D-R6 | Android applicants | Exclude but count · include with a loaner iPhone | **Decided (PM, 2026-11-28): exclude from sessions and count** (for PRD §15's iOS-only question) |

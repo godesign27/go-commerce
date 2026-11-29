@@ -182,6 +182,7 @@ From PRD §9.3. GO has no AI components, so patterns describe behaviour, not imp
   - **Learning:** Coachmark (first-run tip), WalkthroughBar (step n of 6 with Leave), HowToCard, VideoPlayer (captions, transcript).
   - **Tokens and states:**
     - Colour roles GO lacks: error, warning, success, muted/helper text (Listly found borderColor fails 4.5:1 for small text), highlight (search match), scrim.
+    - Per-app theme tokens: GO ships one theme (Emerald Cyber), so Bizly and Listly shared one accent. A per-app accent layer (`actionBackground`, `actionPressed`, `actionColor`, a brand accent) on the shared GO base is needed; Bizly's is #1F4FB8 (DD-18; `docs/design/go-commerce-app-identity.md` G-2).
     - Type: no display size; nothing below 14.
     - States: no focus-ring token; no hover state (GO's contract lists default, pressed, disabled only).
   - **Not checked:** the dark theme isn't applied or checked in the prototype.
@@ -268,6 +269,7 @@ until the Phase 0 prototype test.
 | 2026-11-28 | **DD-15** The fifth tab is the business avatar with the visible label **"My Biz"**; the screen is titled "My Biz"; the screen-reader label is "My Biz: business profile and settings". "My Business" was considered | Less confident users may miss an avatar with no word (D-10) | Avatar only; "My Business" | **PM** (D-13, 2026-11-28) |
 | 2026-11-28 | **DD-16** The prototype carries draft copy for every message, tagged with its M-ID | The PRD defines messages by intent only; stories must cite IDs | Placeholder lorem | ux-lead |
 | 2026-11-28 | **DD-17** shadcn/ui was considered (2026-11-28) and not adopted: it's web-first and Bizly is an iPhone and iPad app; see PRD D-14. | The design system of record stays GO Mobile | shadcn/ui | **PM** (D-14) |
+| 2026-11-28 | **DD-18** Bizly's accent is **#1F4FB8** (pressed #183E91, dark mode #8CB2FF); Listly keeps GO green (#006840); per-app accent tokens sit on one GO Mobile base | Sibling apps on one design system and one theme looked the same; the accent separates them while the shared tokens and components keep them one family. Contrast: white text on it 7.32:1, 7.18:1 as a non-text mark on the background; dark 8.08:1 and 9.61:1. Source: `docs/design/go-commerce-app-identity.md` §3, §7 (G-2) and "Applied" | Sharing GO green with Listly; a "GO Commerce <App>" name everywhere instead | PM ("Keep the blue"), 2026-11-28 |
 
 ## 10. Design sources
 | Source | Location | Notes |
@@ -320,11 +322,10 @@ until the Phase 0 prototype test.
 **Research plan coverage** (`research-plan.md` §10):
 - **Closes:** Q-1, Q-3, Q-5, Q-7, Q-8, Q-17, Q-23, Q-25.
 - **Informs:** Q-2, Q-6, Q-10, Q-19.
-- **PM decisions before recruiting:**
-  - **Decided by the PM on 2026-11-28:**
-    - D-R1: the pre-sale runs under a neutral working title;
-    - D-R2: the sessions use a neutral-name build (QuoteBook [H]), keeping "My Biz";
-    - D-R4: practice-job flow only if Round 1 triggers it;
-    - D-R5: in person, at most 3 remote;
-    - D-R6: Android applicants excluded and counted.
-  - **Still open, and blocking recruiting:** D-R3, the incentive, budget and moderator [TBD — PM].
+- **PM decisions before recruiting: all decided on 2026-11-28. None remain open.**
+  - D-R1: the pre-sale and any public recruiting use a plain description, with no brand name.
+  - D-R2: private sessions use the neutral-name build "QuoteBook", keeping "My Biz". "QuoteBook" is private-only: it's close to an App Store app called "Quotation Book" and lapsed "QUOTEBOOKS" trademarks.
+  - D-R3: $50 per session (about $500, plus a no-show buffer); unpaid recruits as well, with a founding-member offer, at least half strangers who aren't confident with technology, and the source recorded; the PM moderates.
+  - D-R4: practice-job flow only if Round 1 triggers it.
+  - D-R5: in person, at most 3 remote.
+  - D-R6: Android applicants excluded and counted.

@@ -59,9 +59,16 @@ Self-contained: inline CSS/JS, no network requests, no web fonts.
   --go-surface:#F0F6F4;                        /* light.surface */
   --go-color:#232925;                          /* light.color */
   --go-border:#627C72;                         /* light.borderColor */
-  --go-action-bg:#006840;                      /* light.actionBackground */
-  --go-action-pressed:#005333;                 /* light.actionPressed */
-  --go-action-color:#FFFFFF;                   /* light.actionColor */
+  /* App identity (go-commerce-app-identity.md §3, G-2): Bizly's own accent, defined ONCE here. Confirmed by the PM, 2026-11-28 ("Keep the blue").
+     Light: #1F4FB8 — white text on it 7.32:1, pressed 9.83:1; as a non-text mark on background 7.18:1, on surface 6.69:1.
+     Dark (not applied; the prototype is light only): #8CB2FF with #0A1A3D text 8.08:1, pressed #6F9BF5 6.26:1; on dark background 9.61:1, dark surface 7.57:1. */
+  --bizly-accent:#1F4FB8;                      /* Bizly accent (light), confirmed by the PM 2026-11-28 — replaces GO Emerald #006840 for Bizly only */
+  --bizly-accent-pressed:#183E91;              /* confirmed by the PM, 2026-11-28 */
+  --bizly-on-accent:#FFFFFF;
+  --bizly-accent-dark:#8CB2FF; --bizly-accent-pressed-dark:#6F9BF5; --bizly-on-accent-dark:#0A1A3D; /* dark values, confirmed by the PM 2026-11-28; documented, not applied */
+  --go-action-bg:var(--bizly-accent);          /* light.actionBackground, per-app accent */
+  --go-action-pressed:var(--bizly-accent-pressed); /* light.actionPressed, per-app accent */
+  --go-action-color:var(--bizly-on-accent);    /* light.actionColor */
   --go-font:system-ui, sans-serif;             /* fonts.body (web) */
   --go-text-1:14px; --go-lh-1:20px;            /* body.size.1 / lineHeight.1 */
   --go-text-2:16px; --go-lh-2:24px;            /* body.size.2 / lineHeight.2 */
@@ -130,7 +137,19 @@ body.annot [data-mf][data-mf-props]:hover::after{content:attr(data-mf-props);pos
 .scr{flex:1;display:flex;flex-direction:column;padding:var(--go-space-4);gap:var(--go-space-3);overflow:auto}
 .scr-foot{padding:var(--go-space-3) var(--go-space-4) var(--go-space-4);display:flex;flex-direction:column;gap:var(--go-space-2);border-top:1px solid var(--go-surface)}
 .topline{display:flex;justify-content:space-between;align-items:center;gap:var(--go-space-2)}
-.brand{font-weight:var(--go-w-3);font-size:var(--go-text-3);line-height:var(--go-lh-3)}
+.brand{font-weight:var(--go-w-3);font-size:var(--go-text-3);line-height:var(--go-lh-3);color:var(--go-action-bg)} /* the app wordmark only (Gap / AppWordmark, G-1): text, accent colour */
+h2.wordmark{margin:0}
+.scr-title{font-weight:var(--go-w-3);font-size:var(--go-text-3);line-height:var(--go-lh-3);margin:0} /* tab titles: plain, not the wordmark */
+.bizname{font-weight:var(--go-w-3);font-size:var(--go-text-3);line-height:var(--go-lh-3);display:flex;gap:8px;align-items:center} /* the user's business identity (R-66), not ours */
+.appicon{display:inline-flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:13px;background:var(--go-action-bg);color:var(--go-action-color);flex:none}
+.appicon.sm{width:28px;height:28px;border-radius:7px}.appicon svg{width:62%;height:62%}
+.appicon.neutral{background:#5b5864}
+.idrow{display:flex;gap:var(--go-space-3);align-items:center}
+.lock{flex:1;display:flex;flex-direction:column;gap:var(--go-space-3);padding:var(--go-space-5) var(--go-space-4);background:#1a1628;color:#ffffff;min-height:100%}
+.lock .clock{font-size:56px;line-height:60px;font-weight:300;text-align:center}.lock .date{text-align:center;font-size:var(--go-text-2)}
+.lock .lnotif{display:flex;gap:var(--go-space-3);align-items:flex-start;background:rgba(255,255,255,.16);border-radius:var(--go-radius-4);padding:var(--go-space-3);color:#ffffff}
+.lock .lnotif .meta{display:flex;justify-content:space-between;gap:var(--go-space-2);font-size:12px}.lock .lnotif .grow{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.lock .pane-label{color:#ffffff;opacity:.85}
 h1.t{font-size:24px;line-height:30px;margin:var(--go-space-2) 0 0;font-weight:var(--go-w-3)} /* GAP: no display size in GO type scale (max 20) */
 h2.t{font-size:var(--go-text-3);line-height:var(--go-lh-3);margin:0;font-weight:var(--go-w-3)}
 h3.t{font-size:var(--go-text-2);line-height:var(--go-lh-2);margin:0;font-weight:var(--go-w-2)}
@@ -494,6 +513,10 @@ body:not(.show-record) #record{display:none}
     <li><span class="tag-h">[H]</span> <b>D-13, the avatar tab (R-66):</b> the fifth tab shows the logo, or the initials "CP", with the visible label <b>"My Biz"</b> under it (beside it on the iPad top bar). The screen it opens is titled "My Biz". The screen-reader label is "My Biz: business profile and settings". <b>The label is the PM's decision (2026-11-28)</b>, made so the avatar isn't missed by less confident users (D-10); "My Business" was considered and not chosen. What to watch in Phase 0: whether people find settings and Help under "My Biz", and whether "Biz" reads as too casual on a business tool. Customers live here [H, PRD §15].</li>
     <li><span class="tag-h">[H]</span> <b>Research session build (D-R2, decided by the PM 2026-11-28):</b> Simulate → "Session build: neutral name" replaces the product name with the working title "QuoteBook" [H] in the product screens, PDFs, prompts, spoken announcements, this page's title and these notes. It's off by default. "My Biz" stays: it's the PM's label, and RQ-6 tests it. Check that the working title isn't someone else's product before sessions.</li>
     <li><span class="tag-h">[H]</span> <b>iPad navigation test variant (RQ-5):</b> Simulate → "iPad navigation" switches iPad landscape between the top tab bar (R-39 as written) and a sidebar with "New estimate" as a full button. The sidebar is a test variant, not a decision; portrait keeps the top bar.</li>
+    <li><span class="tag-h">[H]</span> <b>App identity (docs/design/go-commerce-app-identity.md, applied 2026-11-28):</b> the name shows at orientation moments only. <b>Welcome</b> is the identity moment: icon plus wordmark. <b>Home</b> alone shows the wordmark in place of its title, read as "Bizly, Home". Jobs, Money and My Biz keep plain titles. The "Walkthrough stopped" title is no longer styled as the brand. <b>My Biz</b> keeps the business avatar and name on top (R-66) and ends with <b>About Bizly</b>: version, build, "from GO Commerce" and legal links. Contact support says it fills in the version. The plan is "Bizly Pro" everywhere. The new state <b>Lock screen: payment notification</b> shows the icon and app name as iOS supplies them, and the amount and invoice number, never the customer (D-20, Legal [H]). The M-34 card that turns notifications on isn't mocked. Client PDFs, share text and pay links stay free of the Bizly name: no "Sent with Bizly" (row 15). The prototype has no launch screen; a real one is a plain background (row 4).</li>
+    <li><b>Bizly accent, confirmed by the PM, 2026-11-28 ("Keep the blue"):</b> <code>--bizly-accent</code> <b>#1F4FB8</b> (pressed #183E91), defined once in the tokens, replaces GO Emerald (#006840) for Bizly only, so Bizly no longer looks like Listly. Light: white text on it <b>7.32:1</b> (pressed 9.83:1), so it passes 4.5:1. As a non-text mark it's <b>7.18:1</b> on the background and <b>6.69:1</b> on surface, so it passes 3:1. Dark values (documented, not applied): #8CB2FF with #0A1A3D text <b>8.08:1</b> (pressed #6F9BF5, 6.26:1), <b>9.61:1</b> on the dark background and <b>7.57:1</b> on dark surface. Its lightness is close to Emerald's (1.06:1 between them), so the hue does the separating, and colour is never the only cue: the icon mark, the name and the domain words also say which app this is (WCAG 1.4.1). The icon (a document with a tick) is a placeholder [H — design lead].</li>
+    <li><span class="tag-h">[H]</span> <b>Session build and identity:</b> the name comes from one constant (<code>APP_NAME</code>) and is swapped by <code>swapName</code> in the wordmark, the Home heading, About, "Bizly Pro", the lock-screen notification (including its label) and support text. The icon becomes a neutral grey mark. The how-to video and its transcript are hidden, because the real video's title card and narration say the name. The written steps stay.</li>
+    <li><span class="tag-h">[H]</span> <b>Open: one GO Commerce account across apps? (Q-1)</b> Undecided. So sign-in doesn't mention GO Commerce, and My Biz has no "Used in: Listly, Bizly" row. "from GO Commerce" appears only in About. If the account is shared, the sign-in, account and email copy change (guideline rows 6, 17, 21).</li>
     <li><span class="tag-h">[H]</span> Light theme only; GO's dark theme isn't applied here. All businesses, customers, addresses, phone numbers and amounts are invented.</li>
   </ul>
 </section>
@@ -548,6 +571,14 @@ function sheet(inner, label, pattern = 'Gap / BottomSheet', props = 'not in GO')
 const isRegular = () => S.device === 'ipadP' || S.device === 'ipadL';
 const initials = () => BIZ.name.split(/[\s&]+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('');
 const avatar = () => `<span class="avatar" aria-hidden="true" data-mf="Gap / Avatar" data-mf-props="not in GO · logo, or business-name initials (R-66)">${S.logo ? 'Logo' : initials()}</span>`;
+/* App identity (go-commerce-app-identity.md): one name constant, one icon, one wordmark. The session build swaps all three. */
+const APP_NAME = 'Bizly', APP_VERSION = '0.1', APP_BUILD = '1';
+/* Placeholder icon [H — design lead]: Bizly = a document with a tick (its own mark, not Listly's tag); the session build gets a plain neutral mark */
+const appIcon = (sm = false) => neutral()
+  ? `<span class="appicon neutral ${sm ? 'sm' : ''}" aria-hidden="true" data-mf="Gap / AppIcon" data-mf-props="not in GO · placeholder · neutral session-build icon (D-R2)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="4" width="14" height="16" rx="2"/><path d="M9 9h6M9 13h6"/></svg></span>`
+  : `<span class="appicon ${sm ? 'sm' : ''}" aria-hidden="true" data-mf="Gap / AppIcon" data-mf-props="not in GO · placeholder Bizly icon [H] · document + tick, Bizly accent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><path d="M9.5 14l2 2 3.5-4"/></svg></span>`;
+/* Wordmark on Home only (row 7): text with a heading role, read as "Bizly, Home" */
+const homeTop = extra => `<div class="topline"><h2 class="brand wordmark" data-mf="Gap / AppWordmark" data-mf-props="not in GO (G-1) · text in the app accent · Home only"><span aria-hidden="true">${APP_NAME}</span><span class="sr-only">${APP_NAME}, Home</span></h2><span class="tright">${extra}${helpQ('home')}</span></div>`;
 function tabbar(cur){ S._tab = cur; return isRegular() ? '' : tabbarHtml(cur); }
 function tabbarHtml(cur, top){ const t = (id, label) => `<button type="button" id="tab-${id}" data-act="tab" data-arg="${id}" ${cur === id ? 'aria-current="page"' : ''}>${label}</button>`;
   return `<nav class="tabbar ${top ? 'top' : ''}" aria-label="Main" data-mf="Gap / TabBar" data-mf-props="not in GO · 5 items, New in the centre, avatar + label "My Biz" last (R-39, R-66, PM decision 2026-11-28)${top ? ' · iPad: top of the screen, the system iPad tab-bar position [H]' : ''}">${t('home','Home')}${t('jobs','Jobs')}<button type="button" id="tab-new" class="tab-new" data-act="tab" data-arg="new" aria-label="New estimate"><span aria-hidden="true">+</span>${top ? ' ' : '<br>'}New</button>${t('money','Money')}<button type="button" id="tab-settings" class="tab-avatar" data-act="tab" data-arg="settings" aria-label="My Biz: business profile and settings" ${cur === 'settings' ? 'aria-current="page"' : ''}>${avatar()}${top ? ' ' : '<br>'}<span class="tab-lbl">My Biz</span></button></nav>`; }
@@ -678,7 +709,7 @@ function obDots(){ const n = OB_STEPS[S.ob]; if (!n) return '';
   return `<div class="dots" data-mf="Gap / ProgressDots" data-mf-props="not in GO · step n of 6 (R-1)" aria-label="Step ${n} of 6">${[1,2,3,4,5,6].map(i => `<i class="${i <= n ? 'on' : ''}" aria-hidden="true"></i>`).join('')}<span>Step ${n} of 6</span></div>`; }
 function onboardScreen(){ const ob = S.ob; let body = '', foot = '';
   if (ob === 'welcome') {
-    body = `${obDots()}<span class="brand">Bizly</span><h1 class="t">Quote it, bill it, get paid — and know what you made.</h1>
+    body = `${obDots()}<div class="idrow">${appIcon()}<span class="brand" data-mf="Gap / AppWordmark" data-mf-props="not in GO (G-1) · welcome: the identity moment (row 5)">${APP_NAME}</span></div><h1 class="t">Quote it, bill it, get paid — and know what you made.</h1>
       <p>Describe a job out loud and get a drafted estimate, priced only from your own rates. Turn the yes into an invoice and get paid from a link.</p>
       ${card(`<b>Your first job is free, start to finish.</b><span>Quote, invoice, payment, costs and profit. No card needed.</span>`, 'free-job note (R-1, R-3)')}`;
     foot = gobtn('obNext', 'Get started', 'obNext');
@@ -1043,7 +1074,8 @@ function paywallScreen(issue){ return `<div class="scr"><div class="topline">${c
 function purchaseFailScreen(){ return `<div class="scr"><div class="topline">${closeX('notNow', 'Not now')}<b>Bizly Pro</b><span></span></div>
   ${notice('The purchase didn\'t go through', 'You weren\'t charged. Check your App Store payment method, then try again.', 'alert')}</div>
   <div class="scr-foot">${gobtn('buyPro', 'Try again', 'buyPro')}${sec('notNow', 'Not now', 'notNow')}</div>`; }
-const brandTop = (title, key, extra = '') => `<div class="topline"><span class="brand">${title}</span><span class="tright">${extra}${helpQ(key)}</span></div>`;
+/* Tab titles (Jobs, Money): a plain screen title. The wordmark is Home's only (homeTop, go-commerce-app-identity.md row 7). */
+const brandTop = (title, key, extra = '') => `<div class="topline"><h2 class="scr-title">${title}</h2><span class="tright">${extra}${helpQ(key)}</span></div>`;
 function howtoCard(){ if (S.howtoOff) return '';
   return `<div class="gocard" id="howtoCard" data-mf="Gap / HowToCard" data-mf-props="not in GO · composed on GoCard · new users until dismissed (R-62)"><div class="topline"><b>New to Bizly?</b>${link('howtoX', 'Dismiss', 'howtoDismiss')}</div>
     <span>A 2-minute video and simple written steps show how to quote, invoice and get paid.</span><div class="two">${sec('howtoWatch', 'Watch how Bizly works', 'howto')}${sec('howtoRead', 'Read the steps', 'howto', 'data-arg="steps"')}</div></div>`; }
@@ -1051,7 +1083,7 @@ function homeScreen(){ const f = profitFigures(); const needs = [];
   if (S.accepted && !invIssued() && !(S.inv && S.inv.void)) needs.push(['Accepted, not invoiced', JOB_TITLE + ' · ' + S.customer.name]);
   if (isPaid() && !S.costs.length) needs.push(['Paid — add what it cost you', JOB_TITLE + ' · ' + S.customer.name + ' · no costs recorded yet']);
   const cash = paidSum(); const manual = (S.payments || []).filter(p => p.kind === 'manual').reduce((a, p) => a + p.amt, 0);
-  return `<div class="scr">${brandTop('Home', 'home', S.pro ? tag('Pro', 'strong') : S.freeUsed ? tag('Free job used') : freeTag())}
+  return `<div class="scr">${homeTop(S.pro ? tag('Pro', 'strong') : S.freeUsed ? tag('Free job used') : freeTag())}
     ${S.pro && S.screen === 'proActive' ? notice('Pro is active', 'Issue as many estimates and invoices as you need. Renews monthly; manage it in Settings.', 'status', 'ok') : ''}
     ${needs.length ? card(`<b>Needs action</b>${needs.map((n, i) => `<button type="button" class="row" id="need-${i}" data-act="openJob"><span class="grow"><b>${n[0]}</b><span class="small">${n[1]}</span></span><span aria-hidden="true">›</span></button>`).join('')}`, 'needs action (R-38)', 'id="needsCard"') : ''}
     ${howtoCard()}
@@ -1060,7 +1092,7 @@ function homeScreen(){ const f = profitFigures(); const needs = [];
     <div class="scr-foot">${gobtn('newEst', 'New estimate', 'tab', 'data-arg="new"')}</div>${tabbar('home')}`; }
 function jobRow(){ const amt = invIssued() ? invTot().total : S.est ? S.est.tot.total : estTot().total;
   return `<button type="button" class="row" id="job1" data-act="openJob" data-mf="Gap / ListRow" data-mf-props="not in GO · job row (R-35)"><span class="grow"><b>${JOB_TITLE}</b><span class="small">${S.customer ? S.customer.name : 'No customer'} · ${jobStatus()}${isPaid() ? ' · costs ' + (S.costs.length ? 'recorded' : 'missing') : ''}</span></span><span class="amt">${fmt(amt)}</span></button>`; }
-function emptyHomeScreen(){ return `<div class="scr">${brandTop('Home', 'home', tag('Free job'))}
+function emptyHomeScreen(){ return `<div class="scr">${homeTop(tag('Free job'))}
   ${card(`<h3 class="t">Describe your first job</h3><span>Say what the job is and get a drafted estimate, priced from your saved rates.</span><span class="small">Your first job is free, start to finish.</span>${gobtn('newEst', 'New estimate', 'tab', 'data-arg="new"')}${link('watchLink', 'Watch how Bizly works', 'howto')}`, 'empty state: no jobs yet (R-38, R-62)')}
   ${howtoCard()}</div>${tabbar('home')}`; }
 /* D-12 Jobs search (R-65): synthetic extra jobs for the 12-job account */
@@ -1099,14 +1131,15 @@ function emptyOwedScreen(){ return `<div class="scr">${brandTop('Money', 'money'
   ${isPaid() ? card(`${mrow('Cash collected this month', fmt(paidSum()))}<span class="small">Payments recorded in Bizly — not your bank balance.</span>`, 'this month') : ''}</div>${tabbar('money')}`; }
 function settingsScreen(){ const rows = (t, sub) => `<div class="row static" data-mf="Gap / ListRow" data-mf-props="not in GO · settings row"><span class="grow"><b>${t}</b><span class="small">${sub}</span></span></div>`;
   const custs = S.many ? 12 : (S.customer ? 1 : 0);
-  return `<div class="scr"><div class="topline"><span class="brand" style="display:flex;gap:8px;align-items:center">${avatar()} ${BIZ.name}</span>${helpQ('settings')}</div>
+  return `<div class="scr"><div class="topline"><span class="bizname">${avatar()} ${BIZ.name}</span>${helpQ('settings')}</div>
   <h2 class="t">My Biz</h2><p class="small">Your business profile and settings.</p>
-  ${card(rows('Business profile and logo', BIZ.name + ' · ' + BIZ.trade + ' · ' + (S.logo ? 'logo added' : 'no logo — your initials ' + initials() + ' show instead') + ' · estimates valid 30 days · invoices due in 14 days') + rows('Customers', custs + ' saved [H — R-66, §15]') + rows('Saved rates', S.rates.length + ' saved prices') + rows('Tax', taxLabel(S.tax) + ' · set by you; Bizly doesn\'t check tax rules') + rows('Getting paid', 'Card payments: ' + (sim('simNoProvider') || S.provider !== 'connected' ? 'Not connected · invoices show your payment instructions' : 'Connected')) + rows('Plan', S.pro ? 'Pro · $14.99/month · one subscription covers your iPhone and iPad' : S.freeUsed ? 'Free job used · Estimate E-0001' : 'Free job: ' + (S.est ? 'in use · Estimate ' + S.est.no : 'not started')), 'settings group (R-66)')}
+  ${card(rows('Business profile and logo', BIZ.name + ' · ' + BIZ.trade + ' · ' + (S.logo ? 'logo added' : 'no logo — your initials ' + initials() + ' show instead') + ' · estimates valid 30 days · invoices due in 14 days') + rows('Customers', custs + ' saved [H — R-66, §15]') + rows('Saved rates', S.rates.length + ' saved prices') + rows('Tax', taxLabel(S.tax) + ' · set by you; Bizly doesn\'t check tax rules') + rows('Getting paid', 'Card payments: ' + (sim('simNoProvider') || S.provider !== 'connected' ? 'Not connected · invoices show your payment instructions' : 'Connected')) + rows('Plan', S.pro ? 'Bizly Pro · $14.99/month · one subscription covers your iPhone and iPad' : S.freeUsed ? 'Free job used · Estimate E-0001' : 'Free job: ' + (S.est ? 'in use · Estimate ' + S.est.no : 'not started')), 'settings group (R-66)')}
   ${card(`<button type="button" class="row" id="moreHelp" data-act="howto" data-mf="Gap / ListRow" data-mf-props="not in GO · settings row"><span class="grow"><b>Help</b><span class="small">How-to video · written steps · walkthrough · show tips again · contact support</span></span><span aria-hidden="true">›</span></button>`, 'help entry (R-62)')}
   ${card(`<b>Saved rates</b>${S.rates.map(r => rateRow(r, false)).join('') || '<span class="small">No saved rates yet.</span>'}`, 'saved rates (R-7)')}
-  ${card(rows('Export for your accountant', 'P1 — not in this prototype') + rows('Privacy and data', 'Export all data · delete account') + `<button type="button" class="row" id="signOut" data-act="signOut" data-mf="Gap / ListRow" data-mf-props="not in GO"><span class="grow"><b>Sign out</b></span></button>`, 'settings group')}</div>${tabbar('settings')}`; }
+  ${card(rows('Export for your accountant', 'P1 — not in this prototype') + rows('Privacy and data', 'Export all data · delete account') + `<button type="button" class="row" id="signOut" data-act="signOut" data-mf="Gap / ListRow" data-mf-props="not in GO"><span class="grow"><b>Sign out</b></span></button>`, 'settings group')}
+  ${card(`<div class="row static" id="aboutRow" data-mf="Gap / AboutRow" data-mf-props="not in GO (G-3) · last row of My Biz · go-commerce-app-identity.md row 13">${appIcon(true)}<span class="grow"><b>About ${APP_NAME}</b><span class="small">${APP_NAME} ${APP_VERSION} (build ${APP_BUILD}) · prototype · from GO Commerce</span></span></div><div class="two">${link('aboutPrivacy', 'Privacy policy', 'aboutLegal')}${link('aboutTerms', 'Terms', 'aboutLegal')}</div>`, 'about (row 13)')}</div>${tabbar('settings')}`; }
 /* v2 screens: walkthrough offer, practice intro, leave, help, how-to */
-function wtOfferScreen(){ return `<div class="scr"><span class="brand">Bizly</span><h2 class="t">Want us to walk you through your first job?</h2>
+function wtOfferScreen(){ return `<div class="scr"><span class="brand" data-mf="Gap / AppWordmark" data-mf-props="not in GO (G-1) · still onboarding">${APP_NAME}</span><h2 class="t">Want us to walk you through your first job?</h2>
   <p>Six short steps, from describing the job to seeing what you made. You do it for real, on your first job, with a hint at each step. Leave any time.</p>
   ${card(`<ol class="steps-ol">${HOWTO.map(h => `<li>${h[0].replace(/^\d\. /, '')}</li>`).join('')}</ol>`, 'walkthrough outline (R-62)')}
   <p class="small">You can start it again any time from My Biz → Help.</p></div>
@@ -1116,20 +1149,21 @@ function wtPracticeScreen(){ return `<div class="scr"><span class="pane-label">P
   <div class="offscreen" data-mf="Prototype / VariantNote" data-mf-props="prototype note, not product UI"><span class="pane-label">Prototype only</span><span>The practice-job flow isn't built. This screen shows where M-27 appears if Phase 0 picks the practice shape; every practice screen would carry the "Practice" label.</span></div></div>
   <div class="scr-foot">${gobtn('wtReal', 'Use my real first job instead', 'wtShowReal')}${sec('wtBackOffer', 'Back', 'wtBackOffer')}</div>`; }
 function wtLeftScreen(){ const has = S.est || (S.lines && S.lines.length) || S.transcript;
-  return `<div class="scr"><span class="brand">Walkthrough stopped</span>
+  return `<div class="scr"><h2 class="scr-title">Walkthrough stopped</h2>
   ${notice('You left the walkthrough', (has ? 'Everything on your job is kept: ' + (S.est ? 'estimate ' + S.est.no + (S.inv && S.inv.no ? ' and invoice ' + S.inv.no : '') : 'your draft') + '. Nothing was deleted.' : 'Nothing was saved yet.') + ' Start it again from My Biz → Help, and tap ? on any screen for its steps.', 'status', 'ok')}${msg('M-28')}</div>
   <div class="scr-foot">${gobtn('wtContinue', 'Carry on', 'wtContinue')}</div>`; }
 function helpScreen(){ const h = HELP[S.helpFor] || HELP.home;
   return `<div class="scr"><div class="topline">${backBtn('helpBack')}<b>Help: ${h.t}</b><span></span></div>
   ${card(`<ol class="steps-ol">${h.s.map(x => `<li>${x}</li>`).join('')}</ol>`, 'written steps for this screen (R-62)')}
-  ${sec('helpVideo', 'Watch how Bizly works', 'howto')}${sec('helpSupport', 'Contact support', 'support')}</div>`; }
+  ${sec('helpVideo', neutral() ? 'See the how-to steps' : 'Watch how ' + APP_NAME + ' works', 'howto')}${sec('helpSupport', 'Contact support', 'support')}</div>`; }
 function howtoScreen(){ const v = S.video;
   return `<div class="scr"><div class="topline">${backBtn('tab', 'Settings')}<b>Help</b><span></span></div><h2 class="t">How Bizly works</h2>
   <div data-mf="Gap / VideoPlayer" data-mf-props="not in GO · ~2 min [H] · captions on by default · no autoplay · pause and close">
-  ${v === 'playing' || v === 'paused' ? `<div class="video" role="group" aria-label="How-to video"><span>${v === 'playing' ? 'Playing' : 'Paused'} · 0:14 of about 2:00</span><span class="small">Captions: on — “Tap New, then the microphone, and say what the job is…”</span>
+  ${neutral() ? `<div class="notice" role="status" id="vidHidden" data-mf="Prototype / SessionBuild" data-mf-props="session build only (D-R2) · the real video's title card and narration carry the product name"><b>The how-to video isn't in this build</b><span>Use the written steps below. They cover the same six parts.</span></div>`
+   : v === 'playing' || v === 'paused' ? `<div class="video" role="group" aria-label="How-to video"><span>${v === 'playing' ? 'Playing' : 'Paused'} · 0:14 of about 2:00</span><span class="small">Captions: on — “Tap New, then the microphone, and say what the job is…”</span>
      <div class="two" style="width:100%">${sec('vidPause', v === 'playing' ? 'Pause' : 'Play', 'vidToggle')}${sec('vidClose', 'Close video', 'vidClose')}</div></div>`
    : `<button type="button" class="video" id="vidPlay" data-act="vidPlay" aria-label="Play the how-to video, about 2 minutes, captions on"><span class="play" aria-hidden="true">▶</span><span>Watch how Bizly works · about 2 min</span><span class="small">Captions on · doesn't play until you tap</span></button>`}</div>
-  <details class="disc" data-mf="Gap / Disclosure" data-mf-props="not in GO"><summary>Read the video transcript</summary><div class="dbody">${HOWTO.map(h => `<span><b>${h[0]}</b> ${h[1]}</span>`).join('')}</div></details>
+  ${neutral() ? '' : `<details class="disc" data-mf="Gap / Disclosure" data-mf-props="not in GO"><summary>Read the video transcript</summary><div class="dbody">${HOWTO.map(h => `<span><b>${h[0]}</b> ${h[1]}</span>`).join('')}</div></details>`}
   <b>Written steps</b><span class="small">These work without a connection.</span>
   <div id="howtoSteps">${HOWTO.map((h, i) => `<details class="disc" ${S.howtoOpen && i === 0 ? 'open' : ''} data-mf="Gap / Disclosure" data-mf-props="not in GO · section ${i + 1} of 6"><summary>${h[0]}</summary><div class="dbody"><span>${h[1]}</span></div></details>`).join('')}</div>
   ${sec('startWt', 'Start the walkthrough', 'startWt')}${sec('tipsAgain', 'Show tips again', 'tipsAgain')}${S.device !== 'iphone' ? '<p class="small">Keyboard: ⌘N new job · ⌘F search jobs · ⌘S save · Esc closes a sheet or tip [H — keys, R-64]</p>' : ''}${sec('helpSupport', 'Contact support', 'support')}</div>${tabbar('settings')}`; }
@@ -1143,8 +1177,15 @@ const SCREENS = { onboard:onboardScreen, capture:captureScreen, firstVisit:captu
   purchaseFail:purchaseFailScreen, proActive:homeScreen, home:homeScreen, emptyHome:emptyHomeScreen, jobs:jobsScreen, emptyJobs:emptyJobsScreen,
   owed:owedScreen, emptyOwed:emptyOwedScreen, settings:settingsScreen,
   jobs12:jobsScreen,
-  wtOffer:wtOfferScreen, wtPractice:wtPracticeScreen, wtLeft:wtLeftScreen, help:helpScreen, howto:howtoScreen };
+  wtOffer:wtOfferScreen, wtPractice:wtPracticeScreen, wtLeft:wtLeftScreen, help:helpScreen, howto:howtoScreen, lockNotif:lockNotifScreen };
 
+/* Lock-screen notification mock (R-67, M-15; go-commerce-app-identity.md rows 1, 11): iOS supplies the icon and the app name; the body has the amount and number, never the customer (D-20 [H — Legal]) */
+function lockNotifScreen(){ const amt = (S.payments && S.payments.length) ? S.payments[S.payments.length - 1].amt : invTot().total; const no = (S.inv && S.inv.no) || 'INV-0001';
+  return `<div class="lock" data-mf="System / LockScreen" data-mf-props="iOS lock screen, outside ${APP_NAME} · shown after notifications are turned on (M-34, not mocked)"><span class="pane-label">iOS lock screen (system UI)</span>
+  <div class="clock" aria-hidden="true">6:02</div><div class="date">Friday, November 28</div>
+  <button type="button" class="lnotif" id="lockNotif" data-act="openLockNotif" aria-label="${APP_NAME} notification: payment received, ${fmt(amt)}, invoice ${no}. Opens the job." data-mf="System / Notification" data-mf-props="iOS notification · icon and app name supplied by iOS · body: amount + invoice number only (D-20)" style="text-align:left;border:0;font:inherit;cursor:pointer">${appIcon(true)}<span class="grow"><span class="meta"><b>${APP_NAME}</b><span>now</span></span><span>Payment received: ${fmt(amt)} for ${no}. ${msg('M-15')}</span></span></button>
+  <div class="lnotif" data-mf="System / Notification" data-mf-props="the same notification with previews hidden (iOS Settings): only the icon and “Notification” — the icon has to tell the apps apart">${appIcon(true)}<span class="grow"><span class="meta"><b>${APP_NAME}</b><span>now</span></span><span>Notification</span></span></div>
+  <p class="small" style="margin:0">With previews hidden, iOS shows only the icon and “Notification”. The customer's name is never in a notification.</p></div>`; }
 /* ---------- overlays (sheets and platform UI) ---------- */
 const OVERLAYS = {
   sysMic: () => `<div class="scrim center" role="alertdialog" aria-modal="true" aria-label="Microphone permission"><div class="sysdlg" data-mf="System / PermissionPrompt" data-mf-props="platform UI, not Bizly · wording from the usage string"><b>“Bizly” Would Like to Access the Microphone</b><span class="small">Bizly turns what you say about a job into a draft estimate.</span><div class="sysbtns">${sec('sysDeny', 'Don\'t Allow', 'sysDeny')}${sec('sysAllow', 'Allow', 'sysAllow')}</div></div></div>`,
@@ -1304,7 +1345,7 @@ const GOTO = {
   clarifyMatch:[2, () => { S.customer = undefined; S.holes = undefined; S.estTax = S.tax; S.custMatch = true; }],
   sessionStart:[0, () => { const n = document.getElementById('simNeutral'); if (!n.checked) { n.checked = true; applyNeutralStatic(); } }],
   ipadSidebar:[12, () => { S.device = 'ipadL'; document.getElementById('deviceSel').value = 'ipadL'; document.getElementById('navSel').value = 'sidebar'; }],
-  help:[12, () => { S.helpFor = 'profit'; S.helpReturn = { s:'profit', p:'' }; }], howto:[12]
+  help:[12, () => { S.helpFor = 'profit'; S.helpReturn = { s:'profit', p:'' }; }], howto:[12], lockNotif:[11]
 };
 /* states on the main flow run inside the walkthrough (the main path takes "Show me") */
 const WT_FLOW = ['capture','clarify','draft','review','share','accept','invoice','paylink','payment','paid','cost','profit'];
@@ -1339,7 +1380,8 @@ function hint(){ const s = S.screen, p = S.phase, o = S.overlay;
     case 'wtPractice': return ['The practice flow isn\'t built: tap <b>Use my real first job instead</b>.', '#wtReal'];
     case 'wtLeft': return ['Tap <b>Carry on</b>; tips now show on screens you haven\'t seen.', '#wtContinue'];
     case 'help': return ['Read the steps, then tap <b>Back</b>.', '#backBtn'];
-    case 'howto': return S.video ? ['Pause or close the video, or open a written step.', '#vidClose'] : ['Tap the video to play it, or open a written step.', '#vidPlay'];
+    case 'howto': return neutral() ? ['Session build: the video is hidden. Open a written step.', '#howtoSteps summary'] : S.video ? ['Pause or close the video, or open a written step.', '#vidClose'] : ['Tap the video to play it, or open a written step.', '#vidPlay'];
+    case 'lockNotif': return ['Tap the notification: it opens the paid job.', '#lockNotif'];
     case 'clarifyMatch': return S.customer === undefined ? ['Pick <b>Pat Henley</b> (G-02, a later job).', '#cust-c1'] : ['Answer the quantity: tap <b>3</b>.', '#qty-3'];
     case 'paid': return S.costs.length ? ['Tap <b>See what the job made</b>.', '#toProfit'] : ['M-30: tap <b>Add costs</b> (Skip goes straight to the summary).', '#addCostBtn'];
     case 'capture': case 'firstVisit': return { idle:['Tap the microphone and describe the job.', '#micBtn'], listening:['Let the transcript finish, then tap <b>Tap to stop</b>.', '#micBtn'],
@@ -1511,6 +1553,8 @@ document.addEventListener('click', e => {
         show('capture', 'idle'); } else show(d); break; }
     case 'tabJobs': show(tabDest('jobs')); break;
     case 'noop': break;
+    case 'openLockNotif': show('paid'); break;
+    case 'aboutLegal': flash('Opens the privacy policy or terms (prototype) [TBD — Legal].'); render(); break;
     case 'jobFilter': S.jobFilter = arg; render(); break;
     case 'clearSearch': S.q = ''; render(); { const f = document.getElementById('jobSearch'); if (f) f.focus(); } break;
     case 'synthJob': flash('Synthetic job — only “Paint living room and hallway” opens in this prototype.'); render(); break;
@@ -1532,7 +1576,7 @@ document.addEventListener('click', e => {
     case 'vidClose': S.video = ''; render(); break;
     case 'howtoDismiss': S.howtoOff = true; flash('Dismissed. Find the video and steps any time under My Biz → Help.'); render(); break;
     case 'tipsAgain': TIPS_SEEN = {}; TIPS_OFF = false; TIP_IDX = {}; flash('Tips will show again on each screen.'); render(); break;
-    case 'support': flash('Contact support opens email or chat [TBD — owner].'); render(); break;
+    case 'support': flash('Contact support opens email or chat [TBD — owner], with ' + APP_NAME + ' ' + APP_VERSION + ' (build ' + APP_BUILD + ') filled in.'); render(); break;
     case 'tipNext': { const k = S.tipOpen; TIP_IDX[k] = (TIP_IDX[k] || 0) + 1; const n = TIPS[k].filter(t => document.querySelector('#app ' + t.sel)).length; if (TIP_IDX[k] >= n) TIPS_SEEN[k] = true; render(); break; }
     case 'tipSkip': TIPS_OFF = true; closeTip(true); render(); say('Tips turned off. Turn them back on from My Biz → Help → Show tips again.'); break;
     case 'skipCosts': S.costsSkipped = true; show(!S.freeUsed && !S.pro ? 'summary' : 'noCosts'); break;
@@ -1574,7 +1618,8 @@ const PROTO = {
     { id:'jobsNoMatch', label:'Jobs search: no jobs match (R-65)' },
     { id:'firstVisit', label:'First visit (tips on): New job, R-61' }, { id:'wtPractice', label:'Branch · Walkthrough variant: practice job (M-27)' },
     { id:'wtLeft', label:'Branch · Left the walkthrough (M-28)' }, { id:'help', label:'"?" help: the steps for a screen (R-62)' },
-    { id:'howto', label:'My Biz → Help: video and written steps (R-62)' }, { id:'clarifyMatch', label:'Branch · Later job: saved customers match (G-02, M-03)' } ],
+    { id:'howto', label:'My Biz → Help: video and written steps (R-62)' }, { id:'clarifyMatch', label:'Branch · Later job: saved customers match (G-02, M-03)' },
+    { id:'lockNotif', label:'Lock screen: payment notification (R-67, M-15, D-20)' } ],
   flow: ['onboard','wtOffer','capture','clarify','draft','review','share','accept','invoice','paylink','payment','paid','cost','profit','summary','paywall'],
   flowLabels: { onboard:'Onboarding', wtOffer:'Walkthrough: Show me', paid:'Paid: costs prompt', capture:'New job by voice', clarify:'Questions', draft:'Draft + unpriced', review:'Review + issue', share:'Share',
     accept:'Record acceptance', invoice:'Convert to invoice', paylink:'Pay link', payment:'Client pays', cost:'Add a cost', profit:'Profit card', summary:'First job summary', paywall:'Pro offer' },
@@ -1595,7 +1640,8 @@ const PROTO = {
     ipadSidebar:{ label:'iPad sidebar variant (RQ-5)' }, jobsSearch:{ label:'Jobs search — matches' }, jobsNoMatch:{ label:'Jobs search — no match' },
     firstVisit:{ label:'First visit — tips on', returnsTo:'capture' }, wtPractice:{ label:'Practice-job variant', returnsTo:'wtOffer' },
     wtLeft:{ label:'Left the walkthrough', returnsTo:'capture' }, help:{ label:'"?" help for a screen' }, howto:{ label:'Help: video and written steps' },
-    clarifyMatch:{ label:'Later job: saved customers match', returnsTo:'clarify' } },
+    clarifyMatch:{ label:'Later job: saved customers match', returnsTo:'clarify' },
+    lockNotif:{ label:'Lock-screen notification', returnsTo:'paid' } },
   next: {},
   taskFlows: [
     { title:'1. Quote it from the driveway (onboarding to issued)', source:'JS-1, JS-2 · R-1, R-7 to R-13, R-17, R-44, R-45, R-51 · G-01 to G-04 · M-01 to M-06', rows:[
