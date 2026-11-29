@@ -1,5 +1,6 @@
 import '../global.css'
 
+import { createGoConfig } from '@go-commerce/mobile-design-system/config'
 import { ThemeProvider } from '@react-navigation/native'
 import { PortalHost } from '@rn-primitives/portal'
 import { Stack } from 'expo-router'
@@ -7,11 +8,26 @@ import { StatusBar } from 'expo-status-bar'
 import { useColorScheme } from 'nativewind'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
+import { TamaguiProvider } from 'tamagui'
 import { NAV_THEME } from '@/lib/theme'
 import { useBackend } from '@/src/backend'
 import { usePermissionSync } from '@/src/permissions'
 import { usePurchaseListener } from '@/src/purchases'
-import { StoreProvider } from '@/src/store'
+import { StoreProvider, useStore } from '@/src/store'
+import { TipsProvider } from '@/src/tips'
+
+// The GO design system (GoCoachmark for first-run tips) with Listly's accent (DD-45).
+const goConfig = createGoConfig('listly')
+
+/** First-run tips (R-36): per signed-in account, held until onboarding is finished. */
+function Tips({ children }: { children: React.ReactNode }) {
+  const { s } = useStore()
+  return (
+    <TipsProvider userId={s.userId} suppressed={!s.onboarded}>
+      {children}
+    </TipsProvider>
+  )
+}
 
 function Navigator() {
   usePermissionSync()
@@ -30,6 +46,8 @@ function Navigator() {
       <Stack.Screen name="connections" options={{ presentation: 'card' }} />
       <Stack.Screen name="sold/[id]" options={{ presentation: 'modal' }} />
       <Stack.Screen name="checklist/[id]" options={{ gestureEnabled: false }} />
+      {/* Development only: the first-run tips demo (R-36). */}
+      <Stack.Screen name="dev/tips" />
     </Stack>
   )
 }
@@ -41,11 +59,15 @@ export default function RootLayout() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
         <ThemeProvider value={NAV_THEME[scheme]}>
-          <StoreProvider>
-            <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
-            <Navigator />
-            <PortalHost />
-          </StoreProvider>
+          <TamaguiProvider config={goConfig} defaultTheme={scheme}>
+            <StoreProvider>
+              <Tips>
+                <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
+                <Navigator />
+                <PortalHost />
+              </Tips>
+            </StoreProvider>
+          </TamaguiProvider>
         </ThemeProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>
