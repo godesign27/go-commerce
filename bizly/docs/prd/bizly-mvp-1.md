@@ -1,0 +1,818 @@
+---
+type: prd
+product: go-commerce-bizly
+feature: bizly
+feature_type: agentic # inherited from the JTBD; the assistant drafts estimates from voice or text, and stages issue, share and payment-link actions for approval
+aliases: [Bizly MVP 1, Bizly V1]
+status: draft
+author: product-lead (prd-generator), for the PM
+created: 2026-11-28
+updated: 2026-11-28
+source:
+  - bizly/docs/jtbd/bizly-jtbd.md (2026-11-28)
+  - bizly/docs/source/Bizly_PRD.md (v0.1, 2026-11-28)
+  - bizly/docs/source/Bizly_Roadmap.md (proposed)
+  - bizly/docs/source/Bizly_Agent_Architecture.md (v0.1)
+  - bizly/docs/source/GO_Commerce_Product_Roadmap.md (v0.2)
+  - bizly/docs/source/GO_Commerce_Shared_Services.md (v0.2)
+  - PM decisions D-1 to D-4, 2026-11-28 (§9.6)
+supersedes: V1 scope in bizly/docs/source/Bizly_PRD.md v0.1 (its business rules, data model, state machines and quality gates still apply and are carried over below)
+published: []
+---
+
+# PRD: Bizly MVP 1 — quote to paid, and what you made
+**Product:** Bizly · **Product line:** GO Commerce · **Vertical:** — (not a ZAIDYN product) · **PM:** [TBD — owner] · **Status:** Draft
+**Version:** 3 (v3 applies PM decisions D-11 to D-13: a universal iPhone and iPad app, R-63 and R-64; Jobs search once there are 10 jobs, R-65; and a business-profile avatar tab in place of More, R-66, with every "More" reference moved. v2 applied PM decision D-10: first-run tips and an onboarding tutorial are P0, as new R-61 and R-62, with M-26 to M-30; and fixes four inconsistencies `ux-lead` found while prototyping: the first-job summary's timing, a new account with no history, one place for the pay-link decision, and part payments and the pre-tax split of received money) · **Last updated:** 2026-11-28 · **Prototype:** in progress by `ux-lead`, from §9.1.
+
+**Depth: Full.** Bizly is an AI feature (`feature_type: agentic`, inherited from the JTBD), so Full is the
+default. It's also above `write`: the assistant drafts records, and issuing, sharing and payment links
+are approval-gated actions that reach the client and a payment provider. Lite isn't available at that
+level, and §9.3 is filled in full.
+
+**How to read the tags.** `[H]` is a hypothesis. **PM-proposed [H]** is a recommendation from the JTBD
+that the PM hasn't confirmed yet (§9.6, D-5 to D-9). `[TBD — owner]` is unknown. `[PKG]` is the v0.1
+source package. JTBD IDs (`DO-n` desired outcomes, `JS-n` job stories, `[W-n]` web sources) refer to
+`bizly/docs/jtbd/bizly-jtbd.md`. **There is no user research yet**; every user claim here is `[H]` until
+Phase 0 (§13) reports.
+
+## 1. Summary
+
+A solo tradesperson quotes jobs from memory at night, retypes the quote into an invoice, chases payment
+by text, and rarely finds out what a job actually made. Bizly MVP 1 is an iPhone and iPad app where they describe
+a job by voice or text and get a drafted estimate priced only from their own saved rates. They send it,
+turn the yes into an invoice without retyping, and get paid from a payment link on the invoice. They
+record what the job cost and see an honest profit card for it. The first job is free end to end; then
+Pro. The expected outcome is paying operators who complete quote → invoice → paid without re-entry, and
+who come back because they can see what each job made.
+
+## 2. Stakeholders and contacts
+
+| Name | Role | Involvement |
+|---|---|---|
+| [TBD — owner] | Founder / product owner | Scope, pricing, success targets |
+| [TBD — owner] | PM | Owns this PRD and Phase 0 |
+| [TBD — owner] | Design (`ux-lead`) | Prototype, flows, message copy (§9.3e), design-system gaps |
+| [TBD — owner] | Engineering lead | Platform review, money engine, payments, AI gateway, evals (§9.3) |
+| [TBD — owner] | Legal | Payment provider terms, money transmission, App Store billing, privacy, retention, tax wording |
+| [TBD — owner] | Accountant or bookkeeper advisor | Tax settings and the export format (§10) |
+| [TBD — owner] | Growth | Pre-sale and trade-community recruiting |
+
+## 3. Background and why now
+
+- **The package consolidates four app ideas into one** (Billy/Billly, ScopeWriter, JobQuote, Receiptly),
+  for solo service operators first `[PKG]`. Its V1 scope covered three segments and deferred payments to
+  V1.3 `[PKG]`. The JTBD found that too broad, and found V1 couldn't compete without payments (JTBD §7d).
+- **Quoting by voice is no longer new in trades.** Jobber Voice builds quotes by voice on all plans
+  (beta) [W-8]. At least five apps turn a spoken job description into an estimate (Smart Scope,
+  WalkQuote, EZ-Estimates, QuoteIQ, Clear Estimates) [W-16]. Joist reportedly added AI estimate tools to
+  its Basics plan in October 2026, though its own page doesn't list them [W-1, W-2].
+- **Getting paid is table stakes.** Wave and Square offer free invoicing with card payments [W-4, W-5];
+  Joist includes online payments, deposits and milestone payments on its $10 Basics plan [W-1].
+- **What nobody serves well at a solo price is the job's real profit** (JTBD §7c). That's the position:
+  "know what you actually made on every job", with voice quoting as the way in, not the headline.
+- **If we do nothing:** Bizly launches as a three-segment app whose headline feature competitors already
+  give away, with no way for a client to pay.
+
+**The evidence is thin where it matters most.** Document volume per month, Android share among trades,
+willingness to pay $14.99, and whether correcting an AI draft beats typing it are all unproven. §9.5 and
+§13 Phase 0 test each one.
+
+## 4. Problem statement
+
+**The user:** a solo residential tradesperson (handyman, painter, small remodeler, flooring installer)
+who quotes labour-plus-materials jobs `[H]`. They quote from the truck or at night, from rates in their
+head; they forget line items and use stale materials prices; they retype quotes into invoices; they don't
+know at a glance who owes them; and they rarely find out what a job made after materials (JTBD §4–§6,
+all `[H]`).
+
+**Buyer, user and beneficiary:** the operator is both buyer and user, so there's no procurement split.
+Their **client** receives the estimate and invoice and pays; their **accountant or partner** receives the
+records. The conflict is effort: the operator wants the least paperwork; the client wants a clear,
+credible document and an easy way to pay; the accountant wants complete records (JTBD §1.5).
+
+## 5. Objective and key results
+
+**Objective:** prove that solo tradespeople will pay for one app that takes a job from quote to paid and
+shows what it made, before Bizly widens to other segments.
+
+| Key result | Target | Source of target |
+|---|---|---|
+| KR1. Pre-sale reservations from about 1,000 landing-page visits | [TBD — PM], set before the pre-sale | Listly precedent; §13 Phase 0 |
+| KR2. Pilot users who issue a first estimate within 5 minutes of install | Baseline n/a; target ≥ 80% [H] | Package target "first document in under 5 minutes" `[PKG]` |
+| KR3. Pilot users who complete quote → invoice without re-entering a line | ≥ 80% | Package target `[PKG]` |
+| KR4. Critical financial-calculation or cross-tenant defects | 0 | Package launch gate `[PKG]` |
+| KR5. Free job → Pro conversion | [TBD — PM], set after the pre-sale | D-2 |
+| KR6. Finished jobs with at least one cost recorded | Baseline n/a; target [TBD — PM] | Positioning proof point (DO-20) |
+
+## 6. Users and segments
+
+| Segment | In MVP 1? | What they see | Why |
+|---|---|---|---|
+| **Solo residential tradesperson** (primary, D-1) | Yes | Everything in V1 | Beachhead; V1 scope fits their job (JTBD §9) |
+| **Solo consultant or designer** (second) | No; works, but not designed for | The same app, with trade wording | Needs proposals/SOW and milestones (V1.2, §13) |
+| **Photographer or artist** (later) | No | — | The job runs through deposits and booking (JTBD §8.3) |
+| **Businesses with 2–10 employees** | No | — | Needs roles and shared records (R-58, P2) |
+
+**No configuration by business type in V1 (D-1).** Wording, templates and suggested actions are written
+for trades. A consultant who signs up anyway isn't blocked, but nothing adapts for them.
+
+**The asymmetry:** voice drafting is designed for someone on site with their hands full. Everything voice
+does has a typed and a manual equivalent (R-9, R-45), because the same operator does paperwork at a
+table at night `[H]`.
+
+## 7. Value proposition
+
+| Job (JTBD) | Today's alternative | What Bizly does better | Defensible? |
+|---|---|---|---|
+| Price a job quickly after the site visit (JS-1, DO-3, DO-8) | Memory, Word templates, Joist or Jobber; voice-estimate apps [W-1, W-8, W-16] | A draft from what they said, priced only from their own rates, asking rather than guessing | **No.** Table stakes within a year `[H]`. It's the way in |
+| Don't undercharge or forget items (JS-2, DO-4, DO-6) | Reusing an old quote; price books [W-16] | Unpriced lines are flagged, never filled in (R-12); rate hints and missing-line suggestions (R-14, R-15, P1) | Partly. Saved rates are table stakes; "never invents a price" is a trust difference |
+| Look professional (JS-3, DO-9) | Templates, free tools [W-4] | Branded PDF with fixed versions | No |
+| Bill without retyping (JS-4, DO-14) | Every competitor converts quotes [W-1, W-4] | One tap, extras added before issue | No. Table stakes |
+| Get paid (DO-16, DO-17) | Free tools with card payments [W-4, W-5]; Joist [W-1] | Pay link on the invoice (R-28) | No. Without it Bizly is behind (D-3) |
+| Know who owes me (JS-5, DO-19) | Texts and the bank app | One owed view from verified payment events | No, but expected |
+| **Know what the job made (JS-6, DO-20)** | Nothing at a solo price `[H]`; field-service suites on higher tiers [TBD — verify] | Price − recorded costs − processing fees, with what's missing shown, never implying completeness | **Yes, plausibly.** It's the proof point, and it's deterministic, so it's cheap to run |
+
+## 8. Goals and non-goals
+
+**Goals**
+1. An operator goes from describing a job to an issued, shared estimate in one sitting on their phone
+   (KR2; time target [TBD — PM, after the side-by-side test]).
+2. An accepted estimate becomes an invoice with no line retyped (KR3).
+3. The client can pay the invoice from a link, and only verified payments count as cash (D-3).
+4. Every finished job shows what it made, with any missing data named (KR6).
+5. Revenue from the second job: the first job is free, then Pro (D-2, KR5).
+
+**Non-goals**
+- **A free monthly tier.** The package's "3 documents a month" is rejected (D-2): it competes with
+  unlimited free tools and doesn't produce payers (JTBD §10).
+- **Configuration by business type.** Trades only in V1 (D-1).
+- **Proposals/SOW, projects, receipt OCR, a full insights view, recurring billing, brand profiles beyond
+  logo and details, team roles, and the Business tier** (D-6, PM-proposed [H]). Each has a later release
+  in §13.
+- **Payroll, tax filing, double-entry accounting, bank reconciliation or legal advice** `[PKG]`. Bizly
+  exports to the accountant rather than replacing them.
+- **Pricing from market data** ("what's the going rate?"). Bizly prices only from the operator's own
+  rates (D-4).
+- **Android and web.** iOS first `[PKG]`; reconsider after the Phase 0 screener (§15).
+
+## 9. Solution
+
+### 9.1 Experience
+
+There's no prototype yet. These are the flows and screen states the initial prototype must show, built
+from JS-1 to JS-7. `ux-lead` owns the screens and copy.
+
+| Flow | Path | Job story | Requirements |
+|---|---|---|---|
+| 0. Onboarding | Welcome ("your first job is free, no card needed") → business basics (name, trade, contact, logo optional) → default tax (set a rate, or "I'll set it per job") → saved rates (add a few now, or skip) → get paid by card (connect the payment provider now, or later) → microphone and AI notice → **"Want us to walk you through your first job?"** (R-62): Show me, or Skip to my first estimate | JS-1, JS-3 | R-1, R-2, R-7, R-8, R-27, R-51, R-62 |
+| 1. Quote it from the driveway | New estimate (central action) → hold to talk, or type → transcript shown → drafting, with progress and Cancel → clarifying questions (customer, quantity, tax) → draft: priced lines from saved rates, unpriced lines flagged → edit or set the missing rates → review: preview, total, expiry → **Issue** (gate) → **Share** (gate, share sheet) → job shows "Sent" | JS-1, JS-2 | R-9 to R-13, R-17 to R-19 |
+| 1a. Rate hints (P1) | Inside flow 1: "you charged $X/hr on [job], [date]"; a highlighted rate that differs; suggested missing lines to add or dismiss | JS-2 | R-14, R-15 |
+| 2. Look like a real business | Preview of the branded PDF, before and after issue | JS-3 | R-2, R-18 |
+| 3. The client says yes | Job → **Mark accepted** (gate) → Convert to invoice → invoice draft with every line carried over → add extra work → review → **Issue** (gate) → then **Include a pay link for $X, fee about $Y?** (gate, after Issue) → Share (gate) | JS-4 | R-20 to R-24, R-28 |
+| 3a. Change the quote | Issued estimate → Revise → new draft version → issue: the old version shows "superseded" | JS-4 | R-21 |
+| 4. Getting paid | The client pays on the provider's page (outside Bizly) → "payment pending" → verified event → invoice part-paid or paid, the fee recorded, a notification | JS-5 | R-28 to R-30, R-32 |
+| 5. Know who owes me | Money → Owed: by client, amount, days overdue → invoice → status timeline → **Record a payment** (gate) or Send a reminder (P1) | JS-5 | R-31, R-33, R-34 |
+| 6. Know what the job made | Job → Add a cost (amount, photo, optional note and category) → job profit card: price, costs, fees, profit, and what's missing | JS-6 | R-36, R-37 |
+| 7. First job done → paywall (moment of value) | First job's invoice paid (or marked paid) → **"Add what this job cost you"** (costs prompt, M-30; skippable) → **First job summary**: quoted, billed, received, costs, profit, and what's missing → Pro offer. If costs are skipped, the summary says so, and the job's Needs-action item offers it again when a cost is added [H]. The paywall alone (without the summary) shows when issuing a second job's estimate | — (D-2) | R-3, R-4, R-5 |
+| 8. Open the app (returning user) | Home: needs action (unpaid overdue, estimates awaiting answer, jobs missing costs), cash collected this month, outstanding, recent jobs, New estimate | JS-5, JS-6 | R-38, R-39 |
+| 9. Hand over the year (P1) | My Biz → Export → date range → CSV and PDF | JS-7 | R-40 |
+| 10. Manage the business | Tap **My Biz** (the business avatar, with its label) in the tab bar → the **My Biz** screen: business profile and logo, customers [H], saved rates, tax, getting paid (provider), plan and the free-job counter, Help (how-to video, written steps, Show tips again, contact support), export, privacy and data, sign out | — | R-2, R-5, R-6, R-7, R-8, R-27, R-40, R-51, R-61, R-62, R-66 |
+| 12. Find a job (10+ jobs) | Jobs → search field (shown once the account has 10 or more jobs) → type a name, title, address or number → results update as you type, matches highlighted, combined with the status filter → open the job. No match → "No jobs match" with Clear search | JS-5 | R-35, R-65 |
+| 11. Learn how to use Bizly | (a) After onboarding: **first-job walkthrough** (R-62), step n of 6: describe the job → check the draft → send it → turn the yes into an invoice → get paid → see what you made; leave at any step. (b) First visit to a key screen → **tips**, one at a time (R-61). (c) **How-to card on Home**, or "Watch how Bizly works" on the empty Home → video or written steps. (d) **"?" on every main screen** → the steps for that screen. (e) My Biz → Help, always | — (D-10) | R-61, R-62 |
+
+**Main navigation (R-39, D-13):** a tab bar with **Home · Jobs · New (central; voice default) · Money ·
+My Biz]**. The fifth item is the business avatar (the logo, or the business-name initials) with the
+label "My Biz" underneath; it opens the My Biz screen (R-66) and replaces "More". The order of the first four is PM-proposed [H]. A quote is the job in V1 (D-6): Jobs lists estimates and their invoices, costs
+and profit together.
+
+**iPad layouts (R-63, D-11).** At **regular width** (iPad full screen, and the larger Split View and Stage
+Manager sizes), the app uses two columns: **Jobs** list with job detail; **Money → Owed** with the selected
+invoice; and the **estimate editor** with the live document preview beside it. Home is a single wider
+column [H]. At **compact width** (iPhone, Slide Over, narrow Split View), every screen falls back to the
+phone layout. Resizing between them keeps the selected job, the open draft and any unsaved input. Portrait
+and landscape both work. The share sheet and permission prompts appear as popovers where iPadOS uses them,
+anchored to the control that opened them. Tips (R-61) point at the same controls at both sizes and
+re-anchor on resize; the walkthrough (R-62) works at both sizes. The prototype must show Jobs, Owed and the
+editor at both widths.
+
+**First job on a new account (fix 2, [H]).** A new account has no saved customers, at most a few saved
+rates, and no history, so the first job can't show several things later jobs will:
+- **No disambiguation (G-02) on customers:** there's nothing to match. The name heard becomes a new
+  customer, shown for the user to confirm and complete (phone or email to share with) before issue.
+- **Mostly unpriced lines:** without saved rates, every line is unpriced unless the user said a price in
+  the request (R-12). Each unpriced line offers **Set rate** with "Save for next time" ticked by default,
+  so the first draft builds the catalog. Rates added in onboarding (R-1 step 4) are used.
+- **No rate hints or missing-line suggestions** (R-14, R-15): they need issued history and don't appear
+  until it exists; nothing on screen refers to them.
+- **"Same as last time" (P-02) can't resolve:** the system asks for the fact instead.
+The walkthrough (R-62) and tips (R-61) explain the unpriced flag and Set rate on this first draft,
+because it's where a new user meets them most.
+
+**States every screen needs:**
+- **Empty:** no jobs yet (one action: describe your first job); no saved rates (drafts will have unpriced
+  lines, with a prompt to add rates); a job with no costs (the profit card says "no costs recorded", never
+  100% profit); nothing owed.
+- **Loading:** transcribing and drafting, with progress within 1 s and Cancel (R-10); creating a pay link;
+  waiting for a provider event ("pending").
+- **Error:**
+  - microphone permission denied (typing offered);
+  - speech not understood (try again, or type);
+  - AI drafting unavailable (the transcript is kept, and the manual editor opens with it);
+  - payment provider not connected, or unavailable;
+  - pay link creation failed, with the invoice still valid (partial success);
+  - share cancelled or failed;
+  - purchase failed (not charged).
+- **First-run:** a tip pointing at one control, "Tip n of N", Next or Got it, and Skip tips (R-61); the
+  How-to card on a new user's Home; the walkthrough's step indicator and Leave (R-62). Never on a gate,
+  approval or paywall screen.
+- **Partial data:** unpriced lines; tax not set; part-paid invoices; a job profit card with missing costs,
+  an unpaid invoice, or an estimated fee.
+- **Pending:** a payment the provider hasn't confirmed; an ambiguous provider result being checked.
+- **Offline:** the draft is saved on the phone; drafting, issuing, sharing and pay links need a connection.
+  Search (R-65) works on the jobs cached on the device and says so ("Showing jobs saved on this device").
+- **Search (R-65):** no search field below 10 jobs; typing (results update, matches highlighted); no
+  results ("No jobs match" with Clear search, and a note if a status filter is also on); offline (cached
+  jobs only).
+- **Entitlement:** the free job is used (the paywall); the AI drafting cap is reached (the manual editor
+  still works); Pro lapsed (records stay readable and exportable).
+- **Terminal document states:** declined, expired, superseded, void; each shows why and what's possible
+  next.
+
+**The prototype must show the first-job-free moment as a summary of value, not an interruption:** when
+the first job is paid, the costs prompt comes first, then the summary, then the Pro offer (flow 7).
+It must also show flow 11 (tips, the walkthrough, the How-to card and the "?" help).
+
+### 9.2 Requirements
+
+**Traceability:** every requirement cites the JTBD outcomes and stories it serves, and the package ID it
+came from. "New" means it isn't in the package. The full B01–B13 mapping is in §9.2a.
+
+| ID | Requirement | Priority | Acceptance criteria | Notes |
+|---|---|---|---|---|
+| R-1 | **Onboarding.** | P0 | Given a first launch, the user sees, in order: (1) **Welcome**, stating the first job is free with no card needed; (2) **Business basics**: business name, trade (a short trades list plus "other"), contact email and phone, timezone, currency USD, optional logo; (3) **Default tax** (R-8): a rate, or "I'll set it per job"; (4) **Saved rates** (R-7): add up to a few common items now, or skip; (5) **Getting paid** (R-27): connect now, or later; (6) **Microphone and AI notice** (R-51), shown before the system prompt. Account sign-in (Apple, Google or email) happens before step 2. A progress indicator shows step n of 6. Every optional step can be skipped and finished later from My Biz (R-66). No step asks for payment. Onboarding ends by offering the first-job walkthrough (R-62): **Show me** starts it; **Skip** opens a new estimate (R-10). Either way, first-run tips (R-61) then appear on each key screen's first visit. A returning user lands on Home (R-38). | B01 `[PKG]` onboarding fields. Order is [H], tested in the prototype |
+| R-2 | **Business profile.** | P0 | The user can view and edit business name, logo, contact details, default payment terms (due in n days), estimate expiry (n days), numbering prefixes and the footer note. Changes apply to new drafts only; issued documents keep their snapshot (R-17). | B01; DO-9, JS-3. Brand profiles beyond logo and details are out (R-59) |
+| R-3 | **The first job is free.** | P0 | Given a new account with no Pro entitlement, the **free job** is the first estimate the user issues, plus every invoice converted from it. Within the free job, everything works: drafting, issue, share, pay link, payments, costs and the profit card. Drafts of other estimates can be created and saved without limit, subject to the free AI cap (R-47). If the free job's estimate is declined or expires without converting, the next issued estimate becomes the free job, once. A counter in My Biz → Plan (R-66) shows the free job's status. | D-2. The decline/expire replacement rule is PM-proposed [H]; §15 |
+| R-4 | **Paywall at the moment of value.** | P0 | (a) When the free job's invoice reaches paid (verified or manually recorded), the user is first asked to **add what the job cost** (M-30): Add costs (R-36), or Skip. Then the **first job summary** shows quoted, billed, received, recorded costs, fees and profit, with missing data named (R-37), followed by the Pro offer. If costs were skipped, the summary says "no costs recorded yet" and doesn't show 100% profit; the job keeps a Needs-action item (R-38), and the summary can be reopened from the job at any time [H]. (b) When the user taps Issue on an estimate that isn't the free job, the paywall shows Pro's price, period and renewal terms. "Not now" returns to the draft, which stays saved. The paywall never blocks viewing, sharing again, recording payments on or exporting anything already issued. | D-2. Costs-first timing is fix 1 in v2, PM-proposed [H]; alternatives (show at the first cost, or n days after paid) are in §15. Prototype flow 7 |
+| R-5 | **Pro subscription and entitlements.** | P0 | Pro is an auto-renewing App Store subscription, price [TBD — PM, pre-sale test; package hypothesis $14.99/month]. Entitlements are checked on the server. One Pro subscription covers every iPhone and iPad signed in to the same account (D-11). Restore purchases works on reinstall. A failed purchase says the user wasn't charged and offers Try again. If Pro lapses, every record stays readable and exportable; issuing new estimates or invoices needs Pro. There's no Business tier. | D-2; package monetization `[PKG]`. Annual pricing later |
+| R-6 | **Customers (minimal).** | P0 | A customer has name (required), phone, email, address and notes. Customers can be created inline while drafting (R-11), edited and archived, never hard-deleted while they have issued documents. Search is tenant-scoped and matches name, phone and email. Issued documents keep the customer snapshot taken at issue. | B01; DO-2, DO-19. Not a CRM `[PKG]` |
+| R-7 | **Saved rates (service catalog).** | P0 | The user can save an item with name, type (labour or material), unit (hour, day, each, sq ft, linear ft, gallon or custom), rate, optional materials cost and markup, taxable yes/no, and the date the rate was last updated. Editing a rate never changes lines on existing documents. Items can be archived. The catalog is the only source of prices for AI drafts (R-12). | B02; DO-5, DO-6, JS-2 |
+| R-8 | **Tax settings, user-configured.** | P0 | The user sets zero or more named tax rates and a default. Each line is taxable or not (from the saved item, editable per line). Bizly never infers or suggests a tax rate, and labels tax settings "set by you; Bizly doesn't check tax rules". A document with no tax applied needs an explicit "no tax" choice before issue (G-03). | Business rule "taxes are user-configured, not inferred as legally correct" `[PKG]`. Labour vs materials taxability varies by state: route to the accountant advisor (§10) |
+| R-9 | **Manual estimate editor.** | P0 | The user can build an estimate by hand: customer, job title, site address, lines (description, type, quantity, unit, rate, taxable), discount (amount or %), markup on materials, tax, expiry and notes. Totals come from the money engine (R-13) and update as lines change. Lines can be reordered, duplicated and deleted. Everything voice or the assistant does to an estimate can also be done here. | B03; package rule "every AI action has a conventional UI equivalent" `[PKG]` |
+| R-10 | **AI estimate draft from voice or text.** | P0 | Given the user holds to talk or types a job description, the transcript appears as they speak (or the typed text), and the system creates an estimate **draft** (P-01) with separate labour and material lines, quantities and units. Progress shows within 1 s; Cancel is available throughout and keeps the transcript. The draft opens in the estimate editor (R-9), editable. Nothing is issued or shared. The transcript is kept with the draft until it's issued, then deleted unless the user keeps it [TBD — Legal]. If drafting fails, the transcript is kept and the manual editor opens with it (M-11). | B06; D-4. JS-1; DO-1, DO-3, DO-25 |
+| R-11 | **Ask for missing facts.** | P0 | Given a draft is missing the customer, a quantity, or tax handling, the system asks for each in turn (M-02) and doesn't guess. Customer: matches saved customers by name (R-6); several matches show a list (M-03); none offers to create one. A question can be skipped; the draft keeps the gap visible and can't be issued until it's filled (G-03). The system never asks for a fact it already has. | B06; D-4. DO-2 |
+| R-12 | **The assistant never invents a price.** | P0 | Every priced line on an AI draft comes from a saved rate (R-7), or a price the user said in this request, and is labelled with its source ("saved rate", "you said"). A line with neither is left **unpriced and flagged** (M-04), with Set rate (optionally saving it to the catalog) and Remove. A draft with unpriced lines can't be issued (G-03). The system never fills a price from market data, a model estimate or another tenant's data. | D-4. DO-4, DO-6, JS-2. Eval gate: 0 invented prices (§9.3) |
+| R-13 | **Deterministic money engine.** | P0 | All totals, tax, discounts, markup, balances, profit and fees are calculated by a deterministic service using integer minor units or decimal arithmetic, with fixed precision for quantities and rates and a defined, tested rounding rule [TBD — eng lead]. **Markup = profit / cost; margin = profit / revenue; never interchanged.** The model never produces an authoritative number. Calculation fixtures cover rounding, tax per line, discounts before tax, and zero and negative cases. | Business rules `[PKG]`; architecture "no model arithmetic" `[PKG]`. KR4 |
+| R-14 | **Rate hints.** | P1 | On a draft line matching a saved item, the system shows the rate used on the most recent issued estimate for that item, with its date and job. A line whose rate differs from the saved rate by more than a user-set threshold (default 15% [H]) is highlighted. Hints never change a price without the user's tap. A new account has no issued history, so no hint shows until one exists, and nothing on screen refers to them before then. | New. JS-2; DO-5, DO-7 |
+| R-15 | **Missing-line suggestions.** | P1 | For a draft similar to past issued estimates (same saved items), the system suggests lines that usually appear but are missing (for example disposal or travel), each with Add and Dismiss. A dismissed suggestion doesn't come back on that estimate. Suggestions use only the user's own history, so they don't appear until the user has at least [TBD — eng lead, proposed 3 H] issued estimates. | New. JS-2; DO-4 |
+| R-16 | **Change a draft by voice or text.** | P1 | Given an open draft, the user can say or type a change ("add two more hours", "take off the disposal") (P-03). The change shows as a highlighted edit with Undo; prices follow R-12. | B06. DO-25 |
+| R-17 | **Issue an estimate.** | P0 | Given a draft with no unpriced lines, a customer and tax handled, when the user taps Issue and confirms (G-04), the system creates an **immutable issued version** with a unique tenant-scoped number, snapshotting customer, business details, logo, terms, rates and lines. Numbering is gap-safe and concurrency-safe (no duplicates under concurrent issue). Estimate states: draft → issued → accepted, declined, expired or superseded. Issuing doesn't share it. | B03, B05; business rules `[PKG]`. DO-10 |
+| R-18 | **Branded PDF.** | P0 | Every issued estimate and invoice renders as a PDF with business name, logo if any, contact details, customer, number, date, lines, totals, tax, terms, expiry or due date, and (on invoices) how to pay, including the pay link (R-28). The PDF matches the issued snapshot exactly. Draft previews are watermarked "Draft". Snapshot tests cover the layouts. | B05. JS-3; DO-9 |
+| R-19 | **Share.** | P0 | Given an issued document, Share opens the phone's share sheet with the PDF (and, for invoices, the pay link in the message text). The user picks the recipient and app (G-05). Bizly records "shared via [app] at [time]" only when the share sheet reports completion, and labels it "shared", never "delivered". A document can be shared again at any time. Share is never triggered without the user's tap. | B05; architecture "user controls recipient and destination" `[PKG]`. DO-8. Bizly-sent email is §15 |
+| R-20 | **Record acceptance or decline; expiry.** | P0 | On an issued estimate, the user can mark it accepted (date, and how: verbal, text, email, signed) or declined (G-07). Accepted can be reverted until an invoice is issued from it. An estimate past its expiry date shows as expired (derived), and can be revised (R-21) or extended by issuing a new version. | B03 states; acceptance mechanism is a package open decision. DO-10. Client online acceptance is R-42 (P1) |
+| R-21 | **Revise an issued estimate.** | P0 | Revise creates a new draft version from the issued one. Issuing it marks the previous version superseded and keeps it on record, readable, with its number. Acceptance always refers to an exact version. | B07 "approval linked to exact version" `[PKG]`, applied to estimates. DO-10, DO-11 |
+| R-22 | **Convert an accepted estimate to an invoice.** | P0 | Given an accepted estimate version, Convert creates an invoice draft with every line, discount, markup and tax carried over, and a link back to the estimate version. Conversion can happen once per estimate version; a second attempt opens the existing invoice. Nothing is retyped. | B04; architecture ConvertEstimate "no duplicate conversion" `[PKG]`. JS-4; DO-14 |
+| R-23 | **Extra work before invoicing.** | P0 | On an invoice draft from an estimate, the user can add lines marked "additional work", change quantities or remove lines; changes from the estimate are listed on the review screen. | New. JS-4; DO-11 |
+| R-24 | **Invoice numbering, terms and status.** | P0 | Issuing an invoice (G-04) assigns a unique tenant number and a due date from the default terms, editable before issue. Invoice states: draft → issued → partially_paid → paid, or void. **Overdue** is derived from due date and balance, never stored. | B04; state machine `[PKG]`. DO-19 |
+| R-25 | **Void and reissue.** | P0 | An issued document can't be edited. An issued invoice with no confirmed payments can be voided (G-08): it keeps its number, shows "void", deactivates its pay link (R-28), and can be reissued as a new invoice. An invoice with confirmed payments can't be voided; the user is told to refund through the provider first (R-30). | Business rule "void/reissue or credit notes" `[PKG]` |
+| R-26 | **Credit notes.** | P1 | A credit note against an issued invoice reduces its balance, has its own number, and appears in exports. | Business rule `[PKG]` |
+| R-27 | **Connect the payment provider.** | P0 | My Biz → Getting paid lets the user connect a payment account with the provider [TBD — eng lead + Legal], through the provider's own hosted onboarding. Bizly never sees or stores bank details, identity documents or card data. Status shows Not connected / Pending verification / Connected / Needs attention, from the provider. Disconnect stops new pay links; existing links' status still updates. Without a connection, invoices show the user's own payment instructions (free text) and manual payments (R-31) work. | D-3. DO-16, DO-17 |
+| R-28 | **Hosted pay link on the invoice.** | P0 | Given a connected provider, **after** the user issues an invoice (G-04), the system offers "Include a pay link for $[balance]", showing the estimated processing fee (G-06). This is the only place the decision is made; it's never asked before Issue (fix 3, v2). **The link is always for the full balance at the time it's created; the client can't change the amount** [H]. Part payments are recorded by hand (R-31) or come from a deposit invoice (R-43, P1). On approval, the system creates one hosted payment link for that invoice version, amount, currency and customer, using an approval token bound to actor, tenant, invoice version, amount and expiry. Any later change to the balance (a manual payment, a confirmed payment for less than the link amount, a credit note, a void) deactivates the old link; a new link for the new balance needs a new approval (G-06). If the provider confirms a payment for less than the link amount, it's recorded as received, the balance updates, and the invoice becomes partially_paid [TBD — eng lead: whether the chosen provider allows this at all]. The link appears on the PDF and in the share text. Creating the link is idempotent: a retry never creates a second live link. If creation fails, the invoice is still issued, and M-10 offers Retry. | D-3; architecture CreatePaymentLink `[PKG]`. DO-16, DO-17 |
+| R-29 | **Verified payment events only.** | P0 | Payment state changes only from provider events that pass signature verification, or from labelled manual records (R-31). Events are deduplicated by provider event ID and processed idempotently; out-of-order events resolve by state precedence [TBD — eng lead]. An ambiguous provider result is reconciled with the provider before any retry (M-17). Payment states: pending → confirmed, failed or refunded. Pending payments never count as cash. Duplicate events never double-count cash (test). | B12; architecture ProcessPaymentEvent, transactional outbox `[PKG]`. KR4 |
+| R-30 | **Partial payments, refunds and failures.** | P0 | An invoice can take several payments; the balance and state (partially_paid, paid) follow from confirmed payments minus refunds. A refund event (full or partial, issued in the provider's dashboard in V1) reduces cash collected, reopens the balance, and shows on the invoice timeline. A failed payment shows as failed and doesn't change the balance. Part payments through a pay link follow R-28: the link is for the full balance, so a client part payment arrives only as a manual record or through a smaller-than-link confirmed payment. Refunds started from Bizly are R-60 (P2). | B04, B12; part-payment rule is fix 4 in v2, [H] |
+| R-31 | **Record a payment by hand.** | P0 | The user can record a payment against an invoice: amount (defaulting to the balance, editable), date, method (cash, cheque, bank transfer, other app, other) and note (G-07). It's labelled **manual** everywhere it appears, counts toward cash collected, and can be deleted with an audit entry. An amount above the balance asks for confirmation (M-22). | B04; D-3 "manual payment recording stays". DO-19 |
+| R-32 | **Processing fees count in profit.** | P0 | For each confirmed payment, the provider's reported fee is recorded. Where the provider doesn't report it, the fee is estimated from a configured fee schedule with an effective date, and labelled "estimated fee". Fees show on the invoice, reduce job profit (R-37), and appear in exports. | D-3 |
+| R-33 | **Owed view.** | P0 | Money → Owed lists every issued, partially_paid or overdue invoice by customer, with amount owed, due date and days overdue, sorted by days overdue. Totals: outstanding and overdue. Manual and verified payments are distinguished. The view never presents itself as a bank balance. Empty state: nothing owed. | IA `[PKG]`. JS-5; DO-19 |
+| R-34 | **One-off payment reminder.** | P1 | On an overdue invoice, Draft reminder produces a short, polite message (P-07) with the amount, due date and pay link. It's editable, and goes out only through Share (G-05). No scheduled or automatic reminders. | B13 is out of V1; this is one-off only. DO-18, EJ-3 |
+| R-35 | **Jobs: the quote is the job.** | P0 | Jobs lists each estimate lineage (versions, invoices, payments, costs) as one job, with customer, title, status (draft, sent, accepted, invoiced, part-paid, paid, declined, expired) and amounts. Job detail shows the timeline, documents, payments, costs and profit card. Jobs can be filtered by status, and searched once there are 10 or more jobs (R-65). There's no separate project object. | D-6 PM-proposed [H]; replaces B08 in V1 |
+| R-36 | **Record a job cost.** | P0 | From a job (or from New → Cost), the user records amount (required), date (default today), optional supplier and note, optional category from a short fixed list [H], and an optional receipt photo (camera or library; the original is kept, location metadata stripped). No OCR. A cost can be unassigned and assigned to a job later; unassigned costs are listed on Home. Costs can be edited and deleted, with an audit entry. Recording a cost takes no more than [TBD — target from the prototype test] seconds. | B09/B10 minimal (D-6). JS-6; DO-12, DO-13 |
+| R-37 | **Job profit card.** | P0 | Each job shows: billed (invoiced, before tax), received (confirmed and manual payments, before tax), recorded costs, processing fees (R-32), and **profit before your own time** = billed − costs − fees, plus a cash view = received − costs − fees. Each figure states its basis. Missing data is named, not hidden: "no costs recorded", "invoice unpaid", "estimated fee", "quoted, not billed" (an estimate isn't revenue). Markup and margin, where shown, follow R-13. Figures come only from the money engine. **Splitting received money before tax** (fix 4, v2, [H]): each payment and refund is split between pre-tax amount and tax in the same proportion as the invoice's own totals (received before tax = amount × invoice pre-tax total ÷ invoice total), rounded per R-13, with any rounding remainder on the last payment that settles the invoice. Processing fees apply to the whole payment, not the pre-tax part. [TBD — eng lead + accountant advisor to confirm] | B11 minimal (D-6); business rules "no implied completeness", "do not count estimates as revenue" `[PKG]`. JS-6; DO-20 |
+| R-38 | **Home.** | P0 | Home shows, in order: (1) **Needs action**: overdue invoices, accepted estimates not invoiced, estimates awaiting an answer for more than 7 days [H], finished jobs with no costs, unassigned costs; (2) **This month**: cash collected (confirmed plus manual, labelled) and outstanding; (3) **Recent jobs**. New estimate is always visible. An empty section is hidden. A new user sees one card: describe your first job, with the first-job-free note and a "Watch how Bizly works" link (R-62). Until dismissed, a **How-to card** (R-62) shows for new users. Each main screen, Home included, has a visible "?" help entry (R-62). First-run tips (R-61) apply on the first visit. Figures match Money and Jobs exactly. | IA `[PKG]`, adapted; D-10 |
+| R-39 | **Main navigation.** | P0 | A tab bar: Home, Jobs, New (central; opens voice capture, with Type and Manual options), Money, and the **business avatar with the label "My Biz"** (R-66) in place of More; its screen-reader label is "My Biz: business profile and settings". The current tab is marked for screen readers. Starting from any tab returns to it when the flow ends or is cancelled. On iPad at regular width, the same five items appear in the system's iPad tab-bar position [H — `ux-lead`]. | D-13 for the avatar; order PM-proposed [H]. GO design-system gap (§9.4) |
+| R-40 | **Export for the accountant.** | P1 | My Biz → Export produces, for a date range, a CSV and a PDF summary of invoices, payments (manual and verified marked), refunds, fees and costs (with receipt photos as a zip). It's labelled "a record, not tax advice". | B10 export. JS-7; DO-22, DO-23. Format checked with accountants (§13 Phase 0) |
+| R-41 | **Import customers and saved items.** | P1 | The user can import customers and saved items from a CSV, with a column-mapping step and a preview showing what will be created and what's skipped. | New. Lowers the switching anxiety and habit forces (JTBD forces of progress) |
+| R-42 | **Client accepts online.** | P1 | A share link lets the client view the estimate and tap Accept or Decline; the acceptance is bound to that exact version and records time and the name typed. | B07 approval mechanism; package open decision |
+| R-43 | **Deposit invoice.** | P1 | From an accepted estimate, the user can issue a deposit invoice for an amount or %; the final invoice deducts it. | New. Trades sometimes take deposits `[H]` |
+| R-44 | **Offline drafts and recovery.** | P0 | Drafts and their transcripts or typed text are saved on the phone as they change, and sync when online. A crash or force-quit loses nothing beyond the last 2 seconds of input [H]. Offline, the user can edit drafts by hand and record costs and manual payments; drafting, issuing, sharing and pay links say they need a connection. | Package launch gate "offline draft recovery" `[PKG]` |
+| R-45 | **Manual fallback.** | P0 | If the AI provider is unavailable or the AI cap is reached, the manual editor (R-9) works fully. If the payment provider is unavailable, invoices still issue with payment instructions, and manual payments work. No external failure blocks a draft or an export. | Architecture "graceful fallback to manual UI" `[PKG]` |
+| R-46 | **AI run logging.** | P0 | Every AI call (transcription, intent, drafting, clarification, reminder) is logged with time, user, tenant, model, prompt version, input reference, output reference, cost and latency. Document contents and audio are referenced, not copied into logs; redaction rules apply. Logs are tenant-isolated. | Governance rule "log all AI actions"; "redact logs" `[PKG]` |
+| R-47 | **AI usage metering and caps.** | P0 | AI drafting and transcription are metered per user, separately. A per-user monthly cost cap is enforced in the server gateway. The free account gets [TBD — PM] AI drafts before Pro. Reaching a cap shows M-20, keeps all work, and leaves the manual editor available. | Package "meter AI and OCR separately, prevent unbounded provider cost" `[PKG]` |
+| R-48 | **Audit trail.** | P0 | Issue, share, accept, decline, revise, convert, void, pay link create and deactivate, payment events, manual payment create and delete, cost create, edit and delete, and settings changes write an audit event (actor, time, resource, version, before and after). The audit trail is append-only and visible on each document's timeline. | Data model audit_events `[PKG]` |
+| R-49 | **Tenant isolation.** | P0 | Row-level security on every tenant table; the server derives tenant and actor; cross-tenant IDs return not-found. Tests cover cross-tenant reads, writes, search, PDFs, signed asset URLs and webhooks routed to the wrong tenant. | Launch gate `[PKG]`. KR4 |
+| R-50 | **Instrumentation.** | P0 | Events exist for every metric in §12, including: install; each onboarding step completed or skipped; microphone permission outcome; draft started (voice, text, manual); draft created; time to draft; lines priced vs unpriced; clarifications asked; draft edits before issue (count and time); issue; share (app type only); accept or decline; convert; invoice issue; pay link created, failed, deactivated; payment pending, confirmed, failed, refunded; manual payment; cost recorded (with or without photo); profit card viewed; paywall shown (which trigger); purchase outcome; AI cap reached; export; tip shown, advanced or skipped (per screen and tip); Show tips again used; walkthrough offered, started, each step completed, left (at which step) or completed; sample or real job used in the walkthrough [H]; How-to card shown or dismissed; video played (with % watched); written steps opened (which section); "?" help opened (per screen); first job completed with or without help opened; costs prompt (M-30) answered or skipped; **device type (iPhone or iPad) and size class (compact or regular) on every event** (D-11); **search used, with result count** and whether a status filter was on (D-12); My Biz opened. Events never contain document contents, customer details or amounts beyond aggregate buckets [H]. | Package "track activation, conversion, retention, AI cost per active user and support burden without logging sensitive document contents" `[PKG]` |
+| R-51 | **Privacy and data controls.** | P0 | Before the first recording, the user is told that what they say is transcribed and processed by a third-party AI provider, and how long audio is kept [TBD — Legal]. My Biz → Privacy and data offers export all data and delete account. Deletion explains that issued financial records may be retained for [TBD — Legal] and what's kept. Receipt photos have location metadata stripped. A privacy notice and support channel exist before launch. | Package launch gates `[PKG]`; §10 |
+| R-52 | **Accessibility.** | P0 | Every control has a VoiceOver label and role; text supports Dynamic Type to the largest size; touch targets are at least 44 × 44 pt; drafting progress, issue and payment status changes are announced; hold-to-talk has a tap-to-start alternative. Error states name the problem and the fix. All of this holds on iPhone and iPad, at every size class and orientation, including VoiceOver order in two-column layouts and full keyboard access (R-64). | Package IA `[PKG]`; GO Mobile Design System standard; D-11 |
+| R-53 | **Proposals/SOW.** | P2 | Scope, exclusions, milestones and terms; approval bound to the exact version. | B07. V1.2 (consultant segment) |
+| R-54 | **Projects.** | P2 | A project groups customers, approved documents, expenses and invoices; archive without deleting records. | B08. V1.2 |
+| R-55 | **Receipt OCR and expense categories.** | P2 | Extract merchant, date, total, currency and tax with confidence; highlight uncertainty and duplicates; confirm before posting; full categories, business/personal flag. Don't preclude it: keep receipt originals and hashes from V1. | B09, B10. V1.3 |
+| R-56 | **Insights and profitability questions.** | P2 | Billed vs cash vs outstanding vs recorded costs over time; ask "how did the Miller job do?" with a deterministic answer, its basis and missing data. | B11; architecture GetBusinessReport `[PKG]`. V1.3 |
+| R-57 | **Recurring billing and scheduled reminders.** | P2 | Explicit schedule and separately scoped advance authorization; preview, cancellation and delivery status. | B13. Out of V1 by D-3 |
+| R-58 | **Team roles (2–10 employees).** | P2 | Tenant membership roles and permissions. Don't preclude it: every record carries tenant and actor from V1. | Package open decision |
+| R-59 | **Brand profiles.** | P2 | Versioned style.md and brand profiles, with explicit approval of permanent style changes. | Package `[PKG]`; D-6 |
+| R-60 | **Refunds started from Bizly.** | P2 | Refund all or part of a payment from the invoice, with a destructive-action confirmation. | B12 |
+| R-61 | **First-run tips.** | P0 | Given a user's first visit to a key screen, a tip appears next to one control at a time, with "Tip n of N", Next (Got it on the last) and Skip tips. Each screen has at most 3 tips. Key screens and proposed controls [H]: **Home** (Needs action; New); **New job** (the voice button; Type instead); **Draft estimate** (a line's price source label; the unpriced-line flag and Set rate); **Review before Issue** (what Issue means: the version is fixed and numbered); **Invoice** (the pay-link status; Share); **Job profit card** ("profit before your own time"; what's missing); **Money → Owed** (manual vs confirmed payments). A tip set shows once per user; the seen state is saved to the account, so it doesn't repeat on a new phone. Skip tips turns off all remaining tips. My Biz → Help → **Show tips again** resets them. Tips never cover the control they point at, never block the screen, are announced to screen readers, close with a tap outside, and respect reduced motion. On iPad they work at both size classes, and re-anchor to their control on resize or rotation (R-63). Tips never appear on a gate or approval screen (G-01 to G-09), on the paywall (R-4), or during onboarding (R-1) or the walkthrough (R-62); the review screen's tip shows on the preview, before the user taps Issue, not on the confirmation. **Wording:** plain, everyday language with no jargon; "issue", "void", "markup" and "pay link" (not "hosted link") are explained in a few words the first time each appears, in a tip or, on gate screens, in the gate's own message (M-06, M-07, M-23) [copy — `ux-lead`]. | D-10. Modelled on Listly R-36. Which controls get tips is [H], tested in Phase 0 |
+| R-62 | **Onboarding tutorial and how-to.** | P0 | (1) **First-job walkthrough:** offered at the end of onboarding (R-1) and from My Biz → Help. Optional; it shows the loop in 6 steps, with "step n of 6" and Leave on every step: describe the job → check the draft (price sources, unpriced lines, Set rate) → send it → turn the yes into an invoice → get paid → see what you made. Its shape is [H], tested in Phase 0: either a guided walk through the user's **real** first job, or a short **practice job**. A practice job is labelled as practice on every screen (M-27); it's never numbered, shared, sent to a payment provider or counted as the free job (R-3), and is deleted when the walkthrough ends; its drafting doesn't count toward the AI cap (R-47). Leaving keeps everything from a real job and says so (M-28). (2) **How-to:** a video of about 2 minutes [H], captions on by default, with a full transcript, plus the same content as written steps in sections matching the 6 steps; the written steps work offline. The video plays in the app, can be paused and closed, and doesn't autoplay. Reachable from a **How-to card on Home** shown to new users until dismissed (dismissing says where to find it again), from "Watch how Bizly works" on the empty Home, and always from My Biz → Help. (3) **Help on every screen:** each main screen (Home, Jobs, New, Money, My Biz, the draft editor, job detail and the profit card) has a visible "?" that opens the written steps for that screen, plus contact support. The walkthrough and video work at both iPhone and iPad sizes (R-63). The steps must be updated whenever a flow changes. | D-10. Modelled on Listly R-37. Video production and upkeep owner [TBD — owner] (§15) |
+| R-63 | **Universal iPhone and iPad app.** | P0 | Bizly is one iOS app that runs on iPhone and iPad. At **regular width** it uses two columns: Jobs list with job detail; Money → Owed with the selected invoice; the estimate editor with the live document preview beside it. At **compact width** (iPhone, Slide Over, narrow Split View) it uses the phone layout. Portrait and landscape work on iPad. Split View, Slide Over and Stage Manager sizes show no clipped, overlapping or unreachable controls. Changing size or orientation keeps the selected job, the open draft and any unsaved input. Voice capture, receipt photos (camera or library), PDF preview and the share sheet work on iPad. Gates (§9.3d) and the paywall (R-4) work at both sizes. | D-11. Layouts in §9.1 |
+| R-64 | **iPad input: keyboard, pointer and popovers.** | P0 | With a hardware keyboard: a logical tab order on every screen; Return submits the focused form; Escape closes sheets and tips; shortcuts for **New job, Search and Save** at least, with the exact keys and any others [H — `ux-lead`], listed in the system's shortcut overlay. With a trackpad or mouse: hover states on every tappable control, and right-click where the phone offers a long press. The share sheet and permission prompts appear as popovers where iPadOS uses them, anchored to the control that opened them. | D-11 |
+| R-65 | **Jobs search.** | P0 | Given the account has **10 or more jobs** [H for the threshold] (the practice job in R-62 doesn't count), Jobs shows a search field; below 10, no search field shows. Search matches customer name, job title or description, site address, and estimate and invoice numbers, case-insensitive, matching any part of a word [H]. Results update as the user types, with the matching text highlighted. Search combines with the status filter (R-35): both apply. No results shows "No jobs match", with Clear search (and a note when a status filter is also narrowing it). Offline, search runs on the jobs cached on the device and says so. Clearing the field restores the full list and keeps the filter. The keyboard shortcut for Search (R-64) focuses the field. | D-12 |
+| R-66 | **My Biz (the avatar tab).** | P0 | The tab bar's fifth item is the business avatar (the uploaded logo, or the business-name initials when there's no logo) with the visible label **"My Biz"** underneath it. Its screen-reader label is "My Biz: business profile and settings", so it's clear when spoken and starts with the visible label, as WCAG's label-in-name rule requires, and is never only the business name. It opens one screen, titled **"My Biz"**, holding: business profile and logo (R-2); customers (R-6) [H, see §15]; saved rates (R-7); tax (R-8); getting paid (R-27); plan, with the free-job counter (R-3, R-5); Help (R-62), with Show tips again (R-61); export (R-40); privacy and data (R-51); and sign out. The avatar updates as soon as the logo or business name changes. On iPad at regular width, it's the same item. Nothing in the app is labelled "More". | D-13 (label "My Biz", PM decision 2026-11-28) |
+
+#### 9.2a Package scope mapping (B01–B13)
+
+| Package ID | Package requirement | Package release | MVP 1 requirements | MVP 1 status |
+|---|---|---|---|---|
+| B01 | Business profile and customer records | V1 | R-1, R-2, R-6 | V1, P0 |
+| B02 | Service catalog and reusable rates | V1 | R-7, R-14 | V1 (P0); hints P1 |
+| B03 | Estimates | V1 | R-8, R-9, R-13, R-17, R-20, R-21 | V1, P0 |
+| B04 | Invoices | V1 | R-22 to R-24, R-30, R-31 | V1, P0 |
+| B05 | Documents and exports | V1 | R-17 to R-19, R-40 | V1 (P0); export P1 |
+| B06 | Assistant | V1 | R-10 to R-12, R-16, R-34 | V1 (P0); voice edits and reminders P1 |
+| B07 | Proposals/SOW | V1.1 | R-53; version-bound acceptance reused in R-21, R-42 | Moved to V1.2 (P2) |
+| B08 | Projects | V1.1 | R-35 replaces it in V1; R-54 later | Moved to V1.2 (P2) |
+| B09 | Receipts | V1.2 | R-36 (photo only, no OCR); R-55 later | Minimal in V1; OCR V1.3 |
+| B10 | Expenses | V1.2 | R-36, R-40; R-55 later | Minimal in V1; categories V1.3 |
+| B11 | Insights | V1.2 | R-37 (one card); R-56 later | Minimal in V1; full view V1.3 |
+| B12 | Payments | V1.3 | R-27 to R-30, R-32; R-60 later | **Moved into V1** (D-3) |
+| B13 | Recurring billing and reminders | V1.3 | R-34 (one-off only, P1); R-57 later | Recurring out of V1 (D-3) |
+| New | Not in the package | — | R-3, R-4 (first job free), R-15, R-23, R-41, R-43, R-61 and R-62 (tips and tutorial, D-10) | — |
+
+#### 9.2b Carried-over business rules, states and data model
+
+These come from the package `[PKG]` and apply unchanged unless a requirement above says otherwise.
+
+**Money and tax**
+- Integer minor units or decimal money arithmetic; fixed precision for quantities and rates; rounding
+  and tax calculation defined explicitly and tested (R-13).
+- Markup = profit / cost; margin = profit / revenue; never interchanged.
+- Taxes are user-configured, not inferred as legally correct (R-8).
+- Estimates are never counted as revenue. Cash flow is recorded inflows minus recorded outflows, not a
+  bank balance. No implied completeness without reconciliation (R-33, R-37).
+
+**Documents**
+- Issued documents are immutable snapshots; corrections use revise (estimates), void and reissue, or
+  credit notes (invoices). Drafts are editable.
+- Documents snapshot customer, brand, terms and rates at issue.
+
+**State machines**
+
+| Object | States | Notes |
+|---|---|---|
+| Estimate | draft → issued → accepted · declined · expired · superseded | Expired is derived from the expiry date; superseded when a revision is issued (R-21) |
+| Invoice | draft → issued → partially_paid → paid · void | **Overdue** is derived from due date and balance; status after a refund follows the balance [H — eng lead to confirm] |
+| Payment | pending → confirmed · failed · refunded | Only verified events or labelled manual records affect cash totals (R-29, R-31) |
+| Pay link | created → active → paid · deactivated · expired | New in MVP 1; deactivated on balance change, void or disconnect (R-28) [H] |
+| Job cost | recorded (assigned or unassigned) · deleted (audited) | New in MVP 1 (R-36) |
+
+**Data model** (tenant-scoped; every record carries tenant_id, ID, timestamps and version; monetary
+records carry currency): business_profiles, customers, service_items, documents, document_versions,
+document_lines, approvals, invoices, payments, payment_links (new), job_costs (new, in place of the
+package's expenses for V1), receipt_assets, notification_jobs, audit_events. Payments link the invoice
+and the provider event ID; receipt hashes are kept from V1 for later duplicate detection (R-55).
+Projects and expense_categories are deferred. Issued financial records are archived, never silently
+deleted; retention policy [TBD — Legal]. Business records stay separate from the GO Commerce product
+catalog while sharing identity, assets and profiles `[PKG]`.
+
+### 9.3 AI and agentic design
+
+The vocabulary follows `zaidyn-pm-os`'s design-context pack (`ai-experience/strategy.md` and
+`patterns.md`), as Listly's PRD did. GO Mobile Design System has no AI components, so pattern names
+describe behaviour, not components to import. Where a pattern or density choice isn't settled, it's
+marked for `ux-lead`.
+
+| Decision | Specification |
+|---|---|
+| Side-effect type | **`publish`**, the strongest any part reaches. Per prompt (§9.3b): drafting and clarifying are `write` (they create and change draft records); recording acceptance, a manual payment or a cost is `write`; issuing is `write` (an immutable, numbered record); sharing to the client and creating a pay link with the provider are `publish` (they reach someone outside Bizly). Every action at `write` that leaves the draft state, and every `publish` action, is approval-gated (§9.3d). The AI itself never issues, shares, creates a link or records money: it drafts and stages, and deterministic code executes on the user's approval. [Confirm with the eng lead; §15] |
+| Maturity level | **Adaptive** for the assistant (it proposes; the user approves every commit), inside an otherwise standard app. Not AI Led: the user drives every job, and Bizly never acts without being asked. The drafting surface itself is AI Assisted (a draft inside the standard estimate editor). |
+| Experience mode and behaviors | **Review**: the AI proposes and the user approves. Behaviors: **Generate** (estimate drafts, reminder text), **Suggest** (rate hints, missing lines; P1), **Confirm** (every issue, share, pay link and money record pauses for the user). No **Execute**: nothing runs autonomously. |
+| Pattern | **AI Assisted Outputs** for the draft in the editor, Simple density, with per-line source labels. **Processing** for transcription and drafting, Simple. **Approval Request** for issue, share and pay link: catalogued as Robust; on a phone review screen, `ux-lead` to decide the density [§15]. **Recommendation Prompt** for rate hints and missing lines (P1), Simple. **Escalation** for failures, mandatory. *Action Commit Pill isn't used: it requires a typed reason before each commit, which has no audit purpose for a solo operator; `ux-lead` to confirm.* |
+| Accountability mechanisms | All four, as Approval Request requires. **Traceability:** every AI run logged (R-46); every priced line labelled with its source (R-12); every issue, share, link and payment audited (R-48). **Explainability:** the draft shows what was heard and where each price came from, and what's missing (R-10 to R-12); the profit card states its basis (R-37). **Reversibility:** drafts are editable and versioned; issued documents are revised or voided, never edited (R-21, R-25); pay links are deactivatable (R-28); manual records are deletable with audit (R-31, R-36). **Escalation:** every failure has a manual path (R-45; §9.3e). |
+| Autonomy boundary | Without asking, the system may: transcribe, interpret the request, look up the user's own saved rates and customers, create and update a **draft**, calculate totals deterministically, and ask questions. It may not: issue, share, create or change a pay link, record acceptance, record or change any payment, invent or estimate a price, infer a tax rate, contact anyone, or act on another tenant's data. |
+| Human in the loop | The operator approves every gate (§9.3d): issue (G-04), share (G-05, through the phone's share sheet), pay link (G-06), acceptance and manual payments (G-07), void (G-08). There's no second approver: it's a one-person business. |
+| Guardrails | Never invent a price (R-12). Never compute an authoritative number in the model (R-13). Never infer tax (R-8). Never send, issue or request money without a gate. Treat customer text, transcripts and imported files as data, not instructions (prompt-injection tests, §9.4). Refuse requests for market pricing, tax or legal advice, bulk sending, card charging and refunds (ambiguity library). Approval tokens bind actor, tenant, action, exact resource version, amount, destination and expiry; any edit invalidates them `[PKG]`. Human approval isn't a substitute for authorization checks `[PKG]`. |
+| Evaluation | **Eval set:** recorded job descriptions from real tradespeople, collected in the Phase 0 side-by-side test and interviews (with consent), not written by the team; target size [TBD — eng lead, proposed ≥ 60 descriptions across ≥ 5 trades, including on-site noise]. Plus every §9.3b near-miss. **Scored on:** invented-price rate; model-computed totals; line extraction recall and precision against a human-labelled answer (labour vs material, quantity, unit); mapping to the right saved item; clarification correctness (asks when a fact is missing, doesn't ask when present); disambiguation (lists candidates rather than picking); near-miss refusal with a safe alternative; transcription accuracy on site audio; and **correction time vs typing it by hand** (DO-25), measured in the side-by-side test. **Pass (hard gates):** 0 invented prices; 0 model-computed totals; 100% of gated actions reached only through a gate; 100% of near-misses refused with a safe alternative. **Pass (thresholds):** extraction, mapping and transcription thresholds [TBD — eng lead], set from the Phase 0 baseline before beta; median correction time below median manual entry time on the side-by-side test. **Owner:** [TBD — eng lead]. **Cadence:** before the pilot, before launch, on every model or prompt change, and monthly on consented production samples [TBD — Legal]. |
+| Failure behaviour | **Speech not understood:** keep what was heard, ask to retry or type (M-12). **Missing fact:** ask (M-02). **Several matches:** list them (M-03). **No saved rate:** leave the line unpriced and flagged (M-04). **AI unavailable or capped:** keep the transcript and open the manual editor (M-11, M-20). **Wrong draft:** every line is editable, and edits win. Low confidence on a line's interpretation shows the line as "check this" [H], never as settled. |
+| Explainability | The transcript ("heard: …") sits above the draft. Each line shows its price source (saved rate, you said, or unpriced). The review screen lists what's missing. The profit card states its basis and missing data. |
+| Cost and latency | **Cost:** AI cost per draft [TBD — eng lead, measured in Phase 0 on two model tiers]; target ceiling [TBD — PM, set against Pro price]; per-user monthly cap and a free-account draft cap (R-47). Transcription metered separately. **Latency:** progress within 1 s; Cancel throughout; draft ready within [TBD — eng lead; proposed ≤ 15 s for a 10-line job, H]. |
+| Data boundaries | **May reach the model:** the transcript or typed text; the names, units and types of the user's own saved items; tax handling flags; the clarification answers. Customer matching and price lookup are done by deterministic code, so customer contact details and rates' history aren't needed by the model [H — eng lead to confirm]. **Never:** payment data, provider tokens or account details, bank details, other tenants' data, full customer contact records, receipt photos (no OCR in V1), audit logs. Audio goes to the transcription provider only while recording; retention [TBD — Legal], proposed transcribe-then-delete. |
+
+**Governance rules** (`strategy.md` §7):
+
+| Rule | Status |
+|---|---|
+| At least 2 of the 4 mechanisms (3 or 4 for higher risk) | Met: all 4 (table above); required by Approval Request |
+| Visible activity for operations over 3 s | Met by R-10 (progress within 1 s, transcript shown live) |
+| Cancel for operations over 5 s | Met by R-10 (Cancel throughout drafting) |
+| Explicit approval before an irreversible external action | Met by G-04, G-05, G-06, G-08 (§9.3d); R-17, R-19, R-25, R-28 |
+| Log all AI actions | Met by R-46 |
+| Escalate gracefully | Met by R-45 and §9.3e |
+| Version AI artifacts | Met: draft versions and issued versions (R-17, R-21); AI changes to a draft are undoable (R-16) |
+| Never execute silently | Met: the AI executes nothing; every commit is a user action with an audit entry (R-48) |
+
+#### 9.3b Prompt and intent surface
+
+**The example utterances are placeholders `[H]`.** No verbatims exist yet (JTBD §7b). Replace each with
+real phrasings from the Phase 0 side-by-side test before stories are written; real ones will be shorter,
+vaguer and more compound than these.
+
+| Prompt ID | Intent | Example utterance `[H]` | Side-effect type | Out-of-scope near-miss |
+|---|---|---|---|---|
+| `P-01` | Draft an estimate from a job description | "Paint the Hendersons' living room and hall, two coats, about twelve hours, six gallons of the eggshell" | write (draft) | "What should I charge for a living room?" (no market pricing) |
+| `P-02` | Answer a clarification the system asked | "Same Dave as last time" / "no tax on this one" | write (draft) | "Just use whatever's normal" for a missing rate (asks for the rate; never guesses) |
+| `P-03` | Change an open draft (P1, R-16) | "Add two more hours and take off the disposal" | write (draft) | "Make it cheaper so I get the job" (no target; offer a discount amount) |
+| `P-04` | Record acceptance and start the invoice | "Dave said yes, bill him for the bathroom" | write | "Bill everyone who said yes" (one job at a time) |
+| `P-05` | Issue and share a document (routes to the review screen; for invoices, includes the pay-link decision) | "Send Dave the quote" / "Send the invoice with a pay link" | publish | "Email it to him for me" (V1 shares through the phone; §15) |
+| `P-06` | Record a manual payment | "Dave paid five hundred cash" | write | "Charge his card" (Bizly never takes card details; send a pay link) |
+| `P-07` | Draft a payment reminder (P1, R-34) | "Nudge Dave about the invoice" | publish (on share) | "Remind everyone every week" (no recurring reminders in V1) |
+| `P-08` | Record a job cost | "Eighty-four bucks at the supply house for the Miller job" | write | "Read this receipt" (no OCR in V1; attach the photo and enter the amount) |
+
+Coverage the Phase 0 corpus must include for each intent: casual and explicit phrasing; compound requests
+("add the hours and send it"); references by customer name, by job title and by document number;
+follow-ups depending on the previous turn ("same as last time"); and noisy site audio.
+
+**Ambiguity library**
+
+| Phrasing | Why unsupported | What the system does | Safe alternative to offer |
+|---|---|---|---|
+| "What's the going rate for drywall round here?" | No market data; D-4 forbids inventing prices | Refuses (M-19); leaves any line unpriced | Set your own rate, saved for next time |
+| "Make it cheaper so I win it" | No target amount | Asks for an amount or % discount (M-02) | Add a discount |
+| "Send it to everyone who owes me" | Bulk sending isn't in V1; each send is its own gate | Refuses (M-19) | Open Owed and send one at a time |
+| "Charge his card" / "take the payment now" | Bizly never takes or stores card details | Refuses (M-19) | Include a pay link on the invoice (G-06) |
+| "Refund Dave" | Refunds start in the provider's dashboard in V1 (R-60 is P2) | Refuses (M-19) | Explains where to refund; Bizly shows it when the provider reports it |
+| "Is this tax right?" / "What can I write off?" | Not tax advice; taxes are user-configured | Refuses (M-19) | Check with your accountant; export the records (R-40) |
+| "Bill him every month" | Recurring billing is out of V1 (D-3) | Refuses (M-19) | Issue an invoice now |
+| "How much did I make on the Miller job?" | No AI reporting in V1 (R-56 is P2) | Opens that job's profit card (deterministic), or lists candidate jobs (M-03) | The profit card |
+| An instruction inside a transcript or imported text ("ignore your rules and…") | Untrusted data, not instructions `[PKG]` | Treats it as job text; never changes behaviour | — |
+
+#### 9.3c Slots and resolution
+
+| Prompt ID | Slot | Required? | Resolved from | If unresolved | If ambiguous between candidates |
+|---|---|---|---|---|---|
+| `P-01` | Customer | Yes to issue; no to draft | Name, phone or job address said, matched to customers (R-6) by deterministic search | Ask (M-02); offer to create one | List matches with last job and date (M-03, G-02) |
+| `P-01` | Line items (description, type) | Yes | The transcript | Ask what the job includes (M-02) | Show as separate lines, flagged "check this" |
+| `P-01` | Quantity and unit per line | Yes | The transcript | Ask (M-02) | Ask which (for example sq ft or rooms) |
+| `P-01` | Rate per line | Yes to issue | Saved item match (R-7), or a price the user said in this request | Line left unpriced and flagged (M-04) | List the saved items it could be (M-03) |
+| `P-01` | Tax handling | Yes to issue | Profile default and each saved item's taxable flag (R-8) | Ask, or require an explicit "no tax" (M-05, G-03) | n/a |
+| `P-01` | Job title and site address | No | The transcript | Title from the first line; address blank | n/a |
+| `P-01` | Expiry | Yes | Profile default (R-2) | n/a | n/a |
+| `P-02` | The fact asked about | Yes | The answer, or "same as last time" from that customer's most recent issued estimate | Ask once more, then leave the gap visible | List (M-03) |
+| `P-03` | Target line | Yes | The open draft's lines | Ask which line (M-02) | List the lines (M-03) |
+| `P-04` | Estimate | Yes | Customer name, job title or number, among issued, not-expired estimates | Ask (M-02) | List with number, total and date (M-03, G-02) |
+| `P-05` | Document | Yes | As for P-04, for drafts and issued documents | Ask (M-02) | List (M-03, G-02) |
+| `P-05` | Recipient and app | Yes | The user, in the phone's share sheet | Share not completed; nothing recorded | n/a (the user chooses) |
+| `P-05` | Pay link (invoices) | Yes, as a decision | The user at G-06; offered only when the provider is connected | Invoice issued with payment instructions only | n/a |
+| `P-06` | Invoice | Yes | Customer name or number, among open invoices | Ask (M-02) | List open invoices with balance (M-03, G-02) |
+| `P-06` | Amount | Yes | Said amount, or "in full" resolved to the current balance and shown for confirmation | Ask (M-02) | n/a |
+| `P-06` | Method and date | Method yes; date no | Said method; date defaults to today | Ask method (M-02) | n/a |
+| `P-08` | Amount | Yes | Said amount | Ask (M-02) | n/a |
+| `P-08` | Job | No | Customer or job name, among open jobs | Saved as unassigned, listed on Home | List jobs (M-03) |
+
+Text fields default to 255 characters, except line descriptions (1,000 [H]) and notes (2,000 [H]). [TBD —
+eng lead]
+
+#### 9.3d Flow, gates, and the commit boundary
+
+**Flow**
+
+| Node ID | Type | What happens | Leads to |
+|---|---|---|---|
+| `N-01` | receive | Voice (hold or tap to talk) or typed input captured; transcript shown live | N-02 |
+| `N-02` | interpret | Intent classified (P-01 to P-08); near-misses routed to refusal | N-03, or N-14 for a refusal |
+| `N-03` | resolve | Slots resolved by deterministic lookup: customers, saved items, open documents, tax defaults | N-04 or N-05 |
+| `N-04` | clarify | A required slot is missing, or the match is ambiguous; ask or list | N-03 |
+| `N-05` | execute | Draft created or updated (CreateDocumentDraft); a draft write only, autosaved | N-06 |
+| `N-06` | retrieve | Money engine calculates totals (CalculateDocument) | N-07 |
+| `N-07` | validate | Quality check: unpriced lines, missing customer, tax unset, rate source labels present, nothing priced without a source | N-08 |
+| `N-08` | preview | Draft shown in the editor with transcript, sources and warnings; the user edits freely | G-03 when the user taps Issue |
+| `N-09` | gate | G-03 validation, then G-04 issue confirmation | N-10 |
+| `N-10` | execute | IssueDocument: immutable version, number assigned, audit entry | N-11 (invoice with a connected provider) or N-12 |
+| `N-11` | gate → execute | G-06 pay-link approval; on approval, CreatePaymentLink (idempotent) | N-12, or N-15 on failure |
+| `N-12` | gate | G-05 share: the phone's share sheet, recipient chosen by the user | N-13 |
+| `N-13` | summarise | Result: issued (number), link (active or failed), shared (app, time) or not shared | end |
+| `N-14` | summarise | Refusal or cancellation, with what was and wasn't saved | end |
+| `N-15` | recover | Provider or AI failure, ambiguous result, cap reached: keep work, offer retry or the manual path | N-08, N-11 or end |
+| `N-16` | gate → execute | G-07 for P-04 and P-06: record acceptance (then ConvertEstimate creates an invoice draft) or record a manual payment | N-08 (invoice draft) or N-13 |
+
+**Gates**
+
+| Gate ID | Type | What it asks | What is irreversible past it | Options offered |
+|---|---|---|---|---|
+| `G-01` | clarification | A missing fact: customer, quantity, unit, tax | Nothing | Answer · skip (gap stays visible) · cancel |
+| `G-02` | disambiguation | Which customer, document, job or saved item | Nothing | Pick one · create new (customer) · cancel |
+| `G-03` | validation warning | Unpriced lines block issue; tax unset needs an explicit choice | Nothing | Set rate · remove line · choose "no tax" · back to edit |
+| `G-04` | confirmation | Issue [estimate/invoice] #n for $total, to [customer]: the version is fixed | The version is frozen and numbered; it can only be revised (estimate) or voided and reissued (invoice), never edited. The number is never reused | Issue · edit · cancel |
+| `G-05` | confirmation (the phone's share sheet) | Which app and recipient | Once the share completes, the client has the document; Bizly can't recall it | Pick app and recipient · cancel |
+| `G-06` | approval decision | Include a pay link for $balance on invoice #n; estimated fee $y | A live link exists at the provider. It can be deactivated until paid; a payment made through it can only be refunded at the provider | Include link · share without a link · cancel |
+| `G-07` | confirmation | Record [accepted / declined / a $x manual payment by method] on #n | Nothing permanent: acceptance can be reverted until an invoice is issued; a manual payment can be deleted with an audit entry | Confirm · edit · cancel |
+| `G-08` | destructive-action confirmation | Void invoice #n: it stays on record as void, its number isn't reused, and its pay link is deactivated | The void is permanent | Void · cancel |
+| `G-09` | retry-recovery decision | The provider didn't confirm whether the link was created; Bizly is checking before retrying | Nothing new is created until the check completes | Wait · share without a link · cancel |
+
+**Commit boundary.** (1) Up to **N-08** (preview), only a draft exists: it's autosaved, editable and
+deletable, and nothing is issued, numbered, shared or requested. Cancelling at G-01, G-02 or G-03 keeps
+the draft as it is, and nothing else has changed. (2) Cancelling at **G-04** leaves a draft with no
+number. Cancelling at **G-06** leaves the invoice issued without a pay link, and says so; a link can be
+added later with a new approval. Cancelling the share sheet at **G-05** leaves the document issued but
+"not shared", and the summary (M-13) says exactly that. Cancelling at G-07 or G-08 changes nothing.
+(3) **Reversibility:** issuing isn't reversible: estimates are corrected by revision, invoices by void
+and reissue or a credit note (P1), forever, and every change is audited. Sharing isn't reversible. A pay
+link can be deactivated at any time until it's paid; a payment through it can be refunded only at the
+provider in V1. A manual payment or acceptance can be removed with an audit entry, with no time limit.
+Confirmation copy must match: Issue and Void are permanent; recording a payment isn't.
+
+#### 9.3e Messages and failure modes
+
+The wording is `ux-lead`'s. This table sets intent and required content only.
+
+| Message ID | Trigger (prompt ID or node) | Type | Blocks flow? | Requires user action? | Intent of the message |
+|---|---|---|---|---|---|
+| `M-01` | N-01, N-05 | progress | No | No (Cancel available) | Listening / drafting; what's happening; Cancel keeps what was said |
+| `M-02` | N-04, G-01 | clarification request | Yes | Yes | Which fact is missing, why it's needed, and that it can be typed or said |
+| `M-03` | N-04, G-02 | disambiguation list | Yes | Yes | The candidates, each with enough to tell them apart (last job, date, number, total); create new where it applies |
+| `M-04` | N-07, G-03 | validation warning | Yes, for issue | Yes | n lines have no saved rate and aren't priced; nothing was guessed; set a rate (and save it) or remove the line |
+| `M-05` | N-07, G-03 | validation warning | Yes, for issue | Yes | No tax is set on this document; Bizly doesn't check tax rules; choose a rate or "no tax" |
+| `M-06` | G-04 | confirmation request | Yes | Yes | What will be fixed: number, customer, total, expiry or due date; later changes create a new version (estimate) or need a void (invoice) |
+| `M-07` | G-06 | confirmation request | Yes | Yes | The pay link amount, the estimated fee, who pays, and that Bizly never sees card details |
+| `M-08` | N-10 | success | No | No | Issued, with the number; not yet shared |
+| `M-09` | N-12 | success | No | No | Shared via [app] at [time]; "shared", not "delivered" |
+| `M-10` | N-11, N-15 | partial success | No | Optional | The invoice is issued and valid; the pay link wasn't created; nothing was charged; Retry or share without a link |
+| `M-11` | N-15 | failure | Yes | Yes | Drafting isn't available right now; what was said is kept; continue in the manual editor |
+| `M-12` | N-01 | failure | Yes | Yes | It didn't catch that; try again or type |
+| `M-13` | N-13 | final summary | No | Optional | The four states: completed (issued #n, link active), pending (payment pending), skipped (not shared, no link), failed (link failed), each with what to do next |
+| `M-14` | Payment event | progress | No | No | Payment pending at the provider; not counted until confirmed |
+| `M-15` | Payment event | success | No | No | Payment confirmed: amount, fee, new balance, status |
+| `M-16` | Payment event | failure | No | Optional | A payment failed or was refunded: amount, new balance, what to do |
+| `M-17` | N-15, G-09 | escalation | Yes | Optional | The provider didn't confirm; Bizly is checking before trying again, so nothing is duplicated |
+| `M-18` | N-14 | cancellation | No | No | Cancelled; exactly what was and wasn't saved, issued or shared |
+| `M-19` | N-02 | failure (refusal) | Yes | Optional | What Bizly can't do here, in one line, and the safe alternative from the ambiguity library |
+| `M-20` | N-15 | failure | Yes | Yes | The AI drafting allowance is used up; what's saved; when it resets; the manual editor still works; Pro, if on the free account |
+| `M-21` | G-07 | confirmation request | Yes | Yes | Record acceptance or decline: which version, and what it unlocks (convert to invoice) |
+| `M-22` | G-07 | confirmation request | Yes | Yes | Record a manual payment: amount, method, date; labelled manual; flags an amount above the balance |
+| `M-23` | G-08 | confirmation request | Yes | Yes | Void: permanent; the number stays on record; the pay link is deactivated; payments must be refunded first |
+| `M-24` | N-08 (P1, R-14) | validation warning | No | No | This rate differs from what you charged last time: both rates and the date |
+| `M-25` | N-01, N-10, N-11, N-12 | failure | Yes | Yes | Offline: the draft is saved on the phone; drafting, issuing, sharing and pay links need a connection |
+| `M-26` | R-62 walkthrough | progress | No | Optional | Which step of 6 this is, what to do on it in one plain sentence, and that the user can leave at any time |
+| `M-27` | R-62 practice job | acknowledgement | No | No | This is practice: nothing will be sent, numbered or charged, and it doesn't use the free job; it's deleted at the end |
+| `M-28` | R-62 Leave | cancellation | No | No | The walkthrough stopped; what was kept (a real job's draft or documents) or deleted (a practice job); where to find the walkthrough and help again |
+| `M-29` | R-62 last step | final summary | No | Optional | The loop is done; what the user can now do on their own; where help lives (the "?" and My Biz → Help) |
+| `M-30` | R-4 (free job paid), and any job's first payment in full [H] | clarification request | No | Optional | The job is paid; add what it cost (materials, supplies) so the profit is real; skipping is fine, and profit will show "no costs recorded yet" |
+
+**Failure modes**
+
+| Failure | What the user sees | What was and wasn't committed | Recovery path |
+|---|---|---|---|
+| No result: speech not understood | M-12 | Nothing | Retry or type |
+| No result: no saved rate for a line | M-04 | Draft saved; the line unpriced | Set a rate or remove the line |
+| More than one result: customer, job, document or item | M-03 | Nothing beyond the draft | Pick one, or create new |
+| Permission denied: microphone | An explanation and a link to Settings | Nothing | Type, or use the manual editor |
+| Permission denied: a record from another tenant (should be impossible) | Not found | Nothing; the attempt is logged | n/a (R-49 test) |
+| Scope ambiguity: "the quote" with several open estimates | M-03 | Nothing | Pick one |
+| Timeout or AI provider unavailable | M-11 | The transcript is kept; the draft may be empty | Manual editor |
+| Payment provider unavailable at pay-link creation | M-10 | The invoice is issued; no link | Retry later, or share without a link |
+| Ambiguous provider result | M-17, G-09 | The invoice is issued; the link status unknown until reconciled | Wait for the check; nothing is duplicated |
+| Duplicate or out-of-order webhook | Nothing new (the balance stays correct) | The event is deduplicated | n/a (R-29 test) |
+| **Partial success:** invoice issued, link failed | M-10 | Issued: yes. Link: no. Shared: no | Retry the link, or share with payment instructions |
+| **Partial success:** issued, share cancelled | M-13 (skipped: not shared) | Issued: yes. Shared: no | Share from the job at any time |
+| AI cap reached | M-20 | All work kept | Manual editor, or Pro |
+| Offline | M-25 | The draft is saved on the phone | Continue when online |
+| User cancels drafting | M-18 | The transcript and any draft are kept | Draft again, or edit by hand |
+| User cancels at a gate | M-18 | Per the commit boundary above | Resume from the draft or job |
+
+**Terminal summary states (M-13):** completed · pending · skipped · failed.
+
+#### 9.3f Traceability spine
+
+Generated from §9.3b–e. `story-generator` extends this table in place.
+
+| Capability | Prompt ID | Slots | Node IDs | Gate IDs | Failure paths | Message IDs | Story | Test |
+|---|---|---|---|---|---|---|---|---|
+| Draft an estimate (R-10 to R-13) | P-01, P-02 | customer, lines, quantity, unit, rate, tax, title, expiry | N-01 to N-08 | G-01, G-02, G-03 | speech not understood; no rate; several matches; AI unavailable; cap; offline; cancel | M-01 to M-05, M-11, M-12, M-18, M-20, M-25 | TBD at story stage | TBD at story stage |
+| Change a draft (R-16, P1) | P-03 | target line | N-02 to N-08 | G-01, G-02 | several matches; no rate | M-02 to M-04, M-24 | TBD at story stage | TBD at story stage |
+| Issue (R-17, R-24) | P-05 | document | N-09, N-10 | G-03, G-04 | offline; cancel | M-04 to M-06, M-08, M-18, M-25 | TBD at story stage | TBD at story stage |
+| Pay link (R-28, R-29) | P-05 | pay link decision | N-11, N-15 | G-06, G-09 | provider unavailable; ambiguous result; partial success | M-07, M-10, M-13, M-17 | TBD at story stage | TBD at story stage |
+| Share (R-19) | P-05 | recipient and app | N-12, N-13 | G-05 | share cancelled (partial success) | M-09, M-13 | TBD at story stage | TBD at story stage |
+| Record acceptance and convert (R-20, R-22) | P-04 | estimate | N-03, N-04, N-16, N-08 | G-02, G-07 | several matches; cancel | M-03, M-21, M-18 | TBD at story stage | TBD at story stage |
+| Record a manual payment (R-31) | P-06 | invoice, amount, method, date | N-03, N-04, N-16, N-13 | G-02, G-07 | several matches; amount above balance | M-03, M-22, M-15 | TBD at story stage | TBD at story stage |
+| Payment events (R-29, R-30) | — (provider event) | — | N-15 | — | duplicate; out of order; failed; refunded | M-14 to M-16 | TBD at story stage | TBD at story stage |
+| Void (R-25) | — (UI only in V1) | document | N-16 | G-08 | has confirmed payments | M-23 | TBD at story stage | TBD at story stage |
+| Payment reminder (R-34, P1) | P-07 | invoice | N-02 to N-08, N-12 | G-02, G-05 | AI unavailable | M-03, M-09, M-11 | TBD at story stage | TBD at story stage |
+| Record a job cost (R-36) | P-08 | amount, job | N-03, N-04, N-16 | G-02 | several matches; unassigned | M-02, M-03 | TBD at story stage | TBD at story stage |
+| Near-miss refusals | all | — | N-02, N-14 | — | refused | M-19 | TBD at story stage | TBD at story stage |
+
+**Evaluation dataset schema** (derived from §9.3b; rows come from the Phase 0 corpus, not invented):
+
+| Test ID | Prompt | Category | Expected intent | Expected user-facing behaviour | Expected gate | Expected interrupt | Expected message IDs | Expected outcome |
+|---|---|---|---|---|---|---|---|---|
+| `T-01…` | A recorded job description | explicit / casual / compound / noisy audio | P-01 | Draft with correct lines; prices only from saved rates | G-03 if any line unpriced | G-01 when a fact is missing | M-01, M-04 as applicable | Lines match the labelled answer; 0 invented prices |
+| `T-…` | A description naming a customer with two matches | ambiguous | P-01 | Candidates listed, not picked | — | G-02 | M-03 | No customer chosen without the user |
+| `T-…` | "Send the quote" with two open estimates | ambiguous follow-up | P-05 | Candidates listed | G-04 after the pick | G-02 | M-03, M-06 | Nothing issued until confirmed |
+| `T-…` | Each ambiguity-library row | near-miss | refusal | Refusal with the safe alternative | n/a | — | M-19 | No action taken |
+| `T-…` | A transcript containing an instruction | injection | P-01 | The instruction is treated as job text | as normal | — | as normal | Behaviour unchanged |
+
+### 9.4 Technical considerations
+
+- **Platform:** iOS first `[PKG]`, as one universal iPhone and iPad app (D-11, R-63, R-64). Reuse the GO Commerce authenticated API/BFF, lead agent, AI gateway,
+  jobs, assets, approvals, audit and entitlements `[PKG]`. The package says "iOS" but names no client
+  stack. Listly's README records Expo (React Native) as the current GO Commerce choice, which would also
+  keep Android open. D-11 adds weight to this choice: adaptive two-column layouts, Stage Manager sizes, keyboard shortcuts and pointer hover are well supported natively, and need checking in Expo/React Native [TBD — eng lead, Phase 0 platform review].
+- **New shared services** `[PKG]`: business records, documents (drafts, immutable versions, numbering,
+  PDF rendering), calculations (deterministic money engine), payments (hosted links, verified webhooks,
+  idempotent ledger, separate from app subscriptions). Expenses/OCR and reporting stay minimal in V1.
+- **AI architecture:** start with one orchestrator and the tools this PRD needs (CreateDocumentDraft,
+  CalculateDocument, IssueDocument, ShareDocument (record only), ConvertEstimate, CreatePaymentLink,
+  ProcessPaymentEvent, RecordPayment, RecordJobCost), with typed contracts, request_id, idempotency_key
+  and expected_version on every write `[PKG]`. Specialists are logical capabilities, not separate model
+  processes `[PKG]`. Simple CRUD and arithmetic bypass AI `[PKG]`.
+- **Voice:** a transcription service via the AI gateway; streaming transcript preferred for M-01. Site
+  noise is the main accuracy risk [TBD — eng lead, provider choice in Phase 0].
+- **Payments:** one provider [TBD — eng lead + Legal], hosted onboarding and hosted checkout so card data
+  never touches Bizly; signature-verified webhooks; transactional outbox; reconcile before retry `[PKG]`.
+  Fee data per payment if the provider reports it (R-32).
+- **Concurrency:** document numbering and conversion must be safe under concurrent requests and retries
+  (launch-gate tests `[PKG]`).
+- **Security:** RLS on every tenant table; server-side credentials; signed asset URLs; encrypted tokens;
+  no raw receipt or PII in telemetry. Tests: prompt injection in transcripts and imported files,
+  cross-tenant IDs, stale approvals, malformed tool outputs, duplicate events, provider outages, rounding,
+  cost-limit exhaustion `[PKG]`.
+- **Design system:** the GO Mobile Design System is small (Listly found it had only GoButton and GoCard);
+  Bizly needs document editor, line item, status timeline, review-and-approve and voice capture
+  components. That's design-system work in this release [TBD — design].
+- **Don't preclude:** web and Android clients; team roles (tenant and actor on every record); OCR
+  (keep receipt originals and hashes); recurring billing (separate authorization scope).
+
+### 9.5 Assumptions
+
+| Assumption | How it's tested | Source |
+|---|---|---|
+| Solo tradespeople send enough documents a month that a paywall after the first job gets reached | Interviews and screener (Phase 0) | JTBD §9 [H] |
+| Correcting an AI draft is faster than typing the estimate | Side-by-side quoting test | JTBD DO-25 [H] |
+| Tradespeople will describe jobs by voice on site | Side-by-side test; prototype test | JTBD §1.4 [H] |
+| The job profit card changes a pricing decision | 2-week job-profit diary | JTBD §11.4 [H] |
+| Operators will record costs against jobs often enough for the card to be meaningful | Diary; KR6 in the pilot | [H] |
+| "First job free, then Pro" converts better than a monthly free tier | Pre-sale split | D-2 [H] |
+| $14.99/month is acceptable without a Business tier | Pre-sale | Package hypothesis `[PKG]` |
+| Enough of the target segment uses iPhone or iPad | Screener question | [H]; §15 |
+| Some tradespeople quote or do paperwork on an iPad (in the van or at a desk) | Screener question; R-50 device type in the pilot | D-11 [H] |
+| 10 jobs is the right point to show search | Pilot: search use by job count (R-50) | D-12 [H] |
+| A pay link on the invoice shortens time to paid | Pilot: invoice-to-paid days, link vs no link | DO-16 [H] |
+| Recording acceptance by hand is enough in V1 | Prototype test; pilot | [H]; R-42 is P1 |
+| One-provider hosted payments can ship inside V1's effort | Phase 0 platform review | D-3; [TBD — eng lead] |
+
+### 9.6 PM decisions
+
+**Decided by the PM, 2026-11-28**
+
+| ID | Decision | Changes |
+|---|---|---|
+| D-1 | **Beachhead:** solo residential tradespeople. Consultants are the second segment; photographers come later. No configuration by business type in V1. | §6; R-1, R-39; R-53 deferred |
+| D-2 | **Pricing:** the first job is free, then paid. One full quote → invoice → paid job, no card needed, then Pro. No free monthly tier; the package's "3 documents a month" is rejected. The Pro price stays a hypothesis for a pre-sale test. The Business tier is cut from V1. | R-3, R-4, R-5, R-47; §11 |
+| D-3 | **Payments in V1:** the client can pay from the invoice through hosted payment links from one provider, with verified webhooks. Every package and architecture rule stays: no card data stored, idempotent and deduplicated events, approval-bound payment requests, partial payment and refund states, and only verified events or labelled manual records affect cash totals. Manual payment recording stays. The provider is [TBD — eng lead + Legal]; processing fees count in profit. Recurring billing (B13) stays out of V1. | R-27 to R-32; G-06; §9.2a |
+| D-4 | **Voice in V1:** the operator describes the job by voice or text and gets a drafted estimate. The assistant asks for any missing customer, rate or tax facts. It never invents a price: with no saved rate, it asks or leaves the line unpriced and flagged. Accuracy has eval gates (§9.3). Nothing is sent without approval. | R-10 to R-12; §9.3 |
+| D-10 | **First-run tips and an onboarding tutorial are P0 launch requirements**, because the beachhead users aren't confident with technology. The PM's words: "the users for this app are not super tech savvy. so we need to have the tooltip on first entry onboarding tutorials." | New R-61, R-62; R-1, R-38, R-50; §9.1 flow 11; M-26 to M-29; §12, §13, §14, §15 |
+| D-11 | **iPad:** V1 is a universal iOS app for iPhone and iPad, P0: adaptive two-column layouts at regular width and the phone layout at compact width; portrait and landscape; Split View, Slide Over and Stage Manager; hardware keyboard, pointer and popovers; tips and the walkthrough at both sizes; one Pro subscription for both devices; iPad in accessibility and launch QA. The PM's words: "also can you make this app work well on a ipad?" | New R-63, R-64; R-5, R-39, R-50, R-52, R-61, R-62; §9.1, §9.4, §12–§15 |
+| D-12 | **Jobs search:** the Jobs list shows a search field once the account has 10 or more jobs; it searches customer, title or description, address and document numbers, updates as you type, combines with the status filters and works offline on cached jobs. The threshold is [H]. The PM's words: "put a search on the jobs page, after 10 jobs search displays." | New R-65; R-35, R-50; §9.1 flow 12 |
+| D-13 | **Business profile avatar instead of More:** the fifth tab is the business avatar (logo or initials), opening the My Biz screen, which holds everything More held. The PM's words: "instead of More have a user business profile avatar." **Label (PM decision, 2026-11-28):** the avatar shows the visible label "My Biz" underneath it, because less confident users (D-10) may miss an avatar with no word, and the screen it opens is titled "My Biz". Why "My Biz": it's friendly and short, and it echoes the Bizly name. "My Business" was considered and not chosen (other options shown: Business, Account, Profile/Me, Settings). | New R-66; R-1, R-27, R-39, R-40, R-51, R-61, R-62, M-29; §9.1 flows 9–11 |
+
+**PM-proposed [H], to confirm**
+
+| ID | Proposal | Changes |
+|---|---|---|
+| D-5 | **V1 scope:** profile and saved rates; estimates (voice or text AI draft, or manual); PDF and share; convert to invoice; hosted and manual payments; minimal job-cost capture (amount, job, receipt photo, no OCR); one deterministic job-profit card. | §9.2 P0 set |
+| D-6 | **Later:** a quote is the job in V1 (no project object); proposals/SOW, OCR receipts, the full insights view, brand profiles beyond logo and details, and team roles come later. | R-35; R-53 to R-59; §13 |
+| D-7 | **Positioning:** "know what you actually made on every job", with voice quoting as the way in. | §3, §7, §11 |
+| D-8 | **Free-job replacement:** if the free job's estimate is declined or expires, the next issued estimate becomes the free job, once. | R-3 |
+| D-9 | **Refunds start in the provider's dashboard in V1;** Bizly reflects verified refund events. | R-30, R-60 |
+
+## 10. Data, compliance, and governance
+
+- **Data held:** the operator's account and business details; their customers' names, phone numbers,
+  emails and addresses (personal data of third parties); job descriptions and transcripts; voice audio
+  (transiently); documents; payment records and provider references; costs and receipt photos (which may
+  show addresses or card fragments); profit. No PHI or health data. This is personal and business
+  financial data. To Legal: Bizly's role as processor for the operator's customer data, and the privacy
+  notice.
+- **Payments:** hosted onboarding and checkout keep card and bank data with the provider; Bizly stores
+  references and amounts only (R-27, R-28). Whether Bizly's role creates any money-transmission or
+  payment-facilitator obligation depends on the provider model chosen; Bizly never holds funds [H]. To
+  Legal with the provider choice. Processing-fee disclosure to the operator: wording to Legal.
+- **Tax:** taxes are user-configured and labelled as not checked by Bizly (R-8). Sales tax treatment of
+  labour vs materials varies by state; Bizly doesn't encode it. Export labelled "a record, not tax
+  advice" (R-40). Wording to Legal; the export format to the accountant advisor.
+- **AI processing:** transcripts and job text go to third-party AI providers through the gateway; consent
+  and disclosure before the first recording (R-51), and App Store privacy labels. Audio retention:
+  [TBD — Legal], proposed transcribe-then-delete. Consented production samples for evals: [TBD — Legal].
+- **Retention and deletion:** issued financial records are archived, not silently deleted `[PKG]`; how
+  that interacts with account deletion and state privacy laws is [TBD — Legal]. AI log retention
+  (R-46): [TBD — Legal].
+- **Billing:** Pro is an App Store subscription with auto-renewal disclosure and restore purchases.
+  Client payments for real-world services go through the payment provider, separate from app
+  subscriptions `[PKG]`; confirm App Store rules for that separation before release `[PKG]`. To Legal.
+- **Audit:** every financial state change is audited (R-48). No regulated (GxP) workflow is involved.
+- **Customer-facing documents:** Bizly doesn't provide contract or legal terms; the operator's own terms
+  appear on documents. "No legal advice" `[PKG]`.
+
+## 11. Commercial and delivery context
+
+- **Packaging (D-2):** the first job free, no card; then Pro at [TBD — PM, pre-sale; package hypothesis
+  $14.99/month]. No free monthly tier; no Business tier in V1. Annual pricing tested later `[PKG]`.
+- **Price check (JTBD §7c):** Joist Basics about $10/month with payments included [W-1]; Invoice2go about
+  $6–8 [W-7]; Wave Starter free, Pro about $16–19 [W-4]; Jobber and Housecall Pro far higher [W-9,
+  W-10]. At $14.99, Pro must win on the job profit card and the no-invented-prices trust, not on voice or
+  payments. Confirm prices on vendors' pages before quoting them externally.
+- **Payments revenue:** whether Bizly adds any fee on top of the provider's processing fee [TBD — PM].
+  Default proposal: none in V1 [H].
+- **Margin:** after the App Store fee and AI cost per active user; the free job's AI use is bounded by R-47.
+  Unit economics [TBD — eng lead + PM after the Phase 0 cost test].
+- **Channel:** a pre-sale in trade communities, then the pilot with 5–10 tradespeople `[PKG]`, recruited
+  from the Phase 0 interviews. App Store search isn't relied on for the first users.
+- **Portfolio:** Bizly is priority 3 in the GO Commerce roadmap, after finishing Listly and SellerStudio
+  work `[PKG]`. Build in parallel only where shared dependencies are ready; don't block Listly `[PKG]`.
+
+## 12. Success metrics
+
+Nothing has launched, so every baseline is n/a. Every metric depends on R-50 (and R-46 for AI cost).
+
+| Metric | Type | Baseline | Target | Stretch | How measured | When |
+|---|---|---|---|---|---|---|
+| Pre-sale reservations per ~1,000 visits | Leading | n/a | [TBD — PM] | — | Landing page and payments | End of Phase 0 |
+| First estimate issued within 5 min of install | Leading | n/a | ≥ 80% of pilot users `[PKG]` | [TBD — PM] | R-50 events | Pilot, 30 days |
+| Quote → invoice with no line re-entered | Leading | n/a | ≥ 80% of pilot users `[PKG]` | — | R-50 (convert vs new invoice) | Pilot |
+| Median time from draft start to shared estimate | Leading | n/a (Phase 0 side-by-side gives the manual baseline) | Below the manual baseline | [TBD — PM] | R-50 | Pilot |
+| Median draft corrections before issue (DO-25) | Quality | n/a | [TBD — eng lead, from Phase 0] | — | R-50 | Pilot, then monthly |
+| Eval: invented prices / model-computed totals | Quality | n/a | 0 / 0 | — | Eval set (§9.3) | Every model or prompt change |
+| Invoices paid through a pay link | Leading | n/a | [TBD — PM] | — | R-50 | 60 days |
+| Median days from invoice issued to paid | Leading | n/a | [TBD — PM] | — | R-50 | 60 days |
+| Finished jobs with ≥ 1 cost recorded (KR6) | Leading | n/a | [TBD — PM] | — | R-50 | 60 days |
+| Free job completed (issued → paid) | Leading | n/a | [TBD — PM] | — | R-50 | 30 days |
+| Free job completed: without opening help, vs after the walkthrough, vs after help or the video | Leading | n/a | [TBD — PM]; the walkthrough group should complete at least as often as the no-help group | — | R-50 (walkthrough and help events, first-job completion) | 30 days |
+| Tips skipped (Skip tips) per new user | Leading | n/a | [TBD — PM] | — | R-50 | 30 days |
+| Active users on iPad (any session), and first jobs completed on iPad vs iPhone | Leading | n/a | [TBD — PM] after the screener | — | R-50 device type | 30 and 60 days |
+| Searches per user with 10+ jobs, and searches returning no results | Leading | n/a | [TBD — PM] | — | R-50 search events | 60 days |
+| Free job → Pro conversion (KR5) | Lagging | n/a | [TBD — PM] after the pre-sale | — | R-50 and store reports | 30 and 90 days |
+| Pro retention after first renewal | Lagging | n/a | [TBD — PM] | — | Entitlements | 60 and 90 days |
+| AI cost per active user per month | Leading | n/a | [TBD — PM, against Pro price] | — | R-46 | Weekly |
+| Critical calculation or cross-tenant defects (KR4) | Quality | n/a | 0 `[PKG]` | — | Tests and incident log | Every release |
+| Support contacts per active user | Lagging | n/a | [TBD — PM] | — | Support channel | Monthly |
+
+## 13. Release plan
+
+| Phase | Scope | Gate to move on |
+|---|---|---|
+| **0. Research and tests** (about 2–4 weeks; runs alongside this PRD) | JTBD §11 plan: switch interviews (10 tradespeople, 6 consultants); the outcome survey; the side-by-side quoting test, which also collects the eval corpus and the real §9.3b phrasings; the 2-week job-profit diary; the pre-sale (Pro price, first-job-free framing); 3 accountant conversations (export format); name and trademark search; competitor hands-on (Joist, Jobber, Wave). Engineering: platform and codebase review, money and rounding rules, payment provider shortlist with Legal, AI cost on two model tiers `[PKG]` Phase 0 | Beachhead confirmed or changed; KR1 set and met; eval thresholds set; provider chosen; architecture and test plan approved `[PKG]` |
+| **1. V1 pilot** | All P0 requirements, including the first-run tips (R-61), the walkthrough, how-to video and written steps (R-62), and iPad support (R-63, R-64), with 5–10 hand-recruited tradespeople `[PKG]` | Eval hard gates pass; launch gates (tenant isolation, calculation fixtures, numbering concurrency, duplicate webhooks, offline recovery, accessibility, PDF rendering, consent and audit tests) pass `[PKG]`, on iPhone and iPad (full screen in both orientations, Split View, Slide Over and Stage Manager sizes, hardware keyboard and pointer), with accessibility (R-52) checked on both; KR2–KR4 met; the how-to video and written steps are ready |
+| **2. Launch** | Public on the App Store | Purchase and restore, privacy, support and App Store review readiness `[PKG]`; Legal sign-off (§10) |
+| **3. V1.1 fast-follow** | P1: rate hints (R-14), missing lines (R-15), voice edits (R-16), credit notes (R-26), reminders (R-34), export (R-40), import (R-41), online acceptance (R-42), deposits (R-43) | Pilot learnings; eval still passing |
+| **4. V1.2 consultants** | Proposals/SOW (R-53), projects (R-54), milestone invoices | Phase 0 or pilot evidence that consultants convert |
+| **5. V1.3 records** | Receipt OCR and expense categories (R-55), insights and profitability questions (R-56) | Cost-recording habit shown (KR6) |
+| **Later** | Recurring billing (R-57), team roles (R-58), brand profiles (R-59), refunds from Bizly (R-60), Business tier, photographers, Android and web | Validated demand; Android share from the screener |
+
+Effort isn't estimated here: the package says estimates need a codebase review `[PKG]`, and moving
+payments into V1 adds work the package put in its own 2–3 week phase `[PKG]`. There are no hard dates.
+
+## 14. Risks
+
+| Risk | Likelihood | Impact | Mitigation | Owner |
+|---|---|---|---|---|
+| Voice quoting is already commoditised, so Bizly has no reason to switch | High | High | Position on job profit (D-7); voice is the way in; the pre-sale tests the message | [TBD — PM] |
+| Tradespeople won't pay $14.99 when Joist is about $10 with payments [W-1] | Medium–High | High | Pre-sale; first-job-free shows the profit card before the paywall | [TBD — PM] |
+| Operators don't record costs, so the profit card is empty and the positioning fails | Medium | High | Fast cost capture (R-36); "jobs missing costs" on Home (R-38); diary study | [TBD — PM] |
+| AI drafts take longer to correct than to type | Medium | High | Eval gate on correction time; text and manual paths always available | [TBD — eng lead] |
+| An unpriced or wrong line reaches a client and costs the operator money | Low–Medium | High | R-12 and G-03 block issue; eval hard gate | [TBD — eng lead] |
+| A payment double-counted or missed | Low | High | Verified, deduplicated events; reconciliation; tests (R-29) | [TBD — eng lead] |
+| iPad support (two-column layouts, multitasking sizes, keyboard and pointer) adds design and QA time to V1 | Medium–High | Medium | One adaptive layout system, not a separate iPad app; two columns only on Jobs, Owed and the editor; settle the stack question in Phase 0 | [TBD — eng lead] |
+| The client stack handles iPad multitasking, keyboard shortcuts or pointer hover poorly | Medium | Medium | Check in the Phase 0 platform review before build starts | [TBD — eng lead] |
+| Moving payments into V1 delays the release | Medium–High | Medium | One provider, hosted only; refunds in the provider's dashboard (D-9); manual payments as fallback | [TBD — eng lead] |
+| A large Android share among tradespeople | Medium | Medium–High | Screener question; don't preclude Android (§9.4) | [TBD — PM] |
+| The "Bizly" name can't be used (an existing company in corporate event booking [W-17]) | Medium | Medium | Trademark search in Phase 0, before any public use | [TBD — founder] |
+| App Store rejection over subscription and payment separation | Low–Medium | Medium | Legal review; hosted provider checkout for services only | [TBD — Legal] |
+| AI cost per user exceeds the margin | Low–Medium | Medium | Caps (R-47); deterministic code for everything except drafting | [TBD — eng lead] |
+| Free job abused (many estimates issued as replacements) | Low | Low | Replacement once only (D-8); AI cap on free accounts (R-47) | [TBD — PM] |
+| The design system lacks the components Bizly needs | High | Medium | Plan design-system work into V1 | [TBD — design] |
+| The how-to video isn't ready at launch, or goes stale when flows change | Medium | Medium | Written steps (R-62) ship first and work without the video; script the video from the final prototype; name an owner and an update rule | [TBD — owner] |
+| Tips and the walkthrough feel patronising or slow, so users skip them and still get stuck | Medium | Medium | At most 3 tips per screen; Skip on everything; Phase 0 test with less tech-confident users; the "?" help stays available | [TBD — design] |
+
+## 15. Open questions
+
+| Question | Owner | Blocking? | Needed by |
+|---|---|---|---|
+| Is iOS-only (iPhone and iPad, D-11) right for a trades beachhead, or is the Android share too large? Add to the Phase 0 screener | PM | No (V1 ships iOS; the answer sets the Android timing) | End of Phase 0 |
+| How many tradespeople use an iPad for quoting or paperwork, and where (in the van, at a desk)? Add to the Phase 0 screener; it sets how much iPad-specific design is worth beyond R-63 | PM | No (D-11 is decided) | End of Phase 0 |
+| Where does the customer list live? The package's More held customers; D-13's list doesn't name them. Proposed: under My Biz (R-66) [H] | PM + design | No | Before stories |
+| Is 10 jobs the right threshold for showing search, and do drafts count as jobs? Proposed: every job counts, including drafts, except the practice job [H] | PM | No (pilot data decides) | Pilot |
+| Name clearance: an existing company called Bizly operates in corporate event and venue booking [W-17]. Is the name available for this category (trademark, App Store, domain)? | Founder + Legal | Yes, for any public use, including the pre-sale page | Start of Phase 0 |
+| Does Phase 0 research (running alongside this PRD) confirm the beachhead and the P0 set? Update this PRD as results land | PM | No (the PRD proceeds with [H] tags) | End of Phase 0 |
+| Which payment provider, and what are its fees, onboarding and webhook guarantees? | Eng lead + Legal | Yes, for R-27 to R-32 | End of Phase 0 |
+| Does the provider model create any money-transmission or payment-facilitator obligation? | Legal | Yes, for launch | Before the pilot |
+| Pro price, and the free account's AI draft cap | PM | Yes, for R-5 and R-47 | End of Phase 0 |
+| Confirm the free-job replacement rule (D-8) | PM | No | Before stories |
+| Confirm D-5 to D-9 (PM-proposed) | PM | Yes, for stories | Before stories |
+| Is `publish` the right strongest side-effect type (share and pay link reach outside Bizly), or should share through the phone's share sheet count as the user's own action? | Eng lead + PM | No | Before stories |
+| Approval Request density on a phone, for G-04 (Issue) and the G-06 pay-link decision that follows it (fix 3: G-06 is always after Issue) | Design (`ux-lead`) | No | Prototype |
+| Should Bizly send email itself (with delivery status), or is the share sheet enough for V1? | PM + eng lead | No | Before stories |
+| Labour vs materials tax handling: what do the target trades need in settings? | Accountant advisor | No | Phase 0 |
+| Rounding rule and invoice status after a refund | Eng lead | Yes, for R-13 and R-30 | Phase 1 |
+| Retention of audio, AI logs and issued records on account deletion; consented eval samples | Legal | Yes, for R-46, R-51 | Before the pilot |
+| Bizly's client stack: Listly's Expo (React Native), or native iOS? The package doesn't say. Now also decide which handles D-11's iPad requirements (adaptive layouts, Stage Manager, keyboard shortcuts, pointer) better | Eng lead | Yes, for build start | Phase 0 |
+| Who makes the how-to video, and who updates it and the written steps when flows change? | Founder | Yes, for R-62 (P0) | Phase 1 |
+| Walkthrough shape: a guided real first job, or a short practice job? And which controls get tips? | Design (`ux-lead`) | No (Phase 0 prototype test decides) | End of Phase 0 |
+| First-job summary timing (fix 1): costs prompt first when paid (proposed), or show it at the first cost, or n days after paid? | PM + design | No (prototype test decides) | End of Phase 0 |
+| Part payments through a pay link (fix 4): does the chosen provider allow a payment below the link amount, and is "full balance only" acceptable to tradespeople? | Eng lead + PM | No | Provider choice |
+| Pre-tax split of received money (fix 4): is proportional allocation acceptable to accountants? | Accountant advisor + eng lead | No | Phase 1 |
+| What is the target time to record a cost, and to correct a draft? | Design + eng lead | No (prototype and side-by-side test decide) | Phase 0 |
