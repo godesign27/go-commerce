@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button'
 import { Icon } from '@/components/ui/icon'
 import { Text } from '@/components/ui/text'
 import type { Item } from '@/src/model'
+import { useNoTips } from '@/src/tips'
 import { CircleCheck } from 'lucide-react-native'
 import { Modal, Pressable, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -22,6 +23,7 @@ export type Posted = {
  */
 export function PostedSheet({ item, posted, onClose, onView }: { item: Item; posted: Posted | null; onClose: () => void; onView?: () => void }) {
   const insets = useSafeAreaInsets()
+  useNoTips(!!posted) // never on a confirmation (R-36)
   const ebay = posted?.confirmedBy === 'ebay'
   const title = ebay ? `Live on ${posted?.marketName}` : `Marked as listed on ${posted?.marketName}`
   const body = ebay

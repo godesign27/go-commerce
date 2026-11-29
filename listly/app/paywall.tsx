@@ -8,6 +8,7 @@ import { Text } from '@/components/ui/text'
 import { buyPlan, loadPrices, restorePlans, type ProductId } from '@/src/purchases'
 import * as Linking from 'expo-linking'
 import { useStore } from '@/src/store'
+import { useNoTips } from '@/src/tips'
 import { announce, success } from '@/src/ui/feedback'
 import { router, useLocalSearchParams } from 'expo-router'
 import { Check, X } from 'lucide-react-native'
@@ -29,6 +30,7 @@ function Benefit({ text }: { text: string }) {
 
 // R-2, R-3, R-18 · S-19, S-20 · DD-08, DD-09 · C-25. Never hides drafted listings; Not now goes back to the haul.
 export default function Paywall() {
+  useNoTips() // never on the paywall (R-36)
   const { reason, count } = useLocalSearchParams<{ reason?: string; count?: string }>()
   const { s, buy } = useStore()
   const insets = useSafeAreaInsets()

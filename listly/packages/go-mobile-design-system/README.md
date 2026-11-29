@@ -8,7 +8,7 @@ shares. All GO apps share the system; each picks one accent colour (`createGoCon
 | Location | Contents |
 | --- | --- |
 | `DESIGN.md` | The GO design guide: principles, foundations, components and patterns |
-| `src/components` | GoButton (pill), GoCard, GoBrandMark, GoGlassFooter, GoPhotoGrid, GoHeroPhoto, GoConfirmSheet |
+| `src/components` | GoButton (pill), GoCard, GoBrandMark, GoGlassFooter, GoPhotoGrid, GoHeroPhoto, GoConfirmSheet, GoCoachmark (first-run tips) |
 | `src/tokens` | Spacing, sizing (44 and 56 pt), radii (including pill), stacking, and body and heading type |
 | `src/themes` | Per-app accents (`listly`, `emerald`) with the same light and dark semantic roles, and the original Emerald Cyber generator input |
 | `contracts/components.json` | Component props, states, usage, and accessibility requirements for coding agents |
