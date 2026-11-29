@@ -13,6 +13,8 @@ export type CoachmarkPlacement = {
   maxHeight: number | undefined
   /** Arrow offset from the bubble's left edge, so it points at the target's centre. */
   arrowLeft: number
+  /** The target is scrolled fully out of view: the bubble waits at that edge, pointing towards it. */
+  offscreen: boolean
 }
 
 export type CoachmarkLayoutInput = {
@@ -65,13 +67,23 @@ export function placeCoachmark({
     maxHeight = Math.max(0, side === 'below' ? spaceBelow : spaceAbove)
   }
 
+  const visibleTop = insets.top + margin
+  const visibleBottom = container.height - insets.bottom - margin
+  const offscreen = targetBottom <= insets.top || target.y >= container.height - insets.bottom
+  if (offscreen) {
+    // Wait at the edge nearest the control, pointing at it, until it scrolls into view.
+    side = target.y >= container.height - insets.bottom ? 'above' : 'below'
+    maxHeight = Math.max(0, visibleBottom - visibleTop)
+  }
+
   const height = maxHeight === undefined ? bubbleHeight : Math.min(bubbleHeight, maxHeight)
-  const top = side === 'below' ? targetBottom + gap : target.y - gap - height
+  let top = side === 'below' ? targetBottom + gap : target.y - gap - height
+  if (offscreen) top = side === 'above' ? visibleBottom - height : visibleTop
   const centre = target.x + target.width / 2
   const left = clamp(centre - width / 2, margin, container.width - margin - width)
   const arrowLeft = clamp(centre - left - arrow / 2, radius, width - radius - arrow)
 
-  return { side, top, left, width, maxHeight, arrowLeft }
+  return { side, top, left, width, maxHeight, arrowLeft, offscreen }
 }
 
 /** True when two rectangles share any area. Used by validation to prove the bubble never covers its target. */

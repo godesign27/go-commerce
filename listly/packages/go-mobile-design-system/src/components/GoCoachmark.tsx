@@ -68,7 +68,12 @@ const REMEASURE_MS = 400
 
 function focusOn(node: HostInstance | null | undefined) {
   if (!node) return
-  if (Platform.OS === 'web') (node as unknown as { focus?: () => void }).focus?.()
+  if (Platform.OS === 'web') {
+    // A wrapping view isn't focusable on the web; focus the first focusable control inside it.
+    const el = node as unknown as HTMLElement
+    const focusable = el.matches?.('button, a, input, [tabindex]') ? el : el.querySelector?.<HTMLElement>('button, a, input, [tabindex]')
+    focusable?.focus?.()
+  }
   else AccessibilityInfo.sendAccessibilityEvent(node, 'focus')
 }
 

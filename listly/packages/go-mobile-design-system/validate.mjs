@@ -72,5 +72,10 @@ for (const container of containers) {
 }
 assert.equal(placeCoachmark({ target: { x: 100, y: 100, width: 44, height: 44 }, bubbleHeight: 120, container: containers[0], insets }).side, 'below')
 assert.equal(placeCoachmark({ target: { x: 100, y: 760, width: 44, height: 44 }, bubbleHeight: 120, container: containers[0], insets }).side, 'above')
+// A control scrolled out of view: the bubble stays on screen at the nearest edge.
+for (const y of [-200, 1200]) {
+  const p = placeCoachmark({ target: { x: 100, y, width: 44, height: 44 }, bubbleHeight: 120, container: containers[0], insets })
+  assert.ok(p.offscreen && p.top >= insets.top + 16 && p.top + 120 <= containers[0].height - insets.bottom - 16, `offscreen bubble leaves the screen at y ${y}`)
+}
 
 console.log('Theme example, text contrast, component contract exports, and coachmark placement passed.')

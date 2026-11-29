@@ -69,10 +69,8 @@ function Demo() {
         </GoCard>
 
         {showSearch ? (
-          <View ref={tips.target('search')} collapsable={false}>
+          <View ref={tips.target('search')} collapsable={false} accessible accessibilityRole="search" accessibilityLabel="Search listings">
             <XStack
-              accessibilityRole="search"
-              accessibilityLabel="Search listings"
               minHeight="$4"
               alignItems="center"
               gap="$2"
