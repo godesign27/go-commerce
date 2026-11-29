@@ -685,7 +685,7 @@ function missing(){ const m = []; if (!S.costs || !S.costs.length) m.push('No co
   if ((S.refunds || []).some(r => r.kind === 'verified') && feeSum()) m.push('Card fee on the refunded payment: kept as a cost unless ' + PROVIDER + ' reports it returned [H — Q-38]');
   return m; }
 function jobStatus(){ if (S.inv && S.inv.void) return 'Void'; if (isRefunded()) return 'Refunded'; if (isPartRefunded()) return 'Partly refunded'; if (isPaid()) return 'Paid'; if (invIssued() && paidSum()) return 'Part-paid';
-  if (invIssued()) return 'Invoiced'; if (S.accepted) return 'Accepted'; if (S.est) return S.estShared ? 'Shared' : 'Issued, not shared'; return 'Draft'; }
+  if (invIssued()) return 'Invoiced'; if (S.declined) return 'Declined'; if (S.accepted) return 'Accepted'; if (S.est && S.expiry === 'expired') return 'Expired'; if (S.est) return S.estShared ? 'Shared' : 'Issued, not shared'; return 'Draft'; }
 
 /* ---------- state ---------- */
 function resetState(){ clearTimeout(T); clearInterval(T); const dev = S.device || 'iphone';
@@ -869,7 +869,7 @@ function clarifyScreen(){ const qs = clarifyQs(); const cur = qs.find(k => (k ==
 function lineHtml(l, editable = true){ const a = lineAmt(l); const unpriced = a == null;
   const src = l.extra ? 'Additional work · ' + (l.src || '') : l.from ? 'From estimate E-0001 · ' + (l.src || '') : (l.src || '');
   return `<div class="line ${unpriced ? 'unpriced' : ''}" id="line-${l.key}" data-mf="Gap / LineItem" data-mf-props="not in GO · ${unpriced ? 'unpriced, flagged (R-12, M-04)' : 'priced'} · ${l.type.toLowerCase()} · source label">
-    <div class="lh"><b>${esc(l.desc)}</b>${tag(l.type)}</div>
+    <div class="lh"><b>${esc(l.desc)}</b>${tag(l.type)}</div>${l.changed ? `<span>${tag('Changed', 'flag')} <span class="small">was ${l.was}</span></span>` : ''}
     ${unpriced ? `<div>${tag(l.qty == null ? 'Quantity missing' : 'Not priced', 'flag')}</div>
       <p class="small">${l.qty == null ? 'A quantity is needed before this line can be priced.' : 'No saved rate for this, so it isn\'t priced. Nothing was guessed.'}</p>
       ${editable ? `<div class="acts">${l.qty == null ? sec('qty-' + l.key, 'Set quantity', 'setQty', `data-arg="${l.key}"`) : sec('rate-' + l.key, 'Set rate', 'setRate', `data-arg="${l.key}" data-tip="setrate"`)}${sec('rm-' + l.key, 'Remove line', 'removeLine', `data-arg="${l.key}"`)}</div>` : ''}`
@@ -913,12 +913,13 @@ function manualScreen(){ const tot = estTot(); const lines = S.lines || [];
     <div>${lines.map(l => lineHtml(l)).join('') || '<p class="small">No lines yet.</p>'}</div>
     ${card(totalsCard(tot, S.estTax), 'totals')}</div>
     <div class="scr-foot">${gobtn('toReview', 'Review and issue', 'toReview')}</div>`; }
-function docPreview(kind){ const isInv = kind === 'inv'; const lines = isInv ? invLines() : S.lines; const tot = isInv ? invTot() : estTot();
-  const no = isInv ? (S.inv.no || 'number assigned at issue') : (S.est ? S.est.no : 'number assigned at issue'); const draft = isInv ? !S.inv.no : !S.est;
+function docPreview(kind){ const isInv = kind === 'inv', rev = !isInv && S.rev; const lines = isInv ? invLines() : rev ? S.rev.lines : S.lines; const tot = isInv ? invTot() : rev ? totals(S.rev.lines, S.estTax) : estTot();
+  const ver = rev ? S.rev.ver : S.est ? S.est.ver || 1 : 1;
+  const no = isInv ? (S.inv.no || 'number assigned at issue') : (S.est ? S.est.no + (ver > 1 ? ' · Version ' + ver + (rev ? ' (draft)' : '') + ' · replaces version ' + (ver - 1) + ' of Nov 28' : '') : 'number assigned at issue'); const draft = isInv ? !S.inv.no : (!S.est || !!rev);
   return `<div class="doc-prev" aria-label="${isInv ? 'Invoice' : 'Estimate'} PDF preview" data-mf="Gap / DocumentPreview" data-mf-props="not in GO · branded PDF (R-18) · ${draft ? 'Draft watermark' : 'issued snapshot'}">
     ${draft ? '<span class="wm" aria-hidden="true">DRAFT</span>' : ''}
     <div class="dhead"><div><b>${BIZ.name}</b><br>${BIZ.phone} · ${BIZ.email}</div>${S.logo ? '<span class="logo">Logo</span>' : ''}</div>
-    <div class="dhead"><div><b>${isInv ? 'Invoice' : 'Estimate'}</b> ${no}<br>Date: ${TODAY}<br>${isInv ? 'Due: ' + DUE : 'Valid until: ' + EXPIRES}</div><div>To: ${S.customer ? S.customer.name + '<br>' + S.customer.addr : '—'}</div></div>
+    <div class="dhead"><div><b>${isInv ? 'Invoice' : 'Estimate'}</b> ${no}<br>Date: ${TODAY}<br>${isInv ? 'Due: ' + DUE : 'Valid until: ' + (rev ? S.rev.validUntil : validUntil())}</div><div>To: ${S.customer ? S.customer.name + '<br>' + S.customer.addr : '—'}</div></div>
     <table>${lines.map(l => `<tr><td>${esc(l.desc)}<br>${qtyTxt(l.qty, l.unit)} × ${l.rate == null ? '—' : fmt(l.rate)}</td><td>${lineAmt(l) == null ? 'Not priced' : fmt(lineAmt(l))}</td></tr>`).join('')}
     <tr><td>Subtotal</td><td>${fmt(tot.sub)}</td></tr><tr><td>Tax${S.estTax && !S.estTax.none ? ' (' + S.estTax.label + ')' : ''}</td><td>${fmt(tot.tax)}</td></tr><tr><td><b>Total</b></td><td><b>${fmt(tot.total)}</b></td></tr></table>
     ${isInv ? `<div>How to pay: ${S.link && S.link.status !== 'off' && S.link.status !== 'none' ? 'Pay by card: pay.provider.example/inv-0001 [placeholder link]' : 'Cheque to ' + BIZ.name + ', or bank transfer (details on request).'}</div>` : '<div>This estimate is valid for 30 days.</div>'}</div>`; }
@@ -932,7 +933,7 @@ function reviewScreen(){ const tot = estTot();
     <div class="scr-foot">${gobtn('issueBtn', 'Issue estimate', 'issueEst')}${sec('backEdit', 'Back to edit', 'toDraft')}</div>`; }
 function shareScreen(){ const tot = S.est.tot;
   return `<div class="scr"><div class="topline">${closeX('toJob', 'Close')}<b>Estimate ${S.est.no}</b>${tag('Issued')}</div>
-    ${notice('Estimate ' + S.est.no + ' issued', 'Version 1 is fixed and numbered. It hasn\'t been shared yet.', 'status', 'ok')}${msg('M-08')}
+    ${notice('Estimate ' + S.est.no + (S.est.ver > 1 ? ' version ' + S.est.ver : '') + ' issued', 'Version ' + (S.est.ver || 1) + ' is fixed and numbered.' + (S.est.ver > 1 ? ' Version ' + (S.est.ver - 1) + ' now shows as superseded.' : '') + ' It hasn\'t been shared yet.', 'status', 'ok')}${msg('M-08')}
     ${docPreview('est')}${mrow('Total', fmt(tot.total), 'To ' + S.customer.name, 'total')}</div>
     <div class="scr-foot">${gobtn('shareBtn', 'Share estimate', 'share', 'data-arg="est"')}${link('notNow', 'Not now', 'shareSkip')}</div>`; }
 function shareCancelledScreen(){ const inv = S.shareFor === 'inv';
@@ -941,7 +942,10 @@ function shareCancelledScreen(){ const inv = S.shareFor === 'inv';
     ${card(`<b>Result</b>${mrow('Issued', inv ? S.inv.no : S.est.no)}${inv ? mrow('Pay link', S.link && S.link.status === 'active' ? 'Active' : 'None') : ''}${mrow('Shared', 'No — skipped')}`, 'final summary (M-13: skipped)')}</div>
     <div class="scr-foot">${gobtn('shareBtn', 'Share now', 'share', `data-arg="${inv ? 'inv' : 'est'}"`)}${sec('toJob', 'Go to the job', 'toJob')}</div>`; }
 function timeline(){ const t = [];
-  if (S.est) { t.push([TODAY + ', 4:05 PM', S.manual ? 'Estimate built by hand' : 'Estimate drafted from voice']); t.push([TODAY + ', ' + S.est.at, 'Issued estimate ' + S.est.no + ' (version 1)']); }
+  if (S.est) { t.push([TODAY + ', 4:05 PM', S.manual ? 'Estimate built by hand' : 'Estimate drafted from voice']); t.push([TODAY + ', 4:10 PM', 'Issued estimate ' + S.est.no + ' (version 1)']);
+    if (S.versions) t.push(['Nov 30, 9:15 AM', 'Issued version ' + S.est.ver + '; version ' + (S.est.ver - 1) + ' superseded (kept on record)']); }
+  if (S.declined) t.push([S.declined.date, 'Declined' + (S.declined.reason ? ' (' + S.declined.reason.toLowerCase() + ')' : '') + ', recorded by you; ' + S.customer.name + ' wasn\'t told']);
+  (S.estLog || []).forEach(x => t.push(x));
   if (S.estShared) t.push([TODAY + ', ' + S.estShared.at, 'Shared via ' + S.estShared.app + ' — shared, not “delivered”']);
   if (S.accepted) t.push([S.accepted.date, 'Accepted (' + S.accepted.how.toLowerCase() + '), recorded by you']);
   if (S.inv && S.inv.no) t.push([TODAY + ', ' + S.inv.at, 'Issued invoice ' + S.inv.no + ' from ' + S.inv.from]);
@@ -957,13 +961,49 @@ function timeline(){ const t = [];
   return `<details class="disc" data-mf="Gap / StatusTimeline" data-mf-props="not in GO · audit trail on the job (R-48)"><summary>Timeline (${t.length})</summary><ol class="timeline">${t.map(x => `<li><span class="small">${x[0]}</span><span>${x[1]}</span></li>`).join('')}</ol></details>`; }
 function jobHead(){ return `<div class="topline">${backBtn('tabJobs', 'Jobs')}<span class="tright">${tag(jobStatus(), 'strong')}${helpQ(['profit','noCosts','profitLoss'].includes(S.screen) ? 'profit' : 'job')}</span></div>
   <h2 class="t">${JOB_TITLE}</h2><p>${S.customer.name} · ${S.customer.addr}</p>`; }
-function acceptScreen(){ const tot = S.est.tot; const acc = !!S.accepted;
-  return `<div class="scr">${jobHead()}
-    ${card(`<div class="topline"><b>Estimate ${S.est.no} · v1</b>${tag(acc ? 'Accepted' : S.estShared ? 'Shared' : 'Issued, not shared')}</div>${mrow('Total', fmt(tot.total), 'Valid until ' + EXPIRES)}`, 'estimate summary')}
-    ${acc ? notice('Accepted by ' + S.customer.name, 'Recorded by you (' + S.accepted.how.toLowerCase() + ', ' + S.accepted.date + '). You can undo this until an invoice is issued.', 'status', 'ok') : ''}
-    ${timeline()}</div>
-    <div class="scr-foot">${acc ? gobtn('convertBtn', S.inv ? 'Open the invoice draft' : 'Convert to invoice', 'convert') + link('undoAcc', 'Undo acceptance', 'undoAccept')
-      : gobtn('acceptBtn', 'Mark accepted', 'markAccepted') + sec('shareAgain', 'Share again', 'share', 'data-arg="est"')}</div>${tabbar('jobs')}`; }
+const DECLINE_REASONS = ['Price','Timing','Went with someone else','No answer','Other']; /* optional [H] (D-19) */
+const validUntil = () => (S.est && S.est.validUntil) || EXPIRES;
+const freeJobKept = () => !S.pro && !S.freeUsed && !invIssued(); /* R-3, D-8, D-16 */
+const m32 = () => freeJobKept() ? notice('Your free job is still available', 'The next estimate you issue for a different job will use it. Revising or extending this one keeps it as your free job.', 'status', 'ok') + msg('M-32') : '';
+function versionsCard(){ if (!S.versions || !S.versions.length) return '';
+  return card(`<b>Versions</b>${mrowBtn('v' + S.est.ver + ' · current', fmt(S.est.tot.total), 'Issued Nov 30 · valid until ' + validUntil())}${S.versions.map(x => `<button type="button" class="row" id="ver-${x.ver}" data-act="openVersion" data-arg="${x.ver}" data-mf="Gap / ListRow" data-mf-props="not in GO · superseded version, read-only snapshot (R-21)"><span class="grow"><b>v${x.ver} · ${tag('Superseded')}</b><span class="small">Issued ${x.date} · ${fmt(x.total)} · replaced Nov 30. Read only</span></span><span aria-hidden="true">›</span></button>`).join('')}`, 'versions (F-16, R-21)'); }
+const mrowBtn = (a, b, c) => `<div class="row static"><span class="grow"><b>${a}</b><span class="small">${c}</span></span><span class="amt">${b}</span></div>`;
+function acceptScreen(){ const tot = S.est.tot; const acc = !!S.accepted, dec = S.declined, ver = S.est.ver || 1;
+  const exp = S.expiry === 'expired' && !acc && !dec, soon = S.expiry === 'soon' && !acc && !dec, st = acc ? 'Accepted' : dec ? 'Declined' : exp ? 'Expired' : S.estShared ? 'Shared' : 'Issued, not shared';
+  let top = '';
+  if (S.syncState === 'pending') top += notice('Saved on this phone', 'It syncs to your account when you\'re back online.', 'status', 'ok');
+  if (S.syncState === 'failed') top += notice('The decline isn\'t saved to your account yet', 'It\'s kept on this phone. Keel tries again when you\'re back online, or you can try now.', 'alert', '', sec('syncRetry', 'Try again', 'syncRetry')) + msg('M-35');
+  if (S.revDiscarded) top += notice('Version 2 discarded', 'Version ' + ver + ' is still current. Nothing was issued or shared.', 'status', 'ok') + msg('M-18');
+  if (dec) top += card(`<div class="topline"><b>Declined</b>${tag('Declined', 'strong')}</div><span>Declined on ${dec.date} (recorded by you${dec.reason ? ' · reason: ' + dec.reason.toLowerCase() : ' · no reason recorded'}).</span><span class="small">Only your records changed. ${S.customer.name} wasn't told.</span>`, 'terminal state: declined (F-14)') + m32();
+  if (exp) top += card(`<div class="topline"><b>Expired</b>${tag('Expired', 'strong')}</div><span>Expired on ${validUntil()}. The price was valid until then. Nothing was sent to ${S.customer.name}.</span><span class="small">To keep the price open, extend it with a new date. You can also revise it, or record a yes and honour this price.</span>`, 'terminal state: expired (F-15)') + m32();
+  if (soon) top += notice('Expires in 3 days', 'This estimate is valid until ' + validUntil() + '. To keep the price open, extend it with a new date.', 'status');
+  return `<div class="scr">${jobHead()}${top}
+    ${card(`<div class="topline"><b>Estimate ${S.est.no} · v${ver}</b>${tag(st)}</div>${mrow('Total', fmt(tot.total), 'Valid until ' + validUntil())}`, 'estimate summary')}
+    ${acc ? notice('Accepted by ' + S.customer.name, 'Recorded by you (' + S.accepted.how.toLowerCase() + ', ' + S.accepted.date + ') for version ' + ver + '. You can undo this until an invoice is issued.', 'status', 'ok') : ''}
+    ${versionsCard()}${timeline()}</div>
+    <div class="scr-foot">${acc ? gobtn('convertBtn', S.inv ? 'Open the invoice draft' : 'Convert to invoice', 'convert') + `<div class="two">${link('undoAcc', 'Undo acceptance', 'undoAccept')}${link('reviseBtn', 'Revise', 'revise')}</div>`
+      : dec ? gobtn('reviseBtn', 'Revise and send a new version', 'revise') + link('undoDec', 'Undo decline', 'undoDecline')
+      : exp ? gobtn('extendBtn', 'Extend with a new date', 'extend') + `<div class="two">${sec('reviseBtn', 'Revise', 'revise')}${sec('acceptBtn', 'Mark accepted', 'markAccepted')}</div>`
+      : gobtn('acceptBtn', 'Mark accepted', 'markAccepted') + `<div class="two">${sec('declineBtn', 'Mark declined', 'markDeclined')}${soon ? sec('extendBtn', 'Extend', 'extend') : sec('shareAgain', 'Share again', 'share', 'data-arg="est"')}</div>` + link('reviseBtn', 'Revise', 'revise')}</div>${tabbar('jobs')}`; }
+/* F-16: a new draft version; changed lines tagged; one draft version at a time (R-21, D-15) */
+function startRevise(extend){ if (S.rev) return; const from = S.est.ver || 1;
+  S.rev = { ver:from + 1, from, extend, lines:S.lines.map(l => Object.assign({}, l, { changed:false })), changes:[], validUntil:extend ? 'Jan 29, 2027' : validUntil() };
+  if (extend) S.rev.changes.push('Valid until: ' + validUntil() + ' → Jan 29, 2027 (today + 30 days, from your profile)'); }
+function revEdit(){ const l = S.rev.lines.find(x => x.key === 'l1'); if (!l || l.changed) return; l.was = qtyTxt(l.qty, l.unit); l.qty = 14; l.changed = true; S.rev.changes.push('Paint living room and hallway: 12 hours → 14 hours'); }
+function issueRevision(){ const r = S.rev; S.versions = (S.versions || []).concat([{ ver:S.est.ver || 1, total:S.est.tot.total, date:TODAY, validUntil:validUntil() }]);
+  S.lines = r.lines.map(l => Object.assign({}, l, { changed:false })); S.est = { no:S.est.no, ver:r.ver, at:'9:15 AM', tot:totals(r.lines, S.estTax), validUntil:r.validUntil };
+  S.accepted = null; S.declined = null; S.expiry = null; S.estShared = null; S.rev = null; }
+function reviseScreen(){ const r = S.rev; const tot = totals(r.lines, S.estTax), was = S.est.tot.total;
+  return `<div class="scr"><div class="topline">${closeX('toJob', 'Close; the draft version is saved')}<b>${r.extend ? 'Extend estimate' : 'Revise estimate'}</b><span class="tright">${helpQ('draft')}</span></div>
+    ${tag('Version ' + r.ver + ' (draft) · from version ' + r.from, 'strong')}
+    <p class="small">${r.extend ? 'Only the date changes. Every line is the same as version ' + r.from + '.' : 'Every line is copied from version ' + r.from + '. Change what you need; changed lines are marked.'}</p>
+    <div class="kv"><span>Customer</span><span class="v">${S.customer.name}</span></div>
+    <div class="kv"><span>Valid until</span><span class="v">${r.validUntil}${r.extend ? ' ' + tag('Changed', 'flag') : ''}</span></div>
+    <div>${r.lines.map(l => lineHtml(l, false)).join('')}</div>
+    ${!r.extend && !r.lines.some(l => l.changed) ? sec('revEditBtn', 'Edit a line (prototype: painting → 14 hours)', 'revEdit') : ''}
+    ${r.changes.length ? card(`<b>Changes from version ${r.from}</b><ul>${r.changes.map(c => `<li>${c}</li>`).join('')}</ul>${mrow('Version ' + r.from + ' total', fmt(was))}${mrow('Version ' + r.ver + ' total', fmt(tot.total), tot.total !== was ? 'Difference: ' + fmt(tot.total - was) : 'Same total')}`, 'changes from the previous version (R-21)') : ''}
+    ${card(totalsCard(tot, S.estTax), 'totals')}</div>
+    <div class="scr-foot">${gobtn('revIssue', 'Review and issue version ' + r.ver, 'revReview', r.changes.length ? '' : 'disabled')}${link('revDiscard', 'Discard draft', 'revDiscard')}</div>`; }
 function invoiceScreen(){ const tot = invTot(); const est = S.est.tot;
   return `<div class="scr"><div class="topline">${backBtn('toJob', 'Job')}<b>Invoice draft</b>${freeTag() || '<span></span>'}</div>
     ${notice('', (S.reissue ? 'Reissue of void INV-0001. ' : '') + 'From estimate ' + S.inv.from + ' — every line carried over. Nothing retyped.', 'note', 'ok')}
@@ -1138,6 +1178,8 @@ function howtoCard(){ if (S.howtoOff) return '';
     <span>A 2-minute video and simple written steps show how to quote, invoice and get paid.</span><div class="two">${sec('howtoWatch', 'Watch how Keel works', 'howto')}${sec('howtoRead', 'Read the steps', 'howto', 'data-arg="steps"')}</div></div>`; }
 function homeScreen(){ const f = profitFigures(); const needs = [];
   if (S.accepted && !invIssued() && !(S.inv && S.inv.void)) needs.push(['Accepted, not invoiced', JOB_TITLE + ' · ' + S.customer.name]);
+  if (S.est && !S.inv && !S.accepted && !S.declined && S.expiry === 'soon') needs.push(['Estimate for ' + S.customer.name + ' expires ' + validUntil(), JOB_TITLE + ' · extend it to keep the price open']);
+  if (S.est && !S.inv && !S.accepted && !S.declined && S.expiry === 'expired') needs.push(['Expired — extend or revise?', JOB_TITLE + ' · ' + S.customer.name + ' · was valid until ' + validUntil()]);
   if (isPaid() && !S.costs.length && !anyRefund()) needs.push(['Paid — add what it cost you', JOB_TITLE + ' · ' + S.customer.name + ' · no costs recorded yet']);
   if (S.lapsed) needs.unshift(['Pro has ended — your records are all here', 'To issue new estimates or invoices, renew Pro', 'renewPro']);
   const cash = netReceived(); const manual = (S.payments || []).filter(p => p.kind === 'manual').reduce((a, p) => a + p.amt, 0);
@@ -1238,7 +1280,9 @@ const SCREENS = { onboard:onboardScreen, capture:captureScreen, firstVisit:captu
   jobs12:jobsScreen,
   wtOffer:wtOfferScreen, wtPractice:wtPracticeScreen, wtLeft:wtLeftScreen, help:helpScreen, howto:howtoScreen, lockNotif:lockNotifScreen,
   /* D-33 to D-36 (design doc §12 items 4–23) */
-  lockFailed:lockNotifScreen, lockRefund:lockNotifScreen, notifExpanded:notifExpandedScreen,
+  lockFailed:lockNotifScreen, lockRefund:lockNotifScreen,
+  declineSheet:acceptScreen, declined:acceptScreen, declinedOffline:acceptScreen, syncFailed:acceptScreen, expiringSoon:acceptScreen, expired:acceptScreen, acceptExpired:acceptScreen,
+  revise:reviseScreen, reviseExtend:reviseScreen, reviseIssue:reviseScreen, reviseAccepted:reviseScreen, revised:acceptScreen, reviseDiscarded:acceptScreen, homeExpiring:homeScreen, notifExpanded:notifExpandedScreen,
   aiFairUse:() => aiCapScreen('fair'), aiCapLapsed:() => aiCapScreen('lapsed'), aiDraftsLow:captureScreen, aiLastDraft:draftScreen,
   paywallAi:() => paywallScreen('ai'), paywallRenew:() => paywallScreen('renew'), paywallRenewAi:() => paywallScreen('renewAi'), proLapsed:homeScreen,
   payFailed:paymentScreen, refunded:paymentScreen, partRefunded:paymentScreen, refundSheet:paymentScreen, refundOver:paymentScreen, refundDelete:paymentScreen, refundPartPaid:paymentScreen,
@@ -1307,11 +1351,25 @@ const OVERLAYS = {
       <div class="transcript small">${S.shareFor === 'inv' ? 'Invoice ' + S.inv.no : 'Estimate ' + S.est.no} from ${BIZ.name} (PDF attached)</div>
       <div class="two">${sec('composeCancel', 'Cancel', 'shareCancel')}${gobtn('composeSend', 'Send', 'shareDone')}</div><p class="sysnote">The client gets it from your own ${S.shareApp}. Keel records it only when this finishes.</p></div></div>`,
   g07: () => sheet(`<h3 class="t">Record that ${S.customer.name} accepted?</h3>${msg('M-21')}
-      ${mrow('Estimate', S.est.no + ' · version 1')}${mrow('Total', fmt(S.est.tot.total))}
+      ${mrow('Estimate', S.est.no + ' · version ' + (S.est.ver || 1))}${mrow('Total', fmt(S.est.tot.total))}
+      ${S.expiry === 'expired' ? notice('This estimate expired on ' + validUntil(), 'Recording a yes means you\'ll honour its price.', 'alert') : ''}
       <div class="field"><span class="lbl">How did they accept?</span><div class="chips" role="group" aria-label="How" data-mf="Gap / ChoiceChips" data-mf-props="not in GO">${['Verbal','Text','Email','Signed'].map(h => `<button type="button" class="chip" data-act="g07how" data-arg="${h}" aria-pressed="${S.g07how === h}">${h}</button>`).join('')}</div></div>
       ${mrow('Date', 'Today, ' + TODAY)}
-      <p class="small">This unlocks Convert to invoice. You can undo it until an invoice is issued.</p>
+      <p class="small">This only changes your records; ${S.customer.name} isn't told. It unlocks Convert to invoice. You can undo it until an invoice is issued.</p>
       ${gobtn('confirmAccept', 'Record acceptance', 'confirmAccept')}${sec('cancelAccept', 'Cancel', 'closeOv')}`, 'Record acceptance', 'Gap / ApprovalRequest', 'not in GO · confirmation (G-07) · bottom sheet'),
+  g07decline: () => sheet(`<h3 class="t">Record that ${S.customer.name} declined?</h3>${msg('M-21')}
+      ${mrow('Estimate', S.est.no + ' · version ' + (S.est.ver || 1))}${mrow('Total', fmt(S.est.tot.total))}${mrow('Date', 'Today, ' + TODAY)}
+      <div class="field"><span class="lbl">Why did they say no? (optional)</span><div class="chips" role="group" aria-label="Why did they say no? Optional" data-mf="Gap / ChoiceChips" data-mf-props="not in GO · optional single select [H]">${DECLINE_REASONS.map(r => `<button type="button" class="chip" data-act="decReason" data-arg="${r}" aria-pressed="${S.decReason === r}">${r}</button>`).join('')}</div></div>
+      ${notice('', 'This only changes your records. ' + S.customer.name + ' isn\'t told.', 'note', 'ok')}
+      <p class="small">You can undo this until you issue a newer version.</p>
+      ${gobtn('confirmDecline', 'Record decline', 'confirmDecline')}${sec('cancelDecline', 'Cancel', 'closeOv')}`, 'Record decline', 'Gap / ApprovalRequest', 'not in GO · confirmation (G-07), decline variant · bottom sheet (D-19)'),
+  g04rev: () => { const r = S.rev, tot = totals(r.lines, S.estTax);
+    return sheet(`<h3 class="t">Issue version ${r.ver} of estimate ${S.est.no}?</h3>${msg('M-06')}
+      ${mrow('To', S.customer.name)}${mrow('Total', fmt(tot.total), 'Valid until ' + r.validUntil, 'total')}
+      <p>Issuing makes version ${r.ver} final. It can't be edited after.</p>
+      <ul><li>It keeps the estimate's number: ${S.est.no} v${r.ver}.</li><li>Version ${r.from} will show as replaced (superseded). It stays on record, and ${S.customer.name} still has the copy you shared.</li><li>Issuing doesn't send it. You share it next.</li></ul>
+      ${S.accepted ? notice(S.customer.name + ' accepted version ' + r.from, 'A yes applies to one exact version, so you\'ll record ' + S.customer.name + '\'s answer again for version ' + r.ver + '.', 'alert') : ''}
+      ${gobtn('confirmRevIssue', 'Issue version ' + r.ver, 'confirmRevIssue')}<div class="two">${sec('g04Edit', 'Edit', 'closeOv')}${sec('g04Cancel', 'Cancel', 'closeOv')}</div>`, 'Issue confirmation, new version', 'Gap / ApprovalRequest', 'not in GO · Approval Request (G-04), version wording (C-2) · bottom sheet'); },
   addExtra: () => sheet(`<h3 class="t">Add extra work</h3><p class="small">Shown on the invoice as additional work, and listed as a change from the estimate.</p>
       <div class="field" data-mf="Gap / TextField" data-mf-props="not in GO"><label for="exDesc">What was it?</label><input class="input" id="exDesc" value="Caulk window trim"></div>
       <div class="two"><div class="field"><span class="lbl">Saved rate</span><span class="input">Painting labour · $55.00/hr</span></div><div class="field" data-mf="Gap / TextField" data-mf-props="not in GO · number"><label for="exQty">Hours</label><input class="input" id="exQty" value="1"></div></div>
@@ -1369,14 +1427,14 @@ function sidebarHtml(cur, body){ const it = (id, label) => `<button type="button
     <button type="button" class="side-item" id="tab-settings" data-act="tab" data-arg="settings" aria-label="My Biz: business profile and settings" ${cur === 'settings' ? 'aria-current="page"' : ''}>${avatar()} My Biz</button></nav>
     <div class="sidemain">${body}</div></div>`; }
 /* D-11 iPad (R-63): regular width = two columns for Jobs, Owed and the editor; Home is one wider column; compact = phone layout */
-const JOB_DETAIL = ['payFailed','refunded','partRefunded','refundSheet','refundOver','refundDelete','refundPartPaid','profitLoss','accept','payment','paid','partialPaid','voided','voidBlocked','voidConfirm','profit','noCosts','manualPay','cost','shareCancelled','linkFail','linkAmbiguous','noProvider','paylink','invoice','share'];
+const JOB_DETAIL = ['declineSheet','declined','declinedOffline','syncFailed','expiringSoon','expired','acceptExpired','revised','reviseDiscarded','payFailed','refunded','partRefunded','refundSheet','refundOver','refundDelete','refundPartPaid','profitLoss','accept','payment','paid','partialPaid','voided','voidBlocked','voidConfirm','profit','noCosts','manualPay','cost','shareCancelled','linkFail','linkAmbiguous','noProvider','paylink','invoice','share'];
 const split = (l, r, cls = '') => `<div class="split ${cls}"><div class="pane list" data-mf="Gap / SplitView" data-mf-props="not in GO · list column (R-63)">${l}</div><div class="pane detail">${r}</div></div>`;
 function layout(s, html){ if (!isRegular()) return html; const mainTab = S._tab; let tab = mainTab, body;
   const money = S.lastTab === 'money' && ['payment','paid','partialPaid','manualPay','voidConfirm','voidBlocked','voided','payFailed','refunded','partRefunded','refundSheet','refundOver','refundDelete','refundPartPaid'].includes(s) && invIssued();
   if (s === 'jobs' || s === 'jobs12') { const d = jobDest(); const det = SCREENS[d] ? SCREENS[d]() : ''; body = split(`<div class="scr">${jobsListHtml()}</div>`, det); tab = 'jobs'; }
   else if (s === 'owed' || money) { const det = s === 'owed' ? SCREENS[isPaid() ? 'paid' : 'payment']() : html; body = split(`<div class="scr">${brandTop('Money', 'money')}<b>Owed to you</b>${owedBody()}</div>`, det); tab = 'money'; }
   else if (JOB_DETAIL.includes(s) && S.lines && S.est) { body = split(`<div class="scr">${jobsListHtml()}</div>`, html); tab = mainTab || 'jobs'; }
-  else if (['draft','noRates','manual'].includes(s)) body = split(html, `<div class="scr"><span class="pane-label">Live preview — updates as you edit</span>${docPreview('est')}</div>`, 'editor');
+  else if (['draft','noRates','manual','revise','reviseExtend','reviseIssue','reviseAccepted'].includes(s)) body = split(html, `<div class="scr"><span class="pane-label">Live preview — updates as you edit</span>${docPreview('est')}</div>`, 'editor');
   else body = `<div class="single">${html}</div>`;
   S._tab = tab;
   if (tab && S.device === 'ipadL' && navMode() === 'sidebar') return sidebarHtml(tab, body);
@@ -1390,7 +1448,7 @@ function show(screen, phase = ''){ clearTimeout(T); clearInterval(T); S.alias = 
 function overlay(o){ S.overlay = o; render(); const f = document.querySelector('#app .scrim button, #app .scrim input'); if (f) f.focus(); }
 function homeDest(){ if (sim('simEmpty') || (!S.est && !S.lines)) return 'emptyHome'; return S.pro ? 'proActive' : 'home'; }
 function jobDest(){ if (!S.lines) return homeDest(); if (!S.est) return S.manual ? 'manual' : 'draft';
-  if (S.inv && S.inv.void) return 'voided'; if (!S.inv) return 'accept'; if (!S.inv.no) return 'invoice';
+  if (S.inv && S.inv.void) return 'voided'; if (!S.inv) return S.rev ? 'revise' : 'accept'; if (!S.inv.no) return 'invoice';
   if (!isPaid()) return (S.link && S.link.status === 'off' && paidSum()) ? 'partialPaid' : 'payment';
   return S.costs.length ? 'profit' : 'paid'; }
 function tabDest(t){ if (t === 'new') return 'capture';
@@ -1461,7 +1519,15 @@ const GOTO = {
   refundSheet:[11, () => { S.overlay = 'refund'; S.refAmt = null; }], refundOver:[11, () => { S.overlay = 'refund'; S.refAmt = 150000; }],
   refundDelete:[12, () => { S.refunds = [{ amt:20000, kind:'manual', date:REFUND_DATE }]; S.overlay = 'refundDelete'; S.delIdx = 0; }],
   refundPartPaid:[10, () => { S.payments = [{ amt:50000, fee:feeOf(50000), kind:'verified', at:'Nov 28, 6:02 PM' }]; S.link.status = 'off'; S.refunds = [{ amt:10000, kind:'verified', provider:PROVIDER, date:REFUND_DATE }]; S.refNotice = 'verified'; }],
-  profitLoss:[12, () => { S.refunds = [{ amt:paidSum(), kind:'verified', provider:PROVIDER, date:REFUND_DATE }]; }]
+  profitLoss:[12, () => { S.refunds = [{ amt:paidSum(), kind:'verified', provider:PROVIDER, date:REFUND_DATE }]; }],
+  /* F-14 to F-16 */
+  declineSheet:[6, () => { S.overlay = 'g07decline'; S.decReason = null; }], declined:[6, () => { S.declined = { date:'Nov 30', reason:'Price' }; }],
+  declinedOffline:[6, () => { S.declined = { date:'Nov 30', reason:null }; S.syncState = 'pending'; }], syncFailed:[6, () => { S.declined = { date:'Nov 30', reason:null }; S.syncState = 'failed'; }],
+  expiringSoon:[6, () => { S.expiry = 'soon'; }], expired:[6, () => { S.expiry = 'expired'; }], acceptExpired:[6, () => { S.expiry = 'expired'; S.overlay = 'g07'; }],
+  homeExpiring:[6, () => { S.expiry = 'soon'; }],
+  revise:[6, () => { startRevise(false); revEdit(); }], reviseExtend:[6, () => { S.expiry = 'expired'; startRevise(true); }],
+  reviseIssue:[6, () => { startRevise(false); revEdit(); S.overlay = 'g04rev'; }], reviseAccepted:[7, () => { startRevise(false); revEdit(); S.overlay = 'g04rev'; }],
+  revised:[6, () => { startRevise(false); revEdit(); issueRevision(); S.estShared = { app:'Messages', at:'9:17 AM' }; }], reviseDiscarded:[6, () => { S.revDiscarded = true; }]
 };
 /* states on the main flow run inside the walkthrough (the main path takes "Show me") */
 const WT_FLOW = ['capture','clarify','draft','review','share','accept','invoice','paylink','payment','paid','cost','profit'];
@@ -1485,7 +1551,11 @@ function hint(){ const s = S.screen, p = S.phase, o = S.overlay;
   if (o === 'g04') return ['Confirm: tap <b>Issue ' + (S.shareFor === 'inv' ? 'invoice' : 'estimate') + '</b>. This is the G-04 gate.', '#confirmIssue'];
   if (o === 'shareSheet') return ['Pick an app in the iOS share sheet (G-05) — try <b>Messages</b>.', '#app-Messages'];
   if (o === 'compose') return ['Tap <b>Send</b> in Messages. Cancel shows "issued, not shared".', '#composeSend'];
-  if (o === 'g07') return ['Pick how they accepted, then <b>Record acceptance</b> (G-07).', '#confirmAccept'];
+  if (o === 'g07') return [S.expiry === 'expired' ? 'The sheet warns that a yes honours the old price (D-18). Tap <b>Record acceptance</b>.' : 'Pick how they accepted, then <b>Record acceptance</b> (G-07).', '#confirmAccept'];
+  if (o === 'g07decline') return ['Pick a reason if you like (optional), then <b>Record decline</b> (G-07).', '#confirmDecline'];
+  if (o === 'g04rev') return ['Tap <b>Issue version ' + (S.rev ? S.rev.ver : 2) + '</b> (G-04, version wording).', '#confirmRevIssue'];
+  if (o === 'refund') return ['Check the amount and tap <b>Record refund</b> (G-07, M-22).', '#confirmRefund'];
+  if (o === 'refundDelete') return ['Delete is destructive and audited. Cancel keeps it.', '#cancelDelRefund'];
   if (o === 'addExtra') return ['Tap <b>Add to invoice</b>.', '#confirmExtra'];
   if (o === 'purchase') return ['Tap <b>Subscribe</b> in the App Store sheet.', '#buyConfirm'];
   switch (s) {
@@ -1510,6 +1580,14 @@ function hint(){ const s = S.screen, p = S.phase, o = S.overlay;
     case 'refundSheet': case 'refundOver': return ['Check the amount and tap <b>Record refund</b> (G-07, M-22).', '#confirmRefund'];
     case 'refundDelete': return ['Delete is destructive and audited (G-08 pattern). Cancel keeps it.', '#cancelDelRefund'];
     case 'profitLoss': return ['A loss is stated in words, never by colour alone.', '#profitBig'];
+    case 'declined': case 'declinedOffline': return ['Revise and send a new version, or Undo decline (until a newer version is issued).', '#reviseBtn'];
+    case 'syncFailed': return ['M-35: the change is kept on the phone. Tap <b>Try again</b>.', '#syncRetry'];
+    case 'expiringSoon': return ['Expires in 3 days: tap <b>Extend</b> to keep the price open.', '#extendBtn'];
+    case 'expired': return ['Expired: tap <b>Extend with a new date</b> (a new version, only the date changes).', '#extendBtn'];
+    case 'homeExpiring': return ['Needs action lists the estimate that expires soon.', '#need-0'];
+    case 'revise': case 'reviseExtend': return ['Changed lines and the Changes list sit above the totals. Tap <b>Review and issue</b>.', '#revIssue'];
+    case 'revised': return ['v1 is Superseded and read-only; v2 is current. Record the yes again for v2.', '#acceptBtn'];
+    case 'reviseDiscarded': return ['Version 1 is still current.', '#acceptBtn'];
     case 'clarifyMatch': return S.customer === undefined ? ['Pick <b>Pat Henley</b> (G-02, a later job).', '#cust-c1'] : ['Answer the quantity: tap <b>3</b>.', '#qty-3'];
     case 'paid': return S.costs.length ? ['Tap <b>See what the job made</b>.', '#toProfit'] : ['M-30: tap <b>Add costs</b> (Skip goes straight to the summary).', '#addCostBtn'];
     case 'capture': case 'firstVisit': return { idle:['Tap the microphone and describe the job.', '#micBtn'], listening:['Let the transcript finish, then tap <b>Tap to stop</b>.', '#micBtn'],
@@ -1632,6 +1710,20 @@ document.addEventListener('click', e => {
     case 'g07how': S.g07how = arg; render(); break;
     case 'confirmAccept': S.accepted = { how:S.g07how, date:TODAY }; S.toast = 'Acceptance recorded. Convert to invoice is ready.'; show('accept'); break;
     case 'undoAccept': S.accepted = null; flash('Acceptance removed. The change is on the timeline.'); render(); break;
+    /* decline, expiry, revise (F-14 to F-16) */
+    case 'markDeclined': S.decReason = null; overlay('g07decline'); break;
+    case 'decReason': S.decReason = S.decReason === arg ? null : arg; render(); break;
+    case 'confirmDecline': S.declined = { date:'Nov 30', reason:S.decReason }; S.syncState = sim('simOffline') ? 'pending' : null; S.overlay = null;
+      S.toast = 'Decline recorded. Only your records changed.'; show('accept'); say('Decline recorded.' + (S.syncState ? ' Saved on this phone; it syncs when you\'re back online.' : '')); break;
+    case 'undoDecline': (S.estLog = S.estLog || []).push(['Nov 30', 'Decline undone by you']); S.declined = null; flash('Decline undone. The change is on the timeline.'); render(); break;
+    case 'syncRetry': if (sim('simOffline')) { flash('Still offline. The change is kept on this phone.'); render(); break; } S.syncState = null; flash('Synced to your account.'); render(); break;
+    case 'extend': S.revDiscarded = false; startRevise(true); show('revise'); break;
+    case 'revise': S.revDiscarded = false; startRevise(false); show('revise'); break;
+    case 'revEdit': revEdit(); render(); break;
+    case 'revReview': if (sim('simOffline')) { S.offCtx = 'issue'; show('offline'); break; } if (!S.pro && S.freeUsed) { show(S.lapsed ? 'paywallRenew' : 'paywallIssue'); break; } overlay('g04rev'); break;
+    case 'confirmRevIssue': issueRevision(); say('Estimate ' + S.est.no + ' version ' + S.est.ver + ' issued. Version ' + (S.est.ver - 1) + ' superseded.'); show('share'); break;
+    case 'revDiscard': S.rev = null; S.revDiscarded = true; say('Version 2 discarded. Version 1 is still current.'); show('accept'); break;
+    case 'openVersion': flash('Opens version ' + arg + ' as a read-only snapshot: its number, date and lines, as issued.'); render(); break;
     case 'convert': if (!S.inv) convert(); show('invoice'); break;
     case 'addExtraOpen': overlay('addExtra'); break;
     case 'confirmExtra': { const q = parseFloat(v('exQty')) || 1; S.inv.extra = [{ key:'x1', desc:'Additional work: ' + (v('exDesc') || 'extra work').toLowerCase(), type:'Labour', qty:q, unit:'hour', rate:5500, taxable:false, src:'Saved rate: Painting labour', extra:true }];
@@ -1769,7 +1861,14 @@ const PROTO = {
     { id:'refunded', label:'Invoice Refunded (verified, M-16, D-35)' }, { id:'partRefunded', label:'Invoice Partly refunded (manual refund, M-22)' },
     { id:'refundSheet', label:'Record a refund: "Keel doesn\'t send money back" (G-07, DD-26)' }, { id:'refundOver', label:'Record a refund above net received: confirm (M-22)' },
     { id:'refundDelete', label:'Delete a manual refund: destructive, audited (DD-26)' }, { id:'refundPartPaid', label:'Branch · Refund on a part-paid invoice (Q-36 [H])' },
-    { id:'profitLoss', label:'Profit card after a full refund: the loss in words (DD-25)' } ],
+    { id:'profitLoss', label:'Profit card after a full refund: the loss in words (DD-25)' },
+    { id:'declineSheet', label:'Mark declined: optional reason (G-07, M-21, F-14)' }, { id:'declined', label:'Declined card + free job still available (M-32)' },
+    { id:'declinedOffline', label:'Branch · Decline recorded offline: saved on this phone' }, { id:'syncFailed', label:'Branch · Offline change didn\'t sync (M-35)' },
+    { id:'expiringSoon', label:'Expires in 3 days (F-15)' }, { id:'homeExpiring', label:'Home: estimate expiring soon (R-38)' }, { id:'expired', label:'Expired card: extend or revise (F-15)' },
+    { id:'acceptExpired', label:'Mark accepted on an expired estimate: honour its price (D-18)' },
+    { id:'revise', label:'Revise: version 2 draft, changed lines, Changes list (F-16)' }, { id:'reviseExtend', label:'Extend: a new version with only the date changed (F-15)' },
+    { id:'reviseIssue', label:'Issue version 2: v1 will be superseded (G-04, M-06)' }, { id:'reviseAccepted', label:'Issue version 2 after v1 was accepted: record the yes again (C-2)' },
+    { id:'revised', label:'Job with Versions: v2 current, v1 Superseded (R-21)' }, { id:'reviseDiscarded', label:'Branch · Version 2 discarded (M-18)' } ],
   flow: ['onboard','wtOffer','capture','clarify','draft','review','share','accept','invoice','paylink','payment','paid','cost','profit','summary','paywall'],
   flowLabels: { onboard:'Onboarding', wtOffer:'Walkthrough: Show me', paid:'Paid: costs prompt', capture:'New job by voice', clarify:'Questions', draft:'Draft + unpriced', review:'Review + issue', share:'Share',
     accept:'Record acceptance', invoice:'Convert to invoice', paylink:'Pay link', payment:'Client pays', cost:'Add a cost', profit:'Profit card', summary:'First job summary', paywall:'Pro offer' },
@@ -1798,7 +1897,11 @@ const PROTO = {
     proLapsed:{ label:'Pro has ended' }, paywallRenew:{ label:'Renew Pro to issue', returnsTo:'paywall' }, aiCapLapsed:{ label:'Lapsed Pro, cap reached', returnsTo:'draft' }, paywallRenewAi:{ label:'Renew Pro for AI drafting', returnsTo:'paywall' },
     refunded:{ label:'Refunded', returnsTo:'payment' }, partRefunded:{ label:'Partly refunded', returnsTo:'payment' }, refundSheet:{ label:'Record a refund', returnsTo:'payment' },
     refundOver:{ label:'Refund above net received', returnsTo:'payment' }, refundDelete:{ label:'Delete a manual refund', returnsTo:'payment' }, refundPartPaid:{ label:'Refund on a part-paid invoice', returnsTo:'payment' },
-    profitLoss:{ label:'Profit card: loss after a refund', returnsTo:'profit' } },
+    profitLoss:{ label:'Profit card: loss after a refund', returnsTo:'profit' },
+    declineSheet:{ label:'Mark declined', returnsTo:'accept' }, declined:{ label:'Declined', returnsTo:'accept' }, declinedOffline:{ label:'Declined offline', returnsTo:'accept' }, syncFailed:{ label:'Sync failed', returnsTo:'accept' },
+    expiringSoon:{ label:'Expiring soon', returnsTo:'accept' }, homeExpiring:{ label:'Home: expiring soon' }, expired:{ label:'Expired', returnsTo:'accept' }, acceptExpired:{ label:'Accept an expired estimate', returnsTo:'accept' },
+    revise:{ label:'Revise: version 2 draft', returnsTo:'review' }, reviseExtend:{ label:'Extend: new date', returnsTo:'review' }, reviseIssue:{ label:'Issue version 2', returnsTo:'review' },
+    reviseAccepted:{ label:'Issue version 2 after a yes', returnsTo:'review' }, revised:{ label:'Versions: v1 superseded', returnsTo:'accept' }, reviseDiscarded:{ label:'Version 2 discarded', returnsTo:'accept' } },
   next: {},
   taskFlows: [
     { title:'1. Quote it from the driveway (onboarding to issued)', source:'JS-1, JS-2 · R-1, R-7 to R-13, R-17, R-44, R-45, R-51 · G-01 to G-04 · M-01 to M-06', rows:[
@@ -1817,7 +1920,10 @@ const PROTO = {
     { title:'3. Turn the yes into an invoice', source:'JS-4 · R-20, R-22 to R-25 · G-04, G-07, G-08 · M-21, M-23', rows:[
       { steps:[{label:'Job: Shared',state:'accept'},{label:'Mark accepted (G-07)',state:'accept',kind:'decision'},{label:'Convert: every line carried over',state:'invoice'},{label:'Add extra work',state:'invoice'},{label:'Issue INV-0001 (G-04)',state:'invoice',kind:'decision'},{label:'Pay-link decision',state:'paylink',kind:'end'}] },
       { cond:'Void an unpaid invoice', steps:[{label:'Void (G-08)',state:'voidConfirm',kind:'decision'},{label:'Void',state:'voided'},{label:'Reissue',state:'invoice',kind:'end'}] },
-      { cond:'Revise or decline the estimate', steps:[{label:'Not in this prototype (R-20, R-21)'}] } ] },
+      { cond:'They say no (F-14)', steps:[{label:'Mark declined (G-07)',state:'declineSheet',kind:'decision'},{label:'Declined; free job kept (M-32)',state:'declined'},{label:'Revise or Undo decline',state:'declined',kind:'end'}] },
+      { cond:'No answer by the date (F-15)', steps:[{label:'Expires in 3 days',state:'expiringSoon'},{label:'Expired',state:'expired'},{label:'Extend: new date only',state:'reviseExtend'},{label:'Issue version 2',state:'reviseIssue',kind:'end'}] },
+      { cond:'Change the price (F-16)', steps:[{label:'Revise: v2 draft, changes listed',state:'revise'},{label:'Issue v2 (G-04)',state:'reviseIssue',kind:'decision'},{label:'v1 Superseded',state:'revised',kind:'end'}] },
+      { cond:'v1 was already accepted', steps:[{label:'Record the yes again for v2',state:'reviseAccepted',kind:'end'}] } ] },
     { title:'4. Get paid', source:'JS-5 · R-27 to R-32, R-45 · G-05, G-06, G-09 · M-07, M-10, M-14 to M-17. Part-payment through a link is [H].', rows:[
       { steps:[{label:'Include a pay link? (G-06)',state:'paylink',kind:'decision'},{label:'Creating the link'},{label:'Share invoice (G-05)',state:'paylink'},{label:'Client pays on the provider\'s page'},{label:'Pending, then verified',state:'payment'},{label:'Paid',state:'payment',kind:'end'}] },
       { cond:'Provider unavailable', steps:[{label:'Issued, no link (M-10)',state:'linkFail'},{label:'Retry or share without',state:'linkFail',kind:'decision'}] },
