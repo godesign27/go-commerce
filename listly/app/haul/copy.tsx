@@ -1,4 +1,5 @@
 import { Field, Thumb } from '@/components/listly/bits'
+import { PostedSheet, type Posted } from '@/components/listly/posted-sheet'
 import { Screen, Title } from '@/components/listly/screen'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
@@ -57,7 +58,7 @@ function ErrorLine({ error }: { error?: string }) {
  * (docs/compliance/MARKETPLACE_INTEGRATION_ARCHITECTURE.md): publish through eBay's API after a review,
  * fill the sell page with the Safari extension (development builds only), or copy it and post it yourself.
  */
-function PostPanel({ item, mkt, fields, blocked, onCopiedAll, onOpened }: { item: Item; mkt: MarketId; fields: DraftField[]; blocked: boolean; onCopiedAll: () => void; onOpened: () => void }) {
+function PostPanel({ item, mkt, fields, blocked, onCopiedAll, onOpened, onPosted }: { item: Item; mkt: MarketId; fields: DraftField[]; blocked: boolean; onCopiedAll: () => void; onOpened: () => void; onPosted: (p: Posted) => void }) {
   const { s, updateItem } = useStore()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string>()
@@ -178,6 +179,7 @@ function PostPanel({ item, mkt, fields, blocked, onCopiedAll, onOpened }: { item
       if (r.ok) {
         success()
         updateItem(item.id, (it) => ({ listedOn: Array.from(new Set([...it.listedOn, 'ebay' as MarketId])), external: { ...(it.external ?? {}), ebay: { listingId: r.listingId, url: r.url } } }))
+        onPosted({ confirmedBy: 'ebay', marketName: 'eBay', url: r.url, sandbox: s.ebay?.environment === 'sandbox' })
         return announce(r.already ? 'This item is already live on eBay.' : `Published to eBay in ${r.category}.`)
       }
       warn()
@@ -310,6 +312,7 @@ export default function CopyListings() {
   const shown = MARKETS.filter((m) => !s.markets.length || s.markets.includes(m.id))
   const [sel, setSel] = useState(Math.max(0, items.findIndex((i) => i.drafted)))
   const [mkt, setMkt] = useState<MarketId>(shown[0].id)
+  const [posted, setPosted] = useState<Posted | null>(null)
   const item = items[sel]
   const undrafted = items.filter((i) => !i.drafted).length
 
@@ -457,6 +460,7 @@ export default function CopyListings() {
             mkt={mkt}
             fields={fields}
             blocked={blocked}
+            onPosted={setPosted}
             onOpened={() => updateItem(item.id, (it) => ({ copied: { ...it.copied, [`${mkt}|opened`]: true } }))}
             onCopiedAll={() => updateItem(item.id, (it) => ({ copied: { ...it.copied, ...Object.fromEntries(fields.filter((f) => f.value).map((f) => [`${mkt}|${f.key}`, true])) } }))}
           />
@@ -540,6 +544,7 @@ export default function CopyListings() {
               onPress={() => {
                 success()
                 updateItem(item.id, (it) => ({ listedOn: [...it.listedOn, mkt] }))
+                setPosted({ confirmedBy: 'seller', marketName: MARKETS.find((m) => m.id === mkt)?.name ?? mkt })
                 announce(`Marked listed on ${MARKETS.find((m) => m.id === mkt)?.name}.`)
               }}
             >
@@ -550,6 +555,7 @@ export default function CopyListings() {
           {status === 'awaiting_confirmation' && !item.listedOn.includes(mkt) ? <Text className="text-muted-foreground text-center text-sm">{STATUS_LABEL.awaiting_confirmation}.</Text> : null}
         </Animated.View>
       )}
+      <PostedSheet item={item} posted={posted} onClose={() => setPosted(null)} onView={posted?.url ? () => Linking.openURL(posted.url!) : undefined} />
     </Screen>
   )
 }

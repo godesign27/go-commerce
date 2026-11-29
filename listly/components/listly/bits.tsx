@@ -2,7 +2,7 @@ import { Icon } from '@/components/ui/icon'
 import { Text } from '@/components/ui/text'
 import { cn } from '@/lib/utils'
 import { Check, type LucideIcon } from 'lucide-react-native'
-import { Children, Fragment, type ReactNode } from 'react'
+import { Children, Fragment, useState, type ReactNode } from 'react'
 import { Image, Pressable, View } from 'react-native'
 import { MARKETS, type MarketId } from '@/src/model'
 
@@ -143,6 +143,21 @@ export function ThumbStrip({ uris, size = 64 }: { uris: string[]; size?: number 
       {uris.map((u, i) => (
         <Thumb key={`${u}-${i}`} uri={u} size={size} />
       ))}
+    </View>
+  )
+}
+
+/**
+ * Photos large enough to check, filling the width they're given: two across, or three across when there are
+ * more than four (DD-49). For screens where the seller has to judge the photos, such as grouping.
+ */
+export function PhotoGrid({ uris, gap = 8 }: { uris: string[]; gap?: number }) {
+  const [w, setW] = useState(0)
+  const cols = uris.length > 4 ? 3 : 2
+  const size = w ? Math.floor((w - gap * (cols - 1)) / cols) : 0
+  return (
+    <View className="flex-row flex-wrap" style={{ gap }} onLayout={(e) => setW(e.nativeEvent.layout.width)}>
+      {size ? uris.map((u, i) => <Thumb key={`${u}-${i}`} uri={u} size={size} radius={12} />) : null}
     </View>
   )
 }

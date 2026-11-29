@@ -1,4 +1,4 @@
-import { ThumbStrip } from '@/components/listly/bits'
+import { PhotoGrid } from '@/components/listly/bits'
 import { Screen, Title } from '@/components/listly/screen'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
@@ -68,7 +68,7 @@ export default function Group() {
                   {it.photos.length} {it.photos.length === 1 ? 'photo' : 'photos'}
                 </Text>
               </View>
-              <ThumbStrip uris={it.photos} size={72} />
+              <PhotoGrid uris={it.photos} />
               <View className="flex-row flex-wrap gap-2">
                 {it.photos.length > 1 ? (
                   <Button variant="outline" size="sm" onPress={() => split(i)}>
