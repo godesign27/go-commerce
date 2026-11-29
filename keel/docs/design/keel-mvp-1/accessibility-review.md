@@ -1,0 +1,187 @@
+---
+type: design
+product: go-commerce-keel
+feature: keel
+aliases: [Keel MVP 1, Keel V1, keel-mvp-1]
+status: draft
+author: ux-lead (accessibility-review)
+created: 2026-11-29
+updated: 2026-11-29
+source:
+  - keel/docs/prd/keel-mvp-1.md v6 (R-52, R-61, R-63, R-64, R-67; D-10, D-11, D-33)
+  - keel/docs/design/keel-mvp-1/detailed-prototype.html (2026-11-29)
+  - keel/docs/design/keel-mvp-1/ux-keel-design.md (DD-09, DD-18, DD-20)
+  - docs/design/go-commerce-app-identity.md (§7 accent contrast; read from the main checkout, not on this branch)
+published: []
+---
+
+# Accessibility review: Keel MVP 1, detailed design
+
+**Scope:** the detailed-design prototype ([`detailed-prototype.html`](detailed-prototype.html)), 120 states,
+on iPhone and on iPad at three sizes. **Bar:** PRD R-52 (VoiceOver, Dynamic Type to the largest size,
+44 × 44 pt targets, announced status changes, a tap alternative to hold-to-talk, errors that name the problem
+and the fix), on both devices (R-63, R-64), and WCAG 2.2 AA where it applies to a native app.
+
+**This is design guidance, not certification.** The prototype is HTML in a browser. The checks below
+were run on that HTML, so they show the *design* meets the bar. They don't show the built Expo app does.
+Every check that needs a device, VoiceOver itself or the real type ramp is listed in §6 as **Not run**.
+
+**Who this is for.** Jess isn't confident with technology (D-10), often has dusty or gloved hands, and
+sometimes uses an iPad for bigger text (persona). Large targets, plain words, bigger text and no
+reliance on colour help Jess as much as they help anyone using assistive technology.
+
+## 1. Summary
+
+| Area | Result | Evidence |
+|---|---|---|
+| Touch targets ≥ 44 × 44 pt | **Pass (prototype)** | 5,202 visible controls in 480 renders (120 states × 4 device sizes): none under 44 pt. One failure found and fixed: the customer's phone link was 17 pt tall |
+| Accessible names match visible text | **Pass, one fix** | Every named control starts with its visible label (WCAG 2.5.3). Fixed: the microphone said "Tap to start talking" while showing "Tap to talk"; it now says "Tap to talk" |
+| Lock-screen label | **Pass** | The VoiceOver label repeats the visible text ("Keel, now. Payment received. Opens the job after you unlock."), so it never reads out an amount the screen hides (D-33) |
+| Contrast on the Keel accent #1F4FB8 | **Pass** | Text 7.32:1 white on accent; 7.18:1 accent on background; 6.69:1 on surface. Marks and focus rings ≥ 6.69:1. Table in §3 |
+| Colour never the only cue | **Pass** | Every status is a word in a bordered tag (DD-09). Loss: a "Loss" tag and the sentence "This job lost $246.60". "Check this": a dashed border plus the words. Search matches: bold and underlined, not only shaded |
+| Dynamic Type | **Pass (simulated)** | No horizontal overflow in any of the 120 states at accessibility size 1 or the largest size, after rows stack (§4) |
+| Tips announced and re-anchored | **Pass (prototype)** | Each tip is announced ("Tip 1 of 2: …"); it stays next to its control on iPhone, after switching to iPad, and on window resize (R-61, R-63) |
+| Status changes announced | **Pass (prototype)** | Drafting, issue, share, payment pending and confirmed, refunds, sync and permission results go to a polite live region, with the same words as the screen |
+| Keyboard and pointer (iPad) | **Partly** | Esc closes sheets and tips; ⌘N, ⌘F, ⌘S; hover and focus rings. Right-click isn't prototyped (R-64 needs it) |
+| Reduced motion | **Pass (prototype)** | The guide pulse and progress bars stop animating with reduced motion |
+| Dark mode | **Not checked** | Light only, by decision (Q-20). Dark accent ratios are documented in §3; rendering isn't checked |
+| On a device with VoiceOver | **Not run** | §6 |
+
+## 2. VoiceOver (R-52)
+
+### 2.1 Names, roles and order
+
+- **Names match the screen.** Each control's accessible name starts with its visible label. Where a
+  control adds context, the context comes after the label: "Delete manual refund of $200.00", "Delete
+  the $35.00 cost", "Call or text Pat Henley, (555) 010-0187", "My Biz: business profile and settings".
+- **Icon-only controls** have plain names: ✕ is "Close" (or "Close; the draft is saved"); "?" is "Help:
+  steps for this screen". Decorative glyphs (●, +, the business initials) are hidden from VoiceOver.
+- **The tab bar** is a navigation landmark named "Main"; the current tab is marked as current (R-39).
+  "New" is named "New estimate". On iPad the same five items sit at the top, or in the sidebar variant.
+- **Sheets and gates** are modal dialogs with a name ("Record a refund", "Issue confirmation, new
+  version"). Focus moves to the first control when one opens. Esc, and the VoiceOver escape gesture,
+  close a sheet; nothing on a gate closes by accident.
+- **Reading order on iPad** follows the two columns: list first, then detail (Jobs, Owed, Customers,
+  the editor and its preview). Build note: keep the same order in the Expo view tree, and move focus to
+  the detail column when a row is chosen [H — eng].
+- **Status tags** are text, so VoiceOver reads "Refunded", "Partly refunded", "Superseded", "Check this".
+  Build note: on a job row, put the status word straight after the title in the row's label
+  ("Porch railing, Refunded, $530.00"), so it's heard before the address [H].
+
+### 2.2 What's announced
+
+| Event | Announcement (polite) | Source |
+|---|---|---|
+| Drafting starts | "Drafting your estimate. You can cancel; what you said is kept." | M-01 |
+| Draft ready | "Draft ready. 1 line not priced." | M-04 |
+| Issued | "Estimate E-0001 issued. Not shared yet." / "…version 2 issued. Version 1 superseded." | M-08 |
+| Shared | "Shared via Messages at 4:12 PM. Shown as shared, not delivered." | M-09 |
+| Payment pending / confirmed | "Payment pending at the provider. Not counted until confirmed." / "Payment confirmed: $1,168.88. Invoice paid." | M-14, M-15 |
+| Refund | "Stripe refunded $200.00. Invoice Partly refunded." / "Refund recorded: $200.00, manual." | M-16, M-22 |
+| Cap reached | "Your free AI drafts are used. The manual editor still works." | M-20 |
+| Field errors | "Check 2 fields." and focus moves to the first field with an error, whose error text is linked to it | R-52 |
+| Tip | "Tip 1 of 2: Tap here and say what the job is…" | R-61 |
+| Offline change | "Decline recorded. Saved on this phone; it syncs when you're back online." | R-44, M-35 |
+
+### 2.3 Lock screen and notifications (D-33)
+
+- The default body is only what happened ("Payment received", "A payment didn't go through", "A refund
+  was recorded" [H]). The label is the same text. With copy version B on, the label reads the amount
+  and invoice number, because they're on screen.
+- The customer's name is never in a notification or its label.
+- The expanded notification after unlock shows the details and has one action, "Open job". The action
+  names what it does, not the app (identity row 11).
+
+## 3. Contrast
+
+GO Mobile light roles plus Keel's accent (DD-18). Ratios computed with the WCAG formula.
+
+| Pair | Ratio | Needs | Result |
+|---|---|---|---|
+| White text on accent #1F4FB8 (GoButton, New, avatar) | 7.32:1 | 4.5:1 | Pass |
+| White text on pressed #183E91 | 9.83:1 | 4.5:1 | Pass |
+| Accent text on background #FCFDFD (wordmark, links, phone link) | 7.18:1 | 4.5:1 | Pass |
+| Accent text on surface #F0F6F4 (selected row) | 6.69:1 | 4.5:1 | Pass |
+| Accent as a mark (tab indicator, focus ring, walkthrough bar, selected-row bar) on background / surface | 7.18:1 / 6.69:1 | 3:1 | Pass |
+| Body and helper text #232925 on background / surface | 14.56:1 / 13.56:1 | 4.5:1 | Pass |
+| Tip and strong status tag (background on #232925) | 14.56:1 | 4.5:1 | Pass |
+| GO borderColor #627C72 as a control border, on background / surface | 4.44:1 / 4.13:1 | 3:1 | Pass |
+| **GO borderColor as small text** | **4.44:1** | 4.5:1 | **Fail — so it isn't used for text.** Helper text uses GO `color`. Proposed role `colorMuted` (GO gap) |
+| Lock-screen notification text (white on 16% white over #1a1628) | 10.85:1 | 4.5:1 | Pass (a mock of iOS) |
+| Dark: #0A1A3D on accent #8CB2FF / on pressed #6F9BF5 | 8.08:1 / 6.26:1 | 4.5:1 | Pass, documented, not rendered |
+| Dark: #8CB2FF on GO dark background #040605 / surface #182420 | 9.61:1 / 7.57:1 | 3:1 (and 4.5:1 as text) | Pass, documented, not rendered (identity guideline §7) |
+
+**Disabled controls** keep full-contrast text and add a border and the not-allowed state; they don't rely
+on fading. WCAG exempts disabled controls, but Jess still has to be able to read them.
+
+## 4. Dynamic Type (R-52)
+
+GO Mobile has no Dynamic Type tokens (a GO gap). The prototype simulates it under **Simulate → Text size**:
+"Accessibility size 1" scales the GO type roles about 1.35×, "Largest" about 2× [H — the real iOS ramp is
+larger at AX5: Body goes from 17 to 53 pt, so check on a device].
+
+What changes at the larger sizes:
+
+- **Label and value rows stack** (money rows, key-value rows, line totals, headers), so an amount never
+  sits squeezed beside a long label.
+- **Side-by-side buttons stack** (two-up actions, tip buttons, line actions, permission buttons).
+- **Buttons grow** to 52 pt and keep their padding; the microphone grows to 160 pt.
+- **Tags wrap** instead of truncating.
+- **Tab labels don't grow,** as on iOS. The build must support the **Large Content Viewer** (long-press a
+  tab to see it large) [H — eng].
+- **The PDF preview keeps its own size:** it's the document, not interface text. People pinch to zoom it
+  [H].
+
+**Result:** no horizontal overflow in any of the 120 states at either simulated size. Vertical scrolling
+gets longer, as expected. Not checked: truncation in the built app, and whether every sheet still shows
+its main action without scrolling at AX5 (§6).
+
+## 5. Tips, the walkthrough and help (R-61, R-62)
+
+- **Announced.** Each tip is announced as it appears, with "Tip n of N" and its text. The tip itself is a
+  `note` named "Tip n of N", so VoiceOver users can find it again by swiping.
+- **Non-blocking.** Focus stays where it was. A tap outside, or Esc, closes that screen's tips. Next and
+  Got it are 44 pt.
+- **Never covers its control.** It sits below the control, or above it when there's no room.
+- **Re-anchors** after a size class change (iPhone to iPad), a rotation or a window resize, and after a
+  text-size change, because it's placed again after every render and on resize.
+- **Never on** a gate, approval, the paywall, onboarding or during the walkthrough. The new D-33 to
+  D-37 and F-14 to F-22 screens add no tips (§4 of the copy deck).
+- **"?" on every main screen** is 44 pt, named "Help: steps for this screen", and opens text steps that
+  work offline.
+- **The walkthrough bar** is a region named "Walkthrough"; Leave is a 44 pt control.
+
+## 6. Not run (needs a device or the built app)
+
+| Check | Why it can't be run here | Owner |
+|---|---|---|
+| VoiceOver walkthrough of the main loop and of the refund, decline and revise flows, on iPhone and iPad | Needs the built app with real accessibility traits | Eng + design, Phase 1 |
+| The real Dynamic Type ramp, AX1 to AX5, including sheets showing their main action | The prototype simulates 1.35× and 2×; AX5 is about 3× | Eng + design |
+| Large Content Viewer on the tab bar | System feature | Eng |
+| Voice Control: every control reachable by its visible name | Needs iOS Voice Control | Design |
+| Switch Control and full keyboard access order in two columns | Needs a device and a keyboard | Eng |
+| Right-click menus on iPad (R-64) | Not prototyped | Design, next pass |
+| Notification content extension: the expanded notification's label and action (Q-39) | Needs the extension | Eng |
+| Dark mode contrast as rendered (Q-20) | Light only, by decision | Design, if dark ships in V1 |
+| Reduced transparency and Increase contrast | System settings | Eng |
+| Reading level of the copy deck (target about grade 6 [H]) | Needs a review with real users | Research, Phase 0 |
+
+## 7. Fixes made in this pass
+
+1. **Microphone label** matched to its visible text: "Tap to talk".
+2. **Help button label** now says what it opens: "Help: steps for this screen".
+3. **Phone link** on customer detail made a 44 pt target.
+4. **Tips re-anchor** on window resize as well as on re-render.
+5. **Text-size simulation** added, with rows, buttons and tags that stack or wrap at accessibility sizes.
+6. **Field errors** move focus to the first field with an error and link the error to the field.
+
+## 8. Build notes for engineering
+
+- Give every status tag and money row an accessibility label that reads naturally: "Net received,
+  $968.88", not "Net received $968.88 Payments minus refunds" run together.
+- Announce status changes with `AccessibilityInfo.announceForAccessibility` (or the platform's
+  equivalent), using the copy deck's announcement text.
+- Mark the current tab with the selected trait; mark sheets as modal.
+- Keep focus where the user was after a toast; move focus into a sheet when it opens and back to the
+  control that opened it when it closes.
+- Respect Reduce Motion for the walkthrough highlight and progress animations.

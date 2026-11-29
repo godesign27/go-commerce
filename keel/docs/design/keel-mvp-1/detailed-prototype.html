@@ -213,6 +213,7 @@ textarea.input{min-height:96px;resize:vertical}
 .line.unpriced{border:2px solid var(--go-color);border-radius:var(--go-radius-2);padding:var(--go-space-3)}
 .checkthis > .tag{align-self:flex-start}
 .phone a{color:var(--go-action-bg);text-underline-offset:2px}
+.kv a{display:inline-flex;align-items:center;min-height:var(--go-size-4);min-width:var(--go-size-4)} /* R-52: 44 pt target for the phone link */
 .checkthis{border:2px dashed var(--go-color);border-radius:var(--go-radius-2);padding:var(--go-space-2) var(--go-space-3);display:flex;flex-direction:column;gap:var(--go-space-1)} /* GAP: no warning role; dashed border + word, not colour (DD-09) */
 .line .lh{display:flex;justify-content:space-between;gap:var(--go-space-2);align-items:flex-start}
 .line .lh b{font-weight:var(--go-w-2)}
@@ -317,6 +318,22 @@ mark{background:var(--go-surface);color:inherit;font-weight:var(--go-w-3);text-d
 .sidebar .side-item[aria-current="page"]{background:var(--go-bg);font-weight:var(--go-w-3);box-shadow:inset 3px 0 0 var(--go-action-bg)}
 .sidebar .side-item:hover{background:var(--go-bg)}
 .sidemain{flex:1;min-width:0;display:flex;flex-direction:column}
+/* R-52 Dynamic Type check (Simulate → Text size). GO has no Dynamic Type tokens: this scales the GO type roles the way iOS
+   scales Body (17 → 23 pt at AX1, → 53 pt at AX5; here 1.35× and 2×) [H]. At accessibility sizes, label/value rows stack. */
+.phone.dt-ax1{--go-text-1:19px;--go-lh-1:26px;--go-text-2:22px;--go-lh-2:30px;--go-text-3:27px;--go-lh-3:36px}
+.phone.dt-ax1 .small,.phone.dt-ax1 .tag,.phone.dt-ax1 .msgid,.phone.dt-ax1 .srcline,.phone.dt-ax1 .field label,.phone.dt-ax1 .field .lbl,.phone.dt-ax1 .mrow .basis,.phone.dt-ax1 .ai-note,.phone.dt-ax1 .pane-label,.phone.dt-ax1 details.disc .dbody{font-size:16px;line-height:22px}
+.phone.dt-ax5{--go-text-1:28px;--go-lh-1:36px;--go-text-2:32px;--go-lh-2:40px;--go-text-3:40px;--go-lh-3:48px}
+.phone.dt-ax5 .small,.phone.dt-ax5 .tag,.phone.dt-ax5 .msgid,.phone.dt-ax5 .srcline,.phone.dt-ax5 .field label,.phone.dt-ax5 .field .lbl,.phone.dt-ax5 .mrow .basis,.phone.dt-ax5 .ai-note,.phone.dt-ax5 .pane-label,.phone.dt-ax5 details.disc .dbody{font-size:24px;line-height:30px}
+.phone.dt-ax5 h1.t,.phone.dt-ax5 .big{font-size:44px;line-height:52px}
+.phone.dt-ax1 .mrow,.phone.dt-ax5 .mrow,.phone.dt-ax1 .kv,.phone.dt-ax5 .kv,.phone.dt-ax5 .line .calc,.phone.dt-ax5 .lh,.phone.dt-ax5 .topline{flex-direction:column;align-items:flex-start}
+.phone.dt-ax1 .mrow > span:last-child,.phone.dt-ax5 .mrow > span:last-child,.phone.dt-ax1 .kv .v,.phone.dt-ax5 .kv .v{text-align:left;white-space:normal}
+.phone.dt-ax5 .two,.phone.dt-ax5 .line .acts,.phone.dt-ax5 .coach-acts,.phone.dt-ax5 .sysdlg .sysbtns{flex-direction:column;align-items:stretch}
+.phone.dt-ax5 .tag{white-space:normal}
+.phone.dt-ax5 .row{flex-wrap:wrap}
+.phone.dt-ax5 .gobtn,.phone.dt-ax5 .gap-btn{min-height:var(--go-size-5);padding-top:var(--go-space-2);padding-bottom:var(--go-space-2)}
+.phone.dt-ax5 .mic{width:160px;height:160px}
+.phone.dt-ax5 .tabbar button{font-size:12px} /* iOS keeps tab labels fixed and shows the Large Content Viewer on long press */
+.phone.dt-ax5 .doc-prev{font-size:12px;line-height:16px} /* the PDF preview is the document, not UI text: pinch to zoom [H] */
 </style>
 <style>
 /* ============ SHELL: prototype menu (hamburger) — do not edit ============ */
@@ -445,6 +462,8 @@ body:not(.show-record) #record{display:none}
         <option value="ipadL">iPad landscape, 1024 × 768 (regular width)</option>
         <option value="ipadC">iPad Slide Over / narrow Split View (compact width)</option>
       </select></label>
+    <label class="pm-field">Text size (Dynamic Type, R-52)
+      <select id="dtSel" aria-label="Text size"><option value="default">Default (Large)</option><option value="ax1">Accessibility size 1</option><option value="ax5">Largest (accessibility size 5)</option></select></label>
     <label class="pm-field">iPad navigation (RQ-5, R-39)
       <select id="navSel" aria-label="iPad navigation">
         <option value="top">Top tab bar (R-39 as written)</option>
@@ -487,11 +506,11 @@ body:not(.show-record) #record{display:none}
   There is no user research yet (PRD header), so every user-facing choice here is a hypothesis for the Phase 0 prototype test.
   All wording is <b>draft copy</b>, written against the PRD's message intents (§9.3e) and tagged with its message ID on screen.</p>
   <ul>
-    <li><span class="tag-h">[H]</span> <b>D-5 (PM-proposed, unconfirmed):</b> the V1 scope shown here is the whole MVP — profile and saved rates, voice/text/manual estimates, PDF and share, convert to invoice, hosted and manual payments, minimal costs, one profit card. Rate hints, missing-line suggestions, reminders, export and online acceptance (P1) aren't prototyped.</li>
-    <li><span class="tag-h">[H]</span> <b>D-6 (PM-proposed):</b> a quote is the job. Jobs lists one row per estimate lineage; estimate, invoice, payments, costs and the profit card all live on the job. There's no project object.</li>
-    <li><span class="tag-h">[H]</span> <b>D-7 (PM-proposed):</b> the positioning "know what you actually made on every job" drives the welcome line, the paid-state prompt and the first job summary. If D-7 changes, those three screens change.</li>
-    <li><span class="tag-h">[H]</span> <b>D-8 (PM-proposed):</b> if the free job's estimate is declined or expires, the next issued estimate becomes the free job, once. Not shown: decline and expiry aren't prototyped; My Biz → Plan shows only the free job's current status.</li>
-    <li><span class="tag-h">[H]</span> <b>D-9 (PM-proposed):</b> refunds start in the provider's dashboard. The "void blocked" message sends the operator there; Keel only reflects verified refund events.</li>
+    <li><b>D-5 to D-9 (confirmed by the PM, 2026-11-28):</b> the V1 scope is the whole MVP; a quote is the job; positioning is "know what you actually made"; the free-job replacement rule; refunds start in the provider's dashboard. P1 items (rate hints, missing-line suggestions, reminders, export, online acceptance) aren't prototyped.</li>
+    
+    
+    <li><span class="tag-h">[H]</span> <b>Detailed design (2026-11-29), D-33 to D-37 and F-14 to F-22:</b> lock screen "Payment received" by default, with copy version B behind one Simulate switch (D-33, DD-20); free AI drafts left and the three cap states (D-34, DD-21 to DD-23); Refunded and Partly refunded, Record a refund, and profit on net received (D-35, DD-24 to DD-26); "Shared", never "Sent" (D-36, DD-27); customers under My Biz (D-37, DD-28); decline, expiry and revise with versions; notifications permission; "Check this"; costs not linked to a job; Pro lapsed; Privacy and data. Three open PM edge cases are designed to their proposed answers and tagged [H]: a refund on a part-paid invoice keeps the unpaid part owed (Q-36); a Refunded invoice can't be voided (Q-37); drafts made on Pro don't count toward the free 10 (Q-40). New decisions are DD-30 onward in the design doc.</li>
+    
     <li><span class="tag-h">[H]</span> Tab bar Home · Jobs · New (centre) · Money · My Biz (avatar with label; R-39, the order is PM-proposed). Capture, clarify, draft and review run full-screen without the tab bar, and closing returns to where you started.</li>
     <li><span class="tag-h">[H]</span> Onboarding order (R-1): Welcome → account → business basics → default tax → saved rates → getting paid → microphone and AI notice → the iOS microphone prompt → the walkthrough offer (Show me or Skip, R-62) → first estimate. Every optional step can be skipped. The data notice wording and audio retention are [TBD — Legal].</li>
     <li><span class="tag-h">[H]</span> Voice capture: the prototype uses tap to start and tap to stop (R-52's alternative). The hold-to-talk gesture isn't simulated. The transcript streams in as if live.</li>
@@ -503,7 +522,7 @@ body:not(.show-record) #record{display:none}
     <li><span class="tag-h">[H]</span> The How-to card shows on Home until dismissed, and dismissing it says where to find it. The video is a placeholder: about 2 minutes, captions on by default, a transcript, no autoplay. The written steps follow the walkthrough's 6 steps. "?" help opens that screen's steps plus contact support.</li>
     <li><span class="tag-h">[H]</span> <b>First job on a new account (fix 2):</b> there are no saved customers, so the name heard ("Pat") becomes a new customer to confirm and complete (phone or email, address) before issue. Disambiguation (G-02) only happens on later jobs; it's under Simulate. Set rate has "Save for next time" ticked. No rate hints or suggestions appear.</li>
     <li><span class="tag-h">[H]</span> Clarifying questions come one at a time, before the draft opens (G-01, G-02). A skipped question leaves a visible gap that blocks Issue (R-11, G-03).</li>
-    <li><span class="tag-h">[H]</span> The draft (AI Assisted Outputs, Simple) shows "Heard:" above the lines and a price source on every line. The low-confidence "check this" line state (§9.3 failure behaviour) isn't shown.</li>
+    <li><span class="tag-h">[H]</span> The draft (AI Assisted Outputs, Simple) shows "Heard:" above the lines and a price source on every line. A low-confidence line shows a "Check this" tag with its reason, Looks right and Edit, and blocks Issue until checked (D-17, M-31). Turn it on under Simulate.</li>
     <li><span class="tag-h">[H]</span> <b>Approval Request density on a phone</b> (left to ux-lead, §9.3): Rich — the amount, recipient, what becomes fixed and what can be undone stay visible in a bottom sheet; price sources sit behind "Where the prices came from". No typed reason, so the Action Commit Pill isn't used (agreeing with §9.3).</li>
     <li><span class="tag-h">[H]</span> Money engine: each line is rounded to the cent, tax is the rate × the sum of taxable lines, rounded half up once per document. The real rounding rule is [TBD — eng lead] (R-13). Every total shows its calculation under "How this is calculated".</li>
     <li><span class="tag-h">[H]</span> Defaults: estimates expire in 30 days, invoices are due in 14 days, numbering is E-0001 and INV-0001 (R-2 profile settings).</li>
@@ -520,14 +539,14 @@ body:not(.show-record) #record{display:none}
     <li><span class="tag-h">[H]</span> <b>Tab bar on iPad (R-39), challenged:</b> the prototype puts the same five items at the top of the screen, where iPadOS 18 puts the tab bar. Two concerns for Phase 0: the centre "New" loses its prominence in a top bar, and the fifth item now carries the label "My Biz" (PM decision), which addresses the earlier avatar-only concern. Alternative to test: a sidebar on iPad landscape with "New estimate" as a full button.</li>
     <li><span class="tag-h">[H]</span> <b>Keyboard and pointer (R-64):</b> ⌘N new job, ⌘F search jobs, ⌘S save the open form, Esc closes a sheet or tip. The keys are a proposal; in a browser, ⌘N or Ctrl+N may be taken by the browser itself. Every control has a hover state and a visible focus ring on iPad. Right-click is not prototyped.</li>
     <li><span class="tag-h">[H]</span> <b>D-12, Jobs search (R-65):</b> shown from 10 jobs (the default first-job account has 1, so no field). It matches any part of the customer name, job title, address, or estimate or invoice number; updates as you type; highlights the first match in each field; and combines with All / Open / Paid. "Open" means Draft, Issued not shared, Shared, Accepted, Invoiced and Part-paid (design doc §8.1; "Sent" is retired, DD-27). Turn on "Account with 12 jobs" to see it. Only job 1 opens; the other 11 are synthetic rows.</li>
-    <li><span class="tag-h">[H]</span> <b>D-13, the avatar tab (R-66):</b> the fifth tab shows the logo, or the initials "CP", with the visible label <b>"My Biz"</b> under it (beside it on the iPad top bar). The screen it opens is titled "My Biz". The screen-reader label is "My Biz: business profile and settings". <b>The label is the PM's decision (2026-11-28)</b>, made so the avatar isn't missed by less confident users (D-10); "My Business" was considered and not chosen. What to watch in Phase 0: whether people find settings and Help under "My Biz", and whether "Biz" reads as too casual on a business tool. Customers live here [H, PRD §15].</li>
+    <li><span class="tag-h">[H]</span> <b>D-13, the avatar tab (R-66):</b> the fifth tab shows the logo, or the initials "CP", with the visible label <b>"My Biz"</b> under it (beside it on the iPad top bar). The screen it opens is titled "My Biz". The screen-reader label is "My Biz: business profile and settings". <b>The label is the PM's decision (2026-11-28)</b>, made so the avatar isn't missed by less confident users (D-10); "My Business" was considered and not chosen. What to watch in Phase 0: whether people find settings and Help under "My Biz", and whether "Biz" reads as too casual on a business tool. Customers live here (D-37, decided).</li>
     <li><span class="tag-h">[H]</span> <b>Research session build (D-R2, decided by the PM 2026-11-28):</b> Simulate → "Session build: neutral name" replaces the product name with the working title "QuoteBook" [H] in the product screens, PDFs, prompts, spoken announcements, this page's title and these notes. It's off by default. "My Biz" stays: it's the PM's label, and RQ-6 tests it. Check that the working title isn't someone else's product before sessions.</li>
     <li><span class="tag-h">[H]</span> <b>iPad navigation test variant (RQ-5):</b> Simulate → "iPad navigation" switches iPad landscape between the top tab bar (R-39 as written) and a sidebar with "New estimate" as a full button. The sidebar is a test variant, not a decision; portrait keeps the top bar.</li>
-    <li><span class="tag-h">[H]</span> <b>App identity (docs/design/go-commerce-app-identity.md, applied 2026-11-28):</b> the name shows at orientation moments only. <b>Welcome</b> is the identity moment: icon plus wordmark. <b>Home</b> alone shows the wordmark in place of its title, read as "Keel, Home". Jobs, Money and My Biz keep plain titles. The "Walkthrough stopped" title is no longer styled as the brand. <b>My Biz</b> keeps the business avatar and name on top (R-66) and ends with <b>About Keel</b>: version, build, "from GO Commerce" and legal links. Contact support says it fills in the version. The plan is "Keel Pro" everywhere. The new state <b>Lock screen: payment notification</b> shows the icon and app name as iOS supplies them, and the amount and invoice number, never the customer (D-20, Legal [H]). The M-34 card that turns notifications on isn't mocked. Client PDFs, share text and pay links stay free of the Keel name: no "Sent with Keel" (row 15). The prototype has no launch screen; a real one is a plain background (row 4).</li>
+    <li><span class="tag-h">[H]</span> <b>App identity (docs/design/go-commerce-app-identity.md, applied 2026-11-28):</b> the name shows at orientation moments only. <b>Welcome</b> is the identity moment: icon plus wordmark. <b>Home</b> alone shows the wordmark in place of its title, read as "Keel, Home". Jobs, Money and My Biz keep plain titles. The "Walkthrough stopped" title is no longer styled as the brand. <b>My Biz</b> keeps the business avatar and name on top (R-66) and ends with <b>About Keel</b>: version, build, "from GO Commerce" and legal links. Contact support says it fills in the version. The plan is "Keel Pro" everywhere. The lock-screen states show the icon and app name as iOS supplies them, and by default only what happened ("Payment received"), never an amount, invoice number or customer (D-33). The M-34 card that turns notifications on is in the flow after the first shared invoice. Client PDFs, share text and pay links stay free of the Keel name: no "Sent with Keel" (row 15). The prototype has no launch screen; a real one is a plain background (row 4).</li>
     <li><b>Keel accent, confirmed by the PM, 2026-11-28 ("Keep the blue"):</b> <code>--keel-accent</code> <b>#1F4FB8</b> (pressed #183E91), defined once in the tokens, replaces GO Emerald (#006840) for Keel only, so Keel no longer looks like Listly. Light: white text on it <b>7.32:1</b> (pressed 9.83:1), so it passes 4.5:1. As a non-text mark it's <b>7.18:1</b> on the background and <b>6.69:1</b> on surface, so it passes 3:1. Dark values (documented, not applied): #8CB2FF with #0A1A3D text <b>8.08:1</b> (pressed #6F9BF5, 6.26:1), <b>9.61:1</b> on the dark background and <b>7.57:1</b> on dark surface. Its lightness is close to Emerald's (1.06:1 between them), so the hue does the separating, and colour is never the only cue: the icon mark, the name and the domain words also say which app this is (WCAG 1.4.1). The icon (a document with a tick) is a placeholder [H — design lead].</li>
     <li><span class="tag-h">[H]</span> <b>Session build and identity:</b> the name comes from one constant (<code>APP_NAME</code>) and is swapped by <code>swapName</code> in the wordmark, the Home heading, About, "Keel Pro", the lock-screen notification (including its label) and support text. The icon becomes a neutral grey mark. The how-to video and its transcript are hidden, because the real video's title card and narration say the name. The written steps stay.</li>
-    <li><span class="tag-h">[H]</span> <b>Open: one GO Commerce account across apps? (Q-1)</b> Undecided. So sign-in doesn't mention GO Commerce, and My Biz has no "Used in: Listly, Keel" row. "from GO Commerce" appears only in About. If the account is shared, the sign-in, account and email copy change (guideline rows 6, 17, 21).</li>
-    <li><span class="tag-h">[H]</span> Light theme only; GO's dark theme isn't applied here. All businesses, customers, addresses, phone numbers and amounts are invented.</li>
+    <li><b>One GO Commerce account (D-24, decided):</b> My Biz shows "Your GO Commerce account · Used in: Listly, Keel", with each app's plan separate. Delete account offers Keel only or everything. "from GO Commerce" appears only in About (D-23).</li>
+    <li><span class="tag-h">[H]</span> <b>Accessibility (R-52):</b> Simulate → Text size checks Dynamic Type at two accessibility sizes; rows and buttons stack. Tips re-anchor on resize. See accessibility-review.md. Light theme only; GO's dark theme isn't applied here (Q-20). All businesses, customers, addresses, phone numbers and amounts are invented.</li>
   </ul>
 </section>
 
@@ -581,6 +600,7 @@ const backBtn = (act, label = 'Back') => `<button type="button" class="gap-btn l
 const freeTag = () => S.pro ? '' : (!S.freeUsed ? tag('Free job') : '');
 function sheet(inner, label, pattern = 'Gap / BottomSheet', props = 'not in GO'){ return `<div class="scrim" role="dialog" aria-modal="true" aria-label="${label}"><div class="sheet" data-mf="${pattern}" data-mf-props="${props}"><span class="grab" aria-hidden="true"></span>${inner}</div></div>`; }
 const isRegular = () => S.device === 'ipadP' || S.device === 'ipadL';
+const dtClass = () => { const el = document.getElementById('dtSel'); return el && el.value !== 'default' ? 'dt-' + el.value : ''; };
 const initials = () => BIZ.name.split(/[\s&]+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('');
 const avatar = () => `<span class="avatar" aria-hidden="true" data-mf="Gap / Avatar" data-mf-props="not in GO · logo, or business-name initials (R-66)">${S.logo ? 'Logo' : initials()}</span>`;
 /* App identity (go-commerce-app-identity.md): one name constant, one icon, one wordmark. The session build swaps all three. */
@@ -596,7 +616,7 @@ function tabbarHtml(cur, top){ const t = (id, label) => `<button type="button" i
   return `<nav class="tabbar ${top ? 'top' : ''}" aria-label="Main" data-mf="Gap / TabBar" data-mf-props="not in GO · 5 items, New in the centre, avatar + label "My Biz" last (R-39, R-66, PM decision 2026-11-28)${top ? ' · iPad: top of the screen, the system iPad tab-bar position [H]' : ''}">${t('home','Home')}${t('jobs','Jobs')}<button type="button" id="tab-new" class="tab-new" data-act="tab" data-arg="new" aria-label="New estimate"><span aria-hidden="true">+</span>${top ? ' ' : '<br>'}New</button>${t('money','Money')}<button type="button" id="tab-settings" class="tab-avatar" data-act="tab" data-arg="settings" aria-label="My Biz: business profile and settings" ${cur === 'settings' ? 'aria-current="page"' : ''}>${avatar()}${top ? ' ' : '<br>'}<span class="tab-lbl">My Biz</span></button></nav>`; }
 
 /* ---------- v2: help, walkthrough and first-run tips (R-61, R-62, D-10) ---------- */
-const helpQ = key => `<button type="button" class="help-q" id="helpBtn" data-act="help" data-arg="${key}" aria-label="Help for this screen" data-mf="Gap / HelpButton" data-mf-props="not in GO · '?' on every main screen (R-62)">?</button>`;
+const helpQ = key => `<button type="button" class="help-q" id="helpBtn" data-act="help" data-arg="${key}" aria-label="Help: steps for this screen" data-mf="Gap / HelpButton" data-mf-props="not in GO · '?' on every main screen (R-62)">?</button>`;
 const HELP = {
   home:{ t:'Home', s:['“Needs action” lists what to do next, like a job with no costs yet.','“This month” shows money you\'ve collected and money still owed. It counts payments recorded in Keel — it isn\'t your bank balance.','Tap New (the + at the bottom) to start an estimate.','A cost you haven\'t linked to a job shows here. Tap it to link it, so the job\'s profit is right.'] },
   jobs:{ t:'Jobs', s:['Each job holds its estimate, invoice, payments, costs and profit together.','Tap a job to see where it\'s up to and what to do next.'] },
@@ -787,7 +807,7 @@ function captureScreen(){ const p = S.phase || 'idle'; let body = '', foot = '';
   const head = `<div class="topline">${closeX()}<b>New estimate</b><span class="tright">${freeTag()}${p === 'idle' ? helpQ('new') : ''}</span></div>`;
   if (p === 'idle') {
     body = `<h2 class="t">Describe the job</h2><p>Say what the job is: the rooms or areas, the work, how long, and the materials. Keel drafts the estimate from your saved rates.</p>
-      <button type="button" class="mic" id="micBtn" data-act="talk" aria-label="Tap to start talking" data-mf="Gap / MicButton" data-mf-props="not in GO · hold to talk, or tap to start (R-52) · idle"><span aria-hidden="true">●</span>Tap to talk</button>
+      <button type="button" class="mic" id="micBtn" data-act="talk" aria-label="Tap to talk" data-mf="Gap / MicButton" data-mf-props="not in GO · hold to talk, or tap to start (R-52) · idle"><span aria-hidden="true">●</span>Tap to talk</button>
       <p class="small" style="text-align:center">Hold to talk, or tap to start and tap again to stop.</p>`;
     foot = `<div class="two">${sec('typeBtn', 'Type instead', 'typeMode')}${sec('manualBtn', 'Build by hand', 'manual')}</div>${draftsLine()}${link('newCostBtn', 'Record a cost instead', 'newCost')}`;
   } else if (p === 'listening') {
@@ -1511,7 +1531,7 @@ function render(){
   const s = S.screen; S._tab = null; const html = SCREENS[s]();
   closeTip(false);
   const body = layout(s, html);
-  $app().innerHTML = `<div class="stage"><div class="phone dev-${S.device} ${isRegular() ? 'regular' : ''}" data-screen="${s}" data-device="${S.device}">${wtBar()}${body}${S.overlay ? OVERLAYS[S.overlay]() : ''}<div id="toast" class="toast ${S.toast ? 'on' : ''}" role="status">${S.toast || ''}</div></div></div>`;
+  $app().innerHTML = `<div class="stage"><div class="phone dev-${S.device} ${isRegular() ? 'regular' : ''} ${dtClass()}" data-screen="${s}" data-device="${S.device}">${wtBar()}${body}${S.overlay ? OVERLAYS[S.overlay]() : ''}<div id="toast" class="toast ${S.toast ? 'on' : ''}" role="status">${S.toast || ''}</div></div></div>`;
   if (S.toast) { const t = S.toast; S.toast = ''; setTimeout(() => { const el = document.getElementById('toast'); if (el && el.textContent === t) el.classList.remove('on'); }, 3200); }
   ['draftBar','linkBar','payBar','checkBar','obBar'].forEach(id => { const b = document.getElementById(id); if (b) requestAnimationFrame(() => requestAnimationFrame(() => b.style.width = '100%')); });
   placePopover();
@@ -2314,6 +2334,8 @@ document.addEventListener('keydown', e => { if (!document.getElementById('protoM
   if (k === 'f' && allJobs().length >= 10) { e.preventDefault(); if (S.screen !== 'jobs12') show('jobs12'); const f = document.getElementById('jobSearch'); if (f) f.focus(); }
   else if (k === 'n') { e.preventDefault(); tap('tab-new'); }
   else if (k === 's') { e.preventDefault(); ['applyRate','saveCost','confirmPay','newCustGo','confirmExtra'].some(tap); } });
+document.getElementById('dtSel').addEventListener('change', e => { render(); say('Text size: ' + e.target.selectedOptions[0].text); });
+let RESIZE_T = null; window.addEventListener('resize', () => { clearTimeout(RESIZE_T); RESIZE_T = setTimeout(() => { if (S.tipOpen) { closeTip(false); showTip(); } placePopover(); }, 120); });
 document.getElementById('resetTips').addEventListener('click', () => { TIPS_SEEN = {}; TIPS_OFF = false; TIP_IDX = {}; render(); say('First-run tips reset.'); });
 document.getElementById('simNoTips').addEventListener('change', () => render());
 document.getElementById('simCopyB').addEventListener('change', () => render());
