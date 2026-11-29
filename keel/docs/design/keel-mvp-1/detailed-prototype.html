@@ -211,6 +211,9 @@ textarea.input{min-height:96px;resize:vertical}
 .ai-note{font-size:12px;line-height:16px;border-left:3px solid var(--go-border);padding-left:var(--go-space-2)}
 .line{border-bottom:1px solid var(--go-surface);padding:var(--go-space-3) 0;display:flex;flex-direction:column;gap:var(--go-space-1)}
 .line.unpriced{border:2px solid var(--go-color);border-radius:var(--go-radius-2);padding:var(--go-space-3)}
+.checkthis > .tag{align-self:flex-start}
+.phone a{color:var(--go-action-bg);text-underline-offset:2px}
+.checkthis{border:2px dashed var(--go-color);border-radius:var(--go-radius-2);padding:var(--go-space-2) var(--go-space-3);display:flex;flex-direction:column;gap:var(--go-space-1)} /* GAP: no warning role; dashed border + word, not colour (DD-09) */
 .line .lh{display:flex;justify-content:space-between;gap:var(--go-space-2);align-items:flex-start}
 .line .lh b{font-weight:var(--go-w-2)}
 .line .calc{display:flex;justify-content:space-between;gap:var(--go-space-2)}
@@ -412,6 +415,8 @@ body:not(.show-record) #record{display:none}
       <span class="pm-help">Server-side, 300 drafts a month [H]. Only on Pro; no count is ever shown</span></label>
     <label class="pm-check"><input type="checkbox" id="simOffline"> No connection (M-25)
       <span class="pm-help">At drafting, Issue, Share or pay link: the draft is saved on the phone</span></label>
+    <label class="pm-check"><input type="checkbox" id="simCheck"> A line Keel isn't sure it heard (Check this, M-31)
+      <span class="pm-help">The next draft flags one line; it blocks Issue until you check it (D-17)</span></label>
     <label class="pm-check"><input type="checkbox" id="simNoRates"> No saved rates (empty state)
       <span class="pm-help">Every drafted line comes back unpriced; same as skipping rates in onboarding</span></label>
     <label class="pm-check"><input type="checkbox" id="simNoProvider"> Card payments not set up
@@ -593,11 +598,13 @@ function tabbarHtml(cur, top){ const t = (id, label) => `<button type="button" i
 /* ---------- v2: help, walkthrough and first-run tips (R-61, R-62, D-10) ---------- */
 const helpQ = key => `<button type="button" class="help-q" id="helpBtn" data-act="help" data-arg="${key}" aria-label="Help for this screen" data-mf="Gap / HelpButton" data-mf-props="not in GO · '?' on every main screen (R-62)">?</button>`;
 const HELP = {
-  home:{ t:'Home', s:['“Needs action” lists what to do next, like a job with no costs yet.','“This month” shows money you\'ve collected and money still owed. It counts payments recorded in Keel — it isn\'t your bank balance.','Tap New (the + at the bottom) to start an estimate.'] },
+  home:{ t:'Home', s:['“Needs action” lists what to do next, like a job with no costs yet.','“This month” shows money you\'ve collected and money still owed. It counts payments recorded in Keel — it isn\'t your bank balance.','Tap New (the + at the bottom) to start an estimate.','A cost you haven\'t linked to a job shows here. Tap it to link it, so the job\'s profit is right.'] },
   jobs:{ t:'Jobs', s:['Each job holds its estimate, invoice, payments, costs and profit together.','Tap a job to see where it\'s up to and what to do next.'] },
-  new:{ t:'New estimate', s:['Tap the microphone and say what the job is: the rooms or areas, the work, how long, and the materials.','Tap again to stop. Check what Keel heard, then tap Draft estimate.','Prefer typing? Tap Type instead. You can also build it by hand.','Keel only uses your saved prices. If it has no price for something, it leaves it blank for you.'] },
-  draft:{ t:'Draft estimate', s:['Each line shows where its price came from: your saved rates, or a price you set.','A line marked “Not priced” has no saved price. Tap Set rate to add yours; tick “Save for next time” so you don\'t type it again.','Tap Review and issue when every line has a price.'] },
-  job:{ t:'Job', s:['The label at the top says where the job is up to.','When your customer says yes, tap Mark accepted, then Convert to invoice.','A pay link is a web link your customer taps to pay you by card. Share sends the invoice from your own phone.','When you\'re paid, add what the job cost so you can see what you made.'] },
+  new:{ t:'New estimate', s:['Tap the microphone and say what the job is: the rooms or areas, the work, how long, and the materials.','Tap again to stop. Check what Keel heard, then tap Draft estimate.','Prefer typing? Tap Type instead. You can also build it by hand.','Keel only uses your saved prices. If it has no price for something, it leaves it blank for you.','A free account includes 10 AI drafts. After that, write estimates in the manual editor, or get Pro for AI drafting.'] },
+  draft:{ t:'Draft estimate', s:['Each line shows where its price came from: your saved rates, or a price you set.','A line marked “Not priced” has no saved price. Tap Set rate to add yours; tick “Save for next time” so you don\'t type it again.','A line marked “Check this” is one Keel wasn\'t sure it heard right. Tap Looks right, or fix it, before you issue.','Tap Review and issue when every line has a price.'] },
+  customers:{ t:'Customers', s:['Customers are added when you quote a job. You can also add one here.','Edit details here. Anything already issued keeps the details it was issued with.','Archive hides a customer without losing their jobs. Restore brings them back.'] },
+  invoice:{ t:'Invoice', s:['A pay link is a web link your customer taps to pay you by card. Share sends the invoice from your own phone.','When you\'re paid, add what the job cost so you can see what you made.','If you give money back, refund it in Stripe or Square, or record it here if you paid it back yourself.','The invoice then shows Refunded or Partly refunded. It doesn\'t go back to owed.'] },
+  job:{ t:'Job', s:['If the customer says no, tap Mark declined. Only your records change. You can revise it and send a new version.','An estimate stops being valid after its date. To keep the price open, tap Extend; it makes a new version with a new date.','To change an estimate you\'ve shared, tap Revise. You share a new version; the old one is kept and marked as replaced.','Turn on notifications in My Biz to hear when a customer pays. Keel can\'t tell whether your customer opened what you shared.','The label at the top says where the job is up to.','When your customer says yes, tap Mark accepted, then Convert to invoice.','A pay link is a web link your customer taps to pay you by card. Share sends the invoice from your own phone.','When you\'re paid, add what the job cost so you can see what you made.'] },
   profit:{ t:'Profit', s:['“Profit before your own time” is what you billed, minus your costs and the card company\'s fees. Your own hours aren\'t counted.','“What\'s missing” lists anything Keel doesn\'t know yet, like costs you haven\'t added.','Add costs any time from the job.'] },
   money:{ t:'Money', s:['Owed lists every invoice not yet paid, by customer, with how late it is.','Payments you record yourself say “manual”; card payments say “confirmed” once the card company confirms them.','These are recorded payments, not your bank balance.'] },
   settings:{ t:'My Biz', s:['Tap My Biz (your logo or initials) at the end of the tab bar to open this.','Change your business details and logo, customers, saved prices, tax and how you get paid here.','Help has the how-to video, the written steps and Show tips again.'] } };
@@ -697,7 +704,8 @@ function resetState(){ clearTimeout(T); clearInterval(T); const dev = S.device |
     wt:null, wtReturn:null, howtoOff:false, video:'', helpFor:'home', helpReturn:null, tipOpen:null, costsSkipped:false }); }
 function draftLines(){ const r = id => S.rates.find(x => x.id === id);
   const mk = (key, desc, type, qty, unit, rid) => { const it = r(rid); return { key, desc, type, qty, unit, rate:it ? it.rate : null, taxable:it ? it.taxable : false, src:it ? 'Saved rate: ' + it.name + ' · updated ' + it.updated : null }; };
-  return [ mk('l1', 'Paint living room and hallway, 2 coats', 'Labour', 12, 'hour', 'r1'),
+  const l1 = mk('l1', 'Paint living room and hallway, 2 coats', 'Labour', 12, 'hour', 'r1'); if (S.checkOn) l1.check = 'Heard “a couple of coats”, set as 2 coats';
+  return [ l1,
     mk('l2', 'Eggshell interior paint', 'Material', 6, 'gallon', 'r2'),
     mk('l3', 'Patch holes in hallway', 'Labour', S.holes == null ? null : S.holes, 'each', 'r3'),
     { key:'l4', desc:'Haul away old blinds', type:'Labour', qty:1, unit:'each', rate:null, taxable:false, src:null } ]; }
@@ -781,7 +789,7 @@ function captureScreen(){ const p = S.phase || 'idle'; let body = '', foot = '';
     body = `<h2 class="t">Describe the job</h2><p>Say what the job is: the rooms or areas, the work, how long, and the materials. Keel drafts the estimate from your saved rates.</p>
       <button type="button" class="mic" id="micBtn" data-act="talk" aria-label="Tap to start talking" data-mf="Gap / MicButton" data-mf-props="not in GO · hold to talk, or tap to start (R-52) · idle"><span aria-hidden="true">●</span>Tap to talk</button>
       <p class="small" style="text-align:center">Hold to talk, or tap to start and tap again to stop.</p>`;
-    foot = `<div class="two">${sec('typeBtn', 'Type instead', 'typeMode')}${sec('manualBtn', 'Build by hand', 'manual')}</div>${draftsLine()}`;
+    foot = `<div class="two">${sec('typeBtn', 'Type instead', 'typeMode')}${sec('manualBtn', 'Build by hand', 'manual')}</div>${draftsLine()}${link('newCostBtn', 'Record a cost instead', 'newCost')}`;
   } else if (p === 'listening') {
     body = `<h2 class="t">Listening…</h2>${msg('M-01')}
       <div class="transcript" id="liveText" aria-live="polite" data-mf="Gap / LiveTranscript" data-mf-props="not in GO · streaming">${esc(S.heard)}</div>
@@ -870,6 +878,7 @@ function lineHtml(l, editable = true){ const a = lineAmt(l); const unpriced = a 
   const src = l.extra ? 'Additional work · ' + (l.src || '') : l.from ? 'From estimate E-0001 · ' + (l.src || '') : (l.src || '');
   return `<div class="line ${unpriced ? 'unpriced' : ''}" id="line-${l.key}" data-mf="Gap / LineItem" data-mf-props="not in GO · ${unpriced ? 'unpriced, flagged (R-12, M-04)' : 'priced'} · ${l.type.toLowerCase()} · source label">
     <div class="lh"><b>${esc(l.desc)}</b>${tag(l.type)}</div>${l.changed ? `<span>${tag('Changed', 'flag')} <span class="small">was ${l.was}</span></span>` : ''}
+    ${l.check && !l.checked && editable ? `<div class="checkthis" data-mf="Gap / CheckThisFlag" data-mf-props="not in GO · low-confidence line (M-31, D-17) · never on the PDF">${tag('Check this', 'flag')}<p class="small">${esc(l.check)}. Keel wasn't sure it heard this right.</p><div class="acts">${sec('ok-' + l.key, 'Looks right', 'looksRight', `data-arg="${l.key}"`)}${sec('ed-' + l.key, 'Edit', 'editCheck', `data-arg="${l.key}"`)}</div></div>` : ''}
     ${unpriced ? `<div>${tag(l.qty == null ? 'Quantity missing' : 'Not priced', 'flag')}</div>
       <p class="small">${l.qty == null ? 'A quantity is needed before this line can be priced.' : 'No saved rate for this, so it isn\'t priced. Nothing was guessed.'}</p>
       ${editable ? `<div class="acts">${l.qty == null ? sec('qty-' + l.key, 'Set quantity', 'setQty', `data-arg="${l.key}"`) : sec('rate-' + l.key, 'Set rate', 'setRate', `data-arg="${l.key}" data-tip="setrate"`)}${sec('rm-' + l.key, 'Remove line', 'removeLine', `data-arg="${l.key}"`)}</div>` : ''}`
@@ -885,7 +894,8 @@ function totalsCard(tot, tax, kind = 'estimate'){
       <span>Subtotal: the sum of priced lines = ${fmt(tot.sub)}.</span>
       <span>Tax: ${tax && !tax.none ? tax.label + ' of the lines marked taxable (' + fmt(tot.taxable) + ') = ' + fmt(tot.tax) + ', rounded once' : 'none applied'}. Taxable lines are set by you.</span>
       <span>Total: subtotal + tax = ${fmt(tot.total)}. Calculated by Keel's money engine, not by the AI.</span></div></details></div>`; }
-function blockers(){ const b = []; const unp = (S.lines || []).filter(l => lineAmt(l) == null);
+function blockers(){ const b = []; const unp = (S.lines || []).filter(l => lineAmt(l) == null); const chk = (S.lines || []).filter(l => l.check && !l.checked);
+  if (chk.length) b.push({ k:'check', t:chk.length + ' line' + (chk.length > 1 ? 's' : '') + ' to check', d:chk.map(l => l.check).join('; ') + '. Tap Looks right, or fix the line.', m:'M-31' });
   if (unp.length) b.push({ k:'lines', t:unp.length + ' line' + (unp.length > 1 ? 's aren\'t' : ' isn\'t') + ' priced', d:unp.map(l => l.desc).join(', ') + '. Nothing was guessed. Set a rate or remove the line.', m:'M-04' });
   if (!S.customer) b.push({ k:'cust', t:'No customer', d:'Add who this estimate is for.', m:'M-02' });
   if (S.estTax == null) b.push({ k:'tax', t:'Tax isn\'t set', d:'Keel doesn\'t check tax rules. Choose a rate or “no tax”.', m:'M-05' });
@@ -899,6 +909,7 @@ function draftScreen(){ const tot = estTot(); const lines = S.lines || [];
     <div class="ai-note" data-mf="Gap / AIAttribution" data-mf-props="not in GO · AI Assisted Outputs, Simple density · attribution + source per line">${S.manual ? 'Built by hand.' : 'Drafted from what you said. Prices come only from your saved rates — check each line; your edits win.'}</div>
     ${S.lastDraft && !S.manual ? `<p class="small" role="status" id="lastDraft">That was your last free AI draft.</p>` : ''}
     ${S.transcript ? `<details class="disc" data-mf="Gap / Disclosure" data-mf-props="not in GO"><summary>Heard: what you said</summary><div class="dbody transcript">${esc(S.transcript)}</div></details>` : ''}
+    ${(() => { const c = lines.filter(l => l.check && !l.checked).length; return c ? `<p id="draftSummary"><b>${c} line${c > 1 ? 's' : ''} to check${tot.unpriced ? ' · ' + tot.unpriced + ' line' + (tot.unpriced > 1 ? 's' : '') + ' with no price' : ''}</b></p>` + msg('M-31') : ''; })()}
     ${tot.unpriced ? notice(tot.unpriced + ' line' + (tot.unpriced > 1 ? 's have' : ' has') + ' no saved rate', 'Not priced, and nothing was guessed. Set a rate (and save it for next time) or remove the line.', 'status') + msg('M-04') : ''}
     <div>${lines.map(l => lineHtml(l)).join('')}</div>
     ${sec('addLine', '+ Add a line', 'addLine')}
@@ -959,7 +970,7 @@ function timeline(){ const t = [];
   (S.costs || []).forEach(c => t.push([c.date, 'Cost recorded: ' + fmt(c.amt) + ' · ' + c.cat]));
   if (S.inv && S.inv.void) t.push([TODAY, 'Invoice ' + S.inv.no + ' voided; its number stays on record']);
   return `<details class="disc" data-mf="Gap / StatusTimeline" data-mf-props="not in GO · audit trail on the job (R-48)"><summary>Timeline (${t.length})</summary><ol class="timeline">${t.map(x => `<li><span class="small">${x[0]}</span><span>${x[1]}</span></li>`).join('')}</ol></details>`; }
-function jobHead(){ return `<div class="topline">${backBtn('tabJobs', 'Jobs')}<span class="tright">${tag(jobStatus(), 'strong')}${helpQ(['profit','noCosts','profitLoss'].includes(S.screen) ? 'profit' : 'job')}</span></div>
+function jobHead(){ return `<div class="topline">${backBtn('tabJobs', 'Jobs')}<span class="tright">${tag(jobStatus(), 'strong')}${helpQ(['profit','noCosts','profitLoss'].includes(S.screen) ? 'profit' : invIssued() ? 'invoice' : 'job')}</span></div>
   <h2 class="t">${JOB_TITLE}</h2><p>${S.customer.name} · ${S.customer.addr}</p>`; }
 const DECLINE_REASONS = ['Price','Timing','Went with someone else','No answer','Other']; /* optional [H] (D-19) */
 const validUntil = () => (S.est && S.est.validUntil) || EXPIRES;
@@ -1060,6 +1071,8 @@ function paymentScreen(){ const b = balance(); const it = invTot(); const p = S.
     top = notice(last.kind === 'manual' ? 'Payment recorded: ' + fmt(last.amt) + ' · Manual (' + last.method.toLowerCase() + ')' : 'Payment confirmed: ' + fmt(last.amt),
       last.kind === 'manual' ? 'Balance ' + fmt(0) + ' · Paid. Labelled manual everywhere it appears; you can delete it, and the deletion is recorded.' : 'Processing fee ' + fmt(last.fee) + ' (reported by the provider) · Balance ' + fmt(0) + ' · Paid', 'status', 'ok') + msg(last.kind === 'manual' ? 'M-22' : 'M-15'); }
   const canRefund = netReceived() > 0 && (S.payments || []).length && !isRefunded();
+  if (S.notifAsk && !S.notif) top = card(`<b>Want a notification when ${S.customer.name} pays?</b><span>Keel tells you when a payment comes in, doesn't go through, or is refunded. Nothing else.</span><span class="small">You can turn this on later in My Biz → Notifications.</span>${msg('M-34')}<div class="two">${gobtn('notifOn', 'Turn on notifications', 'notifOn')}${sec('notifNotNow', 'Not now', 'notifNotNow')}</div>`, 'Gap / PermissionPrimer: pre-permission card (M-34, R-67) · after the first shared invoice', 'id="notifCard"') + top;
+  if (S.notif === 'off' && S.notifJustDenied) top = notice('Notifications are off', 'You\'ll still see payments on Home and on the job. To turn them on later, go to My Biz → Notifications.', 'status') + top;
   const body = `<div class="scr">${jobHead()}${top}
     ${card(`<div class="topline"><b>Invoice ${S.inv.no}</b>${tag(st, anyRefund() ? 'flag' : '')}</div>
       ${mrow('Invoice total', fmt(it.total), 'Due ' + DUE)}${(S.payments || []).map(x => mrow(x.kind === 'manual' ? 'Manual payment · ' + x.method : 'Card payment · verified', '− ' + fmt(x.amt), x.at)).join('')}
@@ -1104,8 +1117,9 @@ function voidedScreen(){ return `<div class="scr">${jobHead()}
 function voidBlockedScreen(){ return `<div class="scr">${jobHead()}
   ${notice('This invoice can\'t be voided', 'It has a confirmed payment of ' + fmt(paidSum()) + '. Refund the payment in the payment provider\'s dashboard first. Keel shows the refund when the provider reports it. Nothing was changed.', 'alert')}${msg('M-23')}</div>
   <div class="scr-foot">${gobtn('okBlocked', 'OK', 'toJob')}</div>${tabbar('jobs')}`; }
-function costScreen(){ return `<div class="scr"><div class="topline">${link('cancelCost', 'Cancel', 'cancelCost')}<b>Add a cost</b><span></span></div>
-  <p>${JOB_TITLE} · ${S.customer.name}</p>
+function costScreen(){ const fromNew = S.costMode === 'new';
+  return `<div class="scr"><div class="topline">${link('cancelCost', 'Cancel', 'cancelCost')}<b>${fromNew ? 'Record a cost' : 'Add a cost'}</b><span></span></div>
+  ${fromNew ? `<div class="field"><span class="lbl">Which job? (optional)</span><div class="radio" role="radiogroup" aria-label="Which job? Optional" data-mf="Gap / RadioList" data-mf-props="not in GO · job picker · Not sure yet saves it unassigned (R-36)">${[['job1', JOB_TITLE + ' · Pat Henley'], ['none', 'Not sure yet']].map(o => `<label class="${(S.costJob || 'none') === o[0] ? 'on' : ''}"><input type="radio" name="costjob" data-act="costJob" data-arg="${o[0]}" ${(S.costJob || 'none') === o[0] ? 'checked' : ''}> ${o[1]}</label>`).join('')}</div><span class="small">Not sure yet? It's kept on Home until you link it to a job. It doesn't count toward any job's profit until then.</span></div>` : `<p>${JOB_TITLE} · ${S.customer.name}</p>`}
   <div class="field" data-mf="Gap / TextField" data-mf-props="not in GO · currency · required"><label for="costAmt">Amount (required)</label><input class="input" id="costAmt" inputmode="decimal" value="212.40"></div>
   <div class="kv"><span>Date</span><span class="v">Today, ${TODAY}</span></div>
   <div class="field" data-mf="Gap / TextField" data-mf-props="not in GO · optional"><label for="costSup">Supplier (optional)</label><input class="input" id="costSup" value="Supply house"></div>
@@ -1182,6 +1196,7 @@ function homeScreen(){ const f = profitFigures(); const needs = [];
   if (S.est && !S.inv && !S.accepted && !S.declined && S.expiry === 'expired') needs.push(['Expired — extend or revise?', JOB_TITLE + ' · ' + S.customer.name + ' · was valid until ' + validUntil()]);
   if (isPaid() && !S.costs.length && !anyRefund()) needs.push(['Paid — add what it cost you', JOB_TITLE + ' · ' + S.customer.name + ' · no costs recorded yet']);
   if (S.lapsed) needs.unshift(['Pro has ended — your records are all here', 'To issue new estimates or invoices, renew Pro', 'renewPro']);
+  if ((S.unassigned || []).length) { const n = S.unassigned.length; needs.push([n + ' cost' + (n > 1 ? 's' : '') + ' not linked to a job', 'Link them so each job\'s profit is right', 'openUnassigned']); }
   const cash = netReceived(); const manual = (S.payments || []).filter(p => p.kind === 'manual').reduce((a, p) => a + p.amt, 0);
   return `<div class="scr">${homeTop(S.pro ? tag('Pro', 'strong') : S.lapsed ? tag('Pro ended') : S.freeUsed ? tag('Free job used') : freeTag())}
     ${S.pro && S.screen === 'proActive' ? notice('Pro is active', 'Issue as many estimates and invoices as you need. Renews monthly; manage it in Settings.', 'status', 'ok') : ''}
@@ -1193,6 +1208,7 @@ function homeScreen(){ const f = profitFigures(); const needs = [];
 function jobRow(){ const amt = invIssued() ? invTot().total : S.est ? S.est.tot.total : estTot().total;
   return `<button type="button" class="row" id="job1" data-act="openJob" data-mf="Gap / ListRow" data-mf-props="not in GO · job row (R-35)"><span class="grow"><b>${JOB_TITLE}</b><span class="small">${S.customer ? S.customer.name : 'No customer'} · ${jobStatus()}${isPaid() ? ' · costs ' + (S.costs.length ? 'recorded' : 'missing') : ''}</span></span><span class="amt">${fmt(amt)}</span></button>`; }
 function emptyHomeScreen(){ return `<div class="scr">${homeTop(tag('Free job'))}
+  ${(S.unassigned || []).length ? card(`<b>Needs action</b><button type="button" class="row" id="need-0" data-act="openUnassigned"><span class="grow"><b>${S.unassigned.length} cost${S.unassigned.length > 1 ? 's' : ''} not linked to a job</b><span class="small">Link them so each job's profit is right</span></span><span aria-hidden="true">›</span></button>`, 'needs action (R-38)') : ''}
   ${card(`<h3 class="t">Describe your first job</h3><span>Say what the job is and get a drafted estimate, priced from your saved rates.</span><span class="small">Your first job is free, start to finish.</span>${gobtn('newEst', 'New estimate', 'tab', 'data-arg="new"')}${link('watchLink', 'Watch how Keel works', 'howto')}`, 'empty state: no jobs yet (R-38, R-62)')}
   ${howtoCard()}</div>${tabbar('home')}`; }
 /* D-12 Jobs search (R-65): synthetic extra jobs for the 12-job account */
@@ -1230,15 +1246,84 @@ function owedBody(){ const b = balance(); const manual = (S.payments || []).some
   <button type="button" class="row" id="owedRow" data-act="openJob" data-mf="Gap / ListRow" data-mf-props="not in GO · sorted by days overdue · manual vs confirmed labelled"><span class="grow"><b>${S.customer.name}</b><span class="small">${S.inv.no} · due ${DUE} · not overdue${paidSum() ? ' · part-paid (' + (manual ? 'manual' : 'confirmed') + ' ' + fmt(paidSum()) + ')' : ' · no payments yet'}${anyRefund() ? ' · partly refunded: only the unpaid part is owed [H — Q-36]' : ''}</span></span><span class="amt">${fmt(b)}</span></button>`; }
 function emptyOwedScreen(){ return `<div class="scr">${brandTop('Money', 'money')}<b>Owed to you</b>${card(`<h3 class="t">Nothing owed</h3><span>${isPaid() ? 'Every invoice you sent is paid.' : 'Invoices you send show here until they\'re paid.'}</span>`, 'empty state')}
   ${isPaid() ? card(`${mrow('Cash collected this month', fmt(paidSum()))}<span class="small">Payments recorded in Keel — not your bank balance.</span>`, 'this month') : ''}</div>${tabbar('money')}`; }
-function settingsScreen(){ const rows = (t, sub) => `<div class="row static" data-mf="Gap / ListRow" data-mf-props="not in GO · settings row"><span class="grow"><b>${t}</b><span class="small">${sub}</span></span></div>`;
-  const custs = S.many ? 12 : (S.customer ? 1 : 0);
+function settingsScreen(){ const rows = (t, sub, act) => act ? `<button type="button" class="row" id="mb-${act}" data-act="${act}" data-mf="Gap / ListRow" data-mf-props="not in GO · settings row, opens a screen"><span class="grow"><b>${t}</b><span class="small">${sub}</span></span><span aria-hidden="true">›</span></button>` : `<div class="row static" data-mf="Gap / ListRow" data-mf-props="not in GO · settings row"><span class="grow"><b>${t}</b><span class="small">${sub}</span></span></div>`;
+  const custs = custList().filter(c => !c.archived).length;
   return `<div class="scr"><div class="topline"><span class="bizname">${avatar()} ${BIZ.name}</span>${helpQ('settings')}</div>
   <h2 class="t">My Biz</h2><p class="small">Your business profile and settings.</p>
-  ${card(rows('Business profile and logo', BIZ.name + ' · ' + BIZ.trade + ' · ' + (S.logo ? 'logo added' : 'no logo — your initials ' + initials() + ' show instead') + ' · estimates valid 30 days · invoices due in 14 days') + rows('Customers', custs + ' saved [H — R-66, §15]') + rows('Saved rates', S.rates.length + ' saved prices') + rows('Tax', taxLabel(S.tax) + ' · set by you; Keel doesn\'t check tax rules') + rows('Getting paid', 'Card payments: ' + (sim('simNoProvider') || S.provider !== 'connected' ? 'Not connected · invoices show your payment instructions' : 'Connected')) + rows('Plan', S.pro ? 'Keel Pro · $14.99/month · one subscription covers your iPhone and iPad' : (S.lapsed ? 'Keel Pro ended · records kept · Renew Pro to issue' : S.freeUsed ? 'Free job used · Estimate E-0001' : 'Free job: ' + (S.est ? 'in use · Estimate ' + S.est.no : 'not started')) + planAi()), 'settings group (R-66)')}
+  ${card(rows('Business profile and logo', BIZ.name + ' · ' + BIZ.trade + ' · ' + (S.logo ? 'logo added' : 'no logo — your initials ' + initials() + ' show instead') + ' · estimates valid 30 days · invoices due in 14 days') + rows('Customers', custs + ' saved', 'openCustomers') + rows('Notifications', S.notif === 'on' ? 'On · payments in, failed and refunded' : S.notif === 'off' ? 'Off — turn on in iOS Settings' : 'Not turned on yet', 'openNotifSettings') + rows('Saved rates', S.rates.length + ' saved prices') + rows('Tax', taxLabel(S.tax) + ' · set by you; Keel doesn\'t check tax rules') + rows('Getting paid', 'Card payments: ' + (sim('simNoProvider') || S.provider !== 'connected' ? 'Not connected · invoices show your payment instructions' : 'Connected')) + rows('Plan', S.pro ? 'Keel Pro · $14.99/month · one subscription covers your iPhone and iPad' : (S.lapsed ? 'Keel Pro ended · records kept · Renew Pro to issue' : S.freeUsed ? 'Free job used · Estimate E-0001' : 'Free job: ' + (S.est ? 'in use · Estimate ' + S.est.no : 'not started')) + planAi()), 'settings group (R-66)')}
   ${card(`<button type="button" class="row" id="moreHelp" data-act="howto" data-mf="Gap / ListRow" data-mf-props="not in GO · settings row"><span class="grow"><b>Help</b><span class="small">How-to video · written steps · walkthrough · show tips again · contact support</span></span><span aria-hidden="true">›</span></button>`, 'help entry (R-62)')}
   ${card(`<b>Saved rates</b>${S.rates.map(r => rateRow(r, false)).join('') || '<span class="small">No saved rates yet.</span>'}`, 'saved rates (R-7)')}
-  ${card(rows('Export for your accountant', 'P1 — not in this prototype') + rows('Privacy and data', 'Export all data · delete account') + `<button type="button" class="row" id="signOut" data-act="signOut" data-mf="Gap / ListRow" data-mf-props="not in GO"><span class="grow"><b>Sign out</b></span></button>`, 'settings group')}
+  ${card(rows('Export for your accountant', 'P1 — not in this prototype') + rows('Privacy and data', 'Export all data · the AI and voice notice · delete account', 'openPrivacy') + rows('Your GO Commerce account', 'jess@cedarpine.example · Used in: Listly, Keel · Keel Pro and Listly plans are separate (D-24)') + `<button type="button" class="row" id="signOut" data-act="signOut" data-mf="Gap / ListRow" data-mf-props="not in GO"><span class="grow"><b>Sign out</b></span></button>`, 'settings group')}
   ${card(`<div class="row static" id="aboutRow" data-mf="Gap / AboutRow" data-mf-props="not in GO (G-3) · last row of My Biz · go-commerce-app-identity.md row 13">${appIcon(true)}<span class="grow"><b>About ${APP_NAME}</b><span class="small">${APP_NAME} ${APP_VERSION} (build ${APP_BUILD}) · prototype · from GO Commerce</span></span></div><div class="two">${link('aboutPrivacy', 'Privacy policy', 'aboutLegal')}${link('aboutTerms', 'Terms', 'aboutLegal')}</div>`, 'about (row 13)')}</div>${tabbar('settings')}`; }
+/* ---------- F-17 Customers, under My Biz (R-6, R-66, D-37, DD-28). All synthetic. ---------- */
+function custList(){ const j1 = { title:JOB_TITLE, status:jobStatus(), amt:invIssued() ? invTot().total : S.est ? S.est.tot.total : estTot().total, date:'Nov 28' };
+  const base = !S.lines ? [] : [{ id:'c1', name:(S.customer && S.customer.name) || 'Pat Henley', phone:'(555) 010-0187', email:'', addr:'14 Birch Lane', notes:'Side gate code is on the van whiteboard', jobs:S.lines ? [j1] : [], owed:invIssued() ? Math.max(0, balance()) : 0, issued:!!S.est, archived:false }];
+  if (S.job2 && !S.many) base.push({ id:'c2', name:'Pat Ruiz', phone:'', email:'pat.ruiz@example.com', addr:'7 Quarry Road', notes:'', jobs:[{ title:'Fence stain', status:'Draft', amt:44000, date:'Nov 29' }], owed:0, issued:false, archived:false });
+  if (S.many) EXTRA_JOBS.forEach((x, i) => { const ex = base.find(c => c.name === x.cust); const job = { title:x.title, status:x.status, amt:x.amt, date:'Oct ' + (3 + i) };
+    if (ex) { ex.jobs.push(job); return; }
+    base.push({ id:'cx' + i, name:x.cust, phone:'(555) 010-0' + (200 + i), email:x.cust.split(' ')[0].toLowerCase() + '@example.com', addr:x.addr, notes:'', jobs:[job], owed:/Part-paid/.test(x.status) ? 62000 : /Invoiced/.test(x.status) ? x.amt : 0, issued:x.status !== 'Draft', archived:x.cust === 'Quinn Patel' }); });
+  return base.concat(S.custAdded || []).map(c => Object.assign(c, (S.custEdits || {})[c.id] || {})).filter(c => !(S.custDeleted || []).includes(c.id)); }
+const custById = id => custList().find(c => c.id === id);
+function custRows(){ const f = S.custFilter || 'Active', q = (S.custQ || '').trim().toLowerCase();
+  const r = custList().filter(c => (f === 'Archived') === !!c.archived).filter(c => !q || [c.name, c.phone, c.email].some(x => x && x.toLowerCase().includes(q))).sort((a, b) => a.name.localeCompare(b.name));
+  if (!r.length && q) return `<div class="notice" role="status" data-mf="Gap / EmptyState" data-mf-props="not in GO · no results"><b>No customers match “${esc(S.custQ)}”</b>${sec('custClear', 'Clear search', 'custClear')}</div>`;
+  if (!r.length) return `<div class="notice" role="status" data-mf="Gap / EmptyState" data-mf-props="not in GO"><b>No ${f.toLowerCase()} customers</b></div>`;
+  const hq = t => { if (!q || !t) return esc(t || ''); const e = esc(t), k = e.toLowerCase().indexOf(q); return k < 0 ? e : e.slice(0, k) + '<mark>' + e.slice(k, k + q.length) + '</mark>' + e.slice(k + q.length); };
+  return r.map(c => { const last = c.jobs[c.jobs.length - 1];
+    return `<button type="button" class="row ${isRegular() && c.id === (S.custView || 'c1') ? 'sel' : ''}" id="cust-row-${c.id}" data-act="openCust" data-arg="${c.id}" data-mf="Gap / ListRow" data-mf-props="not in GO · customer row (F-17)"><span class="grow"><b>${hq(c.name)}</b><span class="small">${hq(c.phone || c.email) || 'No phone or email'}</span><span class="small">${last ? 'Last job: ' + esc(last.title) + ', ' + last.date : 'No jobs yet'}${c.archived ? ' · Archived' : ''}</span></span><span class="amt">${c.owed ? 'Owes ' + fmt(c.owed) : ''}</span></button>`; }).join(''); }
+function customersListHtml(){ const n = custList().filter(c => !c.archived).length, f = S.custFilter || 'Active';
+  return `<div class="topline">${backBtn('tab', 'My Biz')}<h2 class="scr-title">Customers</h2><span class="tright">${helpQ('customers')}</span></div>
+    ${custList().length >= 10 ? `<div class="field" data-mf="Gap / SearchField" data-mf-props="not in GO · from 10 customers [H] · name, phone, email"><label for="custSearch" class="sr-only">Search customers</label><input class="input" id="custSearch" type="search" placeholder="Search name, phone or email" value="${esc(S.custQ || '')}" autocomplete="off"></div>` : ''}
+    <div class="chips" role="group" aria-label="Show customers" data-mf="Gap / FilterChips" data-mf-props="not in GO · Active · Archived [H]">${['Active','Archived'].map(x => `<button type="button" class="chip" id="cf-${x}" aria-pressed="${f === x}" data-act="custFilter" data-arg="${x}">${x}</button>`).join('')}</div>
+    <div id="custList" aria-live="polite">${custRows()}</div>
+    <p class="small">${n} active customer${n === 1 ? '' : 's'}, A to Z.${custList().length < 10 ? ' Search appears once you have 10.' : ''}</p>`; }
+function customersScreen(){ if (!custList().length || sim('simEmpty')) return `<div class="scr"><div class="topline">${backBtn('tab', 'My Biz')}<h2 class="scr-title">Customers</h2><span class="tright">${helpQ('customers')}</span></div>
+    ${card(`<h3 class="t">No customers yet</h3><span>They're added when you quote a job, or you can add one here.</span>`, 'empty state (F-17)')}</div><div class="scr-foot">${gobtn('custAdd', 'Add customer', 'custAdd')}</div>${tabbar('settings')}`;
+  return `<div class="scr">${customersListHtml()}</div><div class="scr-foot">${gobtn('custAdd', 'Add customer', 'custAdd')}</div>${tabbar('settings')}`; }
+function customerScreen(){ const c = custById(S.custView || 'c1'); if (!c) return customersScreen();
+  const kv = (k, v) => `<div class="kv"><span>${k}</span><span class="v">${v}</span></div>`;
+  return `<div class="scr"><div class="topline">${backBtn('custBack', 'Customers')}<span class="tright">${c.archived ? tag('Archived', 'strong') : ''}${helpQ('customers')}</span></div>
+    <h2 class="t">${esc(c.name)}</h2>
+    ${!c.phone && !c.email ? notice('Add a phone or email to send them estimates', 'Keel needs one before you issue an estimate to ' + esc(c.name) + '.', 'status', '', link('custAddContact', 'Add one', 'custEdit')) : ''}
+    ${card(kv('Phone', c.phone ? `<a href="#" onclick="return false" aria-label="Call or text ${esc(c.name)}, ${c.phone}">${c.phone}</a>` : '—') + kv('Email', c.email || '—') + kv('Address', esc(c.addr || '—')) + kv('Notes', esc(c.notes || '—')) + '<span class="small">Tapping the phone or email opens your own phone, messages or mail app.</span>', 'contact (R-6)')}
+    ${card(`<b>Jobs</b>${c.jobs.map((j, k) => `<button type="button" class="row" id="cj-${k}" data-act="${j.title === JOB_TITLE ? 'openJob' : 'synthJob'}" data-mf="Gap / ListRow" data-mf-props="not in GO · job row with status badge (§8.1)"><span class="grow"><b>${esc(j.title)}</b><span>${tag(j.status, /refunded/i.test(j.status) ? 'flag' : '')}</span></span><span class="amt">${fmt(j.amt)}</span></button>`).join('') || '<span class="small">No jobs yet.</span>'}`, 'jobs for this customer')}
+    ${card(`${mrow('Owed', fmt(c.owed), 'Across open invoices · the same as Money → Owed')}`, 'owed (R-33)')}</div>
+    <div class="scr-foot">${c.archived ? gobtn('custRestore', 'Restore customer', 'custRestore') : gobtn('custNewEst', 'New estimate for this customer', 'custNewEst')}<div class="two">${sec('custEditBtn', 'Edit', 'custEdit')}${c.archived ? '' : sec('custArchiveBtn', 'Archive', 'custArchive')}</div>${!c.issued ? link('custDeleteBtn', 'Delete customer', 'custDelete') : ''}</div>${tabbar('settings')}`; }
+function customerEditScreen(){ const f = S.custForm || { mode:'add', v:{ name:'', phone:'', email:'', addr:'', notes:'' } }; const v = f.v, err = f.err || {};
+  const fld = (id, label, val, extra = '', help = '') => `<div class="field" data-mf="Gap / TextField" data-mf-props="not in GO${err[id] ? ' · error state' : ''}"><label for="cf_${id}">${label}</label><input class="input" id="cf_${id}" value="${esc(val || '')}" ${extra} ${err[id] ? `aria-invalid="true" aria-describedby="cf_${id}_err"` : ''}>${err[id] ? `<span class="small" id="cf_${id}_err" role="alert"><b>${err[id]}</b></span>` : help ? `<span class="small">${help}</span>` : ''}</div>`;
+  return `<div class="scr"><div class="topline">${link('custCancel', 'Cancel', 'custCancel')}<b>${f.mode === 'add' ? 'Add customer' : 'Edit customer'}</b><span></span></div>
+    ${fld('name', 'Name (required)', v.name)}${fld('phone', 'Phone', v.phone, 'inputmode="tel"')}${fld('email', 'Email', v.email, 'inputmode="email"')}${fld('addr', 'Address', v.addr)}${fld('notes', 'Notes', v.notes)}
+    ${f.mode === 'edit' ? notice('', 'Changes apply to drafts and new estimates and invoices. Anything already issued keeps the details it was issued with.', 'note', 'ok') : ''}</div>
+    <div class="scr-foot">${gobtn('custSave', 'Save customer', 'custSave')}</div>`; }
+function notifSettingsScreen(){ const on = S.notif === 'on';
+  return `<div class="scr"><div class="topline">${backBtn('tab', 'My Biz')}<h2 class="scr-title">Notifications</h2><span class="tright">${helpQ('settings')}</span></div>
+    ${card(`<div class="kv"><span>Payment notifications</span><span class="v">${on ? 'On' : S.notif === 'off' ? 'Off — turn on in iOS Settings' : 'Not turned on yet'}</span></div>
+      ${on ? '' : S.notif === 'off' ? sec('openNotifSettings', 'Open iOS Settings', 'openSettings') : gobtn('notifOn', 'Turn on notifications', 'notifOn')}`, 'notifications status (R-67)')}
+    ${card(`<b>What Keel tells you about</b><ul><li>A payment comes in (confirmed by ${PROVIDER})</li><li>A payment doesn't go through</li><li>A refund ${PROVIDER} reports</li><li>Your free job is paid</li></ul><span class="small">Nothing else: no marketing, no reminders. Payments you record yourself don't send one.</span>`, 'what is notified (R-67)')}
+    ${card(`<b>On the lock screen</b><span>Only what happened, like “Payment received”. The amount and invoice number show after you unlock. Your customer's name is never shown.</span>`, 'lock-screen privacy (D-33)')}</div>${tabbar('settings')}`; }
+function unassignedScreen(){ const u = S.unassigned || [];
+  return `<div class="scr"><div class="topline">${backBtn('tab', 'Home')}<h2 class="scr-title">Costs not linked to a job</h2><span class="tright">${helpQ('home')}</span></div>
+    <p class="small">These don't count toward any job's profit until you link them.</p>
+    ${u.length ? u.map((c, k) => card(`<div class="topline"><b>${fmt(c.amt)} · ${c.cat}</b>${tag('Not linked')}</div><span class="small">${esc(c.supplier || 'No supplier')} · ${c.date}${c.photo ? ' · receipt photo' : ''}</span><div class="two">${sec('assign-' + k, 'Link to a job', 'assignCost', `data-arg="${k}"`)}${link('delcost-' + k, 'Delete', 'delCost', `data-arg="${k}" aria-label="Delete the ${fmt(c.amt)} cost"`)}</div>`, 'unassigned cost (R-36)')).join('')
+      : card(`<b>Every cost is linked to a job</b>`, 'empty state')}</div>${tabbar('home')}`; }
+/* ---------- F-20c Privacy and data (R-51, D-24, D-30) ---------- */
+function privacyScreen(){ return `<div class="scr"><div class="topline">${backBtn('tab', 'My Biz')}<h2 class="scr-title">Privacy and data</h2><span class="tright">${helpQ('settings')}</span></div>
+    ${card(`<b>Export all your data</b><span>A file with your jobs, estimates, invoices, payments, refunds, costs and customers, to save or share.</span>${sec('exportAll', 'Export all data', 'exportAll')}<span class="small">Needs a connection.</span>`, 'export all data (R-51)')}
+    <details class="disc" data-mf="Gap / Disclosure" data-mf-props="not in GO · re-read the R-51 notice"><summary>Read the AI and voice notice again</summary><div class="dbody"><span>What you say is turned into text and processed by an outside AI company to draft your estimate.</span><span>The recording is deleted right after it's turned into text.</span><span>Nothing is issued, shared or charged without your OK. You can always type, or build an estimate by hand.</span></div></details>
+    ${card(`<b>Delete your account</b><span>See what's deleted and what's kept before you choose.</span>${danger('deleteAcct', 'Delete account…', 'deleteAcct')}`, 'delete account entry (R-51)')}</div>${tabbar('settings')}`; }
+function deleteAccountScreen(){ const ch = S.delChoice || 'keel';
+  return `<div class="scr"><div class="topline">${backBtn('openPrivacy', 'Privacy and data')}<b>Delete account</b><span></span></div>
+    ${card(`<b>What's kept, and why</b><span>Issued estimates, invoices, payments, refunds and their history are kept for 7 years, because they're tax records [H — Legal, D-30]. Nobody else can see them.</span><b>What's deleted</b><span>Drafts, customers, saved rates, costs, receipt photos, and your settings.</span>`, 'explanation first (R-51)')}
+    ${sec('delExport', 'Export my data first', 'exportAll')}
+    <div class="field"><span class="lbl">What do you want to delete?</span><div class="radio" role="radiogroup" aria-label="What do you want to delete?" data-mf="Gap / RadioList" data-mf-props="not in GO · two choices (D-24)">
+      <label class="${ch === 'keel' ? 'on' : ''}"><input type="radio" name="delch" data-act="delChoice" data-arg="keel" ${ch === 'keel' ? 'checked' : ''}> ${APP_NAME} only<span class="small">&nbsp;— your GO Commerce account and Listly stay</span></label>
+      <label class="${ch === 'all' ? 'on' : ''}"><input type="radio" name="delch" data-act="delChoice" data-arg="all" ${ch === 'all' ? 'checked' : ''}> Everything<span class="small">&nbsp;— your GO Commerce account, and your data in ${APP_NAME} and Listly</span></label></div></div></div>
+    <div class="scr-foot">${danger('delContinue', 'Continue', 'delContinue')}${sec('delCancel', 'Cancel', 'openPrivacy')}</div>`; }
+function deletePendingScreen(){ return `<div class="scr"><h2 class="t">Deleting your ${S.delChoice === 'all' ? 'GO Commerce account' : APP_NAME + ' data'}…</h2>
+    <div class="progress" role="progressbar" aria-label="Deleting" data-mf="Gap / ProgressBar" data-mf-props="not in GO · indeterminate [H — eng]"><i id="delBar"></i></div>
+    <p>This can take a minute. It carries on if you close the app [H — eng].</p></div>`; }
+function deletedScreen(){ return `<div class="scr"><h2 class="t">You're signed out</h2>${notice(S.delChoice === 'all' ? 'Your GO Commerce account is deleted' : 'Your ' + APP_NAME + ' data is deleted', 'Issued records are kept for 7 years for tax, as explained [H — Legal]. ' + (S.delChoice === 'all' ? '' : 'Your GO Commerce account and Listly are unchanged.'), 'status', 'ok')}</div>
+    <div class="scr-foot">${sec('delDone', 'Start again', 'delDone')}</div>`; }
 /* v2 screens: walkthrough offer, practice intro, leave, help, how-to */
 function wtOfferScreen(){ return `<div class="scr"><span class="brand" data-mf="Gap / AppWordmark" data-mf-props="not in GO (G-1) · still onboarding">${APP_NAME}</span><h2 class="t">Want us to walk you through your first job?</h2>
   <p>Six short steps, from describing the job to seeing what you made. You do it for real, on your first job, with a hint at each step. Leave any time.</p>
@@ -1281,6 +1366,12 @@ const SCREENS = { onboard:onboardScreen, capture:captureScreen, firstVisit:captu
   wtOffer:wtOfferScreen, wtPractice:wtPracticeScreen, wtLeft:wtLeftScreen, help:helpScreen, howto:howtoScreen, lockNotif:lockNotifScreen,
   /* D-33 to D-36 (design doc §12 items 4–23) */
   lockFailed:lockNotifScreen, lockRefund:lockNotifScreen,
+  customers:customersScreen, customersEmpty:customersScreen, customers12:customersScreen, customerSearch:customersScreen, customerArchived:customersScreen,
+  customer:customerScreen, customerNoContact:customerScreen, customerArchive:customerScreen, customerDelete:customerScreen,
+  customerAdd:customerEditScreen, customerEdit:customerEditScreen, customerError:customerEditScreen, customerDup:customerEditScreen,
+  notifAsk:paymentScreen, notifPrompt:paymentScreen, notifDenied:paymentScreen, notifSettings:notifSettingsScreen, notifSettingsOff:notifSettingsScreen,
+  checkThis:draftScreen, checkBlock:draftScreen, costNew:costScreen, unassigned:unassignedScreen, homeUnassigned:homeScreen, costAssign:unassignedScreen, costDeleteSt:unassignedScreen,
+  privacy:privacyScreen, deleteAccount:deleteAccountScreen, deleteConfirm:deleteAccountScreen, deletePending:deletePendingScreen, deletedAccount:deletedScreen,
   declineSheet:acceptScreen, declined:acceptScreen, declinedOffline:acceptScreen, syncFailed:acceptScreen, expiringSoon:acceptScreen, expired:acceptScreen, acceptExpired:acceptScreen,
   revise:reviseScreen, reviseExtend:reviseScreen, reviseIssue:reviseScreen, reviseAccepted:reviseScreen, revised:acceptScreen, reviseDiscarded:acceptScreen, homeExpiring:homeScreen, notifExpanded:notifExpandedScreen,
   aiFairUse:() => aiCapScreen('fair'), aiCapLapsed:() => aiCapScreen('lapsed'), aiDraftsLow:captureScreen, aiLastDraft:draftScreen,
@@ -1322,7 +1413,7 @@ const OVERLAYS = {
   sysMic: () => `<div class="scrim center" role="alertdialog" aria-modal="true" aria-label="Microphone permission"><div class="sysdlg" data-mf="System / PermissionPrompt" data-mf-props="platform UI, not Keel · wording from the usage string"><b>“Keel” Would Like to Access the Microphone</b><span class="small">Keel turns what you say about a job into a draft estimate.</span><div class="sysbtns">${sec('sysDeny', 'Don\'t Allow', 'sysDeny')}${sec('sysAllow', 'Allow', 'sysAllow')}</div></div></div>`,
   g03: () => { const b = blockers(); return sheet(`<h3 class="t">Not ready to issue yet</h3><p>Fix ${b.length === 1 ? 'this' : 'these'} first. Nothing has been issued.</p>
     ${b.map(x => notice(x.t, x.d, 'alert', '', msg(x.m))).join('')}
-    ${b.some(x => x.k === 'lines') ? gobtn('g03Fix', 'Set the missing rate', 'g03Lines') : ''}${b.some(x => x.k === 'tax') ? `<div class="two">${sec('g03TaxRate', 'Use ' + TAX0().label, 'g03TaxRate')}${sec('g03TaxNone', 'No tax', 'g03TaxNone')}</div>` : ''}${b.some(x => x.k === 'cust') ? sec('g03Cust', 'Add the customer', 'addCust') : ''}
+    ${b.some(x => x.k === 'check') ? sec('g03Check', 'Go to the line to check', 'closeOv') : ''}${b.some(x => x.k === 'lines') ? gobtn('g03Fix', 'Set the missing rate', 'g03Lines') : ''}${b.some(x => x.k === 'tax') ? `<div class="two">${sec('g03TaxRate', 'Use ' + TAX0().label, 'g03TaxRate')}${sec('g03TaxNone', 'No tax', 'g03TaxNone')}</div>` : ''}${b.some(x => x.k === 'cust') ? sec('g03Cust', 'Add the customer', 'addCust') : ''}
     ${link('g03Back', 'Back to edit', 'closeOv')}`, 'Not ready to issue', 'Gap / ValidationSheet', 'not in GO · validation warning (G-03) · bottom sheet'); },
   setRate: () => { const l = S.lines.find(x => x.key === S.setRateKey);
     return sheet(`<h3 class="t">Set a rate for “${esc(l.desc)}”</h3><p class="small">Keel doesn't suggest prices. Use your own.</p>
@@ -1390,6 +1481,26 @@ const OVERLAYS = {
       <p>The invoice goes back to <b>${after}</b>. <b>This can't be undone</b>, but the deletion is recorded on the timeline.</p>
       <p class="small">If you did give the money back, keep the refund so your profit stays right.</p>
       ${danger('confirmDelRefund', 'Delete refund', 'confirmDelRefund')}${sec('cancelDelRefund', 'Cancel', 'closeOv')}`, 'Delete manual refund', 'Gap / ApprovalRequest', 'not in GO · destructive-action confirmation (G-08 pattern) · audited (R-48)'); },
+  deleteConfirm: () => sheet(`<h3 class="t">${S.delChoice === 'all' ? 'Delete your GO Commerce account?' : 'Delete your ' + APP_NAME + ' data?'}</h3>
+      <p><b>This can't be undone.</b> ${S.delChoice === 'all' ? 'Your data in ' + APP_NAME + ' and Listly is deleted, and you\'ll be signed out of both.' : 'Your GO Commerce account and Listly stay.'}</p>
+      <p class="small">Issued records are kept for 7 years for tax [H — Legal]. Next, confirm it's you with Face ID or your password [H — eng].</p>
+      ${danger('delConfirm', S.delChoice === 'all' ? 'Delete everything' : 'Delete ' + APP_NAME + ' data', 'delConfirm')}${sec('delConfirmCancel', 'Cancel', 'closeOv')}`, 'Delete account', 'Gap / ApprovalRequest', 'not in GO · destructive-action confirmation (G-08 pattern) + re-authentication [H — eng]'),
+  assignCost: () => sheet(`<h3 class="t">Link this ${fmt(S.unassigned[S.assignIdx].amt)} cost to a job</h3>
+      <div role="list" data-mf="Gap / ListRow" data-mf-props="not in GO · job picker (G-02 pattern)">${allJobs().slice(0, 4).map(j => `<button type="button" class="row" role="listitem" id="pick-${j.id}" data-act="confirmAssign" data-arg="${j.id}"><span class="grow"><b>${esc(j.title)}</b><span class="small">${esc(j.cust)} · ${j.status}</span></span><span aria-hidden="true">›</span></button>`).join('')}</div>
+      ${link('closeOv', 'Cancel', 'closeOv')}`, 'Link cost to a job'),
+  costDelete: () => sheet(`<h3 class="t">Delete this cost?</h3><p>${fmt(S.unassigned[S.delCostIdx].amt)} · ${S.unassigned[S.delCostIdx].cat}. <b>This can't be undone.</b> The deletion is recorded.</p>
+      ${danger('confirmDelCost', 'Delete cost', 'confirmDelCost')}${sec('cancelDelCost', 'Cancel', 'closeOv')}`, 'Delete cost', 'Gap / ApprovalRequest', 'not in GO · destructive-action confirmation (G-08 pattern, R-36)'),
+  custDup: () => { const d = S.custDupOf; return sheet(`<h3 class="t">${esc(S.custForm.v.name)} may already be saved</h3>${msg('M-33')}
+      <p>A saved customer has the same ${S.custDupWhy}: <b>${esc(d.name)}</b>, ${esc(d.phone || d.email)}.</p>
+      ${gobtn('dupOpen', 'Open the saved one', 'dupOpen')}${sec('dupNew', 'Save as a new customer', 'dupNew')}${link('closeOv', 'Cancel', 'closeOv')}`, 'Possible duplicate customer', 'Gap / ValidationSheet', 'not in GO · duplicate check on save (M-33) · no merge in V1 (D-21)'); },
+  custArchive: () => { const c = custById(S.custView); return sheet(`<h3 class="t">Archive ${esc(c.name)}?</h3>
+      ${c.owed ? notice(esc(c.name) + ' still owes ' + fmt(c.owed), 'The invoice stays open and stays in Owed.', 'alert') : ''}
+      <p>Archived customers leave your list and the pickers. Their jobs and documents stay as they are. You can restore them any time.</p>
+      ${gobtn('custArchiveOk', 'Archive', 'custArchiveOk')}${sec('closeOv2', 'Cancel', 'closeOv')}`, 'Archive customer', 'Gap / BottomSheet', 'not in GO · warns but doesn\'t block (R-6)'); },
+  custDelete: () => { const c = custById(S.custView); return sheet(`<h3 class="t">Delete ${esc(c.name)}?</h3><p><b>This can't be undone.</b> ${c.jobs.length ? 'Their draft estimates will have no customer.' : ''}</p>
+      <p class="small">Only offered for a customer with no issued estimates or invoices.</p>
+      ${danger('custDeleteOk', 'Delete customer', 'custDeleteOk')}${sec('closeOv3', 'Cancel', 'closeOv')}`, 'Delete customer', 'Gap / ApprovalRequest', 'not in GO · destructive-action confirmation (G-08 pattern, R-6)'); },
+  sysNotif: () => `<div class="scrim center" role="alertdialog" aria-modal="true" aria-label="Notification permission"><div class="sysdlg" data-mf="System / PermissionPrompt" data-mf-props="platform UI, not Keel · iOS writes the app name (identity row 10)"><b>“${APP_NAME}” Would Like to Send You Notifications</b><span class="small">Notifications may include alerts, sounds and icon badges. These can be configured in Settings.</span><div class="sysbtns">${sec('notifDeny', 'Don\'t Allow', 'notifDeny')}${sec('notifAllow', 'Allow', 'notifAllow')}</div></div></div>`,
   purchase: () => `<div class="scrim" role="dialog" aria-modal="true" aria-label="App Store"><div class="syssheet" data-mf="System / PurchaseSheet" data-mf-props="App Store purchase sheet, outside Keel">
       <span class="pane-label">App Store</span><b>Keel Pro</b><span>$14.99 per month · auto-renewable</span><span class="small">Confirm with Face ID or your password (handled by iOS).</span>
       <div class="two">${sec('buyCancel', 'Cancel', 'closeOv')}${gobtn('buyConfirm', 'Subscribe', 'confirmBuy')}</div></div></div>`
@@ -1427,14 +1538,15 @@ function sidebarHtml(cur, body){ const it = (id, label) => `<button type="button
     <button type="button" class="side-item" id="tab-settings" data-act="tab" data-arg="settings" aria-label="My Biz: business profile and settings" ${cur === 'settings' ? 'aria-current="page"' : ''}>${avatar()} My Biz</button></nav>
     <div class="sidemain">${body}</div></div>`; }
 /* D-11 iPad (R-63): regular width = two columns for Jobs, Owed and the editor; Home is one wider column; compact = phone layout */
-const JOB_DETAIL = ['declineSheet','declined','declinedOffline','syncFailed','expiringSoon','expired','acceptExpired','revised','reviseDiscarded','payFailed','refunded','partRefunded','refundSheet','refundOver','refundDelete','refundPartPaid','profitLoss','accept','payment','paid','partialPaid','voided','voidBlocked','voidConfirm','profit','noCosts','manualPay','cost','shareCancelled','linkFail','linkAmbiguous','noProvider','paylink','invoice','share'];
+const JOB_DETAIL = ['notifAsk','notifPrompt','notifDenied','declineSheet','declined','declinedOffline','syncFailed','expiringSoon','expired','acceptExpired','revised','reviseDiscarded','payFailed','refunded','partRefunded','refundSheet','refundOver','refundDelete','refundPartPaid','profitLoss','accept','payment','paid','partialPaid','voided','voidBlocked','voidConfirm','profit','noCosts','manualPay','cost','shareCancelled','linkFail','linkAmbiguous','noProvider','paylink','invoice','share'];
 const split = (l, r, cls = '') => `<div class="split ${cls}"><div class="pane list" data-mf="Gap / SplitView" data-mf-props="not in GO · list column (R-63)">${l}</div><div class="pane detail">${r}</div></div>`;
 function layout(s, html){ if (!isRegular()) return html; const mainTab = S._tab; let tab = mainTab, body;
   const money = S.lastTab === 'money' && ['payment','paid','partialPaid','manualPay','voidConfirm','voidBlocked','voided','payFailed','refunded','partRefunded','refundSheet','refundOver','refundDelete','refundPartPaid'].includes(s) && invIssued();
   if (s === 'jobs' || s === 'jobs12') { const d = jobDest(); const det = SCREENS[d] ? SCREENS[d]() : ''; body = split(`<div class="scr">${jobsListHtml()}</div>`, det); tab = 'jobs'; }
   else if (s === 'owed' || money) { const det = s === 'owed' ? SCREENS[isPaid() ? 'paid' : 'payment']() : html; body = split(`<div class="scr">${brandTop('Money', 'money')}<b>Owed to you</b>${owedBody()}</div>`, det); tab = 'money'; }
   else if (JOB_DETAIL.includes(s) && S.lines && S.est) { body = split(`<div class="scr">${jobsListHtml()}</div>`, html); tab = mainTab || 'jobs'; }
-  else if (['draft','noRates','manual','revise','reviseExtend','reviseIssue','reviseAccepted'].includes(s)) body = split(html, `<div class="scr"><span class="pane-label">Live preview — updates as you edit</span>${docPreview('est')}</div>`, 'editor');
+  else if (['customers','customers12','customerSearch','customerArchived','customer','customerNoContact','customerArchive','customerDelete'].includes(s) && S.lines) { body = split(`<div class="scr">${customersListHtml()}</div>`, customerScreen()); tab = 'settings'; }
+  else if (['draft','noRates','manual','checkThis','checkBlock','revise','reviseExtend','reviseIssue','reviseAccepted'].includes(s)) body = split(html, `<div class="scr"><span class="pane-label">Live preview — updates as you edit</span>${docPreview('est')}</div>`, 'editor');
   else body = `<div class="single">${html}</div>`;
   S._tab = tab;
   if (tab && S.device === 'ipadL' && navMode() === 'sidebar') return sidebarHtml(tab, body);
@@ -1468,7 +1580,7 @@ function startDrafting(){
   show('capture', 'drafting'); say('Drafting your estimate. You can cancel; what you said is kept.');
   T = setTimeout(() => {
     if (sim('simAiDown')) { show('aiDown'); say('Drafting isn\'t available right now. What you said is kept.'); return; }
-    if (!S.pro) { S.draftsLeft = Math.max(0, S.draftsLeft - 1); S.lastDraft = S.draftsLeft === 0; } /* Q-34 [H]: a run that returns a draft counts */
+    if (!S.pro) { S.draftsLeft = Math.max(0, S.draftsLeft - 1); S.lastDraft = S.draftsLeft === 0; } S.checkOn = sim('simCheck'); /* Q-34 [H]: a run that returns a draft counts */
     S.customer = undefined; S.holes = undefined; S.estTax = S.tax ? S.tax : undefined; S.taxAsked = !S.tax;
     if (sim('simNoRates')) S.rates = [];
     S.custMatch = sim('simMatch'); show(S.custMatch ? 'clarifyMatch' : 'clarify'); say('A few questions before the draft.'); }, 2600); }
@@ -1527,8 +1639,30 @@ const GOTO = {
   homeExpiring:[6, () => { S.expiry = 'soon'; }],
   revise:[6, () => { startRevise(false); revEdit(); }], reviseExtend:[6, () => { S.expiry = 'expired'; startRevise(true); }],
   reviseIssue:[6, () => { startRevise(false); revEdit(); S.overlay = 'g04rev'; }], reviseAccepted:[7, () => { startRevise(false); revEdit(); S.overlay = 'g04rev'; }],
-  revised:[6, () => { startRevise(false); revEdit(); issueRevision(); S.estShared = { app:'Messages', at:'9:17 AM' }; }], reviseDiscarded:[6, () => { S.revDiscarded = true; }]
+  revised:[6, () => { startRevise(false); revEdit(); issueRevision(); S.estShared = { app:'Messages', at:'9:17 AM' }; }], reviseDiscarded:[6, () => { S.revDiscarded = true; }],
+  /* F-17 customers */
+  customers:[12, () => { S.job2 = true; S.freeUsed = true; }], customersEmpty:[1], customers12:[12, () => { S.many = true; S.pro = true; S.freeUsed = true; }],
+  customerSearch:[12, () => { S.many = true; S.pro = true; S.freeUsed = true; S.custQ = 'pat'; }], customerArchived:[12, () => { S.many = true; S.pro = true; S.freeUsed = true; S.custFilter = 'Archived'; }],
+  customer:[10, () => { S.custView = 'c1'; }], customerNoContact:[12, () => { S.custView = 'c1'; S.custEdits = { c1:{ phone:'', email:'' } }; }],
+  customerArchive:[10, () => { S.custView = 'c1'; S.overlay = 'custArchive'; }], customerDelete:[12, () => { S.many = true; S.pro = true; S.freeUsed = true; S.custView = 'cx6'; S.overlay = 'custDelete'; }],
+  customerAdd:[12, () => { S.custForm = { mode:'add', v:{ name:'', phone:'', email:'', addr:'', notes:'' } }; }],
+  customerEdit:[12, () => { S.custView = 'c1'; S.custForm = { mode:'edit', id:'c1', v:{ name:'Pat Henley', phone:'(555) 010-0187', email:'', addr:'14 Birch Lane', notes:'Side gate code is on the van whiteboard' } }; }],
+  customerError:[12, () => { S.custForm = { mode:'add', v:{ name:'Morgan Ellis', phone:'555 010', email:'morgan@', addr:'', notes:'' }, err:{ phone:'Check the phone number: it needs 10 digits, like (555) 010-0187.', email:'Check the email: it needs an @ and a domain, like name@example.com.' } }; }],
+  customerDup:[12, () => { S.custForm = { mode:'add', v:{ name:'Pat Henley', phone:'(555) 010-0187', email:'', addr:'', notes:'' } }; S.custDupOf = custById('c1'); S.custDupWhy = 'name and phone number'; S.overlay = 'custDup'; }],
+  /* F-18 notifications */
+  notifAsk:[10, () => { S.notifAsk = true; }], notifPrompt:[10, () => { S.notifAsk = true; S.overlay = 'sysNotif'; }], notifDenied:[10, () => { S.notif = 'off'; S.notifJustDenied = true; }],
+  notifSettings:[12, () => { S.notif = 'on'; }], notifSettingsOff:[12, () => { S.notif = 'off'; }],
+  /* F-19 check this */
+  checkThis:[3, () => { S.checkOn = true; S.lines[0].check = 'Heard “a couple of coats”, set as 2 coats'; }],
+  checkBlock:[4, () => { S.checkOn = true; S.lines[0].check = 'Heard “a couple of coats”, set as 2 coats'; S.overlay = 'g03'; }],
+  /* F-20 */
+  costNew:[12, () => { S.costMode = 'new'; S.costJob = 'none'; }],
+  unassigned:[12, () => { S.unassigned = UNASSIGNED0(); }], homeUnassigned:[12, () => { S.freeUsed = true; S.unassigned = UNASSIGNED0(); }],
+  costAssign:[12, () => { S.unassigned = UNASSIGNED0(); S.assignIdx = 0; S.overlay = 'assignCost'; }], costDeleteSt:[12, () => { S.unassigned = UNASSIGNED0(); S.delCostIdx = 1; S.overlay = 'costDelete'; }],
+  privacy:[12], deleteAccount:[12, () => { S.delChoice = 'keel'; }], deleteConfirm:[12, () => { S.delChoice = 'keel'; S.overlay = 'deleteConfirm'; }],
+  deletePending:[12, () => { S.delChoice = 'keel'; }], deletedAccount:[12, () => { S.delChoice = 'keel'; }]
 };
+function UNASSIGNED0(){ return [{ amt:8400, cat:'Materials', supplier:'Supply house', photo:true, date:'Nov 29' }, { amt:3500, cat:'Fuel and travel', supplier:'', photo:false, date:'Nov 29' }]; }
 /* states on the main flow run inside the walkthrough (the main path takes "Show me") */
 const WT_FLOW = ['capture','clarify','draft','review','share','accept','invoice','paylink','payment','paid','cost','profit'];
 function goto(id){ resetState(); const g = GOTO[id] || [0]; seed(g[0]); if (g[1]) g[1]();
@@ -1552,6 +1686,14 @@ function hint(){ const s = S.screen, p = S.phase, o = S.overlay;
   if (o === 'shareSheet') return ['Pick an app in the iOS share sheet (G-05) — try <b>Messages</b>.', '#app-Messages'];
   if (o === 'compose') return ['Tap <b>Send</b> in Messages. Cancel shows "issued, not shared".', '#composeSend'];
   if (o === 'g07') return [S.expiry === 'expired' ? 'The sheet warns that a yes honours the old price (D-18). Tap <b>Record acceptance</b>.' : 'Pick how they accepted, then <b>Record acceptance</b> (G-07).', '#confirmAccept'];
+  if (o === 'sysNotif') return ['iOS asks: <b>Allow</b> (Don\'t Allow shows the in-app result).', '#notifAllow'];
+  if (o === 'custDup') return ['M-33: open the saved one, save as new, or cancel.', '#dupOpen'];
+  if (o === 'custArchive') return ['Archiving warns if they owe money, but doesn\'t block.', '#custArchiveOk'];
+  if (o === 'custDelete') return ['Only for customers with nothing issued. Destructive.', '#closeOv3'];
+  if (o === 'assignCost') return ['Pick the job this cost belongs to.', '#pick-job1'];
+  if (o === 'costDelete') return ['Destructive and recorded. Cancel keeps it.', '#cancelDelCost'];
+  if (o === 'deleteConfirm') return ['Last check before deletion, then re-authentication [H — eng].', '#delConfirmCancel'];
+  if (S.screen === 'notifAsk' || (S.notifAsk && !S.notif && /payment|paid/.test(S.screen))) return ['M-34: <b>Turn on notifications</b>, or Not now.', '#notifOn'];
   if (o === 'g07decline') return ['Pick a reason if you like (optional), then <b>Record decline</b> (G-07).', '#confirmDecline'];
   if (o === 'g04rev') return ['Tap <b>Issue version ' + (S.rev ? S.rev.ver : 2) + '</b> (G-04, version wording).', '#confirmRevIssue'];
   if (o === 'refund') return ['Check the amount and tap <b>Record refund</b> (G-07, M-22).', '#confirmRefund'];
@@ -1588,6 +1730,20 @@ function hint(){ const s = S.screen, p = S.phase, o = S.overlay;
     case 'revise': case 'reviseExtend': return ['Changed lines and the Changes list sit above the totals. Tap <b>Review and issue</b>.', '#revIssue'];
     case 'revised': return ['v1 is Superseded and read-only; v2 is current. Record the yes again for v2.', '#acceptBtn'];
     case 'reviseDiscarded': return ['Version 1 is still current.', '#acceptBtn'];
+    case 'customers': case 'customers12': case 'customerArchived': return ['Open a customer.', '#cust-row-c1'];
+    case 'customersEmpty': return ['Tap <b>Add customer</b>, or quote a job: the name heard becomes a customer.', '#custAdd'];
+    case 'customerSearch': return ['Matches are highlighted in name, phone and email.', '#custSearch'];
+    case 'customer': case 'customerNoContact': return ['New estimate for this customer skips the "who is it for?" question.', '#custNewEst'];
+    case 'customerAdd': case 'customerEdit': case 'customerError': return ['Fill in the name, then <b>Save customer</b>. Errors name the field and the fix.', '#custSave'];
+    case 'notifSettings': case 'notifSettingsOff': return ['What Keel notifies about, and what the lock screen shows.', null];
+    case 'checkThis': return ['Tap <b>Looks right</b> on the line marked Check this (M-31).', '#ok-l1'];
+    case 'costNew': return ['Choose <b>Not sure yet</b>, then <b>Save cost</b>: it waits on Home.', '#saveCost'];
+    case 'unassigned': return ['Tap <b>Link to a job</b>.', '#assign-0'];
+    case 'homeUnassigned': return ['Needs action lists costs not linked to a job.', '#need-0'];
+    case 'privacy': return ['Read what\'s kept before deleting: tap <b>Delete account…</b>.', '#deleteAcct'];
+    case 'deleteAccount': return ['Choose Keel only or Everything, then <b>Continue</b>.', '#delContinue'];
+    case 'deletePending': return ['Deletion in progress [H — eng].', null];
+    case 'deletedAccount': return ['Signed out.', '#delDone'];
     case 'clarifyMatch': return S.customer === undefined ? ['Pick <b>Pat Henley</b> (G-02, a later job).', '#cust-c1'] : ['Answer the quantity: tap <b>3</b>.', '#qty-3'];
     case 'paid': return S.costs.length ? ['Tap <b>See what the job made</b>.', '#toProfit'] : ['M-30: tap <b>Add costs</b> (Skip goes straight to the summary).', '#addCostBtn'];
     case 'capture': case 'firstVisit': return { idle:['Tap the microphone and describe the job.', '#micBtn'], listening:['Let the transcript finish, then tap <b>Tap to stop</b>.', '#micBtn'],
@@ -1702,7 +1858,7 @@ document.addEventListener('click', e => {
     case 'shareCancel': show('shareCancelled'); say('Share cancelled. Issued, not shared.'); break;
     case 'shareSkip': show('shareCancelled'); break;
     case 'shareDone': { const at = S.shareFor === 'inv' ? '4:22 PM' : '4:12 PM'; const rec = { app:S.shareApp, at };
-      if (S.shareFor === 'inv') { S.invShared = rec; S.toast = 'Shared via ' + S.shareApp + ' at ' + at + '. Shown as shared, not delivered.'; show('payment'); }
+      if (S.shareFor === 'inv') { S.invShared = rec; if (!S.notif && !S.notifAskedOnce) { S.notifAsk = true; S.notifAskedOnce = true; } S.toast = 'Shared via ' + S.shareApp + ' at ' + at + '. Shown as shared, not delivered.'; show('payment'); }
       else { S.estShared = rec; S.toast = 'Shared via ' + S.shareApp + ' at ' + at + '. Shown as shared, not delivered.'; show('accept'); } break; }
     case 'toJob': show(jobDest()); break;
     /* accept + invoice */
@@ -1723,6 +1879,57 @@ document.addEventListener('click', e => {
     case 'revReview': if (sim('simOffline')) { S.offCtx = 'issue'; show('offline'); break; } if (!S.pro && S.freeUsed) { show(S.lapsed ? 'paywallRenew' : 'paywallIssue'); break; } overlay('g04rev'); break;
     case 'confirmRevIssue': issueRevision(); say('Estimate ' + S.est.no + ' version ' + S.est.ver + ' issued. Version ' + (S.est.ver - 1) + ' superseded.'); show('share'); break;
     case 'revDiscard': S.rev = null; S.revDiscarded = true; say('Version 2 discarded. Version 1 is still current.'); show('accept'); break;
+    /* F-17 customers */
+    case 'openCustomers': S.custQ = ''; show('customers'); break;
+    case 'custFilter': S.custFilter = arg; render(); break;
+    case 'custClear': S.custQ = ''; render(); { const f = document.getElementById('custSearch'); if (f) f.focus(); } break;
+    case 'openCust': S.custView = arg; show('customer'); break;
+    case 'custBack': show('customers'); break;
+    case 'custAdd': S.custForm = { mode:'add', v:{ name:'', phone:'', email:'', addr:'', notes:'' } }; show('customerEdit'); break;
+    case 'custEdit': { const c = custById(S.custView || 'c1'); S.custForm = { mode:'edit', id:c.id, v:{ name:c.name, phone:c.phone, email:c.email, addr:c.addr, notes:c.notes } }; show('customerEdit'); break; }
+    case 'custCancel': show(S.custForm && S.custForm.mode === 'edit' ? 'customer' : 'customers'); break;
+    case 'custSave': case 'dupNew': { const f = S.custForm; if (a === 'custSave') { ['name','phone','email','addr','notes'].forEach(k => f.v[k] = v('cf_' + k).trim()); }
+      const err = {}; if (!f.v.name) err.name = 'Add a name. It\'s the only thing Keel needs.';
+      if (f.v.phone && f.v.phone.replace(/\D/g, '').length !== 10) err.phone = 'Check the phone number: it needs 10 digits, like (555) 010-0187.';
+      if (f.v.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.v.email)) err.email = 'Check the email: it needs an @ and a domain, like name@example.com.';
+      f.err = err; if (Object.keys(err).length) { S.overlay = null; render(); say('Check ' + Object.keys(err).length + ' field' + (Object.keys(err).length > 1 ? 's' : '') + '.'); const first = document.getElementById('cf_' + Object.keys(err)[0]); if (first) first.focus(); break; }
+      if (a === 'custSave' && f.mode === 'add') { const d = custList().find(c => !c.archived && (c.name.toLowerCase() === f.v.name.toLowerCase() || (f.v.phone && c.phone === f.v.phone) || (f.v.email && c.email === f.v.email)));
+        if (d) { S.custDupOf = d; S.custDupWhy = d.name.toLowerCase() === f.v.name.toLowerCase() ? 'name' : d.phone === f.v.phone ? 'phone number' : 'email'; overlay('custDup'); break; } }
+      S.overlay = null;
+      if (f.mode === 'add') { const id = 'cn' + ((S.custAdded || []).length + 1); (S.custAdded = S.custAdded || []).push(Object.assign({ id, jobs:[], owed:0, issued:false, archived:false }, f.v)); S.custView = id; S.toast = 'Customer saved.'; }
+      else { (S.custEdits = S.custEdits || {})[f.id] = Object.assign({}, f.v); S.toast = 'Saved. Anything already issued keeps the details it was issued with.'; }
+      show('customer'); break; }
+    case 'dupOpen': S.custView = S.custDupOf.id; S.overlay = null; show('customer'); break;
+    case 'custArchive': overlay('custArchive'); break;
+    case 'custArchiveOk': (S.custEdits = S.custEdits || {})[S.custView] = Object.assign({}, (S.custEdits || {})[S.custView], { archived:true }); S.custFilter = 'Active'; S.toast = 'Archived. Find them under Archived.'; show('customers'); break;
+    case 'custRestore': (S.custEdits = S.custEdits || {})[S.custView] = Object.assign({}, S.custEdits[S.custView], { archived:false }); flash('Restored. They\'re back in your list and pickers.'); render(); break;
+    case 'custDelete': overlay('custDelete'); break;
+    case 'custDeleteOk': (S.custDeleted = S.custDeleted || []).push(S.custView); S.toast = 'Customer deleted.'; show('customers'); break;
+    case 'custNewEst': flash('Opens New with ' + custById(S.custView || 'c1').name + ' filled in, so Keel doesn\'t ask who it\'s for (R-11). A second job isn\'t built in this prototype.'); render(); break;
+    /* F-18 notifications */
+    case 'notifOn': overlay('sysNotif'); break;
+    case 'notifAllow': S.notif = 'on'; S.notifAsk = false; S.overlay = null; S.toast = 'Notifications on. You\'ll hear when a payment comes in.'; render(); break;
+    case 'notifDeny': S.notif = 'off'; S.notifJustDenied = true; S.notifAsk = false; S.overlay = null; render(); say('Notifications are off. You\'ll still see payments on Home and on the job.'); break;
+    case 'notifNotNow': S.notifAsk = false; S.notifNotNow = (S.notifNotNow || 0) + 1; flash('OK. Keel asks once more after your next invoice. Turn them on any time in My Biz → Notifications.'); render(); break;
+    case 'openNotifSettings': show('notifSettings'); break;
+    /* F-19 check this */
+    case 'looksRight': { const l = S.lines.find(x => x.key === arg); l.checked = true; S.overlay = null; flash('Marked as right.'); render(); break; }
+    case 'editCheck': { const l = S.lines.find(x => x.key === arg); l.checked = true; flash('Opens the line to edit (R-9). Saving your edit clears the flag.'); render(); break; }
+    /* F-20 unassigned costs, privacy and data */
+    case 'newCost': S.costMode = 'new'; S.costJob = 'none'; S.costPhoto = false; show('cost'); break;
+    case 'costJob': S.costJob = arg; render(); break;
+    case 'openUnassigned': show('unassigned'); break;
+    case 'assignCost': S.assignIdx = +arg; overlay('assignCost'); break;
+    case 'confirmAssign': { const c = S.unassigned.splice(S.assignIdx, 1)[0]; if (arg === 'job1') S.costs.push(c); S.overlay = null; flash('Linked to ' + (allJobs().find(j => j.id === arg) || {}).title + '. Its profit card now counts it.'); render(); break; }
+    case 'delCost': S.delCostIdx = +arg; overlay('costDelete'); break;
+    case 'confirmDelCost': S.unassigned.splice(S.delCostIdx, 1); S.overlay = null; flash('Cost deleted. The deletion is recorded.'); render(); break;
+    case 'openPrivacy': show('privacy'); break;
+    case 'exportAll': flash(sim('simOffline') ? 'Exporting needs a connection. Try again when you\'re back online.' : 'Keel makes the file, then opens the share sheet so you can save it (prototype).'); render(); break;
+    case 'deleteAcct': S.delChoice = 'keel'; show('deleteAccount'); break;
+    case 'delChoice': S.delChoice = arg; render(); break;
+    case 'delContinue': if (sim('simOffline')) { flash('Deleting your account needs a connection.'); render(); break; } overlay('deleteConfirm'); break;
+    case 'delConfirm': show('deletePending'); say('Deleting.'); T = setTimeout(() => { show('deletedAccount'); say('Deleted. You\'re signed out.'); }, 1800); break;
+    case 'delDone': goto('onboard'); break;
     case 'openVersion': flash('Opens version ' + arg + ' as a read-only snapshot: its number, date and lines, as issued.'); render(); break;
     case 'convert': if (!S.inv) convert(); show('invoice'); break;
     case 'addExtraOpen': overlay('addExtra'); break;
@@ -1754,8 +1961,10 @@ document.addEventListener('click', e => {
     case 'costCat': S.costCat = arg; render(); break;
     case 'costPhoto': S.costPhoto = true; render(); break;
     case 'saveCost': { const x = Math.round(parseFloat(v('costAmt')) * 100); if (!x) { flash('Enter the amount.'); render(); break; }
+      if (S.costMode === 'new') { const c = { amt:x, cat:S.costCat, supplier:v('costSup'), photo:S.costPhoto, date:TODAY }; S.costMode = null;
+        if ((S.costJob || 'none') === 'none' || !S.lines) { (S.unassigned = S.unassigned || []).push(c); S.toast = 'Cost saved. It\'s on Home until you link it to a job.'; show(homeDest()); break; } }
       S.costs.push({ amt:x, cat:S.costCat, supplier:v('costSup'), photo:S.costPhoto, date:TODAY }); S.toastCost = true; show('profit'); S.toastCost = false; say('Cost saved. Profit updated.'); break; }
-    case 'cancelCost': show(S.costs.length ? 'profit' : 'noCosts'); break;
+    case 'cancelCost': if (S.costMode === 'new') { S.costMode = null; show('capture', 'idle'); break; } show(S.costs.length ? 'profit' : 'noCosts'); break;
     case 'toProfit': show(S.costs.length ? 'profit' : 'noCosts'); break;
     case 'toSummary': show('summary'); break;
     /* paywall */
@@ -1868,7 +2077,19 @@ const PROTO = {
     { id:'acceptExpired', label:'Mark accepted on an expired estimate: honour its price (D-18)' },
     { id:'revise', label:'Revise: version 2 draft, changed lines, Changes list (F-16)' }, { id:'reviseExtend', label:'Extend: a new version with only the date changed (F-15)' },
     { id:'reviseIssue', label:'Issue version 2: v1 will be superseded (G-04, M-06)' }, { id:'reviseAccepted', label:'Issue version 2 after v1 was accepted: record the yes again (C-2)' },
-    { id:'revised', label:'Job with Versions: v2 current, v1 Superseded (R-21)' }, { id:'reviseDiscarded', label:'Branch · Version 2 discarded (M-18)' } ],
+    { id:'revised', label:'Job with Versions: v2 current, v1 Superseded (R-21)' }, { id:'reviseDiscarded', label:'Branch · Version 2 discarded (M-18)' },
+    { id:'customers', label:'My Biz → Customers: A to Z, Active · Archived (F-17)' }, { id:'customersEmpty', label:'Customers, none yet (empty)' },
+    { id:'customers12', label:'Customers, 10+: search shows [H]' }, { id:'customerSearch', label:'Customer search: matches highlighted' }, { id:'customerArchived', label:'Archived customers' },
+    { id:'customer', label:'Customer detail: contact, jobs, owed, New estimate for this customer' }, { id:'customerNoContact', label:'Customer with no phone or email' },
+    { id:'customerAdd', label:'Add customer' }, { id:'customerEdit', label:'Edit customer: issued documents keep their details' }, { id:'customerError', label:'Branch · Add customer: field errors name the fix' },
+    { id:'customerDup', label:'Branch · Possible duplicate on save (M-33)' }, { id:'customerArchive', label:'Archive a customer who still owes money' }, { id:'customerDelete', label:'Delete a customer with nothing issued (destructive)' },
+    { id:'notifAsk', label:'After the first shared invoice: turn on notifications? (M-34, F-18)' }, { id:'notifPrompt', label:'iOS notification permission prompt (system)' },
+    { id:'notifDenied', label:'Branch · Notifications denied: in-app only' }, { id:'notifSettings', label:'My Biz → Notifications: on' }, { id:'notifSettingsOff', label:'My Biz → Notifications: off, link to iOS Settings' },
+    { id:'checkThis', label:'Draft with a "Check this" line (M-31, F-19)' }, { id:'checkBlock', label:'Issue blocked by an unchecked line (G-03, D-17)' },
+    { id:'costNew', label:'New → Record a cost: Not sure yet (F-20, R-36)' }, { id:'homeUnassigned', label:'Home: costs not linked to a job (R-38)' },
+    { id:'unassigned', label:'Costs not linked to a job: link or delete' }, { id:'costAssign', label:'Link a cost to a job' }, { id:'costDeleteSt', label:'Delete a cost (destructive, audited)' },
+    { id:'privacy', label:'My Biz → Privacy and data (R-51)' }, { id:'deleteAccount', label:'Delete account: what\'s kept first; Keel only or everything (D-24, D-30)' },
+    { id:'deleteConfirm', label:'Delete account: destructive confirmation + re-auth [H]' }, { id:'deletePending', label:'Deleting… (pending)' }, { id:'deletedAccount', label:'Deleted: signed out' } ],
   flow: ['onboard','wtOffer','capture','clarify','draft','review','share','accept','invoice','paylink','payment','paid','cost','profit','summary','paywall'],
   flowLabels: { onboard:'Onboarding', wtOffer:'Walkthrough: Show me', paid:'Paid: costs prompt', capture:'New job by voice', clarify:'Questions', draft:'Draft + unpriced', review:'Review + issue', share:'Share',
     accept:'Record acceptance', invoice:'Convert to invoice', paylink:'Pay link', payment:'Client pays', cost:'Add a cost', profit:'Profit card', summary:'First job summary', paywall:'Pro offer' },
@@ -1901,7 +2122,15 @@ const PROTO = {
     declineSheet:{ label:'Mark declined', returnsTo:'accept' }, declined:{ label:'Declined', returnsTo:'accept' }, declinedOffline:{ label:'Declined offline', returnsTo:'accept' }, syncFailed:{ label:'Sync failed', returnsTo:'accept' },
     expiringSoon:{ label:'Expiring soon', returnsTo:'accept' }, homeExpiring:{ label:'Home: expiring soon' }, expired:{ label:'Expired', returnsTo:'accept' }, acceptExpired:{ label:'Accept an expired estimate', returnsTo:'accept' },
     revise:{ label:'Revise: version 2 draft', returnsTo:'review' }, reviseExtend:{ label:'Extend: new date', returnsTo:'review' }, reviseIssue:{ label:'Issue version 2', returnsTo:'review' },
-    reviseAccepted:{ label:'Issue version 2 after a yes', returnsTo:'review' }, revised:{ label:'Versions: v1 superseded', returnsTo:'accept' }, reviseDiscarded:{ label:'Version 2 discarded', returnsTo:'accept' } },
+    reviseAccepted:{ label:'Issue version 2 after a yes', returnsTo:'review' }, revised:{ label:'Versions: v1 superseded', returnsTo:'accept' }, reviseDiscarded:{ label:'Version 2 discarded', returnsTo:'accept' },
+    customers:{ label:'Customers' }, customersEmpty:{ label:'Customers: empty' }, customers12:{ label:'Customers: 10+' }, customerSearch:{ label:'Customer search' }, customerArchived:{ label:'Archived customers' },
+    customer:{ label:'Customer detail' }, customerNoContact:{ label:'Customer: no phone or email' }, customerAdd:{ label:'Add customer' }, customerEdit:{ label:'Edit customer' },
+    customerError:{ label:'Customer: field errors' }, customerDup:{ label:'Possible duplicate (M-33)' }, customerArchive:{ label:'Archive customer' }, customerDelete:{ label:'Delete customer' },
+    notifAsk:{ label:'Turn on notifications? (M-34)', returnsTo:'payment' }, notifPrompt:{ label:'iOS notification prompt', returnsTo:'payment' }, notifDenied:{ label:'Notifications off', returnsTo:'payment' },
+    notifSettings:{ label:'My Biz → Notifications' }, notifSettingsOff:{ label:'Notifications off' },
+    checkThis:{ label:'Check this line', returnsTo:'draft' }, checkBlock:{ label:'Issue blocked: line to check', returnsTo:'draft' },
+    costNew:{ label:'Record a cost from New' }, homeUnassigned:{ label:'Home: unlinked costs' }, unassigned:{ label:'Unlinked costs' }, costAssign:{ label:'Link a cost' }, costDeleteSt:{ label:'Delete a cost' },
+    privacy:{ label:'Privacy and data' }, deleteAccount:{ label:'Delete account' }, deleteConfirm:{ label:'Delete account: confirm' }, deletePending:{ label:'Deleting' }, deletedAccount:{ label:'Deleted, signed out' } },
   next: {},
   taskFlows: [
     { title:'1. Quote it from the driveway (onboarding to issued)', source:'JS-1, JS-2 · R-1, R-7 to R-13, R-17, R-44, R-45, R-51 · G-01 to G-04 · M-01 to M-06', rows:[
@@ -1962,6 +2191,20 @@ const PROTO = {
       { cond:'How-to card on Home', steps:[{label:'Home: How-to card',state:'emptyHome'},{label:'Video and written steps',state:'howto',kind:'end'}] },
       { cond:'"?" on any main screen', steps:[{label:'That screen\'s steps + contact support',state:'help',kind:'end'}] },
       { cond:'Any time', steps:[{label:'My Biz → Help: video, steps, walkthrough, Show tips again',state:'howto',kind:'end'}] } ] },
+    { title:'15. Customers under My Biz (F-17)', source:'D-37, D-21 · R-6, R-48, R-63, R-66 · M-33 · DD-28. Search from 10 customers and the Archived filter are [H].', rows:[
+      { steps:[{label:'My Biz → Customers',state:'customers'},{label:'Customer detail',state:'customer'},{label:'Edit (issued documents keep their details)',state:'customerEdit'},{label:'Saved',state:'customer',kind:'end'}] },
+      { cond:'Add one', steps:[{label:'Add customer',state:'customerAdd'},{label:'Possible duplicate? (M-33)',state:'customerDup',kind:'decision'},{label:'Open the saved one, or save as new',state:'customer',kind:'end'}] },
+      { cond:'A field is wrong', steps:[{label:'The error names the field and the fix',state:'customerError',kind:'end'}] },
+      { cond:'Tidy up', steps:[{label:'Archive (warns if they owe)',state:'customerArchive',kind:'decision'},{label:'Archived list',state:'customerArchived'},{label:'Delete (nothing issued only)',state:'customerDelete',kind:'end'}] },
+      { cond:'New account', steps:[{label:'No customers yet',state:'customersEmpty',kind:'end'}] } ] },
+    { title:'16. Turn on payment notifications (F-18)', source:'D-20 timing, D-33 · R-67 · M-34 · identity rows 10, 11', rows:[
+      { steps:[{label:'First invoice shared',state:'paylink'},{label:'Turn on notifications? (M-34)',state:'notifAsk',kind:'decision'},{label:'iOS prompt',state:'notifPrompt',kind:'decision'},{label:'On',state:'notifSettings',kind:'end'}] },
+      { cond:'Don\'t Allow', steps:[{label:'In-app only; My Biz shows Off',state:'notifDenied'},{label:'Link to iOS Settings',state:'notifSettingsOff',kind:'end'}] } ] },
+    { title:'17. "Check this" and other P0 gaps (F-19, F-20)', source:'D-17, D-22 · R-5, R-36, R-38, R-51 · M-31 · G-03', rows:[
+      { steps:[{label:'Draft: a line marked Check this',state:'checkThis'},{label:'Looks right, or Edit',state:'checkThis',kind:'decision'},{label:'Review and issue',state:'review',kind:'end'}] },
+      { cond:'Tap Review with it unchecked', steps:[{label:'G-03 blocks Issue (D-17)',state:'checkBlock',kind:'end'}] },
+      { cond:'A cost, no job yet', steps:[{label:'New → Record a cost: Not sure yet',state:'costNew'},{label:'Home: not linked',state:'homeUnassigned'},{label:'Link to a job',state:'costAssign',kind:'end'}] },
+      { cond:'Privacy and data', steps:[{label:'Export · AI notice · Delete',state:'privacy'},{label:'What\'s kept, then the choice',state:'deleteAccount',kind:'decision'},{label:'Confirm + re-auth',state:'deleteConfirm',kind:'decision'},{label:'Signed out',state:'deletedAccount',kind:'end'}] } ] },
     { title:'12. Refunds: Refunded and Partly refunded (F-21)', source:'D-35 · R-24, R-29 to R-31, R-33, R-35, R-37, R-48 · G-07, G-08 pattern · M-16, M-22 · DD-24 to DD-26. Q-36 and Q-37 are [H].', rows:[
       { steps:[{label:'Paid invoice',state:'paid'},{label:'Refund in Stripe (outside Keel)'},{label:'Verified event'},{label:'Partly refunded or Refunded',state:'refunded'},{label:'Profit on net received',state:'profitLoss',kind:'end'}] },
       { cond:'Refunded by hand', steps:[{label:'Record a refund (G-07)',state:'refundSheet',kind:'decision'},{label:'Manual · Partly refunded',state:'partRefunded',kind:'end'}] },
@@ -2058,6 +2301,8 @@ document.getElementById('deviceSel').addEventListener('change', e => { S.device 
 document.getElementById('simNeutral').addEventListener('change', () => { applyNeutralStatic(); render(); });
 document.getElementById('navSel').addEventListener('change', () => render());
 document.getElementById('simJobs12').addEventListener('change', e => goto(e.target.checked ? 'jobs12' : 'jobs'));
+document.getElementById('simCheck').addEventListener('change', () => render());
+document.addEventListener('input', e => { if (e.target.id !== 'custSearch') return; S.custQ = e.target.value; const l = document.getElementById('custList'); if (l) l.innerHTML = custRows(); });
 /* R-65: results update as you type, without losing focus */
 document.addEventListener('input', e => { if (e.target.id !== 'jobSearch') return; S.q = e.target.value;
   const l = document.getElementById('jobList'); if (l) l.innerHTML = jobListRows(); PROTO.next[currentState()] = hint(); PROTO_UPDATE(); });
