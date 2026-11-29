@@ -6,12 +6,13 @@ aliases: [Keel MVP 1, Keel V1, keel-mvp-1]
 status: draft                    # draft | in-review | approved | superseded
 author: ux-lead (confluence-brief-extraction)
 created: 2026-11-28
-updated: 2026-11-29 (PM decisions D-33 to D-37 applied: DD-20 to DD-29, F-21, F-22, status inventory §8.1, Q-33 to Q-41)
+updated: 2026-11-29 (detailed design: detailed-prototype.html, ux-copy.md, accessibility-review.md; DD-30 to DD-44; component and token record §10.1; GO Mobile gaps §10.2; Q-42 to Q-50; §12 coverage. Earlier the same day: D-33 to D-37 applied as DD-20 to DD-29)
 source:
   - PM decisions D-33 to D-37 (2026-11-29), cited by ID as recorded in keel/docs/prd/keel-mvp-1.md v6 §9.6
   - keel/docs/prd/keel-mvp-1.md (v6, 2026-11-29; R-1 to R-67, M-01 to M-35, G-01 to G-09, D-1 to D-37. This doc was created from v3)
   - keel/docs/jtbd/keel-jtbd.md (2026-11-28; JS-1 to JS-7, DO-1 to DO-25)
   - keel/docs/design/keel-mvp-1/initial-prototype.html (2026-11-28; PRD v1 to v3 and the "My Biz" label)
+  - keel/docs/design/keel-mvp-1/detailed-prototype.html, ux-copy.md, accessibility-review.md (detailed design, 2026-11-29)
   - keel/docs/source/ (v0.1 package; history only, superseded by the PRD for V1 scope)
 published: []
 ticket: "none (GO Commerce uses no tracker yet)"
@@ -56,7 +57,10 @@ it in place: research → §3/§5, flows → §8, decisions → §9, design sour
 | PRD | `keel/docs/prd/keel-mvp-1.md` v6, 2026-11-29 (local; this doc was created from v3) | Problem (§4), scope (§8), flows 0 to 12 (§9.1), R-1 to R-66 (§9.2), AI design G-/M-/N-/P- IDs (§9.3), decisions D-1 to D-13 (§9.6), data (§10), risks (§14), open questions (§15) |
 | Stories / epic | None yet. Stories wait on D-5 to D-9 (PRD §15) | — |
 | Confluence page | None. GO Commerce has no Confluence space or Tier 2 catalogue (see §10) | — |
-| Initial prototype | `keel/docs/design/keel-mvp-1/initial-prototype.html` | 35 assumptions, checked against PRD v3 in §5; 53 states; 11 key task flows |
+| Initial prototype | `keel/docs/design/keel-mvp-1/initial-prototype.html` | 35 assumptions, checked against PRD v3 in §5; 53 states; 11 key task flows. Kept unchanged as the PRD v3 record (DD-30) |
+| Detailed-design prototype | `keel/docs/design/keel-mvp-1/detailed-prototype.html` (2026-11-29) | Evolved from the initial prototype: 120 states, 17 key task flows, every §12 item (§12 coverage table) |
+| Copy deck | `keel/docs/design/keel-mvp-1/ux-copy.md` (2026-11-29) | Words for M-01 to M-35 and every state; plain-language terms; tips; new "?" help steps (C-13) |
+| Accessibility review | `keel/docs/design/keel-mvp-1/accessibility-review.md` (2026-11-29) | R-52 pass on the prototype: targets, names, contrast, Dynamic Type (simulated), tips; device checks listed as not run |
 | Research plan | `keel/docs/design/keel-mvp-1/research-plan.md` (2026-11-28) | Phase 0 prototype test (study 11.7): RQ-1 to RQ-12, 10 tradespeople in two rounds; closes Q-1, Q-3, Q-5, Q-7, Q-8, Q-17, Q-23, Q-25 and informs Q-10 (D-5 to D-9) |
 | UX flows | `keel/docs/design/keel-mvp-1/ux-flows.md` (2026-11-28, updated 2026-11-29) | F-14 to F-22: the P0 flows not yet designed (F-21 refunds and F-22 AI drafting allowance added for D-34, D-35), and PRD changes C-1 to C-19 |
 | Source package v0.1 | `keel/docs/source/` (Bizly_PRD, Roadmap, Agent_Architecture, GO_Commerce_Product_Roadmap, GO_Commerce_Shared_Services) | History only. The PRD supersedes its V1 scope; its business rules carry over through PRD §9.2b `[PKG]` |
@@ -223,7 +227,7 @@ From PRD §9.3. GO has no AI components, so patterns describe behaviour, not imp
   - **P1 (V1.1):** R-14 to R-16, R-26, R-34, R-40 to R-43.
   - **P2:** R-53 to R-60.
   - **Non-goals (§8):** a free monthly tier, configuration by business type, market pricing, payroll, tax filing, bookkeeping, Android and web.
-  - **Designed after the prototype:** decline, expiry and revise (R-20, R-21, flow 3a), customers (R-6), notifications, "check this", unassigned costs, Pro lapsed, and privacy and data are designed in `ux-flows.md` (F-14 to F-20), not yet in the prototype.
+  - **Designed after the initial prototype:** decline, expiry and revise (R-20, R-21, flow 3a), customers (R-6), notifications, "check this", unassigned costs, Pro lapsed, and privacy and data are designed in `ux-flows.md` (F-14 to F-20) and, since 2026-11-29, prototyped in `detailed-prototype.html` (§12).
 
 ## 8. Key flows
 From PRD §9.1. The prototype covers each as a key task flow, with its state IDs in brackets.
@@ -305,17 +309,110 @@ until the Phase 0 prototype test.
 | 2026-11-29 | **DD-28** **Customers stay under My Biz (D-37).** F-17's entry points stand: My Biz → Customers, a tap on the customer from a job, and inline creation while drafting. No Customers tab is added; the five tabs are unchanged (H-6). Q-2 closes | D-37 confirms R-66's placement | A Customers tab; customers under Money | **PM** (D-37) |
 | 2026-11-29 | **DD-29** **The product name is swappable (Q-33).** The name lives in one wordmark asset and one app-name string, and is never baked into artwork: not in the app icon, illustrations, how-to video graphics, PDF header art or screenshots. The PDF header renders the name as text. The App Store subtitle is a separate string. The how-to video's voice-over and captions say "the app" where they can, so a rename doesn't mean a re-record [H]. Research sessions keep the neutral "QuoteBook" build (D-R2) | "Keel Mobile" (Keel Solutions, LLC) is in the same market with estimates and change orders, and clearance waits on a trademark attorney. A rename must cost one constant, not an asset redraw | Designing a name-led icon or wordmark now | ux-lead, following the app-identity guideline (§4.3) |
 
+| 2026-11-29 | **DD-30** **The detailed design is a new file, `detailed-prototype.html`**, evolved from `initial-prototype.html` (copied, then changed). The initial prototype stays as it was, as the record of PRD v3 | The initial prototype is PM-facing and disposable (ux-lead); keeping it lets anyone compare what changed. Both are on the branch | Editing the initial prototype in place | User (2026-11-29) |
+| 2026-11-29 | **DD-31** **A Refunded invoice is final** [H — Q-37]. Its only actions are See what the job made and Share again. No Void, no pay link, no Record a payment, no Reopen. A Partly refunded invoice keeps Record a refund (up to net received) | D-35: a refund never reopens the invoice. R-25 already sends a paid invoice to the provider for a refund before any void, so voiding afterwards has nothing left to cancel | Offering Void after a full refund | ux-lead [H], user chose the proposed answers (2026-11-29); PRD change C-21 |
+| 2026-11-29 | **DD-32** **A refund on a part-paid invoice** [H — Q-36]: the status is Partly refunded (it takes precedence over Part-paid), "Balance due" still shows the part never paid ("The part never paid is still owed"), and that part stays in Owed. The refund itself adds nothing to Owed | D-35 says a refund creates no new balance; it doesn't cancel the original one. Keeps Owed honest | Treating the refund as settling the balance; hiding the invoice from Owed | ux-lead [H], user chose the proposed answers; PRD change C-20 |
+| 2026-11-29 | **DD-33** **Lapsed Pro and the free drafts** [H — Q-40]: drafts made on Pro don't count toward the free 10. Home's Needs action shows "Pro has ended — your records are all here" first; Issue shows "Renew Pro to issue"; Talk or Type at the cap shows "Renew Pro for AI drafting" | Otherwise almost every lapsed user lands straight on the cap. Their own records stay usable (R-5) | Counting Pro drafts | ux-lead [H], user chose the proposed answers; PRD change C-22 |
+| 2026-11-29 | **DD-34** **Jobs filters: Open (the default) · Paid · Not won · All.** Open is draft to part-paid (R-35). Refunded, Partly refunded, Declined, Expired and Void are under All only; Not won [H] is Declined and Expired. When Open is empty but All isn't, the empty state says "Paid, refunded and closed jobs are under All" with Show all jobs | R-35 makes Open the default. A paid first job vanishing from the default view could confuse Jess, so the empty state explains where it went (Q-42) | All as the default (the initial prototype); no Paid chip | ux-lead, per R-35; Paid chip is PRD change C-23 |
+| 2026-11-29 | **DD-35** **Notifications after unlock:** the expanded notification shows the title, the amount and invoice number, and the new status, with one action, **Open job**. A failed payment opens the invoice with "Nothing changed: the balance is still $X"; a refund opens the invoice showing Partly refunded. The pre-permission card (M-34) sits at the top of the invoice right after the first share completes | D-33, R-67. One action keeps the expanded view simple; the action names what it does, not the app (identity row 11) | Several actions; a "View" label | ux-lead [H — eng, Q-39] |
+| 2026-11-29 | **DD-36** **"Check this" sits inside the line, above its price**, in a dashed box with the tag, the reason ("Heard “a couple of coats”, set as 2 coats") and Looks right · Edit. The draft's top line counts it with unpriced lines. G-03 lists it, with "Go to the line to check". No tip (R-61 caps the draft at two) and never on the PDF | D-17, M-31, F-19. A dashed border plus words separates "uncertain" from "unpriced" (solid border) without colour | A separate review screen; a tip | ux-lead |
+| 2026-11-29 | **DD-37** **Customers detail and edit:** tapping the phone or email opens the user's own phone, messages or mail app; field errors name the field and the fix and take focus; the edit note says issued documents keep their details; Delete shows only when nothing is issued; Archive warns about money owed but doesn't block. Search shows from 10 customers [H]; two columns on iPad [H — C-8] | R-6, D-21, D-37; R-52 errors | Merge (D-21: not in V1); blocking archive when money is owed | ux-lead |
+| 2026-11-29 | **DD-38** **Revise and Extend share one screen.** "Version n (draft) · from version n−1"; changed lines carry a Changed tag with "was …"; a Changes list and both versions' totals sit above the totals; Review and issue opens the version G-04. After issue, job detail gets a **Versions** card (current, then Superseded rows that open a read-only snapshot). Extend = a new version with only the date changed (today + the profile's expiry days) | R-21, D-15, D-16, D-18, F-15, F-16 | Separate Extend and Revise screens; editing the issued version | ux-lead |
+| 2026-11-29 | **DD-39** **"Record a cost instead" on New** is a text link under Talk, Type and Build by hand, not a fourth equal option. The cost form gets a job picker with "Not sure yet" (default). Unlinked costs show in Home's Needs action and in a list with Link to a job and Delete | R-36 says "New → Cost", but New's job is the estimate; a fourth button would crowd Talk (D-10) | A Cost tab; a fourth button | ux-lead [H] |
+| 2026-11-29 | **DD-40** **Delete account explains first, then asks.** Privacy and data → Delete account… opens a screen with "What's kept, and why" and "What's deleted", Export my data first, and the D-24 choice (Keel only · Everything); Continue → a destructive confirmation → re-authentication [H — eng] → Deleting… → signed out. Export and delete say they need a connection | R-51, D-24, D-30. Explaining before the destructive step is the G-08 pattern | One confirmation dialog with everything in it | ux-lead [H — Legal on wording] |
+| 2026-11-29 | **DD-41** **Dynamic Type behaviour.** At accessibility sizes: label/value rows stack; two-up buttons stack; buttons grow to 52 pt; tags wrap; tab labels stay fixed and use the Large Content Viewer; the PDF preview keeps its own size (pinch to zoom) | R-52, D-11. GO has no Dynamic Type tokens, so the rules are written here for the build | Truncating labels; shrinking amounts | ux-lead |
+| 2026-11-29 | **DD-42** **Refund statuses use the strong-border tag** ("flag" variant, 2 px) in every list and badge, so Refunded and Partly refunded stand out from Paid without colour | DD-09, D-35 | A new colour | ux-lead |
+| 2026-11-29 | **DD-43** **Plain names for icon controls:** "?" is "Help: steps for this screen"; the microphone's name is its visible text, "Tap to talk" | R-52; WCAG 2.5.3 label in name | "Help for this screen"; "Tap to start talking" | ux-lead |
+| 2026-11-29 | **DD-44** **Messages keep one structure:** a bold outcome line, then one or two plain sentences (what happened, what didn't, whether anything changed, what to do), then the actions, with the main action first. The copy deck (`ux-copy.md`) owns the words per M-ID | Voice guide §8; D-10 | Free-form copy per screen | ux-lead |
+
 ## 10. Design sources
 | Source | Location | Notes |
 |---|---|---|
 | Figma file | None | No designer file exists yet |
 | Prototype (designer's) | **None yet** | No handoff design source exists. `ux-handoff` needs one (a Figma link or a runnable prototype folder) |
-| Initial prototype (PM-facing) | `keel/docs/design/keel-mvp-1/initial-prototype.html` | **Not a handoff design source.** Disposable, PM-facing, built to make the PRD discussable; synthetic data; GO token roles only |
+| Initial prototype (PM-facing) | `keel/docs/design/keel-mvp-1/initial-prototype.html` | **Not a handoff design source.** Disposable, PM-facing, built to make the PRD discussable; synthetic data; GO token roles only. Unchanged since 2026-11-28 (DD-30) |
+| Detailed-design prototype | `keel/docs/design/keel-mvp-1/detailed-prototype.html` (branch `design/keel-mvp-1-detailed`) | The current design: 120 states, iPhone and three iPad sizes, Simulate switches for every system branch. Still HTML, not the Expo app, so it isn't yet a runnable handoff design source for `ux-handoff` (that needs the designer's prototype or a Figma link) |
+| Copy deck | `keel/docs/design/keel-mvp-1/ux-copy.md` | Source of truth for words, by M-ID |
+| Accessibility review | `keel/docs/design/keel-mvp-1/accessibility-review.md` | R-52 evidence and the not-run list |
 | Design system | `go-commerce/listly/packages/go-mobile-design-system` @ 9835021 (shared with Listly) | GoButton, GoCard, light and dark theme roles, metrics; `contracts/components.json` is the contract. Gaps in §6 |
 | Design-context pack | `zaidyn-pm-os/plugins/zaidyn-pm-os/shared/design-context/` (`ai-experience/patterns.md`, `voice-and-tone.md` §4–11) | Used for AI patterns and voice only; **no ZDS components or tokens** |
 | Confluence | **None — skipped.** GO Commerce has no Confluence space and no Tier 2 catalogue | No feature page to read; no `fetched_at` to record |
 | Jira / ticket | **None — skipped.** GO Commerce uses no tracker yet | Ticket recorded as "none". No ticket will be offered or created |
 | Imported copies | None | The JTBD and PRD are the PM's own local files, not `status: imported` copies |
+
+### 10.1 Component and token record (detailed design, 2026-11-29)
+
+What the detailed prototype composes, so `ux-handoff` reads it from here, not from memory. **GO** = exists in
+GO Mobile (`contracts/components.json`). **Gap** = not in GO; styled from GO tokens only and labelled
+`Gap / <Name>` in the prototype (turn on Component labels). Nothing is a one-off: each gap is one named
+component, reused wherever it appears.
+
+| Component | Status | Variants and states the design needs | Used in (examples) |
+|---|---|---|---|
+| GoButton | **GO** | default · pressed · disabled; hover and focus on iPad are gaps | Every primary action |
+| GoCard | **GO** | default; needs an `id`/test hook only | Cards, summaries, the profit card's base |
+| SecondaryButton | Gap | default · pressed · disabled · hover · focus | Every second action |
+| TextButton | Gap | default · focus; 44 pt min | Cancel, Not now, Undo decline, Delete (row) |
+| DestructiveButton | Gap | default (2 px border, bold); no destructive colour role | Void, Delete refund, Delete cost, Delete customer, Delete account |
+| IconButton | Gap | close ✕ | Sheet and screen close |
+| HelpButton | Gap | "?" 44 pt circle | Every main screen |
+| TextField / TextArea / SearchField | Gap | default · focus · **error** (message linked, focus moves) · disabled | Customer form, refund amount, cost, search |
+| ChoiceChips / FilterChips | Gap | selected (aria-pressed) · hover | Decline reasons, filters (Open · Paid · Not won · All; Active · Archived) |
+| RadioList / Checkbox | Gap | selected · focus | Cost job picker, delete choice, Save for next time |
+| StatusTag | Gap | plain · strong · **flag** (2 px; refunds, Loss, Check this, Changed) | §8.1 statuses everywhere |
+| InlineNotice | Gap | status · alert · note; optional action | M-messages in screens |
+| ValidationSheet | Gap | G-03 list; M-33 duplicate | Not ready to issue; possible duplicate |
+| ApprovalRequest | Gap | Rich density bottom sheet / iPad form sheet; confirmation · destructive | G-04 (incl. version), G-06, G-07 (accept, decline, payment, refund), G-08 pattern |
+| BottomSheet | Gap | phone sheet · iPad form sheet | Set rate, extra work, link a cost |
+| ListRow | Gap | static · tappable · selected (iPad) | Jobs, customers, settings rows, versions |
+| EmptyState | Gap | with or without action | §3.1 of the copy deck |
+| ProgressBar | Gap | determinate · indeterminate; reduced motion | Drafting, pay link, pending, deleting |
+| Toast | Gap | status; announced | Saved, recorded, shared |
+| TabBar | Gap | iPhone bottom · iPad top; New centre; avatar + "My Biz" | Main navigation |
+| Sidebar | Gap | RQ-5 test variant | iPad landscape |
+| SplitView | Gap | list + detail; editor + preview | Jobs, Owed, Customers [H], editor |
+| Avatar | Gap | logo · initials | My Biz tab |
+| Disclosure | Gap | collapsed · expanded | How this is calculated, Heard, AI notice |
+| LineItem | Gap | priced · unpriced · **check this** · **changed** · from estimate · additional work | Draft, revise, invoice |
+| CheckThisFlag | Gap (new) | dashed box, reason, Looks right · Edit | F-19 |
+| MoneyBreakdown | Gap | totals with basis; **refund rows**, Net received | Totals, invoice card |
+| ProfitCard | Gap | profit · not known yet · **loss** | F-6, F-21 |
+| StatusTimeline | Gap | rows incl. refunds (verified, Manual), decline, versions, deletions | Job timeline |
+| DocumentPreview | Gap | Draft watermark · issued · **version header** | Review, share, editor preview |
+| AIAttribution / LiveTranscript / MicButton | Gap | as before | Capture, draft |
+| PlanCard | Gap | single plan | Paywall |
+| PermissionPrimer | Gap (new) | in-app card before an iOS prompt (M-34) | After the first shared invoice |
+| Coachmark / WalkthroughBar / HowToCard / VideoPlayer | Gap | as before; Coachmark re-anchors on resize | R-61, R-62 |
+| AppIcon / AppWordmark / AboutRow | Gap | as before | Identity |
+| System UI (not Keel's) | iOS | share sheet, permission prompts, purchase sheet, lock screen and expanded notification | Labelled `System / …` |
+
+**Tokens used** (GO Mobile light roles and metrics, plus Keel's per-app accent):
+
+| Token | Value | Use |
+|---|---|---|
+| `background` / `surface` / `color` / `borderColor` | #FCFDFD / #F0F6F4 / #232925 / #627C72 | All surfaces, text, borders. `borderColor` is never used for text (4.44:1) |
+| `actionBackground` / `actionPressed` / `actionColor` | Keel accent #1F4FB8 / #183E91 / #FFFFFF (per-app layer, DD-18) | Primary buttons, New, avatar, tab indicator, focus ring, links |
+| space 1–5 | 4 / 8 / 12 / 16 / 24 | All spacing |
+| radius 1–4 | 4 / 8 / 12 / 16 | Tags / buttons / cards / sheets |
+| size 4 / 5 | 44 / 52 | Minimum target / tab bar and large-text buttons |
+| type 1–3, weights 1–3 | 14·20 / 16·24 / 20·28; 400 / 600 / 700 | All text; 12 pt helper text and 24–28 pt display text are gaps |
+
+### 10.2 GO Mobile gaps (for the Design System team)
+
+Everything in §10.1 marked Gap, plus these token and platform gaps. None is added to the shared package
+without approval (working rule); each is a proposal.
+
+- **Colour roles:** error, warning, success, `colorMuted` (helper text that passes 4.5:1), highlight
+  (search match), scrim. Keel needs none of them to be correct (DD-09), but they'd make states quicker to
+  scan.
+- **Per-app accent layer** on the shared GO base (DD-18).
+- **Type:** a display size (24 and 28 pt), a caption size (12 pt), and **Dynamic Type scaling** for every
+  role (DD-41).
+- **States:** focus ring and hover in the component contract (GO lists default, pressed, disabled only).
+- **Platform:** Large Content Viewer support on the tab bar; iPad form-sheet and popover presentation.
+- **New in detailed design:** CheckThisFlag, PermissionPrimer, the StatusTag "flag" variant, LineItem
+  "changed" and "check this" variants, ProfitCard "loss", MoneyBreakdown refund rows, DocumentPreview
+  version header, TextField error state.
 
 ## 11. Open questions
 | # | Question | Blocking? | Owner |
@@ -355,12 +452,21 @@ until the Phase 0 prototype test.
 | 33 | **Name conflict, "Keel Mobile" (2026-11-29):** Keel Solutions, LLC has a builder and homeowner app called "Keel Mobile", with estimates and change orders, in the same market as Keel. Name clearance is pending a trademark attorney (with the USPTO search in row 9). The design keeps the name as a swappable wordmark and app-name string, never baked into artwork (DD-29); research sessions still use the neutral build "QuoteBook" | **Yes**, for any public use, including the pre-sale page and the App Store listing | Founder + trademark attorney |
 | 34 | **What counts as one AI draft** (D-34)? Proposed: a drafting run that returns a draft; Draft again counts; cancelled (M-18), failed (M-11, M-12) and manual drafts don't; answering clarifying questions doesn't (DD-21) | No (before stories for R-47) | PM + eng lead |
 | 35 | **Pro fair-use reset:** calendar month, billing month or a rolling 30 days, and which date the paused state shows (DD-23). Is reaching 300 a hard stop or a slowdown? | No (before stories) | Eng lead + PM |
-| 36 | **A refund on a part-paid invoice** (PRD §15): proposed [H] that Partly refunded takes precedence and the row still shows "Still owed $X" for the unpaid part, which stays in Owed because it was never paid. The refund itself adds nothing to Owed | No (before stories) | PM |
-| 37 | **Voiding after a refund** (PRD §15): once an invoice is fully Refunded, is Void offered, or is Refunded final? Proposed [H]: Refunded is final, and the records stay | No (before stories) | PM + eng lead |
+| 36 | **[Designed to the proposed answer on 2026-11-29 (DD-32); PRD change C-20 for product-lead]** **A refund on a part-paid invoice** (PRD §15): proposed [H] that Partly refunded takes precedence and the row still shows "Still owed $X" for the unpaid part, which stays in Owed because it was never paid. The refund itself adds nothing to Owed | No (before stories) | PM |
+| 37 | **[Designed to the proposed answer on 2026-11-29 (DD-31); PRD change C-21 for product-lead]** **Voiding after a refund** (PRD §15): once an invoice is fully Refunded, is Void offered, or is Refunded final? Proposed [H]: Refunded is final, and the records stay | No (before stories) | PM + eng lead |
 | 38 | **Processing fees on a refunded payment:** do Stripe and Square return the fee? It decides whether the profit card keeps the fee as a cost (DD-25) | No (before build of R-32) | Eng lead |
 | 39 | **Details after unlock:** can the expanded notification show the amount and invoice number once the phone is unlocked (a notification content extension, with the Expo stack), or do details show only in the app (DD-20)? | No (before stories for R-67) | Eng lead |
-| 40 | **Lapsed Pro and the free drafts:** do drafts made while on Pro count toward the free 10? If they do, almost every lapsed user lands straight on the cap-reached state (DD-22). Proposed [H]: they don't count | No (before stories) | PM |
+| 40 | **[Designed to the proposed answer on 2026-11-29 (DD-33); PRD change C-22 for product-lead]** **Lapsed Pro and the free drafts:** do drafts made while on Pro count toward the free 10? If they do, almost every lapsed user lands straight on the cap-reached state (DD-22). Proposed [H]: they don't count | No (before stories) | PM |
 | 41 | **"Sent" vs "Shared":** PRD R-35 still lists "sent" as a job status. D-36 removes sent states, so the design uses **Shared** (DD-27). Align the PRD wording (`ux-flows.md` C-15) | No | PM + product-lead |
+| 42 | **Open as the Jobs default** (R-35, DD-34): after the first job is paid, Open is empty and the job is under Paid and All. Does Jess find it? Test in Phase 0; if not, consider "Recent" as the default | No (Phase 0) | ux-lead + PM |
+| 43 | **"Superseded" as a status word:** plain enough for Jess, or should the tag say "Replaced", with "superseded" only in help? (copy deck §7) | No (Phase 0) | ux-lead |
+| 44 | **"Not won" as a filter name** (R-35 [H]) | No | PM + ux-lead |
+| 45 | **"Net received" on the profit card:** matches the PRD; would "What you kept" read more plainly? | No (Phase 0) | ux-lead |
+| 46 | **After a failed card payment, does the pay link stay active?** The design says it does (M-16 "the pay link still works if they try again") [H — eng, provider] | No (before stories for R-29) | Eng lead |
+| 47 | **Customer search threshold:** 10 customers [H] (R-6), and do archived customers count? | No | PM |
+| 48 | **Receipt photos on account deletion:** D-30 keeps invoices, payments and audit records for 7 years; are receipt photos attached to costs kept or deleted? The design says deleted [H] (PRD change C-24) | No (before the pilot) | Legal |
+| 49 | **Real Dynamic Type check:** the prototype simulates 1.35× and 2×; iOS AX5 is about 3×. Every sheet must still show its main action. Needs the built app (accessibility review §6) | No (Phase 1) | Eng + ux-lead |
+| 50 | **Default refund amount** in Record a refund: the prototype pre-fills $200.00 for the demo. Proposed for the build: blank, with "Received so far" shown above it [H] | No | ux-lead |
 
 **Research plan coverage** (`research-plan.md` §10):
 - **Closes:** Q-1, Q-3, Q-5, Q-7, Q-8, Q-17, Q-23, Q-25.
@@ -373,6 +479,24 @@ until the Phase 0 prototype test.
   - D-R5: in person, at most 3 remote.
   - D-R6: Android applicants excluded and counted.
 ## 12. Detailed design to-do (from the 2026-11-29 update)
+
+**Status, 2026-11-29: all 30 items are designed in `detailed-prototype.html`.** Open the state by its ID
+(Prototype controls → Go to any state). Decisions taken while doing them are DD-30 to DD-44; the words are
+in `ux-copy.md`.
+
+| Items | State IDs |
+|---|---|
+| 1–3 (fix first) | `lockNotif` (default "Payment received"; version B under Simulate) · `aiCap` · every job status ("Shared") |
+| 4–7 (notifications) | `lockFailed` · `lockRefund` · `notifExpanded` · Simulate → copy version B · `payFailed` |
+| 8–14 (AI drafts) | `aiDraftsLow` · `settings` (Plan) · `aiLastDraft` · `aiCap` · `paywallAi` · `aiFairUse` · `aiCapLapsed`, `paywallRenewAi` |
+| 15–23 (refunds, profit, lists) | `refunded` · `partRefunded` · `refundSheet` · `refundOver` · `refundDelete` · `profitLoss` · `refundPartPaid` (Q-36) · `jobs12` (badges, filters) · `emptyOwed`, `home` |
+| 24–26 (decline, expiry, revise) | `declineSheet` · `declined` · `declinedOffline` · `syncFailed` · `expiringSoon` · `homeExpiring` · `expired` · `acceptExpired` · `revise` · `reviseExtend` · `reviseIssue` · `reviseAccepted` · `revised` · `reviseDiscarded` |
+| 27 (customers) | `customers` · `customersEmpty` · `customers12` · `customerSearch` · `customerArchived` · `customer` · `customerNoContact` · `customerAdd` · `customerEdit` · `customerError` · `customerDup` · `customerArchive` · `customerDelete` |
+| 28 (notifications permission) | `notifAsk` · `notifPrompt` · `notifDenied` · `notifSettings` · `notifSettingsOff` |
+| 29 ("Check this") | `checkThis` · `checkBlock` |
+| 30 (F-20) | `costNew` · `homeUnassigned` · `unassigned` · `costAssign` · `costDeleteSt` · `proLapsed` · `paywallRenew` · `privacy` · `deleteAccount` · `deleteConfirm` · `deletePending` · `deletedAccount` |
+
+The original list, as written on 2026-11-29:
 These are the screens and states detailed design must cover that `initial-prototype.html` doesn't have yet, or
 has wrong. The list was taken from the prototype as it stood on 2026-11-29; the prototype itself wasn't edited.
 

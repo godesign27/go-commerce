@@ -332,7 +332,7 @@ The how-to video doesn't change for these: its six sections still cover the main
 
 ## 7. Open copy questions
 
-These are in the design doc §11 as Q-42 to Q-48.
+These are in the design doc §11 as Q-43 to Q-45.
 
 - Is "Superseded" plain enough as a status word, or should the tag read "Replaced" (with "superseded" in
   help only)? (Q-43)

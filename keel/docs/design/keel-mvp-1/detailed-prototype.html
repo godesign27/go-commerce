@@ -1245,17 +1245,17 @@ function allJobs(){ const j1 = { id:'job1', title:JOB_TITLE, cust:S.customer ? S
   if (S.many) return [j1].concat(EXTRA_JOBS);
   return S.job2 ? [j1, { id:'job2', title:'Fence stain', cust:'Pat Ruiz', addr:'7 Quarry Road', est:'', inv:'', status:'Draft', amt:44000 }] : [j1]; }
 const jobFields = j => [j.cust, j.title, j.addr, j.est, j.inv];
-function jobResults(){ const q = (S.q || '').trim().toLowerCase(), f = S.jobFilter || 'All';
+function jobResults(){ const q = (S.q || '').trim().toLowerCase(), f = S.jobFilter || 'Open';
   return allJobs().filter(j => (f === 'All' || (f === 'Open' ? OPEN.includes(j.status) : f === 'Not won' ? NOT_WON.includes(j.status) : j.status === 'Paid')) && (!q || jobFields(j).some(x => x && x.toLowerCase().includes(q)))); }
 const hl = t => { const q = (S.q || '').trim(); const e = esc(t || ''); if (!q) return e; const i = e.toLowerCase().indexOf(esc(q).toLowerCase()); return i < 0 ? e : e.slice(0, i) + '<mark>' + e.slice(i, i + esc(q).length) + '</mark>' + e.slice(i + esc(q).length); };
-function jobListRows(){ const r = jobResults(), f = S.jobFilter || 'All';
-  if (!r.length && !(S.q || '').trim()) return `<div class="notice" role="status" data-mf="Gap / EmptyState" data-mf-props="not in GO · empty filter"><b>No ${f.toLowerCase()} jobs</b>${sec('jfAll', 'Show all jobs', 'jobFilter', 'data-arg="All"')}</div>`;
+function jobListRows(){ const r = jobResults(), f = S.jobFilter || 'Open';
+  if (!r.length && !(S.q || '').trim()) return `<div class="notice" role="status" data-mf="Gap / EmptyState" data-mf-props="not in GO · empty filter"><b>No ${f.toLowerCase()} jobs</b>${f === 'Open' ? '<span>Paid, refunded and closed jobs are under All.</span>' : ''}${sec('jfAll', 'Show all jobs', 'jobFilter', 'data-arg="All"')}</div>`;
   if (!r.length) return `<div class="notice" role="status" data-mf="Gap / EmptyState" data-mf-props="not in GO · no results (R-65)"><b>No jobs match “${esc(S.q)}”</b>${f !== 'All' ? `<span>The “${f}” filter is also narrowing the list.</span>` : ''}${sec('clearSearch', 'Clear search', 'clearSearch')}</div>`;
   return r.map(j => `<button type="button" class="row ${isRegular() && j.id === 'job1' && S.screen !== 'owed' ? 'sel' : ''}" id="${j.id === 'job1' ? 'job1' : 'jr-' + j.id}" data-act="${j.id === 'job1' ? 'openJob' : 'synthJob'}" data-mf="Gap / ListRow" data-mf-props="not in GO · job row (R-35) · matches highlighted (R-65)"><span class="grow"><b>${hl(j.title)}</b><span class="small">${hl(j.cust)} · ${hl(j.addr)}${j.est ? ' · ' + hl(j.est) : ''}${j.inv ? ' · ' + hl(j.inv) : ''}</span><span>${tag(j.status, /refunded/i.test(j.status) ? 'flag' : '')}</span></span><span class="amt">${fmt(j.amt)}</span></button>`).join(''); }
-function jobsListHtml(){ const n = allJobs().length, f = S.jobFilter || 'All';
+function jobsListHtml(){ const n = allJobs().length, f = S.jobFilter || 'Open';
   return `${brandTop('Jobs', 'jobs')}
   ${n >= 10 ? `<div class="field" data-mf="Gap / SearchField" data-mf-props="not in GO · shown from 10 jobs (R-65) · updates as you type · ⌘F focuses it on iPad"><label for="jobSearch" class="sr-only">Search jobs</label><input class="input" id="jobSearch" type="search" placeholder="Search name, job, address or number" value="${esc(S.q || '')}" autocomplete="off">${sim('simOffline') ? '<span class="small">Offline — searching the jobs saved on this device.</span>' : ''}</div>` : ''}
-  <div class="chips" role="group" aria-label="Filter by status" data-mf="Gap / FilterChips" data-mf-props="not in GO · status filter (R-35), combined with search">${['All','Open','Paid','Not won'].map(x => `<button type="button" class="chip" id="jf-${x}" aria-pressed="${f === x}" data-act="jobFilter" data-arg="${x}">${x}</button>`).join('')}</div>
+  <div class="chips" role="group" aria-label="Filter by status" data-mf="Gap / FilterChips" data-mf-props="not in GO · status filter (R-35), combined with search">${['Open','Paid','Not won','All'].map(x => `<button type="button" class="chip" id="jf-${x}" aria-pressed="${f === x}" data-act="jobFilter" data-arg="${x}">${x}</button>`).join('')}</div>
   <div id="jobList" aria-live="polite">${jobListRows()}</div>
   <p class="small">${n} job${n === 1 ? '' : 's'}. Open: draft to part-paid. Declined, expired, refunded and partly refunded jobs are under All. A quote is the job: its estimate, invoice, payments, costs and profit are in one place (D-6).${n < 10 ? ' Search appears once you have 10 jobs.' : ''}</p>`; }
 function jobsScreen(){ return `<div class="scr">${jobsListHtml()}</div>${tabbar('jobs')}`; }

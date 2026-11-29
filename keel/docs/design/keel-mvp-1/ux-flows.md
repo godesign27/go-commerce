@@ -6,7 +6,7 @@ aliases: [Keel MVP 1, Keel V1, keel-mvp-1]
 status: draft
 author: ux-lead (ux-design)
 created: 2026-11-28
-updated: 2026-11-29
+updated: 2026-11-29 (detailed design: C-20 to C-24 proposed; F-14 to F-22 prototyped in detailed-prototype.html)
 source:
   - PM decisions D-33 to D-37 (2026-11-29), cited by ID as recorded in keel/docs/prd/keel-mvp-1.md v6 §9.6; design consequences in ux-keel-design.md §9 DD-20 to DD-29
   - keel/docs/prd/keel-mvp-1.md (v3; R-3, R-5, R-6, R-17, R-20, R-21, R-29 to R-31, R-35 to R-38, R-44, R-51, R-61 to R-66; §9.1; §9.3)
@@ -534,6 +534,11 @@ Proposals for `product-lead`. The PRD isn't edited here. Each is [H] until the P
 | C-16 | **[Closed: PRD v6 R-67 carries D-33]** **R-67 lock-screen text:** R-67 still says the lock screen shows the amount and invoice number. D-33 makes "Payment received" the default, with details after unlock; record version B as held for Legal | D-33; F-18; DD-20 | R-67 |
 | C-17 | **[Applied in PRD v6]** **Refunds offline and in the message set:** add the hand-recorded refund to R-44's offline list; give the refund G-07 sheet ("no money moves") an M-22 variant | D-35; F-21 | R-44, R-31, M-22 |
 | C-18 | **[Closed: PRD v6 R-47 carries D-34; indicator placement is DD-21]** **Split M-20 into its two variants:** free cap reached (with the Pro path) and Pro fair use reached (no upsell, a reset date); add the drafts-left indicator and its rules to R-47 | D-34; F-22 | R-47, M-20 |
+| C-20 | **A refund on a part-paid invoice** (Q-36): adopt DD-32 into R-30: Partly refunded takes precedence over Part-paid; the part never paid stays as the balance due and stays in Owed; the refund adds nothing to Owed | DD-32; user chose the proposed answer for design (2026-11-29) | R-30, R-33, §9.2b invoice states |
+| C-21 | **Refunded is final** (Q-37): adopt DD-31 into R-25: a fully Refunded invoice can't be voided; Partly refunded follows R-25's existing rule (confirmed payments block void) | DD-31 | R-25, §9.2b |
+| C-22 | **Lapsed Pro and the free drafts** (Q-40): drafts made on Pro don't count toward the free 10 (R-47) | DD-33 | R-47, R-5, D-22 |
+| C-23 | **Jobs filters:** add a **Paid** chip to R-35's Open and All, and confirm the proposed "Not won" [H]. With Open as the default, a paid job leaves the default view; the empty state points to All (Q-42) | DD-34 | R-35, R-65 |
+| C-24 | **Receipt photos on account deletion** (Q-48): R-51 and D-30 name invoices, payments and audit records as kept 7 years; say whether receipt photos on costs are kept or deleted. Design assumes deleted [H] | DD-40; to Legal | R-51, D-30 |
 | C-19 | **[Open: PRD §15]** **Refund edge cases:** a refund on a part-paid invoice, and void after a refund (PRD §15) | D-35; F-21 | R-30, R-25 |
 
 ## 10. New open questions
