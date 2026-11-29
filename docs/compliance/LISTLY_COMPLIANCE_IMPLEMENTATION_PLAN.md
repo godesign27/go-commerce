@@ -23,7 +23,7 @@ Status key: **Done** (in this change, verified as noted) · **Blocked** (needs a
 | P0-8 | Publication reliability: duplicate prevention, retry, reconciliation, ids, timestamps, audit | Done | Decision tests; Edge Function typechecked with shims; **not run against eBay** |
 | P0-9 | Marketplace data isolation and AI eligibility | Done (rules); enforced once the AI gateway exists | Data-gate tests; RLS on every new table |
 | P0-10 | Privacy and data inventory | Done | `PRIVACY_DATA_INVENTORY.md` |
-| P0-11 | StoreKit | **Blocked (B-1)** | Not implemented: needs App Store Connect products and a purchase library |
+| P0-11 | StoreKit | Built (2026-11-29); **needs App Store Connect setup and a sandbox test** | 9 entitlement tests; `purchases` function typechecked; iOS export bundles; **not run against Apple** |
 | P0-12 | App Store submission documents | Done (drafts) | `APP_STORE_*` files |
 | P0-13 | Essential seller disclosures with acknowledgment records | Done | Disclosure tests; migration written, not applied |
 | P0-14 | Account deletion | Done | Edge Function typechecked; **not run** |

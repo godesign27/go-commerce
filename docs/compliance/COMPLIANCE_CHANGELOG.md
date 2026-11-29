@@ -4,6 +4,20 @@ title: Compliance changelog
 
 # Compliance changelog
 
+## 2026-11-29: StoreKit purchases (blocker B-1, built)
+
+- `expo-iap` 6.7.0 (StoreKit 2). `src/purchases.ts`: buy with `appAccountToken` = the Listly user id; one
+  app-wide listener verifies on the server, then finishes the transaction; restore; manage subscription.
+- `supabase/functions/purchases` (new): `/verify` fetches the transaction from Apple's App Store Server API,
+  checks the bundle and account, records it and sets the plan; `/notifications` handles App Store Server
+  Notifications V2 by re-fetching from Apple; `/refresh`.
+- `_shared/entitlements.ts` (new) with 9 tests: product ids, plan rules (stacked passes `[H]`), account claims
+  (DD-39), the App Store Server API token.
+- Migration `20261129100000_storekit_purchases.sql` (not applied): `store_transactions`; drops
+  `prototype_start_plan`.
+- Paywall: App Store prices, real purchase and restore, renewal terms, Terms of Use link; Profile: Restore
+  purchases and Manage subscription; prototype rows only in development builds.
+
 ## 2026-11-29: founder decisions (PRD D-15) and stories
 
 - Android follows the iOS launch; the Clear-out Pass is a non-renewing 30-day subscription; the eBay

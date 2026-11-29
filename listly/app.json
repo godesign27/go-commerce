@@ -42,7 +42,8 @@
       "expo-apple-authentication",
       "expo-status-bar",
       "expo-web-browser",
-      "@bacons/apple-targets"
+      "@bacons/apple-targets",
+      "expo-iap"
     ],
     "scheme": "listly",
     "ios": {

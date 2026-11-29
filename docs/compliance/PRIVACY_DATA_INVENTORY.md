@@ -26,8 +26,8 @@ status: From the code as of this change. Use for Apple's App Privacy questionnai
 | eBay listing ids, offer ids, policy names | eBay | `items.external`, `marketplace_publications`, `settings` | Supabase | Duplicate prevention, links | Yes | With item or account | VERIFIED |
 | Audit events | Listly | `marketplace_events` | Supabase | Record of seller-authorized actions | Yes | `[FOR_COUNSEL]` | VERIFIED |
 | Disclosure acknowledgments | Listly | `disclosure_acknowledgments` | Supabase | Record of what the seller was told | Yes | With account | VERIFIED |
-| Plan and trial state | Listly | `profiles` | Apple (once StoreKit is built) | Entitlements | Yes | Until deletion | VERIFIED; purchases not built (B-1) |
-| Purchase history | App Store | Not built | Apple | Entitlements | Yes | — | B-1 |
+| Plan and trial state | Listly, from Apple's transactions | `profiles` | Apple | Entitlements | Yes | Until deletion | VERIFIED |
+| Purchase history | App Store (fetched from Apple's App Store Server API) | `store_transactions`: transaction ids, product, purchase, expiry and revocation dates, environment. No payment details | Apple, Supabase | Entitlements | Yes | With the account `[FOR_COUNSEL: whether purchase records must outlive deletion]` | VERIFIED (code); migration not applied |
 | Settings (marketplaces, defaults, Keep Undo, AI notice version) | Listly | `profiles` | Supabase | App function | Yes | Until deletion | VERIFIED |
 | On-device session and cache | Supabase client | AsyncStorage | — | Stay signed in | — | Until sign-out | VERIFIED |
 | Analytics events (R-22) | — | Not built; no analytics SDK installed | — | — | — | — | Not collected |
@@ -46,7 +46,7 @@ analytics, advertising, crash-reporting or tracking SDKs. **Tracking (ATT):** no
 | User content: other (item descriptions, facts) | Yes | Yes | No | App functionality |
 | User content: audio | **Yes, once voice ships**; no in the current build | Yes | No | App functionality |
 | Financial info: other (sale prices, costs, profit the seller types) | Yes | Yes | No | App functionality |
-| Purchases | Yes, once StoreKit ships | Yes | No | App functionality |
+| Purchases | Yes | Yes | No | App functionality |
 | Identifiers: user ID | Yes (account id) | Yes | No | App functionality |
 | Usage data, diagnostics | No, until R-22 analytics ships | — | — | — |
 

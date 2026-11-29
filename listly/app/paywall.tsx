@@ -4,14 +4,18 @@ import { Card } from '@/components/ui/card'
 import { Icon } from '@/components/ui/icon'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Text } from '@/components/ui/text'
-import { serverStartPlan } from '@/src/backend'
+import { buyPlan, loadPrices, restorePlans, type ProductId } from '@/src/purchases'
+import * as Linking from 'expo-linking'
 import { useStore } from '@/src/store'
 import { announce, success } from '@/src/ui/feedback'
 import { router, useLocalSearchParams } from 'expo-router'
 import { Check, X } from 'lucide-react-native'
-import { useState } from 'react'
-import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native'
+import { useEffect, useState } from 'react'
+import { ActivityIndicator, Alert, Pressable, ScrollView, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+
+/** [TBD — founder] Listly's privacy policy URL (B-8). Required on the paywall and in App Store Connect. */
+const LEGAL_PRIVACY_URL: string | null = null
 
 function Benefit({ text }: { text: string }) {
   return (
@@ -29,19 +33,35 @@ export default function Paywall() {
   const insets = useSafeAreaInsets()
   const [billing, setBilling] = useState('month')
   const [busy, setBusy] = useState<'reseller' | 'pass' | null>(null)
-  const [restore, setRestore] = useState<'checking' | 'none' | null>(null)
+  const [restore, setRestore] = useState<'checking' | 'none' | 'other' | null>(null)
+  const [error, setError] = useState<string>()
+  // The App Store's own prices for the seller's country; the US prices show until they load.
+  const [prices, setPrices] = useState<Partial<Record<ProductId, string>>>({})
+  useEffect(() => {
+    loadPrices().then(setPrices)
+  }, [])
+  const monthly = prices['listly.reseller.monthly'] ?? '$12.99'
+  const yearly = prices['listly.reseller.yearly'] ?? '$99'
+  const pass = prices['listly.clearout.30d'] ?? '$6.99'
   const k = Number(count ?? 0)
   const fromHaul = reason === 'finish' || reason === 'draft'
 
-  // STAND-IN for StoreKit / Google Play Billing (R-3): no purchase is made in this build.
-  const purchase = (plan: 'reseller' | 'pass') => {
+  // StoreKit (R-3, D-15): the plan starts only once Listly's server has confirmed the purchase with Apple.
+  const purchase = async (plan: 'reseller' | 'pass') => {
+    if (!s.userId) return setError('Sign in to Listly first, so your plan is saved to your account.')
     setBusy(plan)
-    serverStartPlan(plan).finally(() => {
-      buy(plan)
-      success()
-      announce(plan === 'reseller' ? 'Reseller plan started.' : 'Clear-out Pass active for 30 days.')
-      router.back() // back to the haul (DD-09)
-    })
+    setError(undefined)
+    const product: ProductId = plan === 'pass' ? 'listly.clearout.30d' : billing === 'year' ? 'listly.reseller.yearly' : 'listly.reseller.monthly'
+    const r = await buyPlan(product, s.userId)
+    setBusy(null)
+    if (!r.ok) {
+      if (r.needs !== 'cancelled') setError(r.error)
+      return announce(r.error)
+    }
+    buy(r.plan ?? plan)
+    success()
+    announce(plan === 'reseller' ? 'Reseller plan started.' : 'Clear-out Pass active for 30 days.')
+    router.back() // back to the haul (DD-09)
   }
 
   return (
@@ -82,10 +102,10 @@ export default function Paywall() {
           </Tabs>
           <View>
             <View className="flex-row items-baseline gap-1">
-              <Text className="text-4xl font-bold tracking-tight">{billing === 'year' ? '$99' : '$12.99'}</Text>
+              <Text className="text-4xl font-bold tracking-tight">{billing === 'year' ? yearly : monthly}</Text>
               <Text className="text-muted-foreground text-base">{billing === 'year' ? 'a year' : 'a month'}</Text>
             </View>
-            {billing === 'year' ? <Text className="text-accent-foreground text-sm font-medium">About $8.25 a month</Text> : null}
+            {billing === 'year' && !prices['listly.reseller.yearly'] ? <Text className="text-accent-foreground text-sm font-medium">About $8.25 a month</Text> : null}
           </View>
           <View className="gap-2.5">
             <Benefit text="Up to 500 listings a month" />
@@ -96,7 +116,9 @@ export default function Paywall() {
           <Button size="lg" disabled={!!busy} onPress={() => purchase('reseller')}>
             {busy === 'reseller' ? <ActivityIndicator color="white" /> : <Text>Start Reseller plan</Text>}
           </Button>
-          <Text className="text-muted-foreground text-xs">Renews every {billing === 'year' ? 'year' : 'month'} until you cancel in your App Store settings.</Text>
+          <Text className="text-muted-foreground text-xs">
+            {billing === 'year' ? yearly : monthly} a {billing === 'year' ? 'year' : 'month'}, charged to your Apple ID. Renews automatically unless you cancel at least 24 hours before the end of the period, in your App Store settings.
+          </Text>
         </View>
 
         <Card className="gap-4 px-5 py-5">
@@ -104,9 +126,9 @@ export default function Paywall() {
             <Text role="heading" className="text-xl font-semibold">
               Clear-out Pass
             </Text>
-            <Text className="text-xl font-semibold">$6.99</Text>
+            <Text className="text-xl font-semibold">{pass}</Text>
           </View>
-          <Text className="text-muted-foreground -mt-2 text-sm">Once. It doesn't renew.</Text>
+          <Text className="text-muted-foreground -mt-2 text-sm">Paid once. It doesn't renew.</Text>
           <View className="gap-2.5">
             <Benefit text="30 days, up to 100 listings" />
             <Benefit text="Copy for every marketplace" />
@@ -116,6 +138,19 @@ export default function Paywall() {
             {busy === 'pass' ? <ActivityIndicator /> : <Text>Get Clear-out Pass</Text>}
           </Button>
         </Card>
+
+        {error ? (
+          <View className="bg-muted gap-1 rounded-xl p-4" accessibilityRole="alert">
+            <Text className="text-base font-semibold">{error}</Text>
+          </View>
+        ) : null}
+
+        {restore === 'other' ? (
+          <View className="bg-muted gap-1 rounded-xl p-4" accessible>
+            <Text className="text-base font-semibold">This purchase belongs to another Listly account.</Text>
+            <Text className="text-muted-foreground text-sm">Sign in with that account to use it.</Text>
+          </View>
+        ) : null}
 
         {restore === 'none' ? (
           <View className="bg-muted gap-1 rounded-xl p-4" accessible>
@@ -131,18 +166,36 @@ export default function Paywall() {
           <Button
             variant="ghost"
             disabled={restore === 'checking'}
-            onPress={() => {
+            onPress={async () => {
               setRestore('checking')
               announce('Checking the App Store for your purchases.')
-              setTimeout(() => {
-                setRestore('none')
-                announce('No Listly purchases found for this Apple ID.')
-              }, 900)
+              const r = await restorePlans()
+              if (r.state === 'restored') {
+                setRestore(null)
+                buy(r.plan ?? 'reseller')
+                success()
+                announce(r.plan === 'pass' ? 'Clear-out Pass restored.' : 'Reseller plan restored.')
+                return router.back()
+              }
+              setRestore(r.state === 'other_account' ? 'other' : r.state === 'none' ? 'none' : null)
+              if (r.state === 'error') Alert.alert('Couldn’t check your purchases', r.error)
+              else announce(r.state === 'other_account' ? 'This purchase belongs to another Listly account.' : 'No Listly purchases found for this Apple ID.')
             }}
           >
             <Text>{restore === 'checking' ? 'Checking…' : 'Restore purchases'}</Text>
           </Button>
-          <Text className="text-muted-foreground text-center text-xs">Paid through the App Store. Prototype: no purchase is made.</Text>
+          <Text className="text-muted-foreground text-center text-xs">Paid through the App Store.</Text>
+          {/* [FOR_COUNSEL] Terms and privacy URLs (blocker B-8): replace these placeholders before submission. */}
+          <View className="flex-row gap-4">
+            <Button variant="link" size="sm" onPress={() => Linking.openURL('https://www.apple.com/legal/internet-services/itunes/dev/stdeula/')}>
+              <Text className="text-xs">Terms of Use</Text>
+            </Button>
+            {LEGAL_PRIVACY_URL ? (
+              <Button variant="link" size="sm" onPress={() => Linking.openURL(LEGAL_PRIVACY_URL)}>
+                <Text className="text-xs">Privacy Policy</Text>
+              </Button>
+            ) : null}
+          </View>
         </View>
       </ScrollView>
     </View>

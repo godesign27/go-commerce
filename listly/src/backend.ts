@@ -122,13 +122,6 @@ export async function serverDraft(items: Item[]): Promise<{ ids: string[]; freeL
   return { ids: (data as string[]) ?? [], freeLeft: profile?.freeLeft ?? 0 }
 }
 
-/** PROTOTYPE stand-in for a verified store purchase (R-3). See the prototype_start_plan migration. */
-export async function serverStartPlan(plan: 'reseller' | 'pass') {
-  const { data: session } = await supabase.auth.getSession()
-  if (!backendConfigured || !session.session) return
-  await supabase.rpc('prototype_start_plan', { plan_name: plan })
-}
-
 /** Uploads an item's photos to the seller's private folder and returns their storage paths. */
 export async function uploadPhotos(userId: string, item: Item): Promise<string[]> {
   const paths: string[] = []

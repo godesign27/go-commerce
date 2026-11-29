@@ -67,7 +67,7 @@ This change fixes items 1 to 6 in code. Item 7 is the largest remaining blocker 
 
 | # | Blocker | Class | Owner |
 |---|---|---|---|
-| B-1 | **StoreKit isn't implemented.** Plans are granted by `prototype_start_plan()` without payment. Needs App Store Connect products, a purchase library, server receipt validation, App Store Server Notifications, restore and expiry | REQUIRES_FOUNDER_APPROVAL (App Store Connect), eng work | Founder + eng lead |
+| B-1 | **StoreKit: built 2026-11-29, not yet tested.** Needs the App Store Connect products, an API key in Supabase secrets, the notifications URL, and a sandbox test | REQUIRES_FOUNDER_APPROVAL (App Store Connect) | Founder |
 | B-2 | eBay production keyset, API entitlements, call limits, Growth Check, licence obligations | UNCONFIRMED; REQUIRES_MARKETPLACE_APPROVAL | Founder |
 | B-3 | Safari extension use in production | FOR_COUNSEL; REQUIRES_MARKETPLACE_APPROVAL | Legal + founder |
 | B-4 | Depop Partner API | REQUIRES_MARKETPLACE_APPROVAL | Founder |

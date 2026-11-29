@@ -4,6 +4,8 @@ import { Text } from '@/components/ui/text'
 import { THEME } from '@/lib/theme'
 import { marketName } from '@/src/model'
 import { deleteAccount, signOutEverywhere } from '@/src/backend'
+import { BUILD } from '@/src/build'
+import { manageSubscriptions, restorePlans } from '@/src/purchases'
 import { useStore } from '@/src/store'
 import { announce } from '@/src/ui/feedback'
 import { router } from 'expo-router'
@@ -36,8 +38,27 @@ export default function Profile() {
       </Group>
       <Group title="Plan">
         <ListRow title={s.plan === 'reseller' ? 'Reseller plan' : s.plan === 'pass' ? 'Clear-out Pass' : 'Free trial'} trailing={!s.plan ? `${s.freeLeft} of 3 left` : undefined} />
-        <ListRow title={s.plan ? 'Manage subscription' : 'See plans'} chevron onPress={() => router.push('/paywall')} />
-        <ListRow title="Restore purchases" onPress={() => announce('Checking the App Store for your purchases.')} />
+        {/* A Reseller subscription is managed by Apple; a Clear-out Pass doesn't renew, so there's nothing to manage. */}
+        <ListRow
+          title={s.plan === 'reseller' ? 'Manage subscription' : s.plan === 'pass' ? 'Switch to the Reseller plan' : 'See plans'}
+          chevron
+          onPress={() => (s.plan === 'reseller' ? manageSubscriptions() : router.push('/paywall'))}
+        />
+        <ListRow
+          title="Restore purchases"
+          onPress={async () => {
+            announce('Checking the App Store for your purchases.')
+            const r = await restorePlans()
+            if (r.state === 'restored') {
+              set({ plan: r.plan })
+              return Alert.alert(r.plan === 'pass' ? 'Clear-out Pass restored' : 'Reseller plan restored')
+            }
+            Alert.alert(
+              r.state === 'other_account' ? 'This purchase belongs to another Listly account' : r.state === 'none' ? 'No Listly purchases found for this Apple ID' : 'Couldn’t check your purchases',
+              r.state === 'other_account' ? 'Sign in with that account to use it.' : r.state === 'error' ? r.error : 'If you bought with a different Apple ID, sign in to the App Store with it and try again.',
+            )
+          }}
+        />
       </Group>
       <Group title="Marketplaces">
         <ListRow title="Marketplaces and connections" subtitle={s.ebay?.status === 'connected' ? 'eBay connected' : 'Connect eBay to post directly'} chevron onPress={() => router.push('/connections')} />
@@ -83,6 +104,9 @@ export default function Profile() {
           }
         />
       </Group>
+      {/* Development builds only: sample data for trying Mark sold, the checklist and Profit. */}
+      {!BUILD.production ? (
+        <>
       <Group title="Prototype" footer="Adds 4 synthetic listings, including one sale, so you can try Mark sold, the checklist and Profit.">
         <ListRow
           title="Add sample listings"
@@ -93,7 +117,9 @@ export default function Profile() {
           }}
         />
       </Group>
-      <Text className="text-muted-foreground text-center text-xs">Listly 0.1.0 · Prototype build</Text>
+        </>
+      ) : null}
+      <Text className="text-muted-foreground text-center text-xs">Listly 0.1.0{BUILD.production ? '' : ' · development build'}</Text>
     </Screen>
   )
 }

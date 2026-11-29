@@ -10,11 +10,13 @@ import { SafeAreaProvider } from 'react-native-safe-area-context'
 import { NAV_THEME } from '@/lib/theme'
 import { useBackend } from '@/src/backend'
 import { usePermissionSync } from '@/src/permissions'
+import { usePurchaseListener } from '@/src/purchases'
 import { StoreProvider } from '@/src/store'
 
 function Navigator() {
   usePermissionSync()
   useBackend()
+  usePurchaseListener()
   return (
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Screen name="(onboarding)" />

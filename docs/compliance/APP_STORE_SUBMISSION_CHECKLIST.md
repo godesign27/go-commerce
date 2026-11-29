@@ -1,7 +1,7 @@
 ---
 title: App Store submission checklist
 date: 2026-11-28
-status: Not ready to submit. Blockers B-1 (StoreKit) and B-2 (eBay production) are open.
+status: Not ready to submit. StoreKit is built (2026-11-29) but untested; eBay production (B-2) is open.
 ---
 
 # App Store submission checklist
@@ -15,23 +15,35 @@ current wording was **not re-read for this audit** (UNCONFIRMED). Re-read them b
   (checked with `npx expo config`, 2026-11-28).
 - [ ] Release build made with `npx expo prebuild --clean` and no `LISTLY_*` variables. **Check the archive
   contains no `ListlySafari.appex`.**
-- [ ] `prototype_start_plan()` dropped (migration), and the app's call to it removed (`src/backend.ts`
-  `serverStartPlan`).
-- [ ] "Add sample listings" and "Prototype build" removed from Profile.
+- [x] `prototype_start_plan()` dropped (migration `20261129100000_storekit_purchases.sql`, not applied yet), and
+  the app's call to it removed.
+- [x] "Add sample listings" and the "development build" label show only in development builds.
 - [ ] Google Sign-In: real or removed (B-7). Apple requires Sign in with Apple when other third-party sign-in
   is offered (4.8) `[UNCONFIRMED: current wording]`. It's there.
 
-## 3.1 Payments (B-1: not implemented)
+## 3.1 Payments (built 2026-11-29; needs App Store Connect setup and a sandbox test)
 
 - [ ] App Store Connect products: Reseller plan monthly ($12.99) and yearly ($99) as an auto-renewable
   subscription group; Clear-out Pass ($6.99) as a **non-renewing subscription** of 30 days (**decided by the founder, 2026-11-29, PRD D-15**).
-- [ ] Purchase library chosen and built (for example StoreKit 2 through `expo-iap` or `react-native-iap`)
-  `[TBD — eng lead]`.
-- [ ] Server receipt validation and App Store Server Notifications v2: renewals, expiry, refunds,
-  revocation → `profiles.plan`, `plan_ends_at`.
-- [ ] Restore purchases (R-3, DD-39).
-- [ ] Manage subscription link (Profile).
-- [ ] Paywall states price, period, auto-renewal terms, and links to Terms and Privacy.
+- [ ] **Create in App Store Connect** (founder): product ids `listly.reseller.monthly`, `listly.reseller.yearly`
+  (one subscription group) and `listly.clearout.30d` (non-renewing subscription); prices; review screenshot
+  and notes for each; the Paid Apps agreement, tax and banking.
+- [ ] **App Store Connect API key** with In-App Purchase access → Supabase secrets `APPSTORE_ISSUER_ID`,
+  `APPSTORE_KEY_ID`, `APPSTORE_PRIVATE_KEY`, `APPSTORE_BUNDLE_ID`, `APPSTORE_ENV=auto`.
+- [ ] **App Store Server Notifications V2** URL (production and sandbox):
+  `<SUPABASE_URL>/functions/v1/purchases/notifications`; deploy with `--no-verify-jwt`.
+- [x] Purchase library: StoreKit 2 through `expo-iap` 6.7.0 (`src/purchases.ts`).
+- [x] Server verification: the `purchases` Edge Function fetches each transaction from Apple's App Store Server
+  API (never trusts the phone), checks the bundle id, binds it to the Listly account through
+  `appAccountToken`, records it in `store_transactions`, and sets `profiles.plan` and `plan_ends_at`. Renewals,
+  expiry, refunds and revocations come through the notifications route. UNCONFIRMED until a sandbox test.
+- [x] Restore purchases (R-3, DD-39), on the paywall and in Profile, with "belongs to another Listly account".
+- [x] Manage subscription (Profile) opens Apple's subscription settings.
+- [x] Paywall shows the App Store's own prices, period and auto-renewal terms, with Apple's standard Terms of
+  Use link. **Privacy Policy link hidden until a URL exists (B-8).**
+- [ ] Sandbox test on a device or simulator with a sandbox Apple ID: buy each product, restore, cancel and let it
+  expire, refund (see the Mac verification prompt). Xcode's local `.storekit` testing won't work end to end:
+  those transactions aren't on Apple's servers.
 - [ ] Free listings counted per item, not per marketplace (R-1, VERIFIED in `draft_items`). **Flag:** one item
   drafted for five marketplaces uses one free listing; a failed publish uses none.
 - [ ] US web checkout link: only after counsel review (3.1.1(a) and the US ruling) `[FOR_COUNSEL]`.
