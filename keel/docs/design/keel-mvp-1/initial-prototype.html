@@ -1,14 +1,14 @@
 <!DOCTYPE html>
 <!--
 type: design
-product: go-commerce-bizly
-feature: bizly
-aliases: [Bizly MVP 1, Bizly V1, bizly-mvp-1]
+product: go-commerce-keel
+feature: keel
+aliases: [Keel MVP 1, Keel V1, keel-mvp-1]
 status: draft
 author: ux-lead (initial-prototype)
 created: 2026-11-28
 updated: 2026-11-28 (v2: brought up to PRD v2 — D-10 first-run tips (R-61) and walkthrough/how-to (R-62, flow 11, M-26–M-30); fixes 1–4)
-source: [bizly/docs/prd/bizly-mvp-1.md (v2, 2026-11-28: §9.1 flows 0–11 and "First job on a new account", §9.2 R-1–R-62, §9.3 G-01–G-09 and M-01–M-30, §9.6 D-1–D-10), bizly/docs/jtbd/bizly-jtbd.md (§8.1 JS-1–JS-7)]
+source: [keel/docs/prd/keel-mvp-1.md (v2, 2026-11-28: §9.1 flows 0–11 and "First job on a new account", §9.2 R-1–R-62, §9.3 G-01–G-09 and M-01–M-30, §9.6 D-1–D-10), keel/docs/jtbd/keel-jtbd.md (§8.1 JS-1–JS-7)]
 design_system: GO Mobile Design System (listly/packages/go-mobile-design-system @ 9835021) — GoButton, GoCard, light theme roles and metrics. Every other part is a named gap.
 design_context: shared/design-context ai-experience/patterns.md (Processing, AI Assisted Outputs, Approval Request, Escalation) and voice-and-tone.md §4–11 only. No ZDS components.
 published: []
@@ -22,13 +22,13 @@ Do not rewrite the shell (slim bar, controls menu, flow guide, task flows, assum
 it is what makes every initial prototype behave the same way.
 
 Slots, in order:
-  Bizly MVP 1 — quote to paid, and what you made      page <title> and the menu's feature name
-  GO Commerce · Bizly                                   the product name in the menu header
+  Keel MVP 1 — quote to paid, and what you made      page <title> and the menu's feature name
+  GO Commerce · Keel                                   the product name in the menu header
   [SLOT: TOKENS]         GO Mobile Design System light roles and metrics, each commented with its token name. No invented hex.
   [SLOT: FEATURE CSS]    styles for the product UI, using the token variables only
   [SLOT: SIMULATE]       one "Simulate …" checkbox per system-driven branch
   [SLOT: PRODUCT UI]     the product screens; GO components carry data-mf="GoButton|GoCard", every gap carries data-mf="Gap / <Name>",
-                         platform UI carries data-mf="System / <Name>" (Listly convention: Bizly is not a ZDS product, so there is no MidFi contract)
+                         platform UI carries data-mf="System / <Name>" (Listly convention: Keel is not a ZDS product, so there is no MidFi contract)
   [SLOT: ASSUMPTIONS]    <li> items, each tagged [H] — always present
   [SLOT: RECORD]         deleted: the PM declined the design-context record (default)
   [SLOT: FEATURE JS]     the feature's state + render(), plus the PROTO config at the bottom
@@ -40,7 +40,7 @@ Self-contained: inline CSS/JS, no network requests, no web fonts.
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bizly MVP 1 — quote to paid, and what you made — initial prototype (Prototype — not production)</title>
+<title>Keel MVP 1 — quote to paid, and what you made — initial prototype (Prototype — not production)</title>
 <style>
 /* ============ TOKENS — keep the shell roles; add only the ones this prototype uses ============ */
 :root{
@@ -59,16 +59,16 @@ Self-contained: inline CSS/JS, no network requests, no web fonts.
   --go-surface:#F0F6F4;                        /* light.surface */
   --go-color:#232925;                          /* light.color */
   --go-border:#627C72;                         /* light.borderColor */
-  /* App identity (go-commerce-app-identity.md §3, G-2): Bizly's own accent, defined ONCE here. Confirmed by the PM, 2026-11-28 ("Keep the blue").
+  /* App identity (go-commerce-app-identity.md §3, G-2): Keel's own accent, defined ONCE here. Confirmed by the PM, 2026-11-28 ("Keep the blue").
      Light: #1F4FB8 — white text on it 7.32:1, pressed 9.83:1; as a non-text mark on background 7.18:1, on surface 6.69:1.
      Dark (not applied; the prototype is light only): #8CB2FF with #0A1A3D text 8.08:1, pressed #6F9BF5 6.26:1; on dark background 9.61:1, dark surface 7.57:1. */
-  --bizly-accent:#1F4FB8;                      /* Bizly accent (light), confirmed by the PM 2026-11-28 — replaces GO Emerald #006840 for Bizly only */
-  --bizly-accent-pressed:#183E91;              /* confirmed by the PM, 2026-11-28 */
-  --bizly-on-accent:#FFFFFF;
-  --bizly-accent-dark:#8CB2FF; --bizly-accent-pressed-dark:#6F9BF5; --bizly-on-accent-dark:#0A1A3D; /* dark values, confirmed by the PM 2026-11-28; documented, not applied */
-  --go-action-bg:var(--bizly-accent);          /* light.actionBackground, per-app accent */
-  --go-action-pressed:var(--bizly-accent-pressed); /* light.actionPressed, per-app accent */
-  --go-action-color:var(--bizly-on-accent);    /* light.actionColor */
+  --keel-accent:#1F4FB8;                      /* Keel accent (light), confirmed by the PM 2026-11-28 — replaces GO Emerald #006840 for Keel only */
+  --keel-accent-pressed:#183E91;              /* confirmed by the PM, 2026-11-28 */
+  --keel-on-accent:#FFFFFF;
+  --keel-accent-dark:#8CB2FF; --keel-accent-pressed-dark:#6F9BF5; --keel-on-accent-dark:#0A1A3D; /* dark values, confirmed by the PM 2026-11-28; documented, not applied */
+  --go-action-bg:var(--keel-accent);          /* light.actionBackground, per-app accent */
+  --go-action-pressed:var(--keel-accent-pressed); /* light.actionPressed, per-app accent */
+  --go-action-color:var(--keel-on-accent);    /* light.actionColor */
   --go-font:system-ui, sans-serif;             /* fonts.body (web) */
   --go-text-1:14px; --go-lh-1:20px;            /* body.size.1 / lineHeight.1 */
   --go-text-2:16px; --go-lh-2:24px;            /* body.size.2 / lineHeight.2 */
@@ -372,8 +372,8 @@ body:not(.show-record) #record{display:none}
 </div>
 <div id="protoMenu" class="proto-menu" role="dialog" aria-modal="false" aria-labelledby="pmTitle" hidden>
   <div class="pm-head">
-    <div><div id="pmTitle" class="pm-title">Bizly MVP 1 — quote to paid, and what you made</div>
-    <div class="pm-sub">GO Commerce · Bizly · all data synthetic</div></div>
+    <div><div id="pmTitle" class="pm-title">Keel MVP 1 — quote to paid, and what you made</div>
+    <div class="pm-sub">GO Commerce · Keel · all data synthetic</div></div>
     <button type="button" id="protoMenuClose" class="pm-close" aria-label="Close prototype controls">×</button>
   </div>
 
@@ -416,7 +416,7 @@ body:not(.show-record) #record{display:none}
     <label class="pm-check"><input type="checkbox" id="simLinkFail"> Payment provider unavailable (M-10)
       <span class="pm-help">At pay-link creation; the invoice stays issued</span></label>
     <label class="pm-check"><input type="checkbox" id="simAmbiguous"> Provider result ambiguous (G-09, M-17)
-      <span class="pm-help">At pay-link creation; Bizly checks before retrying</span></label>
+      <span class="pm-help">At pay-link creation; Keel checks before retrying</span></label>
     <label class="pm-check"><input type="checkbox" id="simPartial"> Provider confirms less than the link amount ($500.00)
       <span class="pm-help">Only if the provider allows it [TBD — eng lead] (R-28 fix 4): part-paid, the link is deactivated</span></label>
     <label class="pm-check"><input type="checkbox" id="simMatch"> Later job: the name matches saved customers (G-02)
@@ -467,7 +467,7 @@ body:not(.show-record) #record{display:none}
 <div id="live" class="sr-only" aria-live="polite" role="status"></div>
 
 <!-- ============ [SLOT: PRODUCT UI] — rendered by render() below ============ -->
-<main id="app" aria-label="Bizly app (prototype)">
+<main id="app" aria-label="Keel app (prototype)">
 </main>
 
 <!-- ============ SHELL: assumptions (always) ============ -->
@@ -481,7 +481,7 @@ body:not(.show-record) #record{display:none}
     <li><span class="tag-h">[H]</span> <b>D-6 (PM-proposed):</b> a quote is the job. Jobs lists one row per estimate lineage; estimate, invoice, payments, costs and the profit card all live on the job. There's no project object.</li>
     <li><span class="tag-h">[H]</span> <b>D-7 (PM-proposed):</b> the positioning "know what you actually made on every job" drives the welcome line, the paid-state prompt and the first job summary. If D-7 changes, those three screens change.</li>
     <li><span class="tag-h">[H]</span> <b>D-8 (PM-proposed):</b> if the free job's estimate is declined or expires, the next issued estimate becomes the free job, once. Not shown: decline and expiry aren't prototyped; My Biz → Plan shows only the free job's current status.</li>
-    <li><span class="tag-h">[H]</span> <b>D-9 (PM-proposed):</b> refunds start in the provider's dashboard. The "void blocked" message sends the operator there; Bizly only reflects verified refund events.</li>
+    <li><span class="tag-h">[H]</span> <b>D-9 (PM-proposed):</b> refunds start in the provider's dashboard. The "void blocked" message sends the operator there; Keel only reflects verified refund events.</li>
     <li><span class="tag-h">[H]</span> Tab bar Home · Jobs · New (centre) · Money · My Biz (avatar with label; R-39, the order is PM-proposed). Capture, clarify, draft and review run full-screen without the tab bar, and closing returns to where you started.</li>
     <li><span class="tag-h">[H]</span> Onboarding order (R-1): Welcome → account → business basics → default tax → saved rates → getting paid → microphone and AI notice → the iOS microphone prompt → the walkthrough offer (Show me or Skip, R-62) → first estimate. Every optional step can be skipped. The data notice wording and audio retention are [TBD — Legal].</li>
     <li><span class="tag-h">[H]</span> Voice capture: the prototype uses tap to start and tap to stop (R-52's alternative). The hold-to-talk gesture isn't simulated. The transcript streams in as if live.</li>
@@ -513,16 +513,16 @@ body:not(.show-record) #record{display:none}
     <li><span class="tag-h">[H]</span> <b>D-13, the avatar tab (R-66):</b> the fifth tab shows the logo, or the initials "CP", with the visible label <b>"My Biz"</b> under it (beside it on the iPad top bar). The screen it opens is titled "My Biz". The screen-reader label is "My Biz: business profile and settings". <b>The label is the PM's decision (2026-11-28)</b>, made so the avatar isn't missed by less confident users (D-10); "My Business" was considered and not chosen. What to watch in Phase 0: whether people find settings and Help under "My Biz", and whether "Biz" reads as too casual on a business tool. Customers live here [H, PRD §15].</li>
     <li><span class="tag-h">[H]</span> <b>Research session build (D-R2, decided by the PM 2026-11-28):</b> Simulate → "Session build: neutral name" replaces the product name with the working title "QuoteBook" [H] in the product screens, PDFs, prompts, spoken announcements, this page's title and these notes. It's off by default. "My Biz" stays: it's the PM's label, and RQ-6 tests it. Check that the working title isn't someone else's product before sessions.</li>
     <li><span class="tag-h">[H]</span> <b>iPad navigation test variant (RQ-5):</b> Simulate → "iPad navigation" switches iPad landscape between the top tab bar (R-39 as written) and a sidebar with "New estimate" as a full button. The sidebar is a test variant, not a decision; portrait keeps the top bar.</li>
-    <li><span class="tag-h">[H]</span> <b>App identity (docs/design/go-commerce-app-identity.md, applied 2026-11-28):</b> the name shows at orientation moments only. <b>Welcome</b> is the identity moment: icon plus wordmark. <b>Home</b> alone shows the wordmark in place of its title, read as "Bizly, Home". Jobs, Money and My Biz keep plain titles. The "Walkthrough stopped" title is no longer styled as the brand. <b>My Biz</b> keeps the business avatar and name on top (R-66) and ends with <b>About Bizly</b>: version, build, "from GO Commerce" and legal links. Contact support says it fills in the version. The plan is "Bizly Pro" everywhere. The new state <b>Lock screen: payment notification</b> shows the icon and app name as iOS supplies them, and the amount and invoice number, never the customer (D-20, Legal [H]). The M-34 card that turns notifications on isn't mocked. Client PDFs, share text and pay links stay free of the Bizly name: no "Sent with Bizly" (row 15). The prototype has no launch screen; a real one is a plain background (row 4).</li>
-    <li><b>Bizly accent, confirmed by the PM, 2026-11-28 ("Keep the blue"):</b> <code>--bizly-accent</code> <b>#1F4FB8</b> (pressed #183E91), defined once in the tokens, replaces GO Emerald (#006840) for Bizly only, so Bizly no longer looks like Listly. Light: white text on it <b>7.32:1</b> (pressed 9.83:1), so it passes 4.5:1. As a non-text mark it's <b>7.18:1</b> on the background and <b>6.69:1</b> on surface, so it passes 3:1. Dark values (documented, not applied): #8CB2FF with #0A1A3D text <b>8.08:1</b> (pressed #6F9BF5, 6.26:1), <b>9.61:1</b> on the dark background and <b>7.57:1</b> on dark surface. Its lightness is close to Emerald's (1.06:1 between them), so the hue does the separating, and colour is never the only cue: the icon mark, the name and the domain words also say which app this is (WCAG 1.4.1). The icon (a document with a tick) is a placeholder [H — design lead].</li>
-    <li><span class="tag-h">[H]</span> <b>Session build and identity:</b> the name comes from one constant (<code>APP_NAME</code>) and is swapped by <code>swapName</code> in the wordmark, the Home heading, About, "Bizly Pro", the lock-screen notification (including its label) and support text. The icon becomes a neutral grey mark. The how-to video and its transcript are hidden, because the real video's title card and narration say the name. The written steps stay.</li>
-    <li><span class="tag-h">[H]</span> <b>Open: one GO Commerce account across apps? (Q-1)</b> Undecided. So sign-in doesn't mention GO Commerce, and My Biz has no "Used in: Listly, Bizly" row. "from GO Commerce" appears only in About. If the account is shared, the sign-in, account and email copy change (guideline rows 6, 17, 21).</li>
+    <li><span class="tag-h">[H]</span> <b>App identity (docs/design/go-commerce-app-identity.md, applied 2026-11-28):</b> the name shows at orientation moments only. <b>Welcome</b> is the identity moment: icon plus wordmark. <b>Home</b> alone shows the wordmark in place of its title, read as "Keel, Home". Jobs, Money and My Biz keep plain titles. The "Walkthrough stopped" title is no longer styled as the brand. <b>My Biz</b> keeps the business avatar and name on top (R-66) and ends with <b>About Keel</b>: version, build, "from GO Commerce" and legal links. Contact support says it fills in the version. The plan is "Keel Pro" everywhere. The new state <b>Lock screen: payment notification</b> shows the icon and app name as iOS supplies them, and the amount and invoice number, never the customer (D-20, Legal [H]). The M-34 card that turns notifications on isn't mocked. Client PDFs, share text and pay links stay free of the Keel name: no "Sent with Keel" (row 15). The prototype has no launch screen; a real one is a plain background (row 4).</li>
+    <li><b>Keel accent, confirmed by the PM, 2026-11-28 ("Keep the blue"):</b> <code>--keel-accent</code> <b>#1F4FB8</b> (pressed #183E91), defined once in the tokens, replaces GO Emerald (#006840) for Keel only, so Keel no longer looks like Listly. Light: white text on it <b>7.32:1</b> (pressed 9.83:1), so it passes 4.5:1. As a non-text mark it's <b>7.18:1</b> on the background and <b>6.69:1</b> on surface, so it passes 3:1. Dark values (documented, not applied): #8CB2FF with #0A1A3D text <b>8.08:1</b> (pressed #6F9BF5, 6.26:1), <b>9.61:1</b> on the dark background and <b>7.57:1</b> on dark surface. Its lightness is close to Emerald's (1.06:1 between them), so the hue does the separating, and colour is never the only cue: the icon mark, the name and the domain words also say which app this is (WCAG 1.4.1). The icon (a document with a tick) is a placeholder [H — design lead].</li>
+    <li><span class="tag-h">[H]</span> <b>Session build and identity:</b> the name comes from one constant (<code>APP_NAME</code>) and is swapped by <code>swapName</code> in the wordmark, the Home heading, About, "Keel Pro", the lock-screen notification (including its label) and support text. The icon becomes a neutral grey mark. The how-to video and its transcript are hidden, because the real video's title card and narration say the name. The written steps stay.</li>
+    <li><span class="tag-h">[H]</span> <b>Open: one GO Commerce account across apps? (Q-1)</b> Undecided. So sign-in doesn't mention GO Commerce, and My Biz has no "Used in: Listly, Keel" row. "from GO Commerce" appears only in About. If the account is shared, the sign-in, account and email copy change (guideline rows 6, 17, 21).</li>
     <li><span class="tag-h">[H]</span> Light theme only; GO's dark theme isn't applied here. All businesses, customers, addresses, phone numbers and amounts are invented.</li>
   </ul>
 </section>
 
 <script>
-/* ============ [SLOT: FEATURE JS] — Bizly MVP 1 ============ */
+/* ============ [SLOT: FEATURE JS] — Keel MVP 1 ============ */
 /* All data synthetic. Money is held in integer cents (R-13). Fee schedule is a placeholder [H]. */
 const TODAY = 'Nov 28, 2026', EXPIRES = 'Dec 28, 2026', DUE = 'Dec 12, 2026';
 const BIZ = { name:'Cedar & Pine Painting', trade:'Painter', email:'hello@cedarpine.example', phone:'(555) 010-0142', tz:'Mountain time' };
@@ -553,7 +553,7 @@ function totals(lines, tax){ let sub = 0, taxable = 0, unpriced = 0;
   const t = tax && !tax.none && tax.rate ? Math.round(taxable * tax.rate) : 0;
   return { sub, taxable, tax:t, total:sub + t, unpriced }; }
 const taxLabel = t => t == null ? 'Not set' : t.none ? 'No tax on this job (your choice)' : t.name + ' ' + t.label;
-function say(msg){ const l = document.getElementById('live'); if (neutral()) msg = String(msg).replace(/Bizly/g, WORKING_TITLE); l.textContent = ''; setTimeout(() => l.textContent = msg, 30); }
+function say(msg){ const l = document.getElementById('live'); if (neutral()) msg = String(msg).replace(/Keel/g, WORKING_TITLE); l.textContent = ''; setTimeout(() => l.textContent = msg, 30); }
 function flash(msg){ S.toast = msg; say(msg); }
 const msg = id => `<span class="msgid" title="Message ${id} (PRD §9.3e) — draft copy">${id} · draft copy</span>`;
 const gobtn = (id, label, act, extra = '') => `<button type="button" class="gobtn" id="${id}" data-act="${act}" data-mf="GoButton" data-mf-props="GO · default${/disabled/.test(extra) ? ' · disabled' : ''} · label '${esc(label)}'" ${extra}>${label}</button>`;
@@ -572,12 +572,12 @@ const isRegular = () => S.device === 'ipadP' || S.device === 'ipadL';
 const initials = () => BIZ.name.split(/[\s&]+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('');
 const avatar = () => `<span class="avatar" aria-hidden="true" data-mf="Gap / Avatar" data-mf-props="not in GO · logo, or business-name initials (R-66)">${S.logo ? 'Logo' : initials()}</span>`;
 /* App identity (go-commerce-app-identity.md): one name constant, one icon, one wordmark. The session build swaps all three. */
-const APP_NAME = 'Bizly', APP_VERSION = '0.1', APP_BUILD = '1';
-/* Placeholder icon [H — design lead]: Bizly = a document with a tick (its own mark, not Listly's tag); the session build gets a plain neutral mark */
+const APP_NAME = 'Keel', APP_VERSION = '0.1', APP_BUILD = '1';
+/* Placeholder icon [H — design lead]: Keel = a document with a tick (its own mark, not Listly's tag); the session build gets a plain neutral mark */
 const appIcon = (sm = false) => neutral()
   ? `<span class="appicon neutral ${sm ? 'sm' : ''}" aria-hidden="true" data-mf="Gap / AppIcon" data-mf-props="not in GO · placeholder · neutral session-build icon (D-R2)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="4" width="14" height="16" rx="2"/><path d="M9 9h6M9 13h6"/></svg></span>`
-  : `<span class="appicon ${sm ? 'sm' : ''}" aria-hidden="true" data-mf="Gap / AppIcon" data-mf-props="not in GO · placeholder Bizly icon [H] · document + tick, Bizly accent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><path d="M9.5 14l2 2 3.5-4"/></svg></span>`;
-/* Wordmark on Home only (row 7): text with a heading role, read as "Bizly, Home" */
+  : `<span class="appicon ${sm ? 'sm' : ''}" aria-hidden="true" data-mf="Gap / AppIcon" data-mf-props="not in GO · placeholder Keel icon [H] · document + tick, Keel accent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><path d="M9.5 14l2 2 3.5-4"/></svg></span>`;
+/* Wordmark on Home only (row 7): text with a heading role, read as "Keel, Home" */
 const homeTop = extra => `<div class="topline"><h2 class="brand wordmark" data-mf="Gap / AppWordmark" data-mf-props="not in GO (G-1) · text in the app accent · Home only"><span aria-hidden="true">${APP_NAME}</span><span class="sr-only">${APP_NAME}, Home</span></h2><span class="tright">${extra}${helpQ('home')}</span></div>`;
 function tabbar(cur){ S._tab = cur; return isRegular() ? '' : tabbarHtml(cur); }
 function tabbarHtml(cur, top){ const t = (id, label) => `<button type="button" id="tab-${id}" data-act="tab" data-arg="${id}" ${cur === id ? 'aria-current="page"' : ''}>${label}</button>`;
@@ -586,28 +586,28 @@ function tabbarHtml(cur, top){ const t = (id, label) => `<button type="button" i
 /* ---------- v2: help, walkthrough and first-run tips (R-61, R-62, D-10) ---------- */
 const helpQ = key => `<button type="button" class="help-q" id="helpBtn" data-act="help" data-arg="${key}" aria-label="Help for this screen" data-mf="Gap / HelpButton" data-mf-props="not in GO · '?' on every main screen (R-62)">?</button>`;
 const HELP = {
-  home:{ t:'Home', s:['“Needs action” lists what to do next, like a job with no costs yet.','“This month” shows money you\'ve collected and money still owed. It counts payments recorded in Bizly — it isn\'t your bank balance.','Tap New (the + at the bottom) to start an estimate.'] },
+  home:{ t:'Home', s:['“Needs action” lists what to do next, like a job with no costs yet.','“This month” shows money you\'ve collected and money still owed. It counts payments recorded in Keel — it isn\'t your bank balance.','Tap New (the + at the bottom) to start an estimate.'] },
   jobs:{ t:'Jobs', s:['Each job holds its estimate, invoice, payments, costs and profit together.','Tap a job to see where it\'s up to and what to do next.'] },
-  new:{ t:'New estimate', s:['Tap the microphone and say what the job is: the rooms or areas, the work, how long, and the materials.','Tap again to stop. Check what Bizly heard, then tap Draft estimate.','Prefer typing? Tap Type instead. You can also build it by hand.','Bizly only uses your saved prices. If it has no price for something, it leaves it blank for you.'] },
+  new:{ t:'New estimate', s:['Tap the microphone and say what the job is: the rooms or areas, the work, how long, and the materials.','Tap again to stop. Check what Keel heard, then tap Draft estimate.','Prefer typing? Tap Type instead. You can also build it by hand.','Keel only uses your saved prices. If it has no price for something, it leaves it blank for you.'] },
   draft:{ t:'Draft estimate', s:['Each line shows where its price came from: your saved rates, or a price you set.','A line marked “Not priced” has no saved price. Tap Set rate to add yours; tick “Save for next time” so you don\'t type it again.','Tap Review and issue when every line has a price.'] },
   job:{ t:'Job', s:['The label at the top says where the job is up to.','When your customer says yes, tap Mark accepted, then Convert to invoice.','A pay link is a web link your customer taps to pay you by card. Share sends the invoice from your own phone.','When you\'re paid, add what the job cost so you can see what you made.'] },
-  profit:{ t:'Profit', s:['“Profit before your own time” is what you billed, minus your costs and the card company\'s fees. Your own hours aren\'t counted.','“What\'s missing” lists anything Bizly doesn\'t know yet, like costs you haven\'t added.','Add costs any time from the job.'] },
+  profit:{ t:'Profit', s:['“Profit before your own time” is what you billed, minus your costs and the card company\'s fees. Your own hours aren\'t counted.','“What\'s missing” lists anything Keel doesn\'t know yet, like costs you haven\'t added.','Add costs any time from the job.'] },
   money:{ t:'Money', s:['Owed lists every invoice not yet paid, by customer, with how late it is.','Payments you record yourself say “manual”; card payments say “confirmed” once the card company confirms them.','These are recorded payments, not your bank balance.'] },
   settings:{ t:'My Biz', s:['Tap My Biz (your logo or initials) at the end of the tab bar to open this.','Change your business details and logo, customers, saved prices, tax and how you get paid here.','Help has the how-to video, the written steps and Show tips again.'] } };
 const HOWTO = [
-  ['1. Describe the job','Tap New, then the microphone. Say what the job is. Bizly writes it down and drafts an estimate.'],
+  ['1. Describe the job','Tap New, then the microphone. Say what the job is. Keel writes it down and drafts an estimate.'],
   ['2. Check the draft','Each line shows where its price came from. Any line without a saved price is left blank — tap Set rate and add yours.'],
   ['3. Send it','Check the preview. Tap Issue to make it final (it gets a number), then Share to send it from your phone.'],
   ['4. Turn the yes into an invoice','When your customer says yes, tap Mark accepted, then Convert to invoice. Nothing is retyped.'],
   ['5. Get paid','Add a pay link — a web link your customer taps to pay by card — and share the invoice. Or record a cash or cheque payment yourself.'],
-  ['6. See what you made','Add what the job cost you. Bizly shows your profit and anything it doesn\'t know yet.'] ];
+  ['6. See what you made','Add what the job cost you. Keel shows your profit and anything it doesn\'t know yet.'] ];
 const WT = [ null,
   'Describe the job: tap the microphone and say what the work is.',
   'Check the draft: each line shows where its price came from. Add a price to any blank line.',
   'Send it: check the preview, tap Issue to make it final, then share it with your customer.',
   'When your customer says yes, mark it accepted and turn it into an invoice — no retyping.',
   'Get paid: add a pay link so your customer can pay by card, then send the invoice.',
-  'See what you made: add what the job cost you, and Bizly shows your profit.' ];
+  'See what you made: add what the job cost you, and Keel shows your profit.' ];
 const WT_STEP = { capture:1, draft:2, noRates:2, manual:2, review:3, share:3, accept:4, invoice:4, paylink:5, payment:5, partialPaid:5, paid:6, cost:6, profit:6, noCosts:6 };
 const WT_HIDE = s => !!S.overlay || (s === 'paylink' && (S.phase || 'ask') === 'ask'); /* never on a gate or approval screen (R-61, §9.1) */
 function wtBar(){ const s = S.screen, n = WT_STEP[s]; if (!S.wt || !n || WT_HIDE(s)) return '';
@@ -617,11 +617,11 @@ function wtBar(){ const s = S.screen, n = WT_STEP[s]; if (!S.wt || !n || WT_HIDE
 let TIPS_SEEN = {}, TIPS_OFF = false, TIP_IDX = {};
 const TIPS = {
   home:[ { sel:'#needsCard', t:'Things that need you show here first — like a job with no costs added yet.' }, { sel:'#tab-new', t:'Tap New to start an estimate. You can talk, type or build it by hand.' } ],
-  newjob:[ { sel:'#micBtn', t:'Tap here and say what the job is. Bizly writes it down and drafts the estimate for you.' }, { sel:'#typeBtn', t:'Rather type? Tap here to type the job instead.' } ],
-  draft:[ { sel:'#src-first', t:'This says where the price came from — one of your saved prices. Bizly never makes up a price.' }, { sel:'[data-tip="setrate"]', t:'No saved price for this line, so it\'s left blank. Tap Set rate to add yours — it\'s saved for next time.' } ],
+  newjob:[ { sel:'#micBtn', t:'Tap here and say what the job is. Keel writes it down and drafts the estimate for you.' }, { sel:'#typeBtn', t:'Rather type? Tap here to type the job instead.' } ],
+  draft:[ { sel:'#src-first', t:'This says where the price came from — one of your saved prices. Keel never makes up a price.' }, { sel:'[data-tip="setrate"]', t:'No saved price for this line, so it\'s left blank. Tap Set rate to add yours — it\'s saved for next time.' } ],
   review:[ { sel:'.doc-prev', t:'This is what your customer will see. Issue makes it final and gives it a number — after that you change it by making a new version. Issuing doesn\'t send it.' } ],
   invoice:[ { sel:'#linkStatus', t:'A pay link is a web link your customer taps to pay you by card. This shows whether it\'s working.' }, { sel:'#shareAgain', t:'Share sends the invoice from your own phone — by text, email or another app.' } ],
-  profit:[ { sel:'#profitBig', t:'This is what you billed, minus your costs and the card company\'s fees. Your own hours aren\'t counted.' }, { sel:'#missingList', t:'Anything Bizly doesn\'t know yet is listed here, so the number is never better than it really is.' } ],
+  profit:[ { sel:'#profitBig', t:'This is what you billed, minus your costs and the card company\'s fees. Your own hours aren\'t counted.' }, { sel:'#missingList', t:'Anything Keel doesn\'t know yet is listed here, so the number is never better than it really is.' } ],
   owed:[ { sel:'#owedRow', t:'Payments you record yourself say “manual”. Card payments say “confirmed” once the card company confirms them.' } ] };
 const TIP_KEY = { home:'home', proActive:'home', emptyHome:'home', capture:'newjob', firstVisit:'newjob', draft:'draft', noRates:'draft', review:'review', payment:'invoice', profit:'profit', noCosts:'profit', owed:'owed' };
 function tipKey(){ const k = TIP_KEY[S.screen]; if (!k) return null; if ((S.screen === 'capture' || S.screen === 'firstVisit') && (S.phase || 'idle') !== 'idle') return null; if (S.screen === 'payment' && S.phase === 'pending') return null; return k; }
@@ -734,7 +734,7 @@ function onboardScreen(){ const ob = S.ob; let body = '', foot = '';
         <label class="${!per ? 'on' : ''}"><input type="radio" name="obtax" data-act="obTax" data-arg="rate" ${!per ? 'checked' : ''}> Set a rate</label>
         ${!per ? `<div class="two"><div class="field" data-mf="Gap / TextField" data-mf-props="not in GO"><label for="tn">Name</label><input class="input" id="tn" value="Sales tax"></div><div class="field" data-mf="Gap / TextField" data-mf-props="not in GO · percent"><label for="tr">Rate</label><input class="input" id="tr" value="7.25%"></div></div>` : ''}
         <label class="${per ? 'on' : ''}"><input type="radio" name="obtax" data-act="obTax" data-arg="job" ${per ? 'checked' : ''}> I'll set it per job</label></div>
-      ${notice('', 'Set by you. Bizly doesn\'t check tax rules — ask your accountant if you\'re unsure.', 'note', 'ok')}`;
+      ${notice('', 'Set by you. Keel doesn\'t check tax rules — ask your accountant if you\'re unsure.', 'note', 'ok')}`;
     foot = gobtn('obNext', 'Continue', 'obNext');
   } else if (ob === 'rates') {
     body = `${obDots()}<h2 class="t">Your saved rates</h2><p>Drafts are priced <b>only</b> from these. Anything without a saved rate is left unpriced for you to set — never guessed.</p>
@@ -744,12 +744,12 @@ function onboardScreen(){ const ob = S.ob; let body = '', foot = '';
   } else if (ob === 'paid') {
     const p = S.obPaid;
     body = `${obDots()}<h2 class="t">Get paid by card</h2><p>Put a pay link on your invoices so clients can pay by card. It's set up on the payment provider's own secure pages.</p>
-      ${p === 'opening' ? `${notice('Opening the provider\'s secure setup…', 'This happens outside Bizly. Bizly never sees your bank details or ID.', 'status')}<div class="progress" data-mf="Gap / ProgressBar" data-mf-props="not in GO · indeterminate"><i id="obBar"></i></div>`
+      ${p === 'opening' ? `${notice('Opening the provider\'s secure setup…', 'This happens outside Keel. Keel never sees your bank details or ID.', 'status')}<div class="progress" data-mf="Gap / ProgressBar" data-mf-props="not in GO · indeterminate"><i id="obBar"></i></div>`
        : p === 'connected' ? notice('Card payments: Connected', 'Status comes from the provider. You can change this from My Biz → Getting paid.', 'status', 'ok')
-       : notice('', 'Bizly never sees or stores bank details, ID documents or card numbers.', 'note', 'ok')}`;
+       : notice('', 'Keel never sees or stores bank details, ID documents or card numbers.', 'note', 'ok')}`;
     foot = p === 'connected' ? gobtn('obNext', 'Continue', 'obNext') : p === 'opening' ? '' : gobtn('obConnect', 'Set up card payments', 'obConnect') + link('obLater', 'Later', 'obLater');
   } else if (ob === 'mic') {
-    body = `${obDots()}<h2 class="t">Talk, and Bizly drafts it</h2>
+    body = `${obDots()}<h2 class="t">Talk, and Keel drafts it</h2>
       ${card(`<b>Before your first recording</b><ul><li>What you say is transcribed and processed by a third-party AI provider to draft your estimate.</li><li>Audio is kept for [TBD — Legal], then deleted.</li><li>Nothing is issued, shared or charged without your OK.</li><li>You can always type instead, or build an estimate by hand.</li></ul>`, 'microphone and AI notice (R-51)')}
       <p class="small">Next, iOS asks for microphone access.</p>`;
     foot = gobtn('obMic', 'Continue', 'obMic');
@@ -761,7 +761,7 @@ function rateRow(r, removable){ const mk = r.cost ? ` · your cost ${fmt(r.cost)
 function captureScreen(){ const p = S.phase || 'idle'; let body = '', foot = '';
   const head = `<div class="topline">${closeX()}<b>New estimate</b><span class="tright">${freeTag()}${p === 'idle' ? helpQ('new') : ''}</span></div>`;
   if (p === 'idle') {
-    body = `<h2 class="t">Describe the job</h2><p>Say what the job is: the rooms or areas, the work, how long, and the materials. Bizly drafts the estimate from your saved rates.</p>
+    body = `<h2 class="t">Describe the job</h2><p>Say what the job is: the rooms or areas, the work, how long, and the materials. Keel drafts the estimate from your saved rates.</p>
       <button type="button" class="mic" id="micBtn" data-act="talk" aria-label="Tap to start talking" data-mf="Gap / MicButton" data-mf-props="not in GO · hold to talk, or tap to start (R-52) · idle"><span aria-hidden="true">●</span>Tap to talk</button>
       <p class="small" style="text-align:center">Hold to talk, or tap to start and tap again to stop.</p>`;
     foot = `<div class="two">${sec('typeBtn', 'Type instead', 'typeMode')}${sec('manualBtn', 'Build by hand', 'manual')}</div>`;
@@ -774,7 +774,7 @@ function captureScreen(){ const p = S.phase || 'idle'; let body = '', foot = '';
     body = `<h2 class="t">Type the job</h2><div class="field" data-mf="Gap / TextArea" data-mf-props="not in GO"><label for="typed">What's the job?</label><textarea class="input" id="typed">${esc(TRANSCRIPT)}</textarea></div>`;
     foot = gobtn('draftIt', 'Draft estimate', 'draftTyped') + link('backIdle', 'Talk instead', 'backIdle');
   } else if (p === 'heard') {
-    body = `<h2 class="t">Here's what Bizly heard</h2><div class="transcript" data-mf="Gap / LiveTranscript" data-mf-props="not in GO · final">Heard: “${esc(S.transcript)}”</div>
+    body = `<h2 class="t">Here's what Keel heard</h2><div class="transcript" data-mf="Gap / LiveTranscript" data-mf-props="not in GO · final">Heard: “${esc(S.transcript)}”</div>
       <p class="small">Check it reads right. You can edit anything in the draft.</p>`;
     foot = gobtn('draftIt', 'Draft estimate', 'draftIt') + link('retalk', 'Record again', 'talk');
   } else if (p === 'drafting') {
@@ -787,7 +787,7 @@ function captureScreen(){ const p = S.phase || 'idle'; let body = '', foot = '';
   return `<div class="scr">${head}${body}</div>${foot ? `<div class="scr-foot">${foot}</div>` : ''}`; }
 
 function micDeniedScreen(){ return `<div class="scr"><div class="topline">${closeX()}<b>New estimate</b><span></span></div>
-  ${notice('Bizly can\'t use the microphone', 'Microphone access is off for Bizly. Turn it on in Settings → Bizly → Microphone, or type the job instead. Nothing was recorded.', 'alert')}
+  ${notice('Keel can\'t use the microphone', 'Microphone access is off for Keel. Turn it on in Settings → Keel → Microphone, or type the job instead. Nothing was recorded.', 'alert')}
   ${sec('settingsBtn', 'Open Settings', 'openSettings')}</div>
   <div class="scr-foot">${gobtn('typeBtn', 'Type the job instead', 'typeMode')}${link('manualBtn', 'Build by hand', 'manual')}</div>`; }
 function voiceFailScreen(){ return `<div class="scr"><div class="topline">${closeX()}<b>New estimate</b><span></span></div>
@@ -804,7 +804,7 @@ function aiDownScreen(cap){ return `<div class="scr"><div class="topline">${clos
   <div class="scr-foot">${gobtn('manualBtn', 'Continue in the manual editor', 'manual')}${cap && !S.pro ? sec('seePro', 'See Pro', 'seePro') : ''}</div>`; }
 function offlineScreen(){ const what = { draft:'Drafting', issue:'Issuing', share:'Sharing', link:'Creating a pay link' }[S.offCtx];
   return `<div class="scr"><div class="topline">${closeX()}<b>No connection</b><span></span></div>
-  ${notice('You\'re offline. Your draft is saved on this phone.', what + ' needs a connection. Bizly picks up where you left off when you\'re back online. You can edit drafts by hand, record costs and record payments offline.', 'alert')}${msg('M-25')}
+  ${notice('You\'re offline. Your draft is saved on this phone.', what + ' needs a connection. Keel picks up where you left off when you\'re back online. You can edit drafts by hand, record costs and record payments offline.', 'alert')}${msg('M-25')}
   ${S.offCtx === 'draft' ? `<div class="transcript">Heard: “${esc(S.transcript)}”</div>` : ''}</div>
   <div class="scr-foot">${gobtn('retryOnline', 'Try again', 'retryOnline')}${S.offCtx === 'draft' ? sec('manualBtn', 'Build it by hand now', 'manual') : sec('backEdit', 'Back to the draft', 'toDraft')}</div>`; }
 
@@ -828,12 +828,12 @@ function clarifyScreen(){ const qs = clarifyQs(); const cur = qs.find(k => (k ==
       <div class="field" data-mf="Gap / TextField" data-mf-props="not in GO · number"><label for="qtyIn">Or enter a number</label><input class="input" id="qtyIn" inputmode="numeric"></div>`;
     foot = gobtn('qtyGo', 'Continue', 'qtyGo') + link('skipQ', 'Skip — leave it unpriced for now', 'skipQ', 'data-arg="qty"');
   } else if (cur === 'tax') {
-    body = `<h2 class="t">Tax on this job?</h2><p>You chose to set tax per job, and none was said. Bizly doesn't check tax rules.</p>${msg('M-02')}
+    body = `<h2 class="t">Tax on this job?</h2><p>You chose to set tax per job, and none was said. Keel doesn't check tax rules.</p>${msg('M-02')}
       <div class="two"><div class="field" data-mf="Gap / TextField" data-mf-props="not in GO"><label for="ctn">Tax name</label><input class="input" id="ctn" value="Sales tax"></div><div class="field" data-mf="Gap / TextField" data-mf-props="not in GO · percent"><label for="ctr">Rate</label><input class="input" id="ctr" placeholder="e.g. 7.25%"></div></div>`;
     foot = gobtn('taxGo', 'Use this rate', 'taxRate') + sec('taxNone', 'No tax on this job', 'taxNone') + link('skipQ', 'Skip — decide before issuing', 'skipQ', 'data-arg="tax"');
   }
   return `<div class="scr"><div class="topline">${link('cancelQ', 'Cancel', 'cancelQ')}<b>A few questions</b><span class="small">Question ${n} of ${qs.length}</span></div>
-    ${body}<p class="small">Bizly asks rather than guesses. Cancel keeps what you said.</p></div><div class="scr-foot">${foot}</div>`; }
+    ${body}<p class="small">Keel asks rather than guesses. Cancel keeps what you said.</p></div><div class="scr-foot">${foot}</div>`; }
 
 function lineHtml(l, editable = true){ const a = lineAmt(l); const unpriced = a == null;
   const src = l.extra ? 'Additional work · ' + (l.src || '') : l.from ? 'From estimate E-0001 · ' + (l.src || '') : (l.src || '');
@@ -853,11 +853,11 @@ function totalsCard(tot, tax, kind = 'estimate'){
       <span>Each line: quantity × rate, rounded to the cent [H — rounding rule TBD, eng lead].</span>
       <span>Subtotal: the sum of priced lines = ${fmt(tot.sub)}.</span>
       <span>Tax: ${tax && !tax.none ? tax.label + ' of the lines marked taxable (' + fmt(tot.taxable) + ') = ' + fmt(tot.tax) + ', rounded once' : 'none applied'}. Taxable lines are set by you.</span>
-      <span>Total: subtotal + tax = ${fmt(tot.total)}. Calculated by Bizly's money engine, not by the AI.</span></div></details></div>`; }
+      <span>Total: subtotal + tax = ${fmt(tot.total)}. Calculated by Keel's money engine, not by the AI.</span></div></details></div>`; }
 function blockers(){ const b = []; const unp = (S.lines || []).filter(l => lineAmt(l) == null);
   if (unp.length) b.push({ k:'lines', t:unp.length + ' line' + (unp.length > 1 ? 's aren\'t' : ' isn\'t') + ' priced', d:unp.map(l => l.desc).join(', ') + '. Nothing was guessed. Set a rate or remove the line.', m:'M-04' });
   if (!S.customer) b.push({ k:'cust', t:'No customer', d:'Add who this estimate is for.', m:'M-02' });
-  if (S.estTax == null) b.push({ k:'tax', t:'Tax isn\'t set', d:'Bizly doesn\'t check tax rules. Choose a rate or “no tax”.', m:'M-05' });
+  if (S.estTax == null) b.push({ k:'tax', t:'Tax isn\'t set', d:'Keel doesn\'t check tax rules. Choose a rate or “no tax”.', m:'M-05' });
   if (!(S.lines || []).length) b.push({ k:'empty', t:'No lines yet', d:'Add at least one line.', m:'M-04' });
   return b; }
 function draftScreen(){ const tot = estTot(); const lines = S.lines || [];
@@ -954,7 +954,7 @@ function paylinkScreen(){ const amt = balance(); const fee = feeOf(amt); const p
       ${mrow('Amount', fmt(amt), paidSum() ? 'Everything still owed' : 'The whole invoice')}
       ${mrow('Card fee (processing fee)', 'about ' + fmt(fee), 'What the card company keeps: ' + FEE.label + ' — placeholder [H]. Taken from the payment.')}
       ${mrow('You\'d receive about', fmt(amt - fee), '', 'total')}
-      <ul class="small"><li>${S.customer.name} pays by card on the payment provider's page. Bizly never sees card details.</li><li>You can deactivate the link any time until it's paid. A payment made through it can only be refunded at the provider.</li></ul>
+      <ul class="small"><li>${S.customer.name} pays by card on the payment provider's page. Keel never sees card details.</li><li>You can deactivate the link any time until it's paid. A payment made through it can only be refunded at the provider.</li></ul>
     </div></div>
     <div class="scr-foot">${gobtn('includeLink', 'Include pay link', 'includeLink')}${sec('noLink', 'Share without a link', 'share', 'data-arg="inv"')}${link('cancelLink', 'Cancel', 'cancelLink')}</div>`; }
 function linkFailScreen(){ return `<div class="scr"><div class="topline">${closeX('toJob', 'Close')}<b>Invoice ${S.inv.no}</b>${tag('Issued')}</div>
@@ -963,7 +963,7 @@ function linkFailScreen(){ return `<div class="scr"><div class="topline">${close
   <div class="scr-foot">${gobtn('retryLink', 'Try the pay link again', 'includeLink')}${sec('noLink', 'Share without a link', 'share', 'data-arg="inv"')}</div>`; }
 function ambiguousScreen(){ const checking = S.phase === 'checking';
   return `<div class="scr"><div class="topline">${closeX('toJob', 'Close')}<b>Invoice ${S.inv.no}</b>${tag('Issued')}</div>
-  ${notice('Checking with the provider', 'The provider didn\'t confirm whether the pay link was created. Bizly is checking before trying again, so no second link is made. The invoice is issued; nothing new is created until the check finishes.', 'alert')}${msg('M-17')}
+  ${notice('Checking with the provider', 'The provider didn\'t confirm whether the pay link was created. Keel is checking before trying again, so no second link is made. The invoice is issued; nothing new is created until the check finishes.', 'alert')}${msg('M-17')}
   ${checking ? `<div class="progress" role="progressbar" aria-label="Checking" data-mf="Gap / ProgressBar" data-mf-props="not in GO · Escalation → recover"><i id="checkBar"></i></div><p class="small">Checking… this usually takes a few seconds.</p>` : ''}</div>
   <div class="scr-foot">${checking ? link('cancelCheck', 'Cancel', 'cancelLink') : gobtn('waitBtn', 'Wait for the check', 'waitCheck') + sec('noLink', 'Share without a link', 'share', 'data-arg="inv"') + link('cancelLink', 'Cancel', 'cancelLink')}</div>`; }
 function noProviderScreen(){ return `<div class="scr"><div class="topline">${closeX('toJob', 'Close')}<b>Invoice ${S.inv.no}</b>${tag('Issued')}</div>
@@ -983,7 +983,7 @@ function paymentScreen(){ const b = balance(); const it = invTot(); const p = S.
       <div class="kv" id="linkStatus"><span>Pay link</span><span class="v">${linkOn ? 'Active · ' + fmt(S.link.amt) : S.link && S.link.status === 'paid' ? 'Paid' : S.link && S.link.status === 'off' ? 'Deactivated' : 'None'}</span></div>
       <div class="kv"><span>Shared</span><span class="v">${S.invShared ? 'Via ' + S.invShared.app + ', ' + S.invShared.at : 'Not yet'}</span></div>`, 'invoice summary')}
     ${isPaid() && !S.costs.length ? card(`<b>This job is paid. Add what it cost you?</b><span>Materials, supplies, anything you paid for this job — so your profit is real. Skipping is fine: the profit will say “no costs recorded yet”.</span>${msg('M-30')}`, 'costs prompt (M-30, R-4a fix 1)') : ''}
-    ${linkOn && p !== 'pending' && !isPaid() ? `<div class="offscreen" data-mf="Prototype / OffScreenEvent" data-mf-props="prototype control, not product UI"><span class="pane-label">Prototype only — happens outside Bizly</span><span>${S.customer.name} opens the pay link and pays by card on the provider's page.</span>${sec('simPayBtn', 'Simulate the client paying', 'simPay')}</div>` : ''}
+    ${linkOn && p !== 'pending' && !isPaid() ? `<div class="offscreen" data-mf="Prototype / OffScreenEvent" data-mf-props="prototype control, not product UI"><span class="pane-label">Prototype only — happens outside Keel</span><span>${S.customer.name} opens the pay link and pays by card on the provider's page.</span>${sec('simPayBtn', 'Simulate the client paying', 'simPay')}</div>` : ''}
     ${timeline()}</div>`;
   let foot = '';
   if (isPaid()) foot = (S.costs.length ? sec('toProfit', 'See what the job made', 'toProfit') : gobtn('addCostBtn', 'Add costs', 'addCost') + sec('skipCosts', 'Skip for now', 'skipCosts')) + link('voidBtn', 'Void invoice', 'voidInv');
@@ -1014,7 +1014,7 @@ function voidedScreen(){ return `<div class="scr">${jobHead()}
   ${card(`<div class="topline"><b>Invoice ${S.inv.no}</b>${tag('Void', 'strong')}</div>${mrow('Was', fmt(invTot().total))}`, 'void invoice')}${timeline()}</div>
   <div class="scr-foot">${gobtn('reissue', 'Reissue as a new invoice', 'reissue')}</div>${tabbar('jobs')}`; }
 function voidBlockedScreen(){ return `<div class="scr">${jobHead()}
-  ${notice('This invoice can\'t be voided', 'It has a confirmed payment of ' + fmt(paidSum()) + '. Refund the payment in the payment provider\'s dashboard first. Bizly shows the refund when the provider reports it. Nothing was changed.', 'alert')}${msg('M-23')}</div>
+  ${notice('This invoice can\'t be voided', 'It has a confirmed payment of ' + fmt(paidSum()) + '. Refund the payment in the payment provider\'s dashboard first. Keel shows the refund when the provider reports it. Nothing was changed.', 'alert')}${msg('M-23')}</div>
   <div class="scr-foot">${gobtn('okBlocked', 'OK', 'toJob')}</div>${tabbar('jobs')}`; }
 function costScreen(){ return `<div class="scr"><div class="topline">${link('cancelCost', 'Cancel', 'cancelCost')}<b>Add a cost</b><span></span></div>
   <p>${JOB_TITLE} · ${S.customer.name}</p>
@@ -1039,8 +1039,8 @@ function profitCard(){ const f = profitFigures(); const miss = missing(); const 
       <span>Before tax: each payment × the invoice's pre-tax total ÷ its total (${fmt(invTot().sub)} ÷ ${fmt(invTot().total)}), rounded to the cent, with any rounding left over on the payment that settles it. Fees come off the whole payment.</span>
       <span>Quoted ${fmt(f.quoted)} on estimate ${S.est.no} isn't counted: an estimate isn't revenue.</span>
       <span>Your own time isn't counted. This is a figure, not a margin.</span>
-      <span>Calculated by Bizly's money engine from your invoice, payments and costs.</span></div></details>
-    <div id="missingList" style="display:flex;flex-direction:column;gap:4px"><b>What's missing</b>${miss.length ? `<ul>${miss.map(m => `<li>${m}</li>`).join('')}</ul>` : '<span>Nothing Bizly can see. Costs you haven\'t recorded aren\'t counted.</span>'}</div></div>`; }
+      <span>Calculated by Keel's money engine from your invoice, payments and costs.</span></div></details>
+    <div id="missingList" style="display:flex;flex-direction:column;gap:4px"><b>What's missing</b>${miss.length ? `<ul>${miss.map(m => `<li>${m}</li>`).join('')}</ul>` : '<span>Nothing Keel can see. Costs you haven\'t recorded aren\'t counted.</span>'}</div></div>`; }
 function profitScreen(){ const wtDone = S.wt && S.costs.length;
   const done = wtDone ? `<div class="gocard" data-mf="Gap / WalkthroughBar" data-mf-props="not in GO · walkthrough final summary (M-29)"><b>Walkthrough done: you've taken a job from quote to paid.</b>${msg('M-29')}
     <ul><li>You can now quote a job by talking, send it, invoice it, get paid and see what you made — on your own.</li><li>Stuck? Tap <b>?</b> on any screen for the steps, or go to My Biz → Help for the video.</li></ul>${gobtn('wtFinish', 'Finish', 'wtFinish')}</div>` : '';
@@ -1062,7 +1062,7 @@ function summaryScreen(){ const f = profitFigures(); const miss = missing();
     ${miss.length ? notice('What\'s missing', `<ul>${miss.map(m => `<li>${m}</li>`).join('')}</ul>`, 'status') : ''}
     ${notice('', 'That was your free job. Everything on it stays readable, shareable and exportable.', 'note', 'ok')}</div>
     <div class="scr-foot">${gobtn('toPaywall', 'Keep going with Pro', 'toPaywall')}${link('notNowSum', 'Not now', 'notNow')}</div>`; }
-function paywallScreen(issue){ return `<div class="scr"><div class="topline">${closeX('notNow', 'Not now')}<b>Bizly Pro</b><span></span></div>
+function paywallScreen(issue){ return `<div class="scr"><div class="topline">${closeX('notNow', 'Not now')}<b>Keel Pro</b><span></span></div>
   ${issue ? notice('Issuing a second job needs Pro', 'Your draft “Fence stain” for Pat Ruiz is saved. Nothing was issued.', 'status') : ''}
   <h2 class="t">Every job, quote to paid — and what each one made</h2>
   <div class="plan" data-mf="Gap / PlanCard" data-mf-props="not in GO · single plan (no Business tier, D-2)">
@@ -1071,14 +1071,14 @@ function paywallScreen(issue){ return `<div class="scr"><div class="topline">${c
     <span class="small">Auto-renews monthly through the App Store until you cancel. Cancel any time in Settings.</span></div>
   ${notice('', 'Without Pro, everything you\'ve issued stays readable, shareable and exportable, and you can still record payments on it. Issuing new estimates or invoices needs Pro.', 'note', 'ok')}</div>
   <div class="scr-foot">${gobtn('buyPro', 'Start Pro — $14.99/month', 'buyPro')}<div class="two">${sec('restore', 'Restore purchases', 'restore')}${sec('notNow', 'Not now', 'notNow')}</div></div>`; }
-function purchaseFailScreen(){ return `<div class="scr"><div class="topline">${closeX('notNow', 'Not now')}<b>Bizly Pro</b><span></span></div>
+function purchaseFailScreen(){ return `<div class="scr"><div class="topline">${closeX('notNow', 'Not now')}<b>Keel Pro</b><span></span></div>
   ${notice('The purchase didn\'t go through', 'You weren\'t charged. Check your App Store payment method, then try again.', 'alert')}</div>
   <div class="scr-foot">${gobtn('buyPro', 'Try again', 'buyPro')}${sec('notNow', 'Not now', 'notNow')}</div>`; }
 /* Tab titles (Jobs, Money): a plain screen title. The wordmark is Home's only (homeTop, go-commerce-app-identity.md row 7). */
 const brandTop = (title, key, extra = '') => `<div class="topline"><h2 class="scr-title">${title}</h2><span class="tright">${extra}${helpQ(key)}</span></div>`;
 function howtoCard(){ if (S.howtoOff) return '';
-  return `<div class="gocard" id="howtoCard" data-mf="Gap / HowToCard" data-mf-props="not in GO · composed on GoCard · new users until dismissed (R-62)"><div class="topline"><b>New to Bizly?</b>${link('howtoX', 'Dismiss', 'howtoDismiss')}</div>
-    <span>A 2-minute video and simple written steps show how to quote, invoice and get paid.</span><div class="two">${sec('howtoWatch', 'Watch how Bizly works', 'howto')}${sec('howtoRead', 'Read the steps', 'howto', 'data-arg="steps"')}</div></div>`; }
+  return `<div class="gocard" id="howtoCard" data-mf="Gap / HowToCard" data-mf-props="not in GO · composed on GoCard · new users until dismissed (R-62)"><div class="topline"><b>New to Keel?</b>${link('howtoX', 'Dismiss', 'howtoDismiss')}</div>
+    <span>A 2-minute video and simple written steps show how to quote, invoice and get paid.</span><div class="two">${sec('howtoWatch', 'Watch how Keel works', 'howto')}${sec('howtoRead', 'Read the steps', 'howto', 'data-arg="steps"')}</div></div>`; }
 function homeScreen(){ const f = profitFigures(); const needs = [];
   if (S.accepted && !invIssued() && !(S.inv && S.inv.void)) needs.push(['Accepted, not invoiced', JOB_TITLE + ' · ' + S.customer.name]);
   if (isPaid() && !S.costs.length) needs.push(['Paid — add what it cost you', JOB_TITLE + ' · ' + S.customer.name + ' · no costs recorded yet']);
@@ -1087,13 +1087,13 @@ function homeScreen(){ const f = profitFigures(); const needs = [];
     ${S.pro && S.screen === 'proActive' ? notice('Pro is active', 'Issue as many estimates and invoices as you need. Renews monthly; manage it in Settings.', 'status', 'ok') : ''}
     ${needs.length ? card(`<b>Needs action</b>${needs.map((n, i) => `<button type="button" class="row" id="need-${i}" data-act="openJob"><span class="grow"><b>${n[0]}</b><span class="small">${n[1]}</span></span><span aria-hidden="true">›</span></button>`).join('')}`, 'needs action (R-38)', 'id="needsCard"') : ''}
     ${howtoCard()}
-    ${card(`<b>This month</b>${mrow('Cash collected', fmt(cash), cash ? (manual ? 'Includes ' + fmt(manual) + ' recorded by you (manual)' : 'Confirmed by the card company') : 'Confirmed and manual payments')}${mrow('Still owed to you', fmt(Math.max(0, balance())), 'Invoices sent but not yet paid')}<span class="small">Payments recorded in Bizly — not your bank balance.</span>`, 'this month (R-38)')}
+    ${card(`<b>This month</b>${mrow('Cash collected', fmt(cash), cash ? (manual ? 'Includes ' + fmt(manual) + ' recorded by you (manual)' : 'Confirmed by the card company') : 'Confirmed and manual payments')}${mrow('Still owed to you', fmt(Math.max(0, balance())), 'Invoices sent but not yet paid')}<span class="small">Payments recorded in Keel — not your bank balance.</span>`, 'this month (R-38)')}
     ${card(`<b>Recent jobs</b>${jobRow()}${S.job2 ? `<div class="row static" data-mf="Gap / ListRow" data-mf-props="not in GO · draft job"><span class="grow"><b>Fence stain</b><span class="small">Pat Ruiz · Draft · ${fmt(44000)} · saved</span></span></div>${S.pro ? '' : sec('issueJob2', 'Issue “Fence stain” estimate', 'issueJob2')}` : ''}`, 'recent jobs')}</div>
     <div class="scr-foot">${gobtn('newEst', 'New estimate', 'tab', 'data-arg="new"')}</div>${tabbar('home')}`; }
 function jobRow(){ const amt = invIssued() ? invTot().total : S.est ? S.est.tot.total : estTot().total;
   return `<button type="button" class="row" id="job1" data-act="openJob" data-mf="Gap / ListRow" data-mf-props="not in GO · job row (R-35)"><span class="grow"><b>${JOB_TITLE}</b><span class="small">${S.customer ? S.customer.name : 'No customer'} · ${jobStatus()}${isPaid() ? ' · costs ' + (S.costs.length ? 'recorded' : 'missing') : ''}</span></span><span class="amt">${fmt(amt)}</span></button>`; }
 function emptyHomeScreen(){ return `<div class="scr">${homeTop(tag('Free job'))}
-  ${card(`<h3 class="t">Describe your first job</h3><span>Say what the job is and get a drafted estimate, priced from your saved rates.</span><span class="small">Your first job is free, start to finish.</span>${gobtn('newEst', 'New estimate', 'tab', 'data-arg="new"')}${link('watchLink', 'Watch how Bizly works', 'howto')}`, 'empty state: no jobs yet (R-38, R-62)')}
+  ${card(`<h3 class="t">Describe your first job</h3><span>Say what the job is and get a drafted estimate, priced from your saved rates.</span><span class="small">Your first job is free, start to finish.</span>${gobtn('newEst', 'New estimate', 'tab', 'data-arg="new"')}${link('watchLink', 'Watch how Keel works', 'howto')}`, 'empty state: no jobs yet (R-38, R-62)')}
   ${howtoCard()}</div>${tabbar('home')}`; }
 /* D-12 Jobs search (R-65): synthetic extra jobs for the 12-job account */
 const EXTRA_JOBS = [
@@ -1125,15 +1125,15 @@ function jobsScreen(){ return `<div class="scr">${jobsListHtml()}</div>${tabbar(
 function emptyJobsScreen(){ return `<div class="scr">${brandTop('Jobs', 'jobs')}${card(`<h3 class="t">No jobs yet</h3><span>Each estimate you start becomes a job here, with its invoice, payments and costs.</span>${gobtn('newEst', 'Describe your first job', 'tab', 'data-arg="new"')}`, 'empty state')}</div>${tabbar('jobs')}`; }
 function owedScreen(){ return `<div class="scr">${brandTop('Money', 'money')}<b>Owed to you</b>${owedBody()}</div>${tabbar('money')}`; }
 function owedBody(){ const b = balance(); const manual = (S.payments || []).some(p => p.kind === 'manual'); if (!invIssued() || b <= 0) return card(`<h3 class="t">Nothing owed</h3>`, 'empty state'); return `
-  ${card(`${mrow('Still owed', fmt(b))}${mrow('Overdue', fmt(0), 'Nothing past its due date')}<span class="small">Payments recorded in Bizly — not your bank balance.</span>`, 'owed totals (R-33)')}
+  ${card(`${mrow('Still owed', fmt(b))}${mrow('Overdue', fmt(0), 'Nothing past its due date')}<span class="small">Payments recorded in Keel — not your bank balance.</span>`, 'owed totals (R-33)')}
   <button type="button" class="row" id="owedRow" data-act="openJob" data-mf="Gap / ListRow" data-mf-props="not in GO · sorted by days overdue · manual vs confirmed labelled"><span class="grow"><b>${S.customer.name}</b><span class="small">${S.inv.no} · due ${DUE} · not overdue${paidSum() ? ' · part-paid (' + (manual ? 'manual' : 'confirmed') + ' ' + fmt(paidSum()) + ')' : ' · no payments yet'}</span></span><span class="amt">${fmt(b)}</span></button>`; }
 function emptyOwedScreen(){ return `<div class="scr">${brandTop('Money', 'money')}<b>Owed to you</b>${card(`<h3 class="t">Nothing owed</h3><span>${isPaid() ? 'Every invoice you sent is paid.' : 'Invoices you send show here until they\'re paid.'}</span>`, 'empty state')}
-  ${isPaid() ? card(`${mrow('Cash collected this month', fmt(paidSum()))}<span class="small">Payments recorded in Bizly — not your bank balance.</span>`, 'this month') : ''}</div>${tabbar('money')}`; }
+  ${isPaid() ? card(`${mrow('Cash collected this month', fmt(paidSum()))}<span class="small">Payments recorded in Keel — not your bank balance.</span>`, 'this month') : ''}</div>${tabbar('money')}`; }
 function settingsScreen(){ const rows = (t, sub) => `<div class="row static" data-mf="Gap / ListRow" data-mf-props="not in GO · settings row"><span class="grow"><b>${t}</b><span class="small">${sub}</span></span></div>`;
   const custs = S.many ? 12 : (S.customer ? 1 : 0);
   return `<div class="scr"><div class="topline"><span class="bizname">${avatar()} ${BIZ.name}</span>${helpQ('settings')}</div>
   <h2 class="t">My Biz</h2><p class="small">Your business profile and settings.</p>
-  ${card(rows('Business profile and logo', BIZ.name + ' · ' + BIZ.trade + ' · ' + (S.logo ? 'logo added' : 'no logo — your initials ' + initials() + ' show instead') + ' · estimates valid 30 days · invoices due in 14 days') + rows('Customers', custs + ' saved [H — R-66, §15]') + rows('Saved rates', S.rates.length + ' saved prices') + rows('Tax', taxLabel(S.tax) + ' · set by you; Bizly doesn\'t check tax rules') + rows('Getting paid', 'Card payments: ' + (sim('simNoProvider') || S.provider !== 'connected' ? 'Not connected · invoices show your payment instructions' : 'Connected')) + rows('Plan', S.pro ? 'Bizly Pro · $14.99/month · one subscription covers your iPhone and iPad' : S.freeUsed ? 'Free job used · Estimate E-0001' : 'Free job: ' + (S.est ? 'in use · Estimate ' + S.est.no : 'not started')), 'settings group (R-66)')}
+  ${card(rows('Business profile and logo', BIZ.name + ' · ' + BIZ.trade + ' · ' + (S.logo ? 'logo added' : 'no logo — your initials ' + initials() + ' show instead') + ' · estimates valid 30 days · invoices due in 14 days') + rows('Customers', custs + ' saved [H — R-66, §15]') + rows('Saved rates', S.rates.length + ' saved prices') + rows('Tax', taxLabel(S.tax) + ' · set by you; Keel doesn\'t check tax rules') + rows('Getting paid', 'Card payments: ' + (sim('simNoProvider') || S.provider !== 'connected' ? 'Not connected · invoices show your payment instructions' : 'Connected')) + rows('Plan', S.pro ? 'Keel Pro · $14.99/month · one subscription covers your iPhone and iPad' : S.freeUsed ? 'Free job used · Estimate E-0001' : 'Free job: ' + (S.est ? 'in use · Estimate ' + S.est.no : 'not started')), 'settings group (R-66)')}
   ${card(`<button type="button" class="row" id="moreHelp" data-act="howto" data-mf="Gap / ListRow" data-mf-props="not in GO · settings row"><span class="grow"><b>Help</b><span class="small">How-to video · written steps · walkthrough · show tips again · contact support</span></span><span aria-hidden="true">›</span></button>`, 'help entry (R-62)')}
   ${card(`<b>Saved rates</b>${S.rates.map(r => rateRow(r, false)).join('') || '<span class="small">No saved rates yet.</span>'}`, 'saved rates (R-7)')}
   ${card(rows('Export for your accountant', 'P1 — not in this prototype') + rows('Privacy and data', 'Export all data · delete account') + `<button type="button" class="row" id="signOut" data-act="signOut" data-mf="Gap / ListRow" data-mf-props="not in GO"><span class="grow"><b>Sign out</b></span></button>`, 'settings group')}
@@ -1157,12 +1157,12 @@ function helpScreen(){ const h = HELP[S.helpFor] || HELP.home;
   ${card(`<ol class="steps-ol">${h.s.map(x => `<li>${x}</li>`).join('')}</ol>`, 'written steps for this screen (R-62)')}
   ${sec('helpVideo', neutral() ? 'See the how-to steps' : 'Watch how ' + APP_NAME + ' works', 'howto')}${sec('helpSupport', 'Contact support', 'support')}</div>`; }
 function howtoScreen(){ const v = S.video;
-  return `<div class="scr"><div class="topline">${backBtn('tab', 'Settings')}<b>Help</b><span></span></div><h2 class="t">How Bizly works</h2>
+  return `<div class="scr"><div class="topline">${backBtn('tab', 'Settings')}<b>Help</b><span></span></div><h2 class="t">How Keel works</h2>
   <div data-mf="Gap / VideoPlayer" data-mf-props="not in GO · ~2 min [H] · captions on by default · no autoplay · pause and close">
   ${neutral() ? `<div class="notice" role="status" id="vidHidden" data-mf="Prototype / SessionBuild" data-mf-props="session build only (D-R2) · the real video's title card and narration carry the product name"><b>The how-to video isn't in this build</b><span>Use the written steps below. They cover the same six parts.</span></div>`
    : v === 'playing' || v === 'paused' ? `<div class="video" role="group" aria-label="How-to video"><span>${v === 'playing' ? 'Playing' : 'Paused'} · 0:14 of about 2:00</span><span class="small">Captions: on — “Tap New, then the microphone, and say what the job is…”</span>
      <div class="two" style="width:100%">${sec('vidPause', v === 'playing' ? 'Pause' : 'Play', 'vidToggle')}${sec('vidClose', 'Close video', 'vidClose')}</div></div>`
-   : `<button type="button" class="video" id="vidPlay" data-act="vidPlay" aria-label="Play the how-to video, about 2 minutes, captions on"><span class="play" aria-hidden="true">▶</span><span>Watch how Bizly works · about 2 min</span><span class="small">Captions on · doesn't play until you tap</span></button>`}</div>
+   : `<button type="button" class="video" id="vidPlay" data-act="vidPlay" aria-label="Play the how-to video, about 2 minutes, captions on"><span class="play" aria-hidden="true">▶</span><span>Watch how Keel works · about 2 min</span><span class="small">Captions on · doesn't play until you tap</span></button>`}</div>
   ${neutral() ? '' : `<details class="disc" data-mf="Gap / Disclosure" data-mf-props="not in GO"><summary>Read the video transcript</summary><div class="dbody">${HOWTO.map(h => `<span><b>${h[0]}</b> ${h[1]}</span>`).join('')}</div></details>`}
   <b>Written steps</b><span class="small">These work without a connection.</span>
   <div id="howtoSteps">${HOWTO.map((h, i) => `<details class="disc" ${S.howtoOpen && i === 0 ? 'open' : ''} data-mf="Gap / Disclosure" data-mf-props="not in GO · section ${i + 1} of 6"><summary>${h[0]}</summary><div class="dbody"><span>${h[1]}</span></div></details>`).join('')}</div>
@@ -1188,13 +1188,13 @@ function lockNotifScreen(){ const amt = (S.payments && S.payments.length) ? S.pa
   <p class="small" style="margin:0">With previews hidden, iOS shows only the icon and “Notification”. The customer's name is never in a notification.</p></div>`; }
 /* ---------- overlays (sheets and platform UI) ---------- */
 const OVERLAYS = {
-  sysMic: () => `<div class="scrim center" role="alertdialog" aria-modal="true" aria-label="Microphone permission"><div class="sysdlg" data-mf="System / PermissionPrompt" data-mf-props="platform UI, not Bizly · wording from the usage string"><b>“Bizly” Would Like to Access the Microphone</b><span class="small">Bizly turns what you say about a job into a draft estimate.</span><div class="sysbtns">${sec('sysDeny', 'Don\'t Allow', 'sysDeny')}${sec('sysAllow', 'Allow', 'sysAllow')}</div></div></div>`,
+  sysMic: () => `<div class="scrim center" role="alertdialog" aria-modal="true" aria-label="Microphone permission"><div class="sysdlg" data-mf="System / PermissionPrompt" data-mf-props="platform UI, not Keel · wording from the usage string"><b>“Keel” Would Like to Access the Microphone</b><span class="small">Keel turns what you say about a job into a draft estimate.</span><div class="sysbtns">${sec('sysDeny', 'Don\'t Allow', 'sysDeny')}${sec('sysAllow', 'Allow', 'sysAllow')}</div></div></div>`,
   g03: () => { const b = blockers(); return sheet(`<h3 class="t">Not ready to issue yet</h3><p>Fix ${b.length === 1 ? 'this' : 'these'} first. Nothing has been issued.</p>
     ${b.map(x => notice(x.t, x.d, 'alert', '', msg(x.m))).join('')}
     ${b.some(x => x.k === 'lines') ? gobtn('g03Fix', 'Set the missing rate', 'g03Lines') : ''}${b.some(x => x.k === 'tax') ? `<div class="two">${sec('g03TaxRate', 'Use ' + TAX0().label, 'g03TaxRate')}${sec('g03TaxNone', 'No tax', 'g03TaxNone')}</div>` : ''}${b.some(x => x.k === 'cust') ? sec('g03Cust', 'Add the customer', 'addCust') : ''}
     ${link('g03Back', 'Back to edit', 'closeOv')}`, 'Not ready to issue', 'Gap / ValidationSheet', 'not in GO · validation warning (G-03) · bottom sheet'); },
   setRate: () => { const l = S.lines.find(x => x.key === S.setRateKey);
-    return sheet(`<h3 class="t">Set a rate for “${esc(l.desc)}”</h3><p class="small">Bizly doesn't suggest prices. Use your own.</p>
+    return sheet(`<h3 class="t">Set a rate for “${esc(l.desc)}”</h3><p class="small">Keel doesn't suggest prices. Use your own.</p>
     <div class="two"><div class="field" data-mf="Gap / TextField" data-mf-props="not in GO · currency"><label for="rateIn">Rate</label><input class="input" id="rateIn" inputmode="decimal" value="40.00"></div><div class="field"><span class="lbl">Per</span><span class="input">${l.unit}</span></div></div>
     <label class="check" data-mf="Gap / Checkbox" data-mf-props="not in GO · default on [H]"><input type="checkbox" id="saveRate" checked> Save for next time</label>
     <label class="check" data-mf="Gap / Checkbox" data-mf-props="not in GO"><input type="checkbox" id="rateTax"> Taxable</label>
@@ -1207,7 +1207,7 @@ const OVERLAYS = {
       <ul><li>This version is fixed and numbered ${no}. The number is never reused.</li>
       <li>${inv ? 'To correct it later, you void it and reissue; ' + no + ' stays on record.' : 'To change it later, you revise it into a new version; ' + no + ' stays on record.'}</li>
       <li>Issuing doesn't send it. You choose who gets it next.</li></ul>
-      <details class="disc"><summary>Where the prices came from</summary><div class="dbody"><span>${saved} line${saved === 1 ? '' : 's'} from your saved rates${set ? ', ' + set + ' set by you' : ''}${inv && S.inv.extra.length ? ', plus ' + S.inv.extra.length + ' line of extra work' : ''}. No price was estimated by the AI. Totals from Bizly's money engine.</span></div></details>
+      <details class="disc"><summary>Where the prices came from</summary><div class="dbody"><span>${saved} line${saved === 1 ? '' : 's'} from your saved rates${set ? ', ' + set + ' set by you' : ''}${inv && S.inv.extra.length ? ', plus ' + S.inv.extra.length + ' line of extra work' : ''}. No price was estimated by the AI. Totals from Keel's money engine.</span></div></details>
       ${gobtn('confirmIssue', 'Issue ' + (inv ? 'invoice' : 'estimate'), inv ? 'confirmIssueInv' : 'confirmIssue')}<div class="two">${sec('g04Edit', 'Edit', inv ? 'closeOv' : 'toDraft')}${sec('g04Cancel', 'Cancel', 'closeOv')}</div>`,
       'Issue confirmation', 'Gap / ApprovalRequest', 'not in GO · Approval Request (G-04), Rich density [H] · bottom sheet'); },
   shareSheet: () => { const inv = S.shareFor === 'inv'; const file = (inv ? S.inv.no : S.est.no) + ' ' + BIZ.name + '.pdf';
@@ -1215,10 +1215,10 @@ const OVERLAYS = {
       <span class="pane-label">iOS share sheet</span><b>${file}</b>${inv && S.link && S.link.status === 'active' ? '<span class="small">Message: “Invoice ' + S.inv.no + ' from ' + BIZ.name + '. Pay by card: pay.provider.example/inv-0001”</span>' : ''}
       <div class="apps">${['Messages','Mail','WhatsApp','More'].map(a => `<button type="button" id="app-${a}" data-act="shareApp" data-arg="${a}">${a}</button>`).join('')}</div>
       ${sec('shareCancel', 'Cancel', 'shareCancel')}</div></div>`; },
-  compose: () => `<div class="scrim" role="dialog" aria-modal="true" aria-label="Messages"><div class="syssheet" data-mf="System / MessageCompose" data-mf-props="the chosen app's own compose screen, outside Bizly">
+  compose: () => `<div class="scrim" role="dialog" aria-modal="true" aria-label="Messages"><div class="syssheet" data-mf="System / MessageCompose" data-mf-props="the chosen app's own compose screen, outside Keel">
       <span class="pane-label">${S.shareApp}</span><div class="kv"><span>To</span><span class="v">${S.customer.name}</span></div>
       <div class="transcript small">${S.shareFor === 'inv' ? 'Invoice ' + S.inv.no : 'Estimate ' + S.est.no} from ${BIZ.name} (PDF attached)</div>
-      <div class="two">${sec('composeCancel', 'Cancel', 'shareCancel')}${gobtn('composeSend', 'Send', 'shareDone')}</div><p class="sysnote">The client gets it from your own ${S.shareApp}. Bizly records it only when this finishes.</p></div></div>`,
+      <div class="two">${sec('composeCancel', 'Cancel', 'shareCancel')}${gobtn('composeSend', 'Send', 'shareDone')}</div><p class="sysnote">The client gets it from your own ${S.shareApp}. Keel records it only when this finishes.</p></div></div>`,
   g07: () => sheet(`<h3 class="t">Record that ${S.customer.name} accepted?</h3>${msg('M-21')}
       ${mrow('Estimate', S.est.no + ' · version 1')}${mrow('Total', fmt(S.est.tot.total))}
       <div class="field"><span class="lbl">How did they accept?</span><div class="chips" role="group" aria-label="How" data-mf="Gap / ChoiceChips" data-mf-props="not in GO">${['Verbal','Text','Email','Signed'].map(h => `<button type="button" class="chip" data-act="g07how" data-arg="${h}" aria-pressed="${S.g07how === h}">${h}</button>`).join('')}</div></div>
@@ -1229,8 +1229,8 @@ const OVERLAYS = {
       <div class="field" data-mf="Gap / TextField" data-mf-props="not in GO"><label for="exDesc">What was it?</label><input class="input" id="exDesc" value="Caulk window trim"></div>
       <div class="two"><div class="field"><span class="lbl">Saved rate</span><span class="input">Painting labour · $55.00/hr</span></div><div class="field" data-mf="Gap / TextField" data-mf-props="not in GO · number"><label for="exQty">Hours</label><input class="input" id="exQty" value="1"></div></div>
       ${gobtn('confirmExtra', 'Add to invoice', 'confirmExtra')}${link('closeOv', 'Cancel', 'closeOv')}`, 'Add extra work'),
-  purchase: () => `<div class="scrim" role="dialog" aria-modal="true" aria-label="App Store"><div class="syssheet" data-mf="System / PurchaseSheet" data-mf-props="App Store purchase sheet, outside Bizly">
-      <span class="pane-label">App Store</span><b>Bizly Pro</b><span>$14.99 per month · auto-renewable</span><span class="small">Confirm with Face ID or your password (handled by iOS).</span>
+  purchase: () => `<div class="scrim" role="dialog" aria-modal="true" aria-label="App Store"><div class="syssheet" data-mf="System / PurchaseSheet" data-mf-props="App Store purchase sheet, outside Keel">
+      <span class="pane-label">App Store</span><b>Keel Pro</b><span>$14.99 per month · auto-renewable</span><span class="small">Confirm with Face ID or your password (handled by iOS).</span>
       <div class="two">${sec('buyCancel', 'Cancel', 'closeOv')}${gobtn('buyConfirm', 'Subscribe', 'confirmBuy')}</div></div></div>`
 };
 
@@ -1246,7 +1246,7 @@ function render(){
   PROTO.next[currentState()] = hint();
   PROTO_UPDATE();
   showTip();
-  if (neutral()) swapName(document.getElementById('app'), 'Bizly', WORKING_TITLE);
+  if (neutral()) swapName(document.getElementById('app'), 'Keel', WORKING_TITLE);
 }
 /* D-R2 session build: neutral working title everywhere a participant can see it */
 const WORKING_TITLE = 'QuoteBook'; /* [H] working title — check it isn't someone's product before sessions */
@@ -1255,9 +1255,9 @@ function swapName(root, from, to){ if (!root) return; const re = new RegExp(from
   const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) if (n.nodeValue.includes(from)) n.nodeValue = n.nodeValue.replace(re, to);
   root.querySelectorAll('[aria-label],[title],[placeholder],[data-mf-props]').forEach(e => ['aria-label','title','placeholder'].forEach(a => { const v = e.getAttribute(a); if (v && v.includes(from)) e.setAttribute(a, v.replace(re, to)); })); }
 const STATIC_TITLE = document.title;
-function applyNeutralStatic(){ const on = neutral(); const [f, t] = on ? ['Bizly', WORKING_TITLE] : [WORKING_TITLE, 'Bizly'];
+function applyNeutralStatic(){ const on = neutral(); const [f, t] = on ? ['Keel', WORKING_TITLE] : [WORKING_TITLE, 'Keel'];
   ['#assumptions', '#taskflows'].forEach(sel => swapName(document.querySelector(sel), f, t));
-  document.title = on ? STATIC_TITLE.replace(/Bizly/g, WORKING_TITLE) : STATIC_TITLE; }
+  document.title = on ? STATIC_TITLE.replace(/Keel/g, WORKING_TITLE) : STATIC_TITLE; }
 const navMode = () => { const el = document.getElementById('navSel'); return el ? el.value : 'top'; };
 function sidebarHtml(cur, body){ const it = (id, label) => `<button type="button" class="side-item" id="tab-${id}" data-act="tab" data-arg="${id}" ${cur === id ? 'aria-current="page"' : ''}>${label}</button>`;
   return `<div class="withside"><nav class="sidebar" aria-label="Main" data-mf="Gap / Sidebar" data-mf-props="not in GO · RQ-5 test variant: iPad landscape sidebar, New as a full button">
@@ -1318,7 +1318,7 @@ function createLink(){
   show('paylink', 'creating'); say('Creating the pay link.');
   T = setTimeout(() => {
     if (sim('simLinkFail')) { show('linkFail'); say('The pay link wasn\'t created. The invoice is issued; nothing was charged.'); return; }
-    if (sim('simAmbiguous')) { show('linkAmbiguous'); say('The provider didn\'t confirm. Bizly is checking before trying again.'); return; }
+    if (sim('simAmbiguous')) { show('linkAmbiguous'); say('The provider didn\'t confirm. Keel is checking before trying again.'); return; }
     S.link = { amt:balance(), status:'active', created:true }; show('paylink', 'active'); say('Pay link active for ' + fmt(S.link.amt)); }, 2200); }
 function clientPays(){ const part = sim('simPartial'); const amt = part ? 50000 : balance(); S.pendingAmt = amt;
   show('payment', 'pending'); say('Payment pending at the provider. Not counted until confirmed.');
@@ -1459,7 +1459,7 @@ document.addEventListener('click', e => {
     case 'manual': S.lines = []; S.manual = true; if (S.customer === undefined) S.customer = null; if (S.estTax === undefined) S.estTax = S.tax; show('manual'); break;
     case 'manualCust': S.customer = CUSTOMERS.find(c => c.id === arg); render(); break;
     case 'manualAdd': { const r = S.rates.find(x => x.id === arg); S.lines.push({ key:'m' + S.lines.length, desc:r.name, type:r.type, qty:1, unit:r.unit, rate:r.rate, taxable:r.taxable, src:'Added by you · saved rate ' + fmt(r.rate) + '/' + r.unit }); render(); break; }
-    case 'openSettings': flash('Opens iOS Settings → Bizly (outside the app).'); render(); break;
+    case 'openSettings': flash('Opens iOS Settings → Keel (outside the app).'); render(); break;
     case 'retryOnline': if (sim('simOffline')) { flash('Still offline. Your draft is saved on this phone.'); render(); break; }
       if (S.offCtx === 'draft') startDrafting(); else if (S.offCtx === 'link') createLink(); else show(S.offCtx === 'issue' ? 'review' : 'share'); break;
     /* clarify */
@@ -1691,7 +1691,7 @@ const PROTO = {
     { title:'11. Use it on iPad (universal app)', source:'D-11 · R-63, R-64, R-39. Switch Device under Simulate; every flow above runs at both widths.', rows:[
       { steps:[{label:'Jobs list + job detail',state:'jobs'},{label:'Owed + the invoice',state:'owed'},{label:'Editor + live preview',state:'draft'},{label:'Share as a popover',state:'share',kind:'end'}] },
       { cond:'Compact width (Slide Over, narrow Split View)', steps:[{label:'Phone layout',state:'jobs',kind:'end'}] } ] },
-    { title:'9. Learn how to use Bizly (PRD flow 11)', source:'D-10 · R-61, R-62, R-1, R-38 · M-26 to M-29. Walkthrough shape and which controls get tips are [H] (Phase 0).', rows:[
+    { title:'9. Learn how to use Keel (PRD flow 11)', source:'D-10 · R-61, R-62, R-1, R-38 · M-26 to M-29. Walkthrough shape and which controls get tips are [H] (Phase 0).', rows:[
       { steps:[{label:'End of onboarding: walk you through?',state:'wtOffer',kind:'decision'},{label:'Step 1: describe the job',state:'capture'},{label:'Step 2: check the draft',state:'draft'},{label:'Step 3: send it',state:'review'},{label:'Step 4: yes → invoice',state:'accept'},{label:'Step 5: get paid',state:'paylink'},{label:'Step 6: see what you made',state:'paid'},{label:'Done (M-29)',state:'profit',kind:'end'}] },
       { cond:'Leave at any step', steps:[{label:'Stopped; work kept (M-28)',state:'wtLeft',kind:'end'}] },
       { cond:'Variant: practice job', steps:[{label:'Practice intro (M-27)',state:'wtPractice',kind:'end'}] },

@@ -1,24 +1,24 @@
 ---
 type: design
-product: go-commerce-bizly
-feature: bizly
-aliases: [Bizly MVP 1, Bizly V1, bizly-mvp-1]
+product: go-commerce-keel
+feature: keel
+aliases: [Keel MVP 1, Keel V1, keel-mvp-1]
 status: draft
 author: ux-lead (user-research)
 created: 2026-11-28
 updated: 2026-11-28 (all PM decisions D-R1 to D-R6 recorded; incentive, free recruiting, moderator tips, working-title limits)
 source:
-  - bizly/docs/design/bizly-mvp-1/ux-bizly-design.md (§5 H-1 to H-35, §11 Q-1 to Q-25)
-  - bizly/docs/prd/bizly-mvp-1.md (v3; §9.5, §12, §13 Phase 0, §15)
-  - bizly/docs/jtbd/bizly-jtbd.md (§11 research plan; forces of progress)
-  - bizly/docs/design/bizly-mvp-1/initial-prototype.html (the stimulus)
-  - bizly/docs/personas/tradesperson.md (the primary persona; recruited against and validated)
+  - keel/docs/design/keel-mvp-1/ux-keel-design.md (§5 H-1 to H-35, §11 Q-1 to Q-25)
+  - keel/docs/prd/keel-mvp-1.md (v3; §9.5, §12, §13 Phase 0, §15)
+  - keel/docs/jtbd/keel-jtbd.md (§11 research plan; forces of progress)
+  - keel/docs/design/keel-mvp-1/initial-prototype.html (the stimulus)
+  - keel/docs/personas/tradesperson.md (the primary persona; recruited against and validated)
 published: []
 ---
 
-# Research plan: Bizly MVP 1 — Phase 0 prototype test
+# Research plan: Keel MVP 1 — Phase 0 prototype test
 
-**Product:** Bizly (GO Commerce) · **Release:** V1 (MVP 1) · **Phase:** PRD §13 Phase 0 · **Owner:** [TBD — owner] · **Status:** Draft
+**Product:** Keel (GO Commerce) · **Release:** V1 (MVP 1) · **Phase:** PRD §13 Phase 0 · **Owner:** [TBD — owner] · **Status:** Draft
 
 ## 1. What this study is, and what it isn't
 
@@ -35,29 +35,28 @@ participants and evidence from them:
 | 11.5 Pricing pre-sale | Pro price and first-job-free framing (D-2, KR1) | **Blocked by the name (Q-9)** until cleared. Our sessions test the *moment* of the paywall, not the price |
 | 11.6 Desk checks | Name, competitors | The trademark search must finish before any public recruiting or pre-sale that uses the name |
 
-**Goal, in persona terms:** can **Jess** (`bizly/docs/personas/tradesperson.md`) — a solo tradesperson who isn't confident with technology — take a first job from description to paid, and understand what it made, with only the app's own help? Does that confirm or correct Jess's proto-persona?
+**Goal, in persona terms:** can **Jess** (`keel/docs/personas/tradesperson.md`) — a solo tradesperson who isn't confident with technology — take a first job from description to paid, and understand what it made, with only the app's own help? Does that confirm or correct Jess's proto-persona?
 
 **Evidence status:** there's no user research yet. Everything this study produces is small-sample and
 qualitative (n = 10). It tells us what to keep, change or test again. It doesn't validate the business case.
 
 ## 2. The name blocker (Q-9)
 
-Another company called Bizly operates in corporate event booking [W-17]. Until the trademark, App Store and
-domain checks clear, **the name isn't used in anything public.**
+The product is now **Keel** (PRD D-32, 2026-11-28). It was Bizly until then, a name that clashed with a corporate event booking company [W-17]. Keel still needs a USPTO search (classes 9, 35, 36, 42) and App Store and domain checks; other apps and companies already use "Keel". Until Keel clears, **neither "Keel" nor "QuoteBook" is used in anything public.** The session working title "QuoteBook" stays, for private sessions only.
 - **Recruiting materials:** recruitment posts, flyers at suppliers, screener pages and emails say *"a new
   quoting and invoicing app for tradespeople"*. No brand name, no logo, no domain.
-- **The pre-sale (11.5):** runs under a **plain description with no brand name** — not "Bizly", and not the working title either (**D-R1, decided by the PM, 2026-11-28; refined the same day**).
+- **The pre-sale (11.5):** runs under a **plain description with no brand name** — not "Keel", and not the working title either (**D-R1, decided by the PM, 2026-11-28; refined the same day**).
 - **The working title "QuoteBook" is for private sessions only** (PM, 2026-11-28). It never goes in a public post, the pre-sale or recruiting. It's close to existing names:
   - an App Store app called "Quotation Book" (https://apps.apple.com/us/app/id1444719529, accessed 2026-11-28);
   - lapsed "QUOTEBOOKS" trademark filings for sales quoting (https://markinton.com/trademark/quotebooks-87021297, accessed 2026-11-28).
 
   Fine as a placeholder in a room; not as a public name.
-- **Inside sessions:** the prototype uses a **session build** that swaps "Bizly" for a neutral working title, **"QuoteBook" [H — working title]**, across the product UI, the PDFs, prompts and copy (**D-R2, decided by the PM, 2026-11-28**).
-  - It's a switch in the prototype's controls ("Session build: neutral name"), not a separate file, so the PM's default view still says "Bizly".
+- **Inside sessions:** the prototype uses a **session build** that swaps "Keel" for a neutral working title, **"QuoteBook" [H — working title]**, across the product UI, the PDFs, prompts and copy (**D-R2, decided by the PM, 2026-11-28**).
+  - It's a switch in the prototype's controls ("Session build: neutral name"), not a separate file, so the PM's default view still says "Keel".
   - **Private sessions only** (see above). It's a placeholder, not a candidate name.
 - **"My Biz" stays in the session build.** It's the PM's label decision (D-13), and RQ-6 tests it.
-  - *Does "Biz" hint at the real name?* Faintly. A participant who later sees "Bizly" might connect it, but "My Biz" is ordinary trade slang for "my business", and no session material links it to the real name.
-  - Recommendation [H]: **keep "My Biz"** in the session build. Changing it would stop RQ-6 testing the label the PM chose. Revisit only if the trademark search rules out "Bizly" and the product name changes.
+  - *Does "Biz" hint at the real name?* Faintly. A participant who later sees "Keel" might connect it, but "My Biz" is ordinary trade slang for "my business", and no session material links it to the real name.
+  - Recommendation [H]: **keep "My Biz"** in the session build. Changing it would stop RQ-6 testing the label the PM chose. The product is now Keel (D-32), and "My Biz" stays for now. The PRD has a new, non-blocking open question on whether "My Biz" still fits a product called Keel, and RQ-6 tests the label.
 
 ## 3. Research questions and decision rules
 
@@ -73,7 +72,7 @@ Each question names what it settles, how it's measured, and a **decision rule**:
 | RQ-1 | **Walkthrough shape.** Does a guided walk through the *real* first job help less tech-confident users finish it, or would they rather practise on a made-up job first? | Q-1, H-10, R-62, DD-05 | Between-subjects in Round 1: half take "Show me", half "Skip". Unaided completion of T2–T4. Leave usage. Preference after seeing the practice intro (M-27) | **Keep the real-job walkthrough** if ≥ 4 of 5 "Show me" participants finish T2–T4 unaided and ≤ 1 voices fear of a real quote going out while learning. **Change to the practice job** (build it for Round 2) if ≥ 2 voice that fear, or the walkthrough group does worse than the Skip group. **Test again** in the pilot if split |
 | RQ-2 | **Tips.** Do first-run tips help, or get skipped? | R-61, H-11, Q-7, DD-06, DD-07 | The Skip group (tips on): each tip read (≥ 2 s dwell, or the next action matches), Next, tap-outside, or Skip tips; unaided success on tipped screens vs the walkthrough group; any tip covering something they needed | **Keep** if ≥ 60% of tips are read, Skip tips is used by ≤ 2 of 5, and tipped participants succeed at least as often as untipped ones. **Change** the content or placement of any tip skipped by ≥ 3 of 5. **Change DD-07** if walkthrough participants later get stuck on a screen whose tip was suppressed |
 | RQ-3 | **First job summary timing and M-30.** Does "Add what this job cost you?" feel like a natural step after being paid, or a block before the reward? | Q-8, H-26, R-4a, M-30, DD-04 | T7: add a cost or skip on purpose; time to reach the summary; can they state what "profit before your own time" means (0–2) | **Keep costs-first** if ≥ 4 of 5 add a cost or skip knowingly, and ≥ 4 explain profit correctly. **Change** (summary first, costs on the summary) if ≥ 2 see the prompt as an obstacle |
-| RQ-4 | **Approval Request density on a phone.** At the Issue and pay-link confirmations, do people know what they're agreeing to *before* tapping? | Q-17, H-18, DD-01, G-04, G-06, M-06, M-07 | Pause at each gate and ask: "What happens if you tap this? Can you change it after? Has the customer got it yet?" Score 0–2 per item | **Keep Rich** if ≥ 4 of 5 score 2 on "fixed and numbered" and "not sent yet" (G-04), and on "full amount, card fee comes off, Bizly never sees the card" (G-06). **Change** by moving the missed fact into the sheet's headline if ≥ 2 miss the same item |
+| RQ-4 | **Approval Request density on a phone.** At the Issue and pay-link confirmations, do people know what they're agreeing to *before* tapping? | Q-17, H-18, DD-01, G-04, G-06, M-06, M-07 | Pause at each gate and ask: "What happens if you tap this? Can you change it after? Has the customer got it yet?" Score 0–2 per item | **Keep Rich** if ≥ 4 of 5 score 2 on "fixed and numbered" and "not sent yet" (G-04), and on "full amount, card fee comes off, Keel never sees the card" (G-06). **Change** by moving the missed fact into the sheet's headline if ≥ 2 miss the same item |
 | RQ-5 | **iPad.** Do tradespeople use an iPad for quoting or paperwork, and where? On iPad, does the top tab bar work, or would a sidebar? | Q-3, H-31, D-11, R-39, R-63, PRD §15 | Screener device questions (all applicants). iPad block (T12) with 4 iPad users: first-click success on navigation, finding "New" from the Jobs two-column view, preference between the top bar and the sidebar variant | **Keep the top bar** if ≥ 3 of 4 find "New" and "My Biz" on first click and none prefer the sidebar strongly. **Change to the sidebar** in landscape if ≥ 2 miss "New" or prefer it. If < 15% of screener applicants use an iPad for work, **flag to the PM** that iPad-specific design beyond R-63 isn't earning its cost |
 | RQ-6 | **"My Biz."** Is it clear what's there, and is "Biz" too casual? | Q-25, H-34, D-13, R-66, DD-15 | T10 first-click: "Change your tax rate", "Get help using the app". Unprompted reactions to the label. Ask what they'd expect under it | **Keep** if ≥ 8 of 10 (both rounds) first-click My Biz for both, and ≤ 1 objects to the tone unprompted. **Change** the label (take "My Business" back to the PM) if ≥ 3 object or ≥ 3 miss it |
 | RQ-7 | **Search threshold.** Is 10 jobs the right time for search to appear, and do drafts count? | Q-5, H-33, R-65, D-12 | Screener: jobs quoted per month. T11 with the 12-job account: find a customer's invoice; recover from no match. Probe: "With only a few jobs, would you look for a search?" | **Keep 10** if most participants quote ≥ 10 jobs within ~6 weeks (they reach search soon) and none hunt for search in the 1-job account. **Lower it** if ≥ 3 look for search in T9 with fewer jobs. The drafts-count rule goes to the PM with the job-volume data |
@@ -96,7 +95,7 @@ Each question names what it settles, how it's measured, and a **decision rule**:
 ## 5. Participants
 
 ### 5.1 Who and how many
-**Recruit against the primary persona: Jess, the solo painter** (`bizly/docs/personas/tradesperson.md`, a proto-persona).
+**Recruit against the primary persona: Jess, the solo painter** (`keel/docs/personas/tradesperson.md`, a proto-persona).
 - **Profile:** solo, residential, labour plus materials, tech comfort around 2 of 5, iPhone, sometimes an iPad.
 - **Validation:** the sessions test the persona's [H] claims as well as the design. The persona's "Research gaps" list is a checklist for the switch-interview block (§6.3).
 - **10 solo residential tradespeople**, in **two rounds of 5**, so Round 2 tests the fixes from Round 1.
@@ -110,7 +109,7 @@ Each question names what it settles, how it's measured, and a **decision rule**:
 - **Variant split in Round 1** (RQ-1, RQ-2): 3 + 2 between "Show me" and "Skip", swapped in Round 2 so each arm gets 5 across the study.
 
 ### 5.2 Screener (draft — wording [H])
-Builds on the JTBD 11.1 screener, and screens for the primary persona (Jess, `bizly/docs/personas/tradesperson.md`). Answers are anonymised to role and segment, and no real names appear in this plan or in notes.
+Builds on the JTBD 11.1 screener, and screens for the primary persona (Jess, `keel/docs/personas/tradesperson.md`). Answers are anonymised to role and segment, and no real names appear in this plan or in notes.
 
 | # | Question | Include | Disqualify |
 |---|---|---|---|
@@ -330,7 +329,7 @@ The PM accepted the recommendations on 2026-11-28 ("Accept recommendations"), th
 | ID | Decision | Options | Status and answer |
 |---|---|---|---|
 | D-R1 | Pre-sale (11.5) naming while the name isn't cleared | Wait for clearance · a neutral working title approved by the founder | **Decided (PM, 2026-11-28): a neutral working title.** The founder approves the title |
-| D-R2 | Product name inside private sessions | Keep "Bizly" under consent · swap to a neutral working title in the stimulus | **Decided (PM, 2026-11-28): swap.** Built as the prototype's "Session build: neutral name" option (QuoteBook [H]); "My Biz" kept (§2) |
+| D-R2 | Product name inside private sessions | Keep "Keel" under consent · swap to a neutral working title in the stimulus | **Decided (PM, 2026-11-28): swap.** Built as the prototype's "Session build: neutral name" option (QuoteBook [H]); "My Biz" kept (§2) |
 | D-R3 | Incentive amount and budget; who moderates | [TBD] | **Decided (PM, 2026-11-28): $50 per 75-minute session** (about $500 for 10, plus a no-show buffer); unpaid recruits as well, with a founding-member offer (§8b); **the PM moderates**, with agents preparing the guide, the cheat sheet, the notes template, draft consent forms and the synthesis (§6.1, §6.4, §6.5) |
 | D-R4 | Build the practice-job flow before Round 1, or only if Round 1 triggers it | Before Round 1 · only if needed | **Decided (PM, 2026-11-28): only if Round 1 triggers RQ-1's "change" rule** |
 | D-R5 | In-person vs remote mix | In person · up to 3 remote | **Decided (PM, 2026-11-28): in person, at most 3 of 10 remote** |

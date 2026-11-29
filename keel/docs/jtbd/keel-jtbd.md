@@ -1,7 +1,7 @@
 ---
 type: jtbd
-product: go-commerce-bizly
-feature: bizly
+product: go-commerce-keel
+feature: keel
 feature_type: agentic # V1 includes an assistant that drafts documents from text/voice (B06); a hybrid is agentic. Side-effect type: drafts only, every external action needs approval.
 aliases: []
 status: draft
@@ -9,23 +9,26 @@ author: product-lead (draft for the PM)
 created: 2026-11-28
 updated: 2026-11-28
 source:
-  - bizly/docs/source/Bizly_PRD.md (v0.1, 2026-11-28)
-  - bizly/docs/source/Bizly_Roadmap.md (proposed)
-  - bizly/docs/source/Bizly_Agent_Architecture.md (v0.1)
-  - bizly/docs/source/GO_Commerce_Product_Roadmap.md (v0.2, 2026-11-28)
-  - bizly/docs/source/GO_Commerce_Shared_Services.md (v0.2, 2026-11-28)
+  - keel/docs/source/Bizly_PRD.md (v0.1, 2026-11-28)
+  - keel/docs/source/Bizly_Roadmap.md (proposed)
+  - keel/docs/source/Bizly_Agent_Architecture.md (v0.1)
+  - keel/docs/source/GO_Commerce_Product_Roadmap.md (v0.2, 2026-11-28)
+  - keel/docs/source/GO_Commerce_Shared_Services.md (v0.2, 2026-11-28)
   - Web research, accessed 2026-11-28 (see Sources)
 published: []
 ---
 
-# Jobs To Be Done: Bizly (solo service operators)
+# Jobs To Be Done: Keel (solo service operators)
+
+> **Renamed:** the product was renamed from Bizly to Keel on 2026-11-28 (PRD D-32). References to Bizly
+> below are history (the name check in §11.6) or the source package's file names.
 
 **Prepared by:** product-lead, for the PM · **Date:** 2026-11-28 · **Status:** Draft
 
 ## How to read this
 
 **There is no user research behind this document.** Nobody has interviewed a solo consultant, tradesperson
-or photographer for Bizly. The source package (v0.1, received 2026-11-28, not reviewed by anyone else)
+or photographer for Keel. The source package (v0.1, received 2026-11-28, not reviewed by anyone else)
 describes a solution, and a solution can't be evidence of a need. So this is a **hypothesis-mode** JTBD,
 the same position Listly was in.
 
@@ -48,7 +51,7 @@ stories below. The initial prototype (the step after) should be built from the b
 stories (§8.1). §10 lists the changes I'd make to the v0.1 PRD scope; it isn't a PRD.
 
 **What I didn't use.** This isn't a ZAIDYN product, so I didn't load the ZAIDYN product-context pack,
-personas or design system, and I didn't search Jira or Confluence. GO Commerce has no Bizly personas yet
+personas or design system, and I didn't search Jira or Confluence. GO Commerce has no Keel personas yet
 (`docs/personas/` covers Listly only).
 
 ---
@@ -107,7 +110,7 @@ most.
 | How many documents a month | Many, one estimate plus one invoice per job `[TBD — PM, via interviews]` | Few, high value `[H]` | Seasonal peaks `[H]` |
 | Cost side | Materials per job, so receipts matter a lot `[H]` | Their own time, so receipts matter little and time tracking matters more `[H]` | Gear and travel, matters some `[H]` |
 | "Getting paid" means | Final invoice, sometimes a deposit `[H]` | Milestones, retainers, net-30 `[H]` | A deposit **before** the work `[H]` |
-| Bizly V1 fit (package order) | **Good**: estimates, invoices, labour/materials are V1 `[PKG]` | **Poor**: SOW is V1.1 `[PKG]` | **Poor**: deposits need hosted payments (V1.3) `[PKG]` |
+| Keel V1 fit (package order) | **Good**: estimates, invoices, labour/materials are V1 `[PKG]` | **Poor**: SOW is V1.1 `[PKG]` | **Poor**: deposits need hosted payments (V1.3) `[PKG]` |
 | Incumbent set | Joist, Invoice2go, Jobber, Housecall Pro, new AI voice-estimating apps `[W-1,7,8,10,16]` | Bonsai, HoneyBook, FreshBooks, QuickBooks, Word/Docs plus Stripe `[W-11,12,14,15]` | HoneyBook, Dubsado `[W-11,13]` |
 
 ### 1.5 Buyer, user and beneficiary
@@ -120,7 +123,7 @@ conflict sits between the operator and the two people downstream `[H]`:
 - **The accountant, bookkeeper or partner** wants complete, categorised records once a year or once a
   quarter `[H]`. The operator wants to spend as little time as possible on records.
 
-Bizly's "export to accountants rather than replacing accounting software" stance `[PKG]` puts the
+Keel's "export to accountants rather than replacing accounting software" stance `[PKG]` puts the
 accountant's job outside the product. That's right for scope, but it means the export has to be what the
 accountant actually asks for. `[TBD — PM, ask 3 accountants who serve sole traders what they ask clients for]`
 
@@ -364,18 +367,18 @@ a voicemail for someone who'll write the quote", and record it word for word. Al
 | **Accounting: FreshBooks** | Invoicing plus accounting; Lite about $21–23/mo after a March 2026 price rise; Lite caps at 5 clients; proposals need Plus | No AI on Lite found | `[W-14]` |
 | **Accounting: QuickBooks** | Solopreneur about $10–20/mo (promotions vary); Intuit Assist AI agents draft invoices for review and send reminders with approval (beta) on Essentials and above, which suggests not Solopreneur | Accounting-first; not a quoting tool `[H]` | `[W-15]` |
 
-### Is Bizly's proposed edge actually differentiated?
+### Is Keel's proposed edge actually differentiated?
 
 | Proposed edge | Who already does it (2026-11-28) | Verdict |
 |---|---|---|
 | **Voice or text "describe the job → priced estimate"** | Jobber Voice (all plans, beta) `[W-8]`; Smart Scope, WalkQuote, EZ-Estimates, QuoteIQ `[W-16]`; Joist reportedly `[W-2]`, conflicting `[W-1]`; any AI chat app `[H]` | **Not differentiated.** It's becoming table stakes in trades within about a year `[H]`. Like Listly's photo → listing: the way in, not the product. |
 | **Rate memory** | Price books and saved items exist in trade tools; Smart Scope matches to the contractor's price book `[W-16]`. Whether anyone *learns* rates from past quotes and flags drift automatically: `[TBD — PM, hands-on check of Joist, Jobber, Smart Scope]` | **Weak.** Saved rates are table stakes. "It noticed you charged $45/hr last time and $60 this time" might be different; unverified. |
-| **Quote → invoice → paid, no retyping** | Every tool converts an estimate to an invoice; Joist, Wave, Square, Zoho, HoneyBook all take payment `[W-1,4,5,6,11]` | **Table stakes**, and **Bizly V1 falls short of it** because it has no way to take payment (see §7d). |
+| **Quote → invoice → paid, no retyping** | Every tool converts an estimate to an invoice; Joist, Wave, Square, Zoho, HoneyBook all take payment `[W-1,4,5,6,11]` | **Table stakes**, and **Keel V1 falls short of it** because it has no way to take payment (see §7d). |
 | **Honest profit per job** (materials and costs against price, with missing data shown) | Field-service tools offer job costing on higher tiers `[TBD — PM, verify Jobber and Housecall Pro tier]`; free invoicing tools don't appear to do per-job profit `[H]` | **The most plausible differentiator**, especially at a solo price point and on a phone. The package's "no implied completeness" rule (show what's missing) is a real honesty difference `[PKG]`. Needs receipts linked to jobs, which the package puts in V1.2. |
-| **An assistant that never sends without approval** | QuickBooks' AI drafts invoices for review and sends reminders with approval `[W-15]` | **Necessary, not differentiating.** It's the trust floor. Users won't choose Bizly for it, but they'd leave over its absence `[H]`. |
+| **An assistant that never sends without approval** | QuickBooks' AI drafts invoices for review and sends reminders with approval `[W-15]` | **Necessary, not differentiating.** It's the trust floor. Users won't choose Keel for it, but they'd leave over its absence `[H]`. |
 | **One app instead of four** (the consolidation thesis) | Wave, QuickBooks and FreshBooks already combine invoicing with expenses `[W-4,14,15]`; Joist and Jobber combine quotes, invoices and payments `[W-1,8]` | **Not new on its own.** Consolidation helps the builder (one codebase) more than the user `[H]`. |
 
-**Judgment `[H]`:** no single feature differentiates Bizly. The defensible position, if there is one, is a
+**Judgment `[H]`:** no single feature differentiates Keel. The defensible position, if there is one, is a
 narrow combination for a narrow segment: **"Quote it from the driveway, get paid, and know what you
 actually made on every job, for one person, on a phone, for less than a field-service tool."** The proof
 point is DO-20 (honest job profit). The voice estimate is how people come in.
@@ -406,7 +409,7 @@ states, provider choice, compliance `[PKG]`. **Two cheaper options for V1 `[H]`:
 I'd do option 1 in V1 and option 2 as the first follow-up, not V1.3. That's the PM's call (§12).
 
 > **Decided 2026-11-28 (PRD D-3):** the PM put option 2, hosted payment links from one provider with
-> verified webhooks, into V1. Manual payment recording stays. See `bizly/docs/prd/bizly-mvp-1.md` §9.6.
+> verified webhooks, into V1. Manual payment recording stays. See `keel/docs/prd/keel-mvp-1.md` §9.6.
 
 ---
 
@@ -555,11 +558,11 @@ the reasoning is below, and all of it is `[H]`.**
 **Why it's still risky**
 
 - **It's the most crowded segment for AI quoting.** Jobber Voice, Joist, and at least five voice-estimate
-  apps target exactly this person `[W-1,2,8,16]`. Bizly can't win on "voice to estimate".
-- **Joist is a direct, cheap competitor**: $10/mo with payments and deposits included `[W-1]`. Bizly's
+  apps target exactly this person `[W-1,2,8,16]`. Keel can't win on "voice to estimate".
+- **Joist is a direct, cheap competitor**: $10/mo with payments and deposits included `[W-1]`. Keel's
   proposed Pro at $14.99 with no payments in V1 is more expensive and does less on the most important
   step `[PKG]` vs `[W-1]`.
-- **Android share among trades** may be high, and Bizly is iOS-only at launch `[PKG]`.
+- **Android share among trades** may be high, and Keel is iOS-only at launch `[PKG]`.
   `[TBD — PM, screener question in §11; no data found]`
 - **Materials pricing is hard.** If the assistant prices materials it doesn't have a saved rate for, it
   will be wrong in ways that cost the operator money. The architecture's rule ("no invented terms or
@@ -595,14 +598,14 @@ No importance or satisfaction data exists, so I can't compute opportunity scores
 |---|---|---|---|---|---|
 | 1 | `DO-20` Know what a job actually made, including what's missing | Every job | High: underpricing compounds | High: usually not done at all | Poorly at solo price points `[H]` |
 | 2 | `DO-4` / `DO-6` Don't leave items off or use stale materials prices | Every quote | High: comes out of profit | Medium: memory, old quotes | Partly (price books) `[W-16]` |
-| 3 | `DO-16` / `DO-19` Get paid faster; know who owes what | Every invoice | High: cash | Medium: texts, bank app | Well, by tools with payments `[W-1,4,5]`; **Bizly V1 doesn't serve it** |
+| 3 | `DO-16` / `DO-19` Get paid faster; know who owes what | Every invoice | High: cash | Medium: texts, bank app | Well, by tools with payments `[W-1,4,5]`; **Keel V1 doesn't serve it** |
 | 4 | `DO-3` / `DO-8` Priced quote to client fast after the site visit | Every quote | Medium–high: lost jobs | Medium: evenings | Increasingly well (voice quoting) `[W-8,16]` |
 | 5 | `DO-12` / `DO-23` Job costs captured and not lost by tax time | Weekly | Medium: tax and profit | High: shoebox weekend | Partly (expense apps, accounting tools) `[W-4,15]` |
 | 6 | `DO-14` No retyping quote → invoice | Every job | Medium | Low–medium | Well: table stakes |
 | 7 | `DO-25` Correcting AI drafts takes less time than writing them | Every AI draft | Make-or-break for the assistant | n/a | Unknown: no independent accuracy data `[W-16]` |
 
 **Top 5 underserved outcomes (for the report):** DO-20, DO-4/DO-6, DO-16/DO-19, DO-12/DO-23, DO-3/DO-8.
-Note that #3 is "underserved by Bizly V1", not by the market.
+Note that #3 is "underserved by Keel V1", not by the market.
 
 **Cheapest way to get real scores:** a 15-question outcome survey (importance and satisfaction, 1–10, for
 DO-1 to DO-25) to 50–100 screened solo tradespeople, recruited through trade communities. It costs a
@@ -666,12 +669,12 @@ already set up, will beat pull for most of them. To reduce anxiety, rather than 
 
 ### The free-tier tension: flagged, not resolved
 
-- **Bizly v0.1 proposes** a free tier of 3 documents a month, 5 receipt scans and a limited assistant
+- **Keel v0.1 proposes** a free tier of 3 documents a month, 5 receipt scans and a limited assistant
   `[PKG]`.
 - **For Listly, the PM rejected a generous free tier** and went paid from launch: 3 free items, then a
   plan. The reasoning was that the free version competes with free built-in tools and doesn't produce
   payers (`docs/strategy/listly-recommendation-2026-11.md`).
-- **Bizly's situation is the same and arguably sharper.** Wave, Square and Zoho give unlimited invoicing
+- **Keel's situation is the same and arguably sharper.** Wave, Square and Zoho give unlimited invoicing
   for free `[W-4,5,6]`. A *monthly* allowance of 3 documents is worse than free, so it won't win
   free-seekers. One quote plus one invoice is 2 documents, so 3 a month is about 1.5 jobs, which is
   not enough to run a trade business on, so it won't retain them either. And it's a permanent cost line
@@ -754,7 +757,7 @@ the qualitative ranking with opportunity scores. See "Optional deepening".
 ### 11.3 Side-by-side quoting test (1 week, no code needed)
 
 Five tradespeople each quote the same two jobs with (a) their current method, (b) Jobber Voice or a voice
-estimate app, and (c) a concierge Bizly: they send a voice memo and the PM returns a draft built from
+estimate app, and (c) a concierge Keel: they send a voice memo and the PM returns a draft built from
 their saved rates. Measure time to a sendable quote, number of corrections, missing line items. That
 tests DO-3, DO-4 and DO-25, and whether voice drafting is worth building first.
 
@@ -775,7 +778,8 @@ free". Same approach as Listly's pre-sale. Settles the free-tier tension with da
   with review-site listings, press coverage since 2017, and reported availability through a major travel
   booking platform's business product in 2025 `[W-17]`. Whether that blocks the name for a small-business
   finance app (trademark classes, App Store name availability, domain, search confusion) isn't checked.
-  **Open risk.** `[TBD — PM, trademark search before any public use of the name]`
+  **Open risk.** `[TBD — PM, trademark search before any public use of the name]` *Superseded: the product
+  is now Keel (2026-11-28); Keel's availability is tracked in the PRD's §15 name row.*
 - **Competitor hands-on:** set up trial accounts on Joist, Jobber and Wave and quote one job in each.
   Resolve the conflicts in §7c (Joist AI estimates; job costing tiers; Zoho payment gateways).
 
@@ -784,7 +788,7 @@ free". Same approach as Listly's pre-sale. Settles the free-tier tension with da
 ## 12. Decisions the PM needs to make before the PRD
 
 > **Status, 2026-11-28:** the PM decided D1, D2 and D3 below, and decided D5 the other way: voice is in
-> V1, with eval gates. They're recorded as D-1 to D-4 in `bizly/docs/prd/bizly-mvp-1.md` §9.6. D2 became "first
+> V1, with eval gates. They're recorded as D-1 to D-4 in `keel/docs/prd/keel-mvp-1.md` §9.6. D2 became "first
 > job free, then Pro" (no free monthly tier). D3 became hosted payment links in V1. D4, D6 and D9 are
 > carried into the PRD as PM-proposed, to confirm; D7 and D8 are open questions in the PRD's §15.
 
@@ -812,7 +816,7 @@ free". Same approach as Listly's pre-sale. Settles the free-tier tension with da
 | Which tiers of Jobber and Housecall Pro include job costing, and at what price? | PM, hands-on check |
 | Does Zoho Invoice's free plan include online payment gateways? | PM, desk check |
 | What do accountants who serve sole traders want handed to them, and in what format? | PM, 3 accountant conversations |
-| Is the "Bizly" name available for this category (trademark, App Store, domain)? | PM, trademark search |
+| Is "Keel" available for this category? Now tracked in `keel/docs/prd/keel-mvp-1.md` §15 (the name row; USPTO search pending). *History: "Bizly" was dropped (PRD D-31, D-32).* | Founder + Legal (see PRD §15) |
 | Which payment provider, and what are its fees? (Package open decision) | PM, with engineering |
 | How much of the shared platform exists, and what's V1's real effort? (Package Phase 0) | Engineering |
 | Is `feature_type: agentic` right? Recorded as agentic because the V1 assistant drafts from text and voice; the side-effect type is drafts only, with approval for every external action. Confirm at the PRD stage | PM |
@@ -872,7 +876,7 @@ vendor's own page before quoting any of them externally.
     https://mwm.ai/apps/smart-scope-ai-estimating/6761380768 ; WalkQuote https://apps.apple.com/us/app/id6763958303 ;
     EZ-Estimates https://peerpush.net/p/ez-estimates ; QuoteIQ https://myquoteiq.com/?p=15433 ;
     Clear Estimates https://go.clearestimates.com/ai-estimating
-17. Existing "Bizly" company (press and review sites; search summary): Skift, 2017
+17. Existing "Keel" company (press and review sites; search summary): Skift, 2017
     https://skift.com/2017/04/19/bizly-wants-to-kill-the-traditional-booking-process-for-small-corporate-events/ ;
-    Capterra listing https://www.capterra.com/p/169628/Bizly/ ; FSR Magazine
+    Capterra listing https://www.capterra.com/p/169628/Keel/ ; FSR Magazine
     https://www.fsrmagazine.com/industry-news/bizly-brings-corporate-event-expertise-gather-booking-network/

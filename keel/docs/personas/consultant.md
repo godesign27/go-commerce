@@ -1,8 +1,8 @@
 # Persona: Sam, the freelance consultant
 
-> **Status:** Proto-persona (hypothesis), built from the Bizly JTBD (§1.2, §1.4, §8.2) and PRD v3 (§6, D-1, §13). Every claim is **[H]** unless it cites a decision or `[PKG]`.
+> **Status:** Proto-persona (hypothesis), built from the Keel JTBD (§1.2, §1.4, §8.2) and PRD v3 (§6, D-1, §13). Every claim is **[H]** unless it cites a decision or `[PKG]`.
 >
-> **App:** Bizly (can use Pro; nothing adapts for them in V1)
+> **App:** Keel (can use Pro; nothing adapts for them in V1)
 > **Role:** **Secondary, later.** The second segment after the tradesperson (D-1), designed for in **V1.2** (PRD §13).
 
 ---
@@ -29,7 +29,7 @@ laptop. Sam sells a few scoped engagements a month and bills by milestone or mon
 | Device when quoting | Phone, on site | Laptop |
 | Is voice natural? | Plausibly | **Weak**: Sam types |
 | Getting paid | A final invoice | **Milestones, retainers, net-30** (JS-9; DO-14, DO-15) |
-| The cost side | Materials per job | **Their own time**. Bizly's "profit before your own time" says little to Sam, because time *is* the cost |
+| The cost side | Materials per job | **Their own time**. Keel's "profit before your own time" says little to Sam, because time *is* the cost |
 
 **Jobs:**
 - **JS-8 "Scope it so it can't creep":** a proposal that separates scope, assumptions and exclusions; milestones that total to the fee; versioned changes of scope.
@@ -56,4 +56,4 @@ already include 6 consultants (JTBD §11.1). Their evidence decides whether V1.2
 - Would time tracking be required before the profit card means anything to them?
 - Proposal vs SOW language, and the milestone structures they actually use.
 
-**Sources:** Bizly JTBD §1.2, §1.4, §8.2; PRD v3 §6, §13, D-1; `[PKG]`. No interviews yet.
+**Sources:** Keel JTBD §1.2, §1.4, §8.2; PRD v3 §6, §13, D-1; `[PKG]`. No interviews yet.

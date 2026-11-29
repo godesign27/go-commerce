@@ -1,11 +1,11 @@
 # Persona: Jess, the solo painter
 
 > **Status:** Proto-persona (hypothesis).
-> - **Built from:** the Bizly JTBD (§1.1, §1.5, §3, §4 to §6, §8.1, forces of progress) and PRD v3 (D-1, D-2, D-10, D-11, D-13).
+> - **Built from:** the Keel JTBD (§1.1, §1.5, §3, §4 to §6, §8.1, forces of progress) and PRD v3 (D-1, D-2, D-10, D-11, D-13).
 > - **Not from:** interviews. Every claim is **[H]** unless it cites a decision or `[PKG]`.
-> - **Validated by:** the Phase 0 prototype sessions, which recruit against this persona (`bizly/docs/design/bizly-mvp-1/research-plan.md`). See "Research gaps".
+> - **Validated by:** the Phase 0 prototype sessions, which recruit against this persona (`keel/docs/design/keel-mvp-1/research-plan.md`). See "Research gaps".
 >
-> **App:** Bizly, first job free, then Pro
+> **App:** Keel, first job free, then Pro
 > **Role:** **Primary persona, the beachhead (D-1).** V1's wording, flows, tips and walkthrough are designed for Jess.
 
 ---
@@ -83,7 +83,7 @@ rough profit check ("the bank balance tells me enough", JTBD forces: habit) [H].
 - A low-level worry about cash: who owes, when it's coming, whether the month was good.
 - **Distrust of anything that touches money without asking.** Fear that an app will "price it wrong and cost me money" or send something the client shouldn't see (JTBD forces: anxiety).
 - Doesn't want another subscription to forget to cancel (forces: anxiety). That's why the first job is free, with no card (D-2).
-- **What Bizly does about it:**
+- **What Keel does about it:**
   - money is shown as recorded payments, **never as a bank balance** (R-33, R-38);
   - a part payment is labelled as part-paid;
   - a manual payment says "manual" (R-31).
@@ -108,7 +108,7 @@ rough profit check ("the bank balance tells me enough", JTBD forces: habit) [H].
 **The outcome the AI has to win on: DO-25.** Correcting the draft must be faster than typing it. If it
 isn't, Jess goes back to the Word template (JTBD §5).
 
-## What Bizly must do for Jess
+## What Keel must do for Jess
 1. **Never invent a price.** Every price comes from Jess's saved rates or what Jess said, labelled with its source. Anything else is left blank and flagged (R-12, D-4).
 2. **Ask, don't guess**, one question at a time, and only for what's missing (R-11).
 3. **Nothing reaches a client or money moves without a clear yes from Jess.** The confirmation says in plain words what becomes permanent (G-04 to G-08; M-06, M-07, M-23; EJ-5).
@@ -120,9 +120,9 @@ isn't, Jess goes back to the Word template (JTBD §5).
    - "?" on every main screen, and Help under **My Biz** (R-62, R-66).
 7. **Work on the iPad at the kitchen table** as well as the phone in the van: two columns for Jobs, Owed and the editor (R-63, R-64).
 
-## What Bizly must not do for Jess
+## What Keel must not do for Jess
 - Price from "the going rate" or market data (D-4, ambiguity library).
-- Suggest or check a tax rate (R-8). Taxes are set by Jess, and Bizly says it doesn't check them.
+- Suggest or check a tax rate (R-8). Taxes are set by Jess, and Keel says it doesn't check them.
 - Send anything automatically: no automatic reminders or bulk sends (D-3, R-34, §9.3 autonomy boundary).
 - Pretend to be the bank or the accountant: no bank balance, no tax advice (R-33, R-40, PRD §8 non-goals).
 - Bury Jess in setup. Every optional onboarding step can be skipped and done later from My Biz (R-1).
@@ -151,7 +151,7 @@ the microphone, and says the job:
 - patch a few holes;
 - haul away the old blinds.
 
-Bizly asks two things, one at a time:
+Keel asks two things, one at a time:
 1. "Pat" is new, so it asks for Pat's details.
 2. "A few holes" isn't a number, so it asks how many.
 
@@ -162,7 +162,7 @@ On Review, a tip explains that Issue makes the estimate final. Jess issues it an
 driveway.
 
 Pat says yes the next week. Jess converts the estimate to an invoice, adds an hour of caulking, and includes
-a pay link. Pat pays by card. Bizly asks what the job cost. Jess snaps the supply-house receipt, and sees:
+a pay link. Pat pays by card. Keel asks what the job cost. Jess snaps the supply-house receipt, and sees:
 **$901.40 profit before your own time**, with nothing missing.
 
 ## What success looks like for Jess
@@ -188,7 +188,7 @@ a pay link. Pat pays by card. Bizly asks what the job cost. Jess snaps the suppl
 - The real words Jess uses for the job (JTBD §7b), which replace the placeholder phrasings in PRD §9.3b.
 
 **Sources behind the assumptions:**
-- Bizly JTBD (2026-11-28): §1.1, §1.4, §1.5, §3, §4 to §6, §8.1, forces of progress.
-- Bizly PRD v3 (2026-11-28): D-1 to D-4, D-10, D-11, D-13; R-1, R-3, R-8, R-12, R-18, R-28, R-33, R-36, R-37, R-61 to R-66.
+- Keel JTBD (2026-11-28): §1.1, §1.4, §1.5, §3, §4 to §6, §8.1, forces of progress.
+- Keel PRD v3 (2026-11-28): D-1 to D-4, D-10, D-11, D-13; R-1, R-3, R-8, R-12, R-18, R-28, R-33, R-36, R-37, R-61 to R-66.
 - The source package `[PKG]`.
 - No interviews yet.

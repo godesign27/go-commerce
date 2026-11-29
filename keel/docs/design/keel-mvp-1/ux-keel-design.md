@@ -1,17 +1,17 @@
 ---
 type: design
-product: go-commerce-bizly
-feature: bizly                   # inherited verbatim from the JTBD/PRD — never re-derived
-aliases: [Bizly MVP 1, Bizly V1, bizly-mvp-1]
+product: go-commerce-keel
+feature: keel                   # inherited verbatim from the JTBD/PRD — never re-derived
+aliases: [Keel MVP 1, Keel V1, keel-mvp-1]
 status: draft                    # draft | in-review | approved | superseded
 author: ux-lead (confluence-brief-extraction)
 created: 2026-11-28
 updated: 2026-11-28 (research plan and ux-flows added)
 source:
-  - bizly/docs/prd/bizly-mvp-1.md (v3, 2026-11-28; R-1 to R-66, M-01 to M-30, G-01 to G-09, D-1 to D-13)
-  - bizly/docs/jtbd/bizly-jtbd.md (2026-11-28; JS-1 to JS-7, DO-1 to DO-25)
-  - bizly/docs/design/bizly-mvp-1/initial-prototype.html (2026-11-28; PRD v1 to v3 and the "My Biz" label)
-  - bizly/docs/source/ (v0.1 package; history only, superseded by the PRD for V1 scope)
+  - keel/docs/prd/keel-mvp-1.md (v3, 2026-11-28; R-1 to R-66, M-01 to M-30, G-01 to G-09, D-1 to D-13)
+  - keel/docs/jtbd/keel-jtbd.md (2026-11-28; JS-1 to JS-7, DO-1 to DO-25)
+  - keel/docs/design/keel-mvp-1/initial-prototype.html (2026-11-28; PRD v1 to v3 and the "My Biz" label)
+  - keel/docs/source/ (v0.1 package; history only, superseded by the PRD for V1 scope)
 published: []
 ticket: "none (GO Commerce uses no tracker yet)"
 release: "V1 (MVP 1)"            # PRD §13, Phase 1 pilot then Phase 2 launch
@@ -22,15 +22,17 @@ design_system: GO Mobile Design System (go-commerce/listly/packages/go-mobile-de
 Created at workflow step 2 from the PM's PRD v3 and JTBD, plus the initial prototype. Later ux-lead tools update
 it in place: research → §3/§5, flows → §8, decisions → §9, design sources → §10, questions → §11. -->
 
-# UX feature design: Bizly MVP 1 — quote to paid, and what you made
-**Product:** Bizly (GO Commerce; not a ZAIDYN product) · **Ticket:** none (GO Commerce uses no tracker yet) · **Release:** V1 (MVP 1) · **Designer:** [TBD — owner]
+# UX feature design: Keel MVP 1 — quote to paid, and what you made
+**Product:** Keel (GO Commerce; not a ZAIDYN product) · **Ticket:** none (GO Commerce uses no tracker yet) · **Release:** V1 (MVP 1) · **Designer:** [TBD — owner]
 **Status:** Draft · **Last updated:** 2026-11-28
 
-> **Name-clearance blocker (PRD §14, §15).** Another company called Bizly operates in corporate event and
-> venue booking [W-17]. Trademark, App Store and domain clearance are **blocking for any public use**, the
-> pre-sale page included (owners: founder + Legal; needed by the start of Phase 0). Every screen, the
-> "My Biz" label, the how-to video and the PDF header carry the product name, so a rename touches all of them.
-> Design work continues under the working name.
+> **Name-clearance blocker (PRD §14, §15, D-32).** The product is now **Keel** (PM, 2026-11-28, PRD D-32).
+> It was called Bizly until then; that name clashed with a corporate event and venue booking company [W-17].
+> Keel still needs a **USPTO trademark search in classes 9, 35, 36 and 42**, plus App Store and domain checks.
+> These are **blocking for any public use**, the pre-sale page included (owners: founder + Legal; needed by the
+> start of Phase 0). The quick check (2026-11-28) found other iOS apps named Keel (a planner, a weight tracker, and KEEL Works, boat maintenance with payments); Keel, a Manchester banking-as-a-service fintech (May 2026); and an operations platform called Keel.
+> So the App Store name will need a distinctive subtitle [H]. Every screen, the how-to video and the PDF
+> header carry the product name, so the prototype takes it from one constant. Sessions use "QuoteBook".
 
 > **What rests on unconfirmed PM decisions.** D-5 to D-9 are PM-proposed and **not confirmed** (PRD §9.6,
 > §15 says they block stories). Everything in this doc that depends on them carries the tag
@@ -46,21 +48,21 @@ it in place: research → §3/§5, flows → §8, decisions → §9, design sour
 ## 1. Source
 | Artifact | Path / link | Used for |
 |---|---|---|
-| JTBD | `bizly/docs/jtbd/bizly-jtbd.md` (local; the PM's own file, not an imported copy) | Core job (§2), proto-personas (§1), desired outcomes DO-1 to DO-25 (§5), job stories JS-1 to JS-7 (§8.1) |
-| PRD | `bizly/docs/prd/bizly-mvp-1.md` v3 (local) | Problem (§4), scope (§8), flows 0 to 12 (§9.1), R-1 to R-66 (§9.2), AI design G-/M-/N-/P- IDs (§9.3), decisions D-1 to D-13 (§9.6), data (§10), risks (§14), open questions (§15) |
+| JTBD | `keel/docs/jtbd/keel-jtbd.md` (local; the PM's own file, not an imported copy) | Core job (§2), proto-personas (§1), desired outcomes DO-1 to DO-25 (§5), job stories JS-1 to JS-7 (§8.1) |
+| PRD | `keel/docs/prd/keel-mvp-1.md` v3 (local) | Problem (§4), scope (§8), flows 0 to 12 (§9.1), R-1 to R-66 (§9.2), AI design G-/M-/N-/P- IDs (§9.3), decisions D-1 to D-13 (§9.6), data (§10), risks (§14), open questions (§15) |
 | Stories / epic | None yet. Stories wait on D-5 to D-9 (PRD §15) | — |
 | Confluence page | None. GO Commerce has no Confluence space or Tier 2 catalogue (see §10) | — |
-| Initial prototype | `bizly/docs/design/bizly-mvp-1/initial-prototype.html` | 35 assumptions, checked against PRD v3 in §5; 53 states; 11 key task flows |
-| Research plan | `bizly/docs/design/bizly-mvp-1/research-plan.md` (2026-11-28) | Phase 0 prototype test (study 11.7): RQ-1 to RQ-12, 10 tradespeople in two rounds; closes Q-1, Q-3, Q-5, Q-7, Q-8, Q-17, Q-23, Q-25 and informs Q-10 (D-5 to D-9) |
-| UX flows | `bizly/docs/design/bizly-mvp-1/ux-flows.md` (2026-11-28) | F-14 to F-20: the P0 flows not yet designed, and PRD changes C-1 to C-14 |
-| Source package v0.1 | `bizly/docs/source/` (Bizly_PRD, Roadmap, Agent_Architecture, GO_Commerce_Product_Roadmap, GO_Commerce_Shared_Services) | History only. The PRD supersedes its V1 scope; its business rules carry over through PRD §9.2b `[PKG]` |
+| Initial prototype | `keel/docs/design/keel-mvp-1/initial-prototype.html` | 35 assumptions, checked against PRD v3 in §5; 53 states; 11 key task flows |
+| Research plan | `keel/docs/design/keel-mvp-1/research-plan.md` (2026-11-28) | Phase 0 prototype test (study 11.7): RQ-1 to RQ-12, 10 tradespeople in two rounds; closes Q-1, Q-3, Q-5, Q-7, Q-8, Q-17, Q-23, Q-25 and informs Q-10 (D-5 to D-9) |
+| UX flows | `keel/docs/design/keel-mvp-1/ux-flows.md` (2026-11-28) | F-14 to F-20: the P0 flows not yet designed, and PRD changes C-1 to C-14 |
+| Source package v0.1 | `keel/docs/source/` (Bizly_PRD, Roadmap, Agent_Architecture, GO_Commerce_Product_Roadmap, GO_Commerce_Shared_Services) | History only. The PRD supersedes its V1 scope; its business rules carry over through PRD §9.2b `[PKG]` |
 
 ## 2. Problem
 A solo residential tradesperson quotes from memory at night, retypes the quote into an invoice, chases payment
 by text, and rarely finds out what a job actually made (PRD §1, §4).
 
 The core job: *"Turn a client's request for work into money in the bank, without underpricing it or losing track
-of what it cost"* (JTBD §2). Bizly MVP 1 takes one job from a spoken description to paid, then shows an honest
+of what it cost"* (JTBD §2). Keel MVP 1 takes one job from a spoken description to paid, then shows an honest
 profit for it. The profit card is the positioning **[depends on D-7]**; voice quoting is the way in.
 
 There's **no user research yet**: every user claim is [H] until Phase 0 reports (PRD header, §13).
@@ -68,12 +70,12 @@ There's **no user research yet**: every user claim is [H] until Phase 0 reports 
 ## 3. Users
 | Persona (file) | Role in this feature | Evidence |
 |---|---|---|
-| Solo residential tradesperson — handyman, painter, small remodeler, flooring (JTBD §1.1; persona: `bizly/docs/personas/tradesperson.md`, Jess) | **Primary.** Buyer and user. Quotes from the truck; does paperwork at night (PRD §6, D-1). **Not confident with technology** (D-10), so tips, a walkthrough and "?" help are P0 | Proto-persona [H] `[PKG]`. D-10 is the PM's own observation, not research |
-| The operator's client (homeowner; anti-persona `client-recipient.md`, Pat) | **Recipient.** Gets the estimate and invoice through the operator's own share sheet, and pays on the provider's page (R-19, R-28). Never uses Bizly | [H] |
+| Solo residential tradesperson — handyman, painter, small remodeler, flooring (JTBD §1.1; persona: `keel/docs/personas/tradesperson.md`, Jess) | **Primary.** Buyer and user. Quotes from the truck; does paperwork at night (PRD §6, D-1). **Not confident with technology** (D-10), so tips, a walkthrough and "?" help are P0 | Proto-persona [H] `[PKG]`. D-10 is the PM's own observation, not research |
+| The operator's client (homeowner; anti-persona `client-recipient.md`, Pat) | **Recipient.** Gets the estimate and invoice through the operator's own share sheet, and pays on the provider's page (R-19, R-28). Never uses Keel | [H] |
 | The operator's accountant or partner | **Recipient** of the export (R-40, P1). Not designed in V1 | [H]; 3 accountant conversations in Phase 0 |
 | Solo consultant or designer (JTBD §1.2) | **Not designed for** in V1 (D-1). Can sign up; nothing adapts | `[PKG]` [H] |
 
-**Persona files** (proto-personas, all [H], 2026-11-28) are in `bizly/docs/personas/`:
+**Persona files** (proto-personas, all [H], 2026-11-28) are in `keel/docs/personas/`:
 - [`tradesperson.md`](../../personas/tradesperson.md): **Jess, the solo painter**. Primary; the beachhead. Tech comfort 2 of 5 (D-10). iPhone, sometimes an iPad (D-11).
 - [`consultant.md`](../../personas/consultant.md): Sam. Secondary; later (V1.2).
 - [`photographer.md`](../../personas/photographer.md): Noor. Later; waits for R-42 and R-43.
@@ -94,7 +96,7 @@ The Phase 0 prototype sessions (`research-plan.md`) recruit against Jess and val
 | UC-7 | Record job costs; see the job profit card with its basis and what's missing | JS-6; R-32, R-36, R-37; DO-12, DO-13, DO-20 **[depends on D-6, D-7]** | Must |
 | UC-8 | First job free → costs prompt (M-30) → first job summary → Pro; second job's Issue → paywall | D-2; R-3, R-4, R-5 **[depends on D-8]** | Must |
 | UC-9 | Learn the app: walkthrough, first-run tips, How-to card, "?" help, Help | D-10; R-61, R-62; flow 11; M-26 to M-29 | Must |
-| UC-10 | Use Bizly on iPad: two columns at regular width, phone layout at compact width; keyboard and pointer | D-11; R-63, R-64, R-39 | Must |
+| UC-10 | Use Keel on iPad: two columns at regular width, phone layout at compact width; keyboard and pointer | D-11; R-63, R-64, R-39 | Must |
 | UC-11 | Find a job by search once there are 10 or more jobs | D-12; R-65, R-35; flow 12; JS-5 | Must |
 | UC-12 | Manage the business from My Biz (the avatar tab) | D-13; R-66, flow 10 | Must |
 | UC-13 | Rate hints, missing-line suggestions, voice edits, reminders, export, import, online acceptance, deposits | JS-2, JS-5, JS-7; R-14 to R-16, R-34, R-40 to R-43 | Should (P1, V1.1) |
@@ -173,7 +175,7 @@ From PRD §9.3. GO has no AI components, so patterns describe behaviour, not imp
   - **Payments:** one payment provider, hosted onboarding and checkout, verified webhooks [TBD — eng lead + Legal] (D-3, R-27 to R-29).
   - **Offline:** drafts, costs and manual payments work offline (R-44); search runs on cached jobs (R-65).
   - **Accessibility:** VoiceOver labels, Dynamic Type to the largest size, 44 × 44 pt targets, announced status changes (R-52), on both devices (§13).
-- **Design system (GO Mobile, not ZDS):** `listly/packages/go-mobile-design-system` @ 9835021 provides only **GoButton** and **GoCard**, the Emerald Cyber light and dark roles (background, surface, color, borderColor, actionBackground, actionPressed, actionColor), and metrics (space 4–24, radius 4–16, size 24–52, type 14/16/20). PRD §14 rates "the design system lacks the components Bizly needs" High likelihood; plan the work into V1. The gaps the prototype found:
+- **Design system (GO Mobile, not ZDS):** `listly/packages/go-mobile-design-system` @ 9835021 provides only **GoButton** and **GoCard**, the Emerald Cyber light and dark roles (background, surface, color, borderColor, actionBackground, actionPressed, actionColor), and metrics (space 4–24, radius 4–16, size 24–52, type 14/16/20). PRD §14 rates "the design system lacks the components Keel needs" High likelihood; plan the work into V1. The gaps the prototype found:
   - **Buttons:** SecondaryButton, TextButton, DestructiveButton, IconButton, HelpButton ("?").
   - **Inputs:** TextField, TextArea, SearchField, ChoiceChips, FilterChips, RadioList, Checkbox, PhotoPicker, ImageThumb, MicButton (hold or tap to talk).
   - **Status and feedback:** InlineNotice (status and error), StatusTag, ProgressBar, ProgressDots, ValidationSheet, EmptyState, Toast.
@@ -182,14 +184,14 @@ From PRD §9.3. GO has no AI components, so patterns describe behaviour, not imp
   - **Learning:** Coachmark (first-run tip), WalkthroughBar (step n of 6 with Leave), HowToCard, VideoPlayer (captions, transcript).
   - **Tokens and states:**
     - Colour roles GO lacks: error, warning, success, muted/helper text (Listly found borderColor fails 4.5:1 for small text), highlight (search match), scrim.
-    - Per-app theme tokens: GO ships one theme (Emerald Cyber), so Bizly and Listly shared one accent. A per-app accent layer (`actionBackground`, `actionPressed`, `actionColor`, a brand accent) on the shared GO base is needed; Bizly's is #1F4FB8 (DD-18; `docs/design/go-commerce-app-identity.md` G-2).
+    - Per-app theme tokens: GO ships one theme (Emerald Cyber), so Keel and Listly shared one accent. A per-app accent layer (`actionBackground`, `actionPressed`, `actionColor`, a brand accent) on the shared GO base is needed; Keel's is #1F4FB8 (DD-18; `docs/design/go-commerce-app-identity.md` G-2).
     - Type: no display size; nothing below 14.
     - States: no focus-ring token; no hover state (GO's contract lists default, pressed, disabled only).
   - **Not checked:** the dark theme isn't applied or checked in the prototype.
 - **Regulatory / data:**
-  - **Data held:** personal data of the operator's customers; Bizly's processor role goes to Legal (§10).
+  - **Data held:** personal data of the operator's customers; Keel's processor role goes to Legal (§10).
   - **Payments:** card and bank data stay with the provider. Possible money-transmission obligations depend on the provider model; blocking for launch.
-  - **Tax:** taxes are user-set and labelled "Bizly doesn't check tax rules" (R-8). Export is "a record, not tax advice" (R-40).
+  - **Tax:** taxes are user-set and labelled "Keel doesn't check tax rules" (R-8). Export is "a record, not tax advice" (R-40).
   - **AI processing:** disclosed before the first recording (R-51). Audio, AI-log and record retention are [TBD — Legal], blocking for R-46 and R-51.
   - **Billing:** App Store subscription separate from service payments; to Legal.
   - **Product name:** not cleared (see the blocker above).
@@ -232,10 +234,10 @@ From PRD §9.1. The prototype covers each as a key task flow, with its state IDs
 | F-5 | Know who owes me (JS-5) | Money → Owed (manual vs confirmed labelled) → invoice → Record a payment (G-07) | Nothing owed (empty) |
 | F-6 | Know what the job made (JS-6) | Add a cost (+ receipt photo) → profit card: billed, costs, fees, profit before your own time, cash view, what's missing | No costs → "no costs recorded yet", never 100% |
 | F-7 | First job done → Pro (D-2) | Free job paid → **M-30: add what it cost?** → costs → first job summary → Pro offer → App Store sheet | Skip costs → summary says so, Home keeps Needs action; Not now → Home; purchase fails (not charged); second job's Issue → paywall (R-4b) |
-| F-8 | Open the app (R-38) | Home: needs action, this month, recent jobs, How-to card | New account → empty Home with "Watch how Bizly works" |
+| F-8 | Open the app (R-38) | Home: needs action, this month, recent jobs, How-to card | New account → empty Home with "Watch how Keel works" |
 | F-9 | Hand over the year (R-40, P1) | My Biz → Export | Not designed (P1) |
 | F-10 | Manage the business (R-66) | **My Biz** tab (avatar + label) → profile and logo, customers [H], saved rates, tax, getting paid, plan and free-job counter, Help, export, privacy, sign out | Customer management has no flow (Q-2) |
-| F-11 | Learn how to use Bizly (R-61, R-62) | Walkthrough offer → steps 1 to 6 (M-26) → done (M-29) | Leave (M-28); practice variant (M-27); Skip → first-run tips; How-to card → video and steps; "?" on any main screen; My Biz → Help |
+| F-11 | Learn how to use Keel (R-61, R-62) | Walkthrough offer → steps 1 to 6 (M-26) → done (M-29) | Leave (M-28); practice variant (M-27); Skip → first-run tips; How-to card → video and steps; "?" on any main screen; My Biz → Help |
 | F-12 | Find a job (R-65) | Jobs (10+ jobs) → search → highlighted matches with the status filter → open | No match → Clear search; under 10 jobs → no field; offline → cached jobs |
 | F-14 | Estimate declined (R-20, D-8) — **designed in `ux-flows.md` §2** | Job → Mark declined (G-07, M-21) → Declined card → revise or leave | Undo decline [H]; free job still available (M-32 proposed) **[depends on D-8]** |
 | F-15 | Estimate expired (R-20) — **`ux-flows.md` §3** | Derived on the date → Expired card → Extend (new version) or revise | Expiring-soon on Home [H]; accepting after expiry (Q-27) |
@@ -268,15 +270,16 @@ until the Phase 0 prototype test.
 | 2026-11-28 | **DD-14** Search highlights the first match in each field; "No jobs match" with Clear search, noting when a filter is also narrowing it | R-65 | Highlighting every occurrence | ux-lead |
 | 2026-11-28 | **DD-15** The fifth tab is the business avatar with the visible label **"My Biz"**; the screen is titled "My Biz"; the screen-reader label is "My Biz: business profile and settings". "My Business" was considered | Less confident users may miss an avatar with no word (D-10) | Avatar only; "My Business" | **PM** (D-13, 2026-11-28) |
 | 2026-11-28 | **DD-16** The prototype carries draft copy for every message, tagged with its M-ID | The PRD defines messages by intent only; stories must cite IDs | Placeholder lorem | ux-lead |
-| 2026-11-28 | **DD-17** shadcn/ui was considered (2026-11-28) and not adopted: it's web-first and Bizly is an iPhone and iPad app; see PRD D-14. | The design system of record stays GO Mobile | shadcn/ui | **PM** (D-14) |
-| 2026-11-28 | **DD-18** Bizly's accent is **#1F4FB8** (pressed #183E91, dark mode #8CB2FF); Listly keeps GO green (#006840); per-app accent tokens sit on one GO Mobile base | Sibling apps on one design system and one theme looked the same; the accent separates them while the shared tokens and components keep them one family. Contrast: white text on it 7.32:1, 7.18:1 as a non-text mark on the background; dark 8.08:1 and 9.61:1. Source: `docs/design/go-commerce-app-identity.md` §3, §7 (G-2) and "Applied" | Sharing GO green with Listly; a "GO Commerce <App>" name everywhere instead | PM ("Keep the blue"), 2026-11-28 |
+| 2026-11-28 | **DD-17** shadcn/ui was considered (2026-11-28) and not adopted: it's web-first and Keel is an iPhone and iPad app; see PRD D-14. | The design system of record stays GO Mobile | shadcn/ui | **PM** (D-14) |
+| 2026-11-28 | **DD-18** Keel's accent is **#1F4FB8** (pressed #183E91, dark mode #8CB2FF); Listly keeps GO green (#006840); per-app accent tokens sit on one GO Mobile base | Sibling apps on one design system and one theme looked the same; the accent separates them while the shared tokens and components keep them one family. Contrast: white text on it 7.32:1, 7.18:1 as a non-text mark on the background; dark 8.08:1 and 9.61:1. Source: `docs/design/go-commerce-app-identity.md` §3, §7 (G-2) and "Applied" | Sharing GO green with Listly; a "GO Commerce <App>" name everywhere instead | PM ("Keep the blue"), 2026-11-28 |
+| 2026-11-28 | **DD-19** The product is renamed from Bizly to **Keel** (PRD D-32). The design files, prototype, wordmark, About row, plan name ("Keel Pro") and the `--keel-accent` token follow. "My Biz" and the "QuoteBook" session build stay | "Bizly" clashed with an existing company [W-17]. The app-identity guideline puts the name in one constant (`docs/design/go-commerce-app-identity.md` §4.3), so the rename touches one place in the prototype. Keel still needs clearance (§11 row 9) | Keeping "Bizly" | PM ("Rename now"), 2026-11-28 |
 
 ## 10. Design sources
 | Source | Location | Notes |
 |---|---|---|
 | Figma file | None | No designer file exists yet |
 | Prototype (designer's) | **None yet** | No handoff design source exists. `ux-handoff` needs one (a Figma link or a runnable prototype folder) |
-| Initial prototype (PM-facing) | `bizly/docs/design/bizly-mvp-1/initial-prototype.html` | **Not a handoff design source.** Disposable, PM-facing, built to make the PRD discussable; synthetic data; GO token roles only |
+| Initial prototype (PM-facing) | `keel/docs/design/keel-mvp-1/initial-prototype.html` | **Not a handoff design source.** Disposable, PM-facing, built to make the PRD discussable; synthetic data; GO token roles only |
 | Design system | `go-commerce/listly/packages/go-mobile-design-system` @ 9835021 (shared with Listly) | GoButton, GoCard, light and dark theme roles, metrics; `contracts/components.json` is the contract. Gaps in §6 |
 | Design-context pack | `zaidyn-pm-os/plugins/zaidyn-pm-os/shared/design-context/` (`ai-experience/patterns.md`, `voice-and-tone.md` §4–11) | Used for AI patterns and voice only; **no ZDS components or tokens** |
 | Confluence | **None — skipped.** GO Commerce has no Confluence space and no Tier 2 catalogue | No feature page to read; no `fetched_at` to record |
@@ -294,7 +297,7 @@ until the Phase 0 prototype test.
 | 6 | **M-30 for later jobs:** M-30 fires on "any job's first payment in full [H]", but R-4(a) defines it only for the free job. Later jobs get the prompt without a summary? | No | PM + ux-lead |
 | 7 | **Tips after the walkthrough:** do screens seen during the walkthrough still get their tips? The prototype assumes not (DD-07); R-61 is silent | No | ux-lead |
 | 8 | **First-job summary timing:** costs prompt first (current), at the first cost, or n days after paid? (R-4a, §15) | No (Phase 0 test) | PM + ux-lead |
-| 9 | **Name clearance:** "Bizly" is used by a company in event and venue booking [W-17]. Trademark, App Store, domain | **Yes**, for any public use, including the pre-sale page | Founder + Legal |
+| 9 | **Name clearance:** the product is now **Keel** (PRD D-32, 2026-11-28; formerly Bizly, which clashed with an event and venue booking company [W-17]). Keel needs a USPTO search (classes 9, 35, 36, 42), plus App Store and domain checks. The quick check found other iOS apps named Keel (a planner, a weight tracker, and KEEL Works, boat maintenance with payments); Keel, a Manchester banking-as-a-service fintech (May 2026); and an operations platform called Keel. The App Store name will need a distinctive subtitle [H] | **Yes**, for any public use, including the pre-sale page | Founder + Legal |
 | 10 | **D-5 to D-9 confirmation** (scope, quote-is-the-job, positioning, free-job replacement, refunds). Everything tagged [depends on D-n] waits on it | **Yes**, for stories | PM |
 | 11 | **Client stack:** Expo (React Native) or native iOS? It must handle Stage Manager, Split View, keyboard and pointer (R-63, R-64) | **Yes**, for build start | Eng lead |
 | 12 | **Payment provider:** fees, onboarding, webhook guarantees; whether a payment below the link amount is possible (fix 4); whether pay links can be made while "Pending verification" (R-27) | **Yes**, for R-27 to R-32 | Eng lead + Legal |
@@ -309,7 +312,7 @@ until the Phase 0 prototype test.
 | 21 | **How-to video owner and upkeep** (R-62, PRD §15) | **Yes**, for R-62 (P0) | Founder |
 | 22 | **Retention** of audio, AI logs and issued records on account deletion (R-46, R-51) | **Yes**, before the pilot | Legal |
 | 23 | **Target times** to record a cost (R-36) and to correct a draft (DO-25) | No (prototype and side-by-side test) | ux-lead + eng lead |
-| 24 | **Email sending:** should Bizly send email itself, or is the share sheet enough (PRD §15)? | No | PM + eng lead |
+| 24 | **Email sending:** should Keel send email itself, or is the share sheet enough (PRD §15)? | No | PM + eng lead |
 | 25 | **"Biz" tone:** does "My Biz" read as too casual on a business tool for this segment? (DD-15) | No (Phase 0 test) | PM |
 | 26 | **Version numbering:** does a revised estimate keep its number with a version suffix (E-0001 v2) or get a new number? (`ux-flows.md` C-1) | No (before stories) | PM + eng lead |
 | 27 | **Accepting an expired estimate:** allowed with a warning, or Extend first? (C-4) | No | PM |

@@ -1,22 +1,22 @@
 ---
 type: design
-product: go-commerce-bizly
-feature: bizly
-aliases: [Bizly MVP 1, Bizly V1, bizly-mvp-1]
+product: go-commerce-keel
+feature: keel
+aliases: [Keel MVP 1, Keel V1, keel-mvp-1]
 status: draft
 author: ux-lead (ux-design)
 created: 2026-11-28
 updated: 2026-11-28
 source:
-  - bizly/docs/prd/bizly-mvp-1.md (v3; R-3, R-5, R-6, R-17, R-20, R-21, R-29 to R-31, R-35 to R-38, R-44, R-51, R-61 to R-66; §9.1; §9.3)
-  - bizly/docs/design/bizly-mvp-1/ux-bizly-design.md (§8 F-0 to F-13; §11 Q-2, Q-14, Q-15, Q-16)
-  - bizly/docs/jtbd/bizly-jtbd.md (JS-3 to JS-6; DO-2, DO-10, DO-11, DO-12, DO-19, DO-24)
+  - keel/docs/prd/keel-mvp-1.md (v3; R-3, R-5, R-6, R-17, R-20, R-21, R-29 to R-31, R-35 to R-38, R-44, R-51, R-61 to R-66; §9.1; §9.3)
+  - keel/docs/design/keel-mvp-1/ux-keel-design.md (§8 F-0 to F-13; §11 Q-2, Q-14, Q-15, Q-16)
+  - keel/docs/jtbd/keel-jtbd.md (JS-3 to JS-6; DO-2, DO-10, DO-11, DO-12, DO-19, DO-24)
 published: []
 ---
 
-# UX flows: Bizly MVP 1 — the flows not yet designed
+# UX flows: Keel MVP 1 — the flows not yet designed
 
-**Product:** Bizly (GO Commerce) · **Release:** V1 (MVP 1) · **Status:** Draft · **Design system:** GO Mobile
+**Product:** Keel (GO Commerce) · **Release:** V1 (MVP 1) · **Status:** Draft · **Design system:** GO Mobile
 (gaps named, none invented)
 
 This doc designs the **P0 flows that the prototype and design doc §8 left undesigned**. Every element not
@@ -34,7 +34,7 @@ in **§9 PRD changes needed**. Message IDs proposed here (**M-31 to M-35**) are 
 
 | Flow | Where | Prototype states |
 |---|---|---|
-| F-0 Onboarding · F-1 Quote it · F-2 Send it · F-3 The yes → invoice (accept, convert, void) · F-4 Get paid · F-5 Who owes me · F-6 Job profit · F-7 First job → Pro · F-8 Home · F-10 My Biz · F-11 Learn Bizly · F-12 Find a job · F-13 iPad | Design doc §8; prototype "Key task flows" view (11 flows) | 53 states in the prototype's state menu |
+| F-0 Onboarding · F-1 Quote it · F-2 Send it · F-3 The yes → invoice (accept, convert, void) · F-4 Get paid · F-5 Who owes me · F-6 Job profit · F-7 First job → Pro · F-8 Home · F-10 My Biz · F-11 Learn Keel · F-12 Find a job · F-13 iPad | Design doc §8; prototype "Key task flows" view (11 flows) | 53 states in the prototype's state menu |
 
 The new flows below are **F-14 to F-20**.
 
@@ -54,9 +54,9 @@ The new flows below are **F-14 to F-20**.
 
 **Traces to:** R-20, R-3, D-8 **[depends on D-8]**, R-35, R-38, R-48, G-07, M-21 · JS-3, JS-4 · DO-10
 
-**Who records it, and how.** The **operator** records a decline. The client tells them by phone or text; Bizly
+**Who records it, and how.** The **operator** records a decline. The client tells them by phone or text; Keel
 has no client-side decline in V1 (online acceptance is R-42, P1). **The client sees nothing new**: they still
-have the PDF they were sent, and Bizly never contacts them.
+have the PDF they were sent, and Keel never contacts them.
 
 **Steps**
 1. Job detail, estimate **Sent** (or Issued, not shared) → **Mark declined** (a secondary action beside Mark accepted).
@@ -165,7 +165,7 @@ have the PDF they were sent, and Bizly never contacts them.
 - **Numbering — open question (PRD change C-1):** does a version keep the same number with a version suffix (E-0001 v2), or take a new number (E-0002)?
   - R-17 says issued versions get "a unique tenant-scoped number"; R-21 says the old version keeps "its number".
   - Proposed [H]: **the same number with a version suffix**, so the client sees one estimate changing, and the gap-safe sequence counts estimates, not versions.
-- **What the client sees:** only what the operator shares. Bizly can't recall version 1, because sharing isn't reversible (§9.3d), and the G-04 sheet says so.
+- **What the client sees:** only what the operator shares. Keel can't recall version 1, because sharing isn't reversible (§9.3d), and the G-04 sheet says so.
 
 **Screen states**
 
@@ -210,7 +210,7 @@ gets a **Versions** section: v2 Current · v1 Superseded (tap to view the read-o
 
 ### 5.2 Detail
 - **Contact:** name, phone, email, address, notes.
-  - Tapping the phone or email opens the phone's own call, text or mail app [H]. That's the user's own action, not a Bizly send.
+  - Tapping the phone or email opens the phone's own call, text or mail app [H]. That's the user's own action, not a Keel send.
 - **Jobs** for this customer: each row shows status and amount; tapping opens job detail.
 - **Documents:** estimate and invoice numbers.
 - **Owed:** the balance across open invoices (matches Money → Owed, R-33).
@@ -271,9 +271,9 @@ this follows the same pattern.
 
 **Steps**
 1. After the invoice share completes, a pre-permission card shows (**M-34** [H, PRD gap]):
-   - "Want a notification when Pat pays? Bizly tells you when a payment comes in or fails. Nothing else."
+   - "Want a notification when Pat pays? Keel tells you when a payment comes in or fails. Nothing else."
    - **Turn on notifications** · **Not now**.
-2. **Turn on** → the iOS permission prompt (System UI, not Bizly).
+2. **Turn on** → the iOS permission prompt (System UI, not Keel).
    - **Allowed:** done.
    - **Don't Allow:** the in-app result says "Notifications are off. You'll still see payments on Home and on the job. Turn them on in My Biz → Notifications." My Biz has no Notifications row in R-66's list (PRD change C-9).
 3. **Not now:** asked again **once**, after the next invoice with a pay link. After that, only from My Biz → Notifications [H].
@@ -344,7 +344,7 @@ item it maps to. It's different from an **unpriced** line, which has no saved ra
 
 **Tips and help.**
 - R-61 caps the draft screen's tips at the price source and Set rate, so there's **no tip** [H]. It's covered by the walkthrough's step 2 sentence ("check any line marked Check this") and "?" (draft):
-  *"A line marked Check this is one Bizly wasn't sure it heard right. Tap Looks right or fix it before you send."*
+  *"A line marked Check this is one Keel wasn't sure it heard right. Tap Looks right or fix it before you send."*
 
 ---
 
