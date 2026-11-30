@@ -669,12 +669,13 @@ const screens = {
     <div class="scr-foot">${appleBtn('obApple','authApple')}${sec('obGoogle','Continue with Google','data-act="authGoogle"')}${link('Use email instead','data-act="toEmailUp"')}</div>`; },
 
   obConnect(){ const picked = S.markets.length ? S.markets : MKTS.map(m=>m.id); const has = id => picked.includes(id);
-    const safari = picked.filter(id => ['poshmark','mercari','facebook'].includes(id));
+    const manual = picked.filter(id => id !== 'ebay');
+    const NOTE = { poshmark:'Copy the listing, open Poshmark, paste, add photos and list.', mercari:'Copy the listing, open Mercari, paste, add photos and list.', depop:'Copy the listing, open Depop, paste, add photos and list.', facebook:'Copy the listing, open Facebook Marketplace, paste, add photos and publish.' };
     return `<div class="scr">
       ${steps(3)}
       ${back('Marketplaces','toObMarketsBack')}
       <h2 class="t">Connect your marketplaces</h2>
-      <p>So Listly can post for you, or fill in each marketplace's own sell page.</p>
+      <p>Connect eBay so Listly can post for you. The others, you post yourself with the listing Listly writes.</p>
       ${has('ebay') ? `<p class="small muted"><b>POSTS FOR YOU</b></p>
       <div class="gocard" data-mf="GoCard" data-mf-props="state: default · eBay connection (R-35, S-54, S-60)">
         <h3 class="t">eBay ${S.obEbay ? '<span class="tag-ok">Connected</span>' : ''}</h3>
@@ -682,14 +683,11 @@ const screens = {
         ${S.obEbayFail ? notice("The eBay connection didn't finish.", 'Nothing changed. Try again, or connect later in Profile.', 'alert') : ''}
         ${S.obEbay ? '' : sec('obEbayBtn','Connect with eBay','data-act="obConnectEbay"')}
       </div>` : ''}
-      ${safari.length ? `<p class="small muted"><b>FILLS THE FORM, YOU TAP POST</b></p>
-      <div class="gocard" data-mf="GoCard" data-mf-props="state: default · Safari extension (DD-46, S-60) · status not detectable (PQ-34)">
-        <h3 class="t">${safari.map(MNAME).join(' · ')}</h3>
-        <p><b>Turn on the Listly Safari extension</b></p>
-        <ol class="small"><li>Open Settings, then Apps, then Safari, then Extensions.</li><li>Tap Listly and turn on Allow Extension.</li><li>Set each marketplace website to Allow.</li></ol>
-        <p class="small muted">Stay signed in to each marketplace in Safari yourself. You can also do this the first time you fill a listing.</p>
+      ${manual.length ? `<p class="small muted"><b>YOU POST THESE YOURSELF</b></p>
+      <div class="gocard" data-mf="GoCard" data-mf-props="state: default · manual assist (R-45, PQ-36) · Safari extension is development builds only">
+        ${manual.map(id => `<h3 class="t">${MNAME(id)}</h3><p class="small">${NOTE[id]}</p>`).join('')}
+        <p class="small muted">On each listing, Copy listing and Open the marketplace get you there. Then tap “I posted it” so Listly can remind you to take it down when it sells.</p>
       </div>` : ''}
-      ${has('depop') ? `<div class="gocard" data-mf="GoCard" data-mf-props="state: default · Depop pending partner approval"><h3 class="t">Depop <span class="tag-h">Coming soon</span></h3><p class="small">Listly drafts it for you to copy until Depop approves direct posting.</p></div>` : ''}
       <p class="small muted">Listly never asks for your marketplace passwords.</p>
     </div>
     <div class="scr-foot">${gobtn('obFinish','Finish setup','data-act="finishSetup"')}<p class="small muted" style="text-align:center">You can connect any marketplace later in Profile.</p></div>`; },
@@ -941,7 +939,7 @@ const screens = {
         <h3 class="t">How it works</h3>
         <ol><li><b>Photograph the pile.</b> 2 to 4 photos of each item. Listly sorts them into items.</li>
         <li><b>Say what you know.</b> Brand, size, flaws and condition. Listly never makes facts up.</li>
-        <li><b>List on every marketplace.</b> Listly posts to eBay and fills in Poshmark, Mercari and Facebook. You check, then post.</li></ol>
+        <li><b>List on every marketplace.</b> Listly posts to eBay for you. For the others, you copy the listing Listly writes and post it yourself.</li></ol>
         ${link('Watch how Listly works (2 min)','data-act="toHowTo"')}
         ${gobtn('homeNewHaul','Start your first haul','data-act="newHaul"')}
         <p class="small muted" style="text-align:center">Your first 3 listings are free.</p>

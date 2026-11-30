@@ -1,4 +1,4 @@
-import { Field, IconBadge, ListGroup, ListRow, MarketMark, ThumbStrip } from '@/components/listly/bits'
+import { Field, IconBadge, ListGroup, ListRow, MarketMark, Thumb } from '@/components/listly/bits'
 import { MoneyBreakdown } from '@/components/listly/money'
 import { Overline, Screen } from '@/components/listly/screen'
 import { Badge } from '@/components/ui/badge'
@@ -13,7 +13,8 @@ import { announce, success } from '@/src/ui/feedback'
 import { router, useLocalSearchParams } from 'expo-router'
 import { Package } from 'lucide-react-native'
 import { useState } from 'react'
-import { Alert, View } from 'react-native'
+import { cn } from '@/lib/utils'
+import { Alert, Image, Pressable, View } from 'react-native'
 
 function StatusBadge({ label, tone }: { label: string; tone: 'live' | 'sold' | 'removed' | 'ready' | 'alarm' }) {
   return (
@@ -29,6 +30,7 @@ export default function ItemDetail() {
   const { s, updateListing, deleteListing } = useStore()
   const it = s.listings.find((x) => x.id === id)
   const [costDraft, setCostDraft] = useState<string | null>(null)
+  const [photo, setPhoto] = useState(0)
   if (!it) return null
   const live = liveElsewhere(it)
   const f = it.facts
@@ -92,7 +94,32 @@ export default function ItemDetail() {
       }
     >
       <View className="gap-3">
-        {it.photos.length ? <ThumbStrip uris={it.photos} size={72} /> : <IconBadge icon={Package} size={72} tone="muted" />}
+        {/* DD-49: one big photo first, so the seller recognises the item at a glance; the rest below it. */}
+        {it.photos.length ? (
+          <View className="gap-2">
+            <View className="bg-muted aspect-square w-full overflow-hidden rounded-2xl" accessible accessibilityRole="image" accessibilityLabel={`Photo ${Math.min(photo, it.photos.length - 1) + 1} of ${it.photos.length} of ${it.name}`}>
+              <Image source={{ uri: it.photos[Math.min(photo, it.photos.length - 1)] }} style={{ width: '100%', height: '100%' }} resizeMode="cover" />
+            </View>
+            {it.photos.length > 1 ? (
+              <View className="flex-row flex-wrap gap-2">
+                {it.photos.map((u, i) => (
+                  <Pressable
+                    key={`${u}-${i}`}
+                    onPress={() => setPhoto(i)}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Show photo ${i + 1}`}
+                    accessibilityState={{ selected: i === photo }}
+                    className={cn('rounded-xl border-2', i === photo ? 'border-primary' : 'border-transparent')}
+                  >
+                    <Thumb uri={u} size={56} />
+                  </Pressable>
+                ))}
+              </View>
+            ) : null}
+          </View>
+        ) : (
+          <IconBadge icon={Package} size={72} tone="muted" />
+        )}
         <Text role="heading" className="text-[28px] font-bold leading-[34px] tracking-tight">
           {it.name}
         </Text>

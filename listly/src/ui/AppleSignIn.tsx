@@ -16,24 +16,33 @@ export function AppleButton({ onPress }: { onPress: () => void }) {
     <AppleAuthentication.AppleAuthenticationButton
       buttonType={AppleAuthentication.AppleAuthenticationButtonType.CONTINUE}
       buttonStyle={colorScheme === 'dark' ? AppleAuthentication.AppleAuthenticationButtonStyle.WHITE : AppleAuthentication.AppleAuthenticationButtonStyle.BLACK}
-      cornerRadius={12}
-      style={{ height: 52, width: '100%' }}
+      cornerRadius={28}
+      style={{ height: 56, width: '100%' }}
       onPress={onPress}
     />
   )
 }
 
-/** Cancelling is not an error (DD-34). No Listly server yet: success creates a local account only. */
+/** Cancelling is not an error (DD-34). With the backend, success means a real Listly account (Supabase session). */
 export async function signInWithApple(): Promise<'cancelled' | 'failed' | { email: string }> {
   try {
     const c = await AppleAuthentication.signInAsync({
       requestedScopes: [AppleAuthentication.AppleAuthenticationScope.EMAIL, AppleAuthentication.AppleAuthenticationScope.FULL_NAME],
     })
-    // With the backend connected, Apple's identity token signs the seller in to Supabase.
-    // Needs the Apple provider enabled in Supabase (Auth > Providers > Apple) with this app's bundle id.
-    if (backendConfigured && c.identityToken) {
+    // With the backend connected, Apple's identity token signs the seller in to Supabase (native only: the
+    // Apple provider's client ID is the bundle ID com.gocommerce.listly and there's no web/OAuth Apple flow).
+    if (backendConfigured) {
+      if (!c.identityToken) return 'failed'
       const { data, error } = await supabase.auth.signInWithIdToken({ provider: 'apple', token: c.identityToken })
       if (error || !data.user) return 'failed'
+      // Apple shares the name only on the first sign-in with this app, so keep it now. A failure here doesn't
+      // undo the sign-in; the account just has no name yet.
+      const given = c.fullName?.givenName?.trim()
+      const family = c.fullName?.familyName?.trim()
+      if (given || family) {
+        const full_name = [given, family].filter(Boolean).join(' ')
+        await supabase.auth.updateUser({ data: { full_name, given_name: given ?? null, family_name: family ?? null } }).catch(() => undefined)
+      }
       return { email: data.user.email ?? c.email ?? 'Hidden by Apple' }
     }
     return { email: c.email ?? 'Hidden by Apple' }

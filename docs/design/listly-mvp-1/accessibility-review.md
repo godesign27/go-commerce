@@ -81,6 +81,8 @@ before beta"). A check with no recorded run is marked **NOT RUN**, never Pass.
 | F-13 | Medium | The photo-first sheet opens on its own when Copy listings first loads | Focus moves into it (measured). Escape or a swipe down must close it as "Show all five", never leave it half-answered `[H]` | Open (test variant only) |
 | F-14 | Low | A visible resend countdown could be announced every second | Show the count as text only; announce once when Send again becomes available | Designed |
 | F-15 | Low | Dismissing the Finish setting up or plan welcome card removes the focused control | Move focus to the next card, or to the Home heading if none is left (same rule as F-03) | Open (implementation) |
+| F-16 | Medium | The Home mark is announced "Listly", and the greeting below it is a second heading. DD-53 and guideline §6 want one heading, "Listly, Home", with the greeting as body text | Set the Home mark's accessible label to "Listly, Home" and drop the greeting's heading role. App change, not made here | **Open** (app) |
+| F-17 | Low | The mark's glyph box is a fixed size, while its name scales with Dynamic Type, so at the largest sizes the name outgrows the glyph | Acceptable: the name carries identity. Optionally scale the box with the font. Check at AX5 | Open `[H]` |
 | F-10 | Low | Reduced motion: the drafting progress bar and the guide pulse animate | Both respect `prefers-reduced-motion` in the prototype; the app must respect iOS Reduce Motion and Android "Remove animations" for the progress fill, sheets and the Undo bar's entrance | Designed |
 
 ## 4. Announcements (4.1.3, R-24 "status changes are announced")
@@ -131,3 +133,27 @@ before beta"). A check with no recorded run is marked **NOT RUN**, never Pass.
    suggestions, and paste. Sign in with Apple's own button at the largest text size.
 
 Record each run with the tool, scope, date and evidence; until then each stays **NOT RUN**.
+
+## 6. App identity (GO Commerce app-identity guideline §6; checked 2026-11-28)
+
+- **The mark is text, not an image.** `ListlyMark` (and GO's `GoBrandMark`) renders "Listly" as text in the type
+  scale, so it scales with Dynamic Type and is read as the name. It has the header role. On Home it's the
+  screen's heading, read "Listly, Home" (DD-53, C-91; the app still reads "Listly", F-16). It's never hidden
+  from assistive technology.
+- **Colour is never the only cue (SC 1.4.1).** The name, the app icon's shape (once it exists) and the domain
+  words (haul, listings, marketplaces) carry identity; the blue accent only supports them. Plans are named in
+  words ("Listly Reseller plan"), and status is always in words (DD-28).
+- **Label in name (SC 2.5.3):** the About row's accessible name starts with its visible text, "About Listly" (C-90).
+- **No text in the app icon** (guideline row 3), so there's nothing unreadable to label.
+- **Listly accent contrast** (DD-45, DD-60; computed from the hex values, WCAG 2.x formula; the GO package's
+  `npm run validate` checks the same text pairs at ≥ 4.5:1 and passed on 2026-11-28):
+
+| Pair | Light | Dark | Need |
+|---|---|---|---|
+| Action text on the accent (`actionColor` on `actionBackground`) | #FFFFFF on #1F5FD6: **5.73:1** | #06162E on #7AAEFF: **8.02:1** | 4.5:1 (SC 1.4.3) |
+| Action text on pressed | #FFFFFF on #1A4FB2: **7.49:1** | #06162E on #5296FF: **6.16:1** | 4.5:1 |
+| Accent as a non-text mark on the screen background | #1F5FD6 on #FFFFFF: **5.73:1** | #7AAEFF on #020817: **8.89:1** | 3:1 (SC 1.4.11) |
+| Accent on grouped background / card surface | on #F1F5F9: **5.23:1** | on #0B1222: **8.28:1** | 3:1 |
+
+  These are calculations, not device measurements; confirm with a contrast checker on the built app.
+

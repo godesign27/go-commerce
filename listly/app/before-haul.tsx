@@ -7,6 +7,7 @@ import { Text } from '@/components/ui/text'
 import { acknowledgeNotice } from '@/src/backend'
 import { requestCamera, requestMic } from '@/src/permissions'
 import { useStore } from '@/src/store'
+import { useNoTips } from '@/src/tips'
 import { announce } from '@/src/ui/feedback'
 import { router } from 'expo-router'
 import { Camera, CloudUpload, Hand, MapPinOff, Mic, ShieldCheck } from 'lucide-react-native'
@@ -22,6 +23,7 @@ const NOTICE = [
 // Before the first haul (DD-47) · S-03 · R-23 · C-04, C-72 · DD-36: the explanation, then the camera prompt, then the microphone prompt.
 // Shown once, the first time a haul starts, so the AI notice comes right before the first upload (R-23).
 export default function BeforeHaul() {
+  useNoTips() // part of starting the first haul, like onboarding (R-36)
   const { s, set, startHaul } = useStore()
   const [busy, setBusy] = useState(false)
   const begin = () => {

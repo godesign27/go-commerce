@@ -5,7 +5,7 @@ feature: listly-mvp-1
 status: draft
 author: ux-lead (design-system)
 created: 2026-11-14
-updated: 2026-11-14
+updated: 2026-11-28
 source:
   - listly/packages/go-mobile-design-system 0.1.0 (contracts/components.json, src/tokens, src/themes, src/components/GoCard.tsx)
   - docs/design/listly-mvp-1/initial-prototype.html (v3)
@@ -111,6 +111,30 @@ platform UI. Listly provides only the usage strings (C-22, C-30) and its own pre
 | DS-07 GoButton visual spec | `GoButton.tsx` was evicted to iCloud and unreadable this session | Read the file once it's back on disk |
 | DS-14 Dark theme | The prototype is light only (PQ-16) | Compose key screens in dark once components exist |
 | DS-16 Platform behaviour | HTML can't show iOS vs Android behaviour | Check in the Expo build |
+
+## App identity re-check (2026-11-28, GO Commerce app-identity guideline §7)
+
+**Composed in the same session.** The identity decisions (DD-52 to DD-60), the GO package changes they rely
+on (commit `e96d22b`) and this check were all written in one session, so this is a self-review. **Recommend a
+fresh run** before relying on it. Only the rules the identity changes touch were re-checked; the rest of this
+document is still the 2026-11-14 check, and several of its gaps (GoButton variants, glass footer, photos,
+sheet) have since been built in the package and need re-checking too.
+
+| ID | Rule | Source | Result | Evidence | Fix |
+|---|---|---|---|---|---|
+| DS-17 | Each app's accent comes from GO theme roles, one accent per app | Guideline §3.1, G-2 | **Pass** (package) | `goThemes` has `listly` and `emerald`, each with the same 12 roles; `createGoConfig(accent)` (e96d22b) | Listly's own screens still use NativeWind tokens of the same values; move to the package |
+| DS-18 | Accent contrast passes in light and dark | WCAG 1.4.3, 1.4.11; guideline §6 | **Pass** | `npm run validate` 2026-11-28 (text pairs ≥ 4.5:1 for every accent and scheme); figures in accessibility-review §6 | — |
+| DS-19 | The wordmark is a contracted component: text, header role, Dynamic Type, sizes | Guideline G-1, §6 | **Pass with notes** | `GoBrandMark` (contract v2: name, glyph, size sm/md/lg, role header). No Home variant that reads "Listly, Home" | Add an `accessibilityLabel` override (or a `screen` prop) so Home can read "Listly, Home" (F-16) |
+| DS-20 | An About / settings row exists with a contract | Guideline G-3, row 13 | **Fail** | No `ListRow`, `SettingsGroup` or `AboutRow` in GO | Add G-3 below |
+| DS-21 | Sibling apps don't share an accent | Guideline §1, §3.1 | **Fail** | Listly #1F5FD6 (DD-60) and Bizly #1F4FB8 (guideline Applied note) are both blue | PQ-41: design lead picks a non-blue Bizly accent |
+
+### Identity gaps (from guideline §7)
+
+| ID | Gap | Proposed | Status |
+|---|---|---|---|
+| G-1 | **AppWordmark** | Built as `GoBrandMark`: name as text, the app's glyph in an accent rounded square, sizes sm, md and lg, header role. Add a label override for Home ("Listly, Home") | **Partly closed** (e96d22b); label override open |
+| G-2 | **Per-app theme tokens** | Built as `goThemes` plus `createGoConfig(accent)`: one GO base, each app picks an accent (`actionBackground`, `actionPressed`, `actionColor`). The guideline also names a `brandAccent` role; today `actionBackground` serves as the brand accent `[H]` | **Closed** for Listly and Emerald; Bizly's accent isn't added (PQ-41) |
+| G-3 | **AboutRow / settings list row** | `GoListRow` (title, optional value and chevron, 44 pt minimum, role button or link) and `GoSettingsGroup` (titled group on `surface`); About uses them with the app name, version, build and "from GO Commerce" (C-90) | **Open** |
 
 ## Recommendation
 

@@ -1,3 +1,4 @@
+import { ListlyMark } from '@/components/listly/brand'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
@@ -7,6 +8,7 @@ import { Text } from '@/components/ui/text'
 import { buyPlan, loadPrices, restorePlans, type ProductId } from '@/src/purchases'
 import * as Linking from 'expo-linking'
 import { useStore } from '@/src/store'
+import { useNoTips } from '@/src/tips'
 import { announce, success } from '@/src/ui/feedback'
 import { router, useLocalSearchParams } from 'expo-router'
 import { Check, X } from 'lucide-react-native'
@@ -28,6 +30,7 @@ function Benefit({ text }: { text: string }) {
 
 // R-2, R-3, R-18 · S-19, S-20 · DD-08, DD-09 · C-25. Never hides drafted listings; Not now goes back to the haul.
 export default function Paywall() {
+  useNoTips() // never on the paywall (R-36)
   const { reason, count } = useLocalSearchParams<{ reason?: string; count?: string }>()
   const { s, buy } = useStore()
   const insets = useSafeAreaInsets()
@@ -65,7 +68,7 @@ export default function Paywall() {
   }
 
   return (
-    <View className="bg-background flex-1">
+    <View className="bg-background flex-1" style={{ paddingLeft: insets.left, paddingRight: insets.right }}>
       <View className="flex-row justify-end px-4 pt-3">
         <Pressable accessibilityRole="button" accessibilityLabel={s.haul ? 'Not now, back to my haul' : 'Close'} onPress={() => router.back()} hitSlop={8} className="bg-muted size-9 items-center justify-center rounded-full active:opacity-70">
           <Icon as={X} size={18} className="text-muted-foreground" />
@@ -73,8 +76,10 @@ export default function Paywall() {
       </View>
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: insets.bottom + 24, gap: 24 }}>
         <View className="gap-2">
+          {/* DD-51: the product name on the Plans page. */}
+          <ListlyMark size="sm" className="mb-1" />
           <Text role="heading" className="text-[28px] font-bold leading-[34px] tracking-tight">
-            {fromHaul ? 'Your 3 free listings are ready to post' : 'Keep listing'}
+            {fromHaul ? 'Your 3 free listings are ready to post' : 'Keep listing with Listly'}
           </Text>
           <Text className="text-muted-foreground text-base leading-6">
             {fromHaul ? `Pick a plan to draft the other ${k} ${k === 1 ? 'item' : 'items'} in this haul. They're saved and ready.` : 'Pick the plan that fits how often you sell.'}

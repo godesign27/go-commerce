@@ -14,6 +14,41 @@ From this folder: `npm ci`, copy `.env.example` to `.env.local` and fill it in, 
 - `supabase/migrations/` — the database: profiles, items, the server-enforced trial, private photo storage.
 - `DEV_ACCOUNTS.md` — how to sign in during development.
 
+## First-run tips (R-36)
+
+`src/tips` is the tips manager; the GO package draws each tip (`GoCoachmark`). A screen declares up to 3 tips and
+wraps each control's view with the ref it gets back:
+
+```tsx
+const tips = useTips('home', [{ id: 'start', text: 'Start here. Take photos of everything you want to sell.' }])
+<View ref={tips.target('start')} collapsable={false}><Button … /></View>
+```
+
+Onboarding, the camera notice, the paywall and confirmations call `useNoTips()`. Screens in a native modal stack
+(the haul) render inside `TipsHost`. Profile → Help → Show tips again calls `useTipsControls().reset()`.
+Seen state is on the phone for now (decision 2026-11-28), so a new phone shows tips again; R-36 and S-37 ask for
+the account, kept as `TODO(R-36)` in `src/tips/storage.ts`. Events go to the console in development.
+
+Demo: `npm run web`, then open `/dev/tips` (on a device: `listly://dev/tips`). Tests: `npm test`.
+
+### iOS acceptance (tips)
+
+Run on a simulator or device, on a screen with tips and on `/dev/tips`:
+
+- [ ] Each tip shows "Tip n of N", one at a time, with Next (Got it on the last) and Skip tips.
+- [ ] The tip never covers its control: below it, or above it near the bottom of the screen.
+- [ ] VoiceOver reads "Tip 1 of 3: …" when it appears and moves focus to it; focus returns to the control after.
+- [ ] The VoiceOver escape gesture (two-finger Z) closes the tip; so does a tap outside it, which still reaches
+      what was tapped.
+- [ ] At the largest Dynamic Type size (Accessibility sizes on) the text wraps, the buttons stay at least 44 pt,
+      and the tip still doesn't cover its control (it scrolls if it has to).
+- [ ] Dark mode: the tip uses the dark surface, border and accent; text is legible.
+- [ ] Rotate to landscape and back while a tip is open: it re-anchors to its control.
+- [ ] With Reduce Motion on, the tip appears without fading.
+- [ ] Skip tips: no more tips anywhere, also after relaunching. Show tips again: they come back.
+- [ ] No tips during onboarding, on the camera notice, on the paywall or over a confirmation sheet.
+- [ ] Each set shows once: relaunch the app and the screen has no tips.
+
 ## Backend (Supabase)
 
 Every table uses row-level security: a seller can only read and change their own rows. The plan and the trial

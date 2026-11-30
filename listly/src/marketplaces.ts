@@ -19,7 +19,9 @@ const MODE: Record<IntegrationMethod, PostingMode> = { OFFICIAL_API: 'api', AUTH
 export const POSTING: Record<MarketId, { mode: PostingMode; sellUrl: string; note: string }> = Object.fromEntries(
   MARKETPLACES.map((m) => {
     const i = activeIntegration(m.id, BUILD)
-    return [m.id, { mode: MODE[i.method], sellUrl: m.sellUrl, note: i.note }]
+    // The registry's note for an API integration is for engineers ("Sell Inventory API, …"); sellers get their own line.
+    const note = i.method === 'OFFICIAL_API' ? `Listly posts your listing to ${m.name} when you tap Publish.` : i.note
+    return [m.id, { mode: MODE[i.method], sellUrl: m.sellUrl, note }]
   }),
 ) as Record<MarketId, { mode: PostingMode; sellUrl: string; note: string }>
 

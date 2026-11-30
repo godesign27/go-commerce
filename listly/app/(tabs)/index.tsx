@@ -1,4 +1,5 @@
 import { IconBadge, ListGroup, ListRow, Thumb } from '@/components/listly/bits'
+import { ListlyMark } from '@/components/listly/brand'
 import { Overline, Screen } from '@/components/listly/screen'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -33,13 +34,17 @@ export default function Home() {
 
   return (
     <Screen tone="grouped">
-      <View className="flex-row items-center justify-between">
-        <Text role="heading" className="text-[34px] font-bold leading-[41px] tracking-tight">
-          Home
+      {/* DD-51: Home carries the Listly mark and greets the seller by the product name. Names aren't collected yet. */}
+      <View className="gap-3">
+        <View className="flex-row items-center justify-between gap-3">
+          <ListlyMark />
+          <Badge variant="accent">
+            <Text>{s.plan === 'reseller' ? 'Reseller plan' : s.plan === 'pass' ? 'Clear-out Pass' : 'Free trial'}</Text>
+          </Badge>
+        </View>
+        <Text role="heading" className="text-[30px] font-bold leading-[36px] tracking-tight">
+          {brandNew ? 'Welcome to Listly' : 'Welcome back'}
         </Text>
-        <Badge variant="accent">
-          <Text>{s.plan === 'reseller' ? 'Reseller plan' : s.plan === 'pass' ? 'Clear-out Pass' : 'Free trial'}</Text>
-        </Badge>
       </View>
 
       {/* R-29: Needs action comes first whenever a sold item is still live elsewhere. */}
@@ -90,12 +95,7 @@ export default function Home() {
       {/* DD-47: setup ends here. A new seller gets a welcome, how a haul works (R-37), and one clear first step (R-29). */}
       {brandNew ? (
         <Animated.View entering={FadeInDown.duration(360)} className="gap-4">
-          <View className="gap-1.5">
-            <Text role="heading" className="text-2xl font-bold tracking-tight">
-              Welcome to Listly
-            </Text>
-            <Text className="text-muted-foreground text-base leading-6">You're set up. Here's how your first haul works.</Text>
-          </View>
+          <Text className="text-muted-foreground text-base leading-6">You're set up. Here's how your first haul works.</Text>
           <Card className="gap-5 px-5 py-5">
             <View className="flex-row items-center justify-between">
               <Text role="heading" className="text-lg font-semibold">

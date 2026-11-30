@@ -89,11 +89,20 @@ type Store = {
 
 const Ctx = createContext<Store | null>(null)
 
-/** Synthetic sample listings (no real people or photos), for trying Listings, Mark sold, the checklist and Profit. */
+/** Stock product photos from Unsplash (free to use, no attribution required), product only, no people. */
+const stock = (...ids: string[]) => ids.map((id) => `https://images.unsplash.com/photo-${id}?w=800&q=80&fit=crop&auto=format`)
+const SAMPLE_PHOTOS: Record<string, string[]> = {
+  'Denim trucker jacket': stock('1611312449408-fcece27cdbb7', '1772985451338-6bbc32aeedf1', '1543076447-215ad9ba6923'),
+  'Leather crossbody bag': stock('1473188588951-666fce8e7c68', '1657603738389-951c374b740c', '1657603719375-8ffdacaac790'),
+  'Band tee': stock('1576871337622-98d48d1cf531', '1693443687750-611ad77f3aba'),
+  'Corduroy jacket': stock('1591047139829-d91aecb6caea'),
+}
+
+/** Synthetic sample listings (no real people; stock product photos), for trying Listings, Mark sold, the checklist and Profit. */
 function sampleListings(): Item[] {
   const base = (name: string, brand: string, size: string, cond: string, price: string, listedOn: MarketId[], cost: number | null, days: number): Item => ({
     id: randomUUID(),
-    photos: [],
+    photos: SAMPLE_PHOTOS[name] ?? [],
     name,
     facts: { ...emptyFacts('B2'), brand, size, cond, noFlaws: true, source: 'typed' },
     drafted: true,

@@ -3,8 +3,11 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Icon } from '@/components/ui/icon'
 import { Text } from '@/components/ui/text'
+import { backendConfigured } from '@/lib/supabase'
+import { fetchProfile } from '@/src/backend'
 import { useStore } from '@/src/store'
 import { AppleButton, signInWithApple } from '@/src/ui/AppleSignIn'
+import { GoogleButton, signInWithGoogle, useGoogleAvailable } from '@/src/ui/GoogleSignIn'
 import { announce, warn } from '@/src/ui/feedback'
 import { router } from 'expo-router'
 import { CircleAlert, Mail } from 'lucide-react-native'
@@ -16,23 +19,30 @@ export default function SignIn() {
   const { set } = useStore()
   const [failed, setFailed] = useState(false)
   const [loading, setLoading] = useState(false)
-  const done = (method: 'apple' | 'google', email: string) => {
+  const google = useGoogleAvailable()
+  const done = async (method: 'apple' | 'google', email: string) => {
     setLoading(true)
     announce('Getting your items.')
-    // No server yet: a returning seller lands on Home with what the account holds (here, an empty trial).
+    if (backendConfigured) {
+      // A real session: the store loads the account's items. Someone new here still has setup to do (DD-31).
+      const profile = await fetchProfile()
+      set({ account: { method, email }, onboarded: !!profile?.onboarded })
+      return router.replace(profile?.onboarded ? '/(tabs)' : '/markets')
+    }
+    // No backend (on-device build): a returning seller lands on Home with an empty trial.
     setTimeout(() => {
       set({ account: { method, email }, onboarded: true })
       router.replace('/(tabs)')
     }, 900)
   }
-  const apple = async () => {
-    const r = await signInWithApple()
+  const run = async (method: 'apple' | 'google', signIn: () => Promise<'cancelled' | 'failed' | { email: string }>) => {
+    const r = await signIn()
     if (r === 'cancelled') return announce('Sign-in cancelled.')
     if (r === 'failed') {
       warn()
       return setFailed(true)
     }
-    done('apple', r.email)
+    await done(method, r.email)
   }
   if (loading)
     return (
@@ -47,11 +57,9 @@ export default function SignIn() {
       back={{ label: 'Welcome', onPress: () => router.back() }}
       footer={
         <>
-          <AppleButton onPress={apple} />
-          <Button size="lg" variant="outline" onPress={() => done('google', 'seller@example.com')}>
-            <Text className="text-lg font-bold">G</Text>
-            <Text>Continue with Google</Text>
-          </Button>
+          <AppleButton onPress={() => run('apple', signInWithApple)} />
+          {google === 'live' ? <GoogleButton onPress={() => run('google', signInWithGoogle)} /> : null}
+          {google === 'stand-in' ? <GoogleButton onPress={() => done('google', 'seller@example.com')} /> : null}
           <Button variant="ghost" onPress={() => router.push({ pathname: '/email', params: { mode: 'in' } })}>
             <Icon as={Mail} size={18} />
             <Text>Sign in with email</Text>
@@ -64,9 +72,11 @@ export default function SignIn() {
         <Alert icon={CircleAlert} variant="destructive">
           <AlertTitle>Couldn't sign you in.</AlertTitle>
           <AlertDescription>Your items are safe. Check your connection and try again, or use a different sign-in method.</AlertDescription>
-          <Button variant="outline" size="sm" className="mt-3 self-start" onPress={() => done('apple', 'Not signed in')}>
-            <Text>Continue without signing in (prototype)</Text>
-          </Button>
+          {backendConfigured ? null : (
+            <Button variant="outline" size="sm" className="mt-3 self-start" onPress={() => done('apple', 'Not signed in')}>
+              <Text>Continue without signing in (prototype)</Text>
+            </Button>
+          )}
         </Alert>
       ) : null}
     </Screen>

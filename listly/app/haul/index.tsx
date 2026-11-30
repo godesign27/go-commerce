@@ -84,7 +84,7 @@ export default function Capture() {
       <StatusBar style="light" />
       {live ? <CameraView ref={cam} style={StyleSheet.absoluteFill} facing="back" onCameraReady={() => setReady(true)} accessibilityLabel="Camera viewfinder" /> : null}
 
-      <View className="flex-row items-center justify-between px-4" style={{ paddingTop: insets.top + 8 }}>
+      <View className="flex-row items-center justify-between px-4" style={{ paddingTop: insets.top + 8, marginLeft: insets.left, marginRight: insets.right }}>
         <Round icon={X} label={photos.length ? 'Close and save for later' : 'Close'} onPress={close} />
         <View className="h-8 justify-center rounded-full bg-black/55 px-3" accessible accessibilityLabel={`${photos.length} photos, item ${itemNo}`} accessibilityLiveRegion="polite">
           <Text className="text-sm font-semibold text-white">
@@ -121,7 +121,7 @@ export default function Capture() {
         )}
       </View>
 
-      <View className="gap-3 bg-black/60 pt-3" style={{ paddingBottom: insets.bottom + 12 }}>
+      <View className="gap-3 bg-black/60 pt-3" style={{ paddingBottom: insets.bottom + 12, paddingLeft: insets.left, paddingRight: insets.right }}>
         {photos.length ? (
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, gap: 6, alignItems: 'center' }} accessibilityLabel="Photos in this haul">
             {photos.map((u, i) => (
