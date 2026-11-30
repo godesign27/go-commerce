@@ -1,0 +1,138 @@
+// Deterministic estimate math (R-13, D-29). Pure functions, no I/O.
+// Money is whole cents. Quantity is stored in thousandths (1.5 → 1500).
+// A tax rate is stored in thousandths of a percent (7.25% → 7250).
+// Each line is rounded to the cent, half up; tax is computed once on the
+// taxable subtotal and rounded once. BigInt keeps the products exact.
+
+export const UNITS = ['each', 'hour', 'day', 'sq ft', 'linear ft', 'gallon'] as const
+export type Unit = typeof UNITS[number]
+
+export type EstimateLine = {
+  key: string
+  description: string
+  quantity: number | null // thousandths; null = quantity missing
+  unit: Unit
+  rate: number | null // cents; null = not priced (M-04)
+  taxable: boolean
+}
+
+export type TaxChoice =
+  | { kind: 'unset' } // blocks issue (M-05, G-03)
+  | { kind: 'none' } // the operator's explicit "no tax" (R-8)
+  | { kind: 'rate'; label: string; rate: number } // thousandths of a percent
+
+export type Totals = {
+  subtotal: number
+  taxable: number
+  tax: number
+  total: number
+  unpriced: number
+  priced: number
+}
+
+export const MAX_QUANTITY = 99_999_999 // 99,999.999
+export const MAX_RATE = 999_999_999 // $9,999,999.99
+export const MAX_TAX_RATE = 100_000 // 100%
+export const MAX_TOTAL = 999_999_999
+
+function halfUp(numerator: bigint, denominator: bigint): bigint {
+  // Every value here is non-negative, so half up is floor((2n + d) / 2d).
+  return (numerator * 2n + denominator) / (denominator * 2n)
+}
+
+export function lineAmount(line: Pick<EstimateLine, 'quantity' | 'rate'>): number | null {
+  if (line.quantity === null || line.rate === null) return null
+  return Number(halfUp(BigInt(line.quantity) * BigInt(line.rate), 1000n))
+}
+
+export function taxOn(taxable: number, tax: TaxChoice): number {
+  if (tax.kind !== 'rate') return 0
+  return Number(halfUp(BigInt(taxable) * BigInt(tax.rate), 100_000n))
+}
+
+export function totals(lines: EstimateLine[], tax: TaxChoice): Totals {
+  let subtotal = 0
+  let taxable = 0
+  let unpriced = 0
+  for (const line of lines) {
+    const amount = lineAmount(line)
+    if (amount === null) { unpriced += 1; continue }
+    subtotal += amount
+    if (line.taxable) taxable += amount
+  }
+  const taxAmount = taxOn(taxable, tax)
+  return { subtotal, taxable, tax: taxAmount, total: subtotal + taxAmount, unpriced, priced: lines.length - unpriced }
+}
+
+function fixed(value: string, places: number, max: number): number | null {
+  const text = value.trim().replace(/,/g, '')
+  if (!new RegExp(`^\\d{1,9}(\\.\\d{0,${places}})?$`).test(text)) return null
+  const [whole, fraction = ''] = text.split('.')
+  const parsed = Number(whole) * 10 ** places + Number(fraction.padEnd(places, '0') || '0')
+  return Number.isSafeInteger(parsed) && parsed <= max ? parsed : null
+}
+
+/** "1.5" → 1500 thousandths. Up to three decimal places. */
+export const parseQuantity = (value: string) => fixed(value, 3, MAX_QUANTITY)
+/** "7.25" → 7250 thousandths of a percent. Up to three decimal places, at most 100. */
+export const parseTaxRate = (value: string) => fixed(value, 3, MAX_TAX_RATE)
+/** "12.5" → 1250 cents. Up to two decimal places. */
+export const parseRate = (value: string) => fixed(value, 2, MAX_RATE)
+
+function trimZeros(value: number, places: number): string {
+  return (value / 10 ** places).toFixed(places).replace(/\.?0+$/, '')
+}
+
+export const quantityText = (quantity: number) => trimZeros(quantity, 3)
+export const taxRateText = (rate: number) => `${trimZeros(rate, 3)}%`
+export const rateInput = (rate: number | null) => rate === null ? '' : (rate / 100).toFixed(2)
+
+export function unitText(quantity: number, unit: Unit): string {
+  if (unit === 'each') return quantityText(quantity)
+  const plural = quantity !== 1000 && (unit === 'hour' || unit === 'day' || unit === 'gallon')
+  return `${quantityText(quantity)} ${unit}${plural ? 's' : ''}`
+}
+
+/** Issue blockers, in the order the review screen lists them (G-03). */
+export type Blocker = { key: 'empty' | 'quantity' | 'lines' | 'tax'; title: string; detail: string; message: string }
+
+export function blockers(lines: EstimateLine[], tax: TaxChoice): Blocker[] {
+  const list: Blocker[] = []
+  if (lines.length === 0) list.push({ key: 'empty', title: 'No lines yet', detail: 'Add at least one line.', message: 'M-04' })
+  const noQuantity = lines.filter((line) => line.quantity === null)
+  if (noQuantity.length) {
+    list.push({
+      key: 'quantity',
+      title: `${noQuantity.length} ${noQuantity.length === 1 ? 'line needs' : 'lines need'} a quantity`,
+      detail: `${names(noQuantity)}. A quantity is needed before a line can be priced.`,
+      message: 'M-04',
+    })
+  }
+  const noRate = lines.filter((line) => line.quantity !== null && line.rate === null)
+  if (noRate.length) {
+    list.push({
+      key: 'lines',
+      title: `${noRate.length} ${noRate.length === 1 ? "line isn't" : "lines aren't"} priced`,
+      detail: `${names(noRate)}. Nothing was guessed. Set a rate or remove the line.`,
+      message: 'M-04',
+    })
+  }
+  if (tax.kind === 'unset') {
+    list.push({ key: 'tax', title: "Tax isn't set", detail: 'Keel doesn’t check tax rules. Choose a rate or “no tax”.', message: 'M-05' })
+  }
+  return list
+}
+
+function names(lines: EstimateLine[]): string {
+  return lines.map((line) => line.description.trim() || 'Untitled line').join(', ')
+}
+
+let counter = 0
+export function newLineKey(): string {
+  counter += 1
+  return `l${Date.now().toString(36)}${counter}`
+}
+
+export function blankLine(): EstimateLine {
+  return { key: newLineKey(), description: '', quantity: 1000, unit: 'each', rate: null, taxable: true }
+}

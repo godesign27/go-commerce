@@ -1,7 +1,16 @@
 import { openDatabaseAsync, type SQLiteDatabase } from 'expo-sqlite'
+import {
+  MAX_QUANTITY, MAX_RATE, MAX_TAX_RATE, MAX_TOTAL, UNITS, newLineKey, totals,
+  type EstimateLine, type TaxChoice,
+} from './estimate'
 
-export type DraftInput = { title: string; customer: string; total: number }
-export type LocalDraft = DraftInput & { id: number; revision: number }
+export type DraftInput = { title: string; customer: string; lines: EstimateLine[]; tax: TaxChoice }
+export type LocalDraft = DraftInput & { id: number; revision: number; total: number; unpriced: number }
+
+type DraftRow = {
+  id: number; title: string; customer: string; total: number; revision: number
+  lines_json: string | null; tax_json: string | null
+}
 
 let database: Promise<SQLiteDatabase> | undefined
 
@@ -18,6 +27,12 @@ async function openDraftDatabase() {
         updated_at INTEGER NOT NULL
       );
     `)
+    // Drafts saved by the one-line editor have no lines_json or tax_json.
+    // They open as one line: quantity 1 × the saved rate, tax not set.
+    const columns = await db.getAllAsync<{ name: string }>('PRAGMA table_info(estimate_drafts)')
+    const names = new Set(columns.map((column) => column.name))
+    if (!names.has('lines_json')) await db.execAsync('ALTER TABLE estimate_drafts ADD COLUMN lines_json TEXT')
+    if (!names.has('tax_json')) await db.execAsync('ALTER TABLE estimate_drafts ADD COLUMN tax_json TEXT')
     return db
   } catch (error) {
     await db.closeAsync().catch(() => undefined)
@@ -33,37 +48,96 @@ function getDatabase() {
   return database
 }
 
+const isInt = (value: unknown, max: number): value is number =>
+  typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 && value <= max
+
+function readLine(value: unknown): EstimateLine | null {
+  if (!value || typeof value !== 'object') return null
+  const line = value as Record<string, unknown>
+  if (typeof line.description !== 'string' || line.description.length > 200) return null
+  if (line.quantity !== null && !isInt(line.quantity, MAX_QUANTITY)) return null
+  if (line.rate !== null && !isInt(line.rate, MAX_RATE)) return null
+  if (!UNITS.includes(line.unit as never) || typeof line.taxable !== 'boolean') return null
+  return {
+    key: newLineKey(), description: line.description, quantity: line.quantity as number | null,
+    unit: line.unit as EstimateLine['unit'], rate: line.rate as number | null, taxable: line.taxable,
+  }
+}
+
+function readTax(json: string | null): TaxChoice {
+  if (!json) return { kind: 'unset' }
+  try {
+    const tax = JSON.parse(json) as Record<string, unknown>
+    if (tax.kind === 'none') return { kind: 'none' }
+    if (tax.kind === 'rate' && typeof tax.label === 'string' && isInt(tax.rate, MAX_TAX_RATE)) {
+      return { kind: 'rate', label: tax.label.slice(0, 60), rate: tax.rate }
+    }
+  } catch { /* an unreadable tax choice opens as not set, which blocks issue */ }
+  return { kind: 'unset' }
+}
+
+export class DraftUnreadable extends Error {}
+
+export function fromRow(row: DraftRow): LocalDraft {
+  let lines: EstimateLine[]
+  if (row.lines_json === null) {
+    lines = [{ key: newLineKey(), description: row.title, quantity: 1000, unit: 'each', rate: row.total, taxable: false }]
+  } else {
+    let parsed: unknown
+    try { parsed = JSON.parse(row.lines_json) } catch { throw new DraftUnreadable(`Draft ${row.id} has unreadable lines.`) }
+    if (!Array.isArray(parsed)) throw new DraftUnreadable(`Draft ${row.id} has unreadable lines.`)
+    lines = parsed.map(readLine).filter((line): line is EstimateLine => line !== null)
+    if (lines.length !== parsed.length) throw new DraftUnreadable(`Draft ${row.id} has unreadable lines.`)
+  }
+  const tax = readTax(row.tax_json)
+  const sums = totals(lines, tax)
+  return { id: row.id, title: row.title, customer: row.customer, revision: row.revision, lines, tax, total: sums.total, unpriced: sums.unpriced }
+}
+
 export async function listDrafts(): Promise<LocalDraft[]> {
   const db = await getDatabase()
-  return db.getAllAsync<LocalDraft>(`
-    SELECT id, title, customer, total, revision FROM estimate_drafts
+  const rows = await db.getAllAsync<DraftRow>(`
+    SELECT id, title, customer, total, revision, lines_json, tax_json FROM estimate_drafts
     ORDER BY updated_at DESC, id DESC
   `)
+  return rows.map(fromRow)
 }
 
 export class DraftConflict extends Error {}
 
-export async function saveDraft(input: DraftInput, existing?: LocalDraft): Promise<LocalDraft> {
+export function validateDraft(input: DraftInput): string | null {
   const title = input.title.trim()
   const customer = input.customer.trim()
-  const { total } = input
-  if (!title || title.length > 200 || !customer || customer.length > 200 ||
-      !Number.isSafeInteger(total) || total < 0 || total > 999999999) {
-    throw new RangeError('Enter a job, customer and valid amount.')
-  }
+  if (!title || title.length > 200) return 'Add a job name.'
+  if (!customer || customer.length > 200) return 'Add who this estimate is for.'
+  if (input.lines.length > 200) return 'An estimate can have up to 200 lines.'
+  if (input.lines.some((line) => line.description.trim().length > 200)) return 'Keep each line under 200 characters.'
+  if (totals(input.lines, input.tax).total > MAX_TOTAL) return 'This total is too large to save.'
+  return null
+}
+
+export async function saveDraft(input: DraftInput, existing?: LocalDraft): Promise<LocalDraft> {
+  const problem = validateDraft(input)
+  if (problem) throw new RangeError(problem)
+  const title = input.title.trim()
+  const customer = input.customer.trim()
+  const lines = input.lines.map((line) => ({ ...line, description: line.description.trim() }))
+  const linesJson = JSON.stringify(lines.map(({ key: _key, ...line }) => line))
+  const taxJson = JSON.stringify(input.tax)
+  const sums = totals(lines, input.tax)
 
   const db = await getDatabase()
   if (existing) {
     const result = await db.runAsync(`
       UPDATE estimate_drafts
-      SET title = ?, customer = ?, total = ?, revision = revision + 1, updated_at = ?
+      SET title = ?, customer = ?, total = ?, lines_json = ?, tax_json = ?, revision = revision + 1, updated_at = ?
       WHERE id = ? AND revision = ?
-    `, title, customer, total, Date.now(), existing.id, existing.revision)
+    `, title, customer, sums.total, linesJson, taxJson, Date.now(), existing.id, existing.revision)
     if (result.changes !== 1) throw new DraftConflict('This draft changed since you opened it.')
-    return { id: existing.id, title, customer, total, revision: existing.revision + 1 }
+    return { id: existing.id, title, customer, lines, tax: input.tax, total: sums.total, unpriced: sums.unpriced, revision: existing.revision + 1 }
   }
   const result = await db.runAsync(`
-    INSERT INTO estimate_drafts (title, customer, total, updated_at) VALUES (?, ?, ?, ?)
-  `, title, customer, total, Date.now())
-  return { id: result.lastInsertRowId, title, customer, total, revision: 1 }
+    INSERT INTO estimate_drafts (title, customer, total, lines_json, tax_json, updated_at) VALUES (?, ?, ?, ?, ?, ?)
+  `, title, customer, sums.total, linesJson, taxJson, Date.now())
+  return { id: result.lastInsertRowId, title, customer, lines, tax: input.tax, total: sums.total, unpriced: sums.unpriced, revision: 1 }
 }

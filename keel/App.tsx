@@ -195,7 +195,7 @@ function PracticeApp({ onExit }: { onExit: () => void }) {
         <Pressable key={name} onPress={() => navigate(name)} accessibilityRole="tab"
           accessibilityState={{ selected: name === tab }}
           accessibilityLabel={name === 'My Biz' ? 'My Biz: business profile and settings' : name}
-          style={[styles.tab, name === tab && styles.selected]}>
+          style={[styles.tab, name === tab && styles.tabSelected]}>
           <Text style={[styles.tabLabel, name === 'New' && styles.newLabel]}>{name === 'New' ? '+ New' : name}</Text>
         </Pressable>
       ))}
@@ -308,7 +308,7 @@ export default function App() {
             <SafeAreaView style={styles.screen}>
               <ScrollView automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled">
                 <View style={[styles.content, styles.scroll]}>
-                  <Text accessibilityRole="header" style={[styles.title, styles.linkLabel]}>{APP_NAME}</Text>
+                  <Text accessibilityRole="header" style={styles.wordmark}>{APP_NAME}</Text>
                 </View>
                 <DraftWorkspace onPractice={() => setPractice(true)} />
               </ScrollView>
@@ -329,13 +329,16 @@ const styles = StyleSheet.create({
   title: { fontSize: 32, fontWeight: '700', color: '#232925', flexShrink: 1 },
   heading: { fontSize: 22, fontWeight: '700', color: '#232925' },
   body: { fontSize: 16, color: '#232925' },
-  row: { padding: 14, gap: 4, borderWidth: 1, borderColor: '#627C72', borderRadius: 12, backgroundColor: '#F0F6F4' },
+  wordmark: { fontSize: 20, lineHeight: 28, fontWeight: '700', color: '#1F4FB8' },
+  // Rows, filters and tabs follow the Listly app: separator rows, dark-filled selection, accent tab bar.
+  row: { minHeight: 52, paddingVertical: 12, gap: 4, borderBottomWidth: 1, borderBottomColor: '#F0F6F4' },
   rowTitle: { fontSize: 17, fontWeight: '600', color: '#232925' },
   link: { minHeight: 44, minWidth: 44, paddingHorizontal: 10, paddingVertical: 8, justifyContent: 'center', borderRadius: 8 },
   linkLabel: { color: '#1F4FB8', fontWeight: '700' },
-  selected: { backgroundColor: '#DCE7FF' },
-  tabs: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', borderColor: '#627C72', borderWidth: StyleSheet.hairlineWidth },
-  tab: { flexGrow: 1, flexBasis: '18%', minHeight: 48, minWidth: 44, alignItems: 'center', justifyContent: 'center', padding: 4 },
+  selected: { backgroundColor: '#F0F6F4' },
+  tabs: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', borderTopColor: '#627C72', borderTopWidth: 1, backgroundColor: '#FCFDFD' },
+  tab: { flexGrow: 1, flexBasis: '18%', minHeight: 52, minWidth: 44, alignItems: 'center', justifyContent: 'center', padding: 4, borderTopWidth: 3, borderTopColor: 'transparent' },
+  tabSelected: { borderTopColor: '#1F4FB8' },
   tabLabel: { color: '#232925', fontSize: 15, fontWeight: '600', textAlign: 'center' },
   newLabel: { color: '#1F4FB8' },
   filters: { flexDirection: 'row', flexWrap: 'wrap', gap: 4 },
