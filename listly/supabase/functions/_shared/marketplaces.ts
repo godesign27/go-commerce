@@ -92,7 +92,7 @@ export const MARKETPLACES: Marketplace[] = [
         capabilities: { ...NONE, createListing: true, publishListing: true },
         scopes: EBAY_SCOPES,
         production: true, // the server also needs EBAY_ENV=production and EBAY_PRODUCTION_VERIFIED=true
-        note: 'Sell Inventory API, on the seller’s tap.',
+        note: 'Listly publishes it to eBay when you tap Publish.', // Sell Inventory API, on the seller's tap
       },
       manual('Copy the listing, open eBay, paste and post.'),
     ],

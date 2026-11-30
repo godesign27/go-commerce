@@ -87,8 +87,8 @@ export default function Connections() {
           {!ebay || ebay.status !== 'connected' ? (
             <View className="bg-muted gap-2 rounded-lg p-3">
               <Text className="text-sm font-semibold">When you connect, Listly can</Text>
-              <Can yes text="Post a listing to eBay when you tap Post to eBay" />
-              <Can yes text="See your eBay orders, so sales show up in Listly" />
+              <Can yes text="Publish a listing to eBay when you tap Publish to eBay" />
+              <Can yes text="Read your eBay selling policies, to show them before you publish" />
               <Text className="pt-1 text-sm font-semibold">Listly can't</Text>
               <Can yes={false} text="See your eBay password. You sign in on eBay's own page" />
               <Can yes={false} text="Post anything you haven't asked it to" />
