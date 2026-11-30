@@ -4,7 +4,9 @@ import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context'
 import { TamaguiProvider, ThemeUpdate } from 'tamagui'
 import { GoButton, GoCard } from '@go-commerce/mobile-design-system'
 import { config } from '@go-commerce/mobile-design-system/config'
-import { APP_NAME, advance, cents, isOwed, money, sampleJobs, type Job } from './src/practice'
+import { DraftWorkspace } from './src/DraftWorkspace'
+import { cents, money } from './src/money'
+import { APP_NAME, advance, isOwed, sampleJobs, type Job } from './src/practice'
 
 const tabs = ['Home', 'Jobs', 'New', 'Money', 'My Biz'] as const
 type Tab = typeof tabs[number]
@@ -150,7 +152,7 @@ const help: Record<Tab, string> = {
   'My Biz': 'Find customer records, your plan and help here.',
 }
 
-function PracticeApp() {
+function PracticeApp({ onExit }: { onExit: () => void }) {
   const [tab, setTab] = useState<Tab>('Home')
   const [jobs, setJobs] = useState(sampleJobs)
   const [jobId, setJobId] = useState<number>()
@@ -216,7 +218,8 @@ function PracticeApp() {
               <Text style={styles.linkLabel}>?</Text>
             </Pressable>
           </View>
-          <Body>Practice · sample records reset when the app restarts</Body>
+          <Body>Practice · sample records</Body>
+          <Link label="Back to saved drafts" onPress={onExit} />
           {tab === 'Home' && (
             <>
               <GoCard>
@@ -295,12 +298,22 @@ function PracticeApp() {
 }
 
 export default function App() {
+  const [practice, setPractice] = useState(false)
   return (
     <SafeAreaProvider>
       <TamaguiProvider config={config} defaultTheme="light">
         <ThemeUpdate {...theme}>
           <StatusBar barStyle="dark-content" />
-          <PracticeApp />
+          {practice ? <PracticeApp onExit={() => setPractice(false)} /> : (
+            <SafeAreaView style={styles.screen}>
+              <ScrollView automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled">
+                <View style={[styles.content, styles.scroll]}>
+                  <Text accessibilityRole="header" style={[styles.title, styles.linkLabel]}>{APP_NAME}</Text>
+                </View>
+                <DraftWorkspace onPractice={() => setPractice(true)} />
+              </ScrollView>
+            </SafeAreaView>
+          )}
         </ThemeUpdate>
       </TamaguiProvider>
     </SafeAreaProvider>

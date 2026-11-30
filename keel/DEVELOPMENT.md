@@ -4,9 +4,12 @@ Keel is the working name. The MVP is a universal Expo iPhone and iPad app for a 
 
 ## What runs now
 
+The app opens saved estimate drafts. New estimates and edits are stored in SQLite on this device and can be reopened after restart. Each draft holds one fixed-quantity line, a customer name, and a rate in integer cents. Save errors keep the form open. An edit based on an outdated version prompts a reload. The practice flow is available through **Try with sample records**.
+
+
 - **Implemented UI.** Five tabs, contextual help, a one-line manual draft editor, document review, confirmation gates, job filters, search from 10 jobs, Owed, a customer list in My Biz, and an adaptive job/invoice list and detail. The app consumes GO Mobile's GoButton and GoCard with Keel's blue accent.
 - **Simulated.** The seeded records, issuing, sharing, acceptance, invoice conversion, full manual payment, costs and cash-based profit. State stays in memory. Draft pricing uses one amount entered by the operator. The confirmation screens affect synthetic records only.
-- **Deferred.** Persistent records, real onboarding, first-run tips, full walkthrough, production document math and PDF, iOS share sheet, payment providers, voice and AI, entitlements, notifications, and legal/privacy actions. Decline, expiry, revision, part payments, refunds, past-due amounts, and customer management still need native flows.
+- **Deferred.** Account sync, issued records, real onboarding, first-run tips, full walkthrough, production document math and PDF, iOS share sheet, payment providers, voice and AI, entitlements, notifications, and legal/privacy actions. Decline, expiry, revision, part payments, refunds, past-due amounts, and customer management still need native flows.
 
 ## Milestones
 
