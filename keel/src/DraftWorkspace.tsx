@@ -76,7 +76,10 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
                 <Text style={ui.small}>{draft.customer} · {draft.lines.length} {draft.lines.length === 1 ? 'line' : 'lines'}</Text>
                 {draft.unpriced > 0 && <Tag label={`${draft.unpriced} not priced`} flag />}
               </View>
-              <Text style={[ui.body, ui.amount, ui.strong]}>{money(draft.total)}</Text>
+              <View>
+                <Text style={[ui.body, ui.amount, ui.strong]}>{money(draft.total)}</Text>
+                {draft.unpriced > 0 && <Text style={[ui.small, ui.amount]}>so far</Text>}
+              </View>
             </Pressable>
           ))}
         </View>
@@ -228,7 +231,7 @@ function DraftEditor({ existing, onSaved, onClose, onDone, onConflict }: {
     <View style={styles.stack}>
       <View style={styles.topline}>
         <TextLink label={dirty ? 'Cancel' : 'Close'} onPress={close} disabled={saving} />
-        <Tag label={existing && !dirty ? 'Draft · saved on this device' : 'Draft · not saved yet'} />
+        <View><Tag label={existing && !dirty ? 'Draft · saved on this device' : 'Draft · not saved yet'} /></View>
       </View>
       <Title>{existing ? 'Edit estimate draft' : 'New estimate'}</Title>
       <Body small>Built by hand. You set every quantity and rate.</Body>
@@ -240,7 +243,7 @@ function DraftEditor({ existing, onSaved, onClose, onDone, onConflict }: {
 
       <Heading>{`Lines (${lines.length})`}</Heading>
       {sums.unpriced > 0 && (
-        <Notice title={`${sums.unpriced} ${sums.unpriced === 1 ? "line isn't" : "lines aren't"} priced`}>
+        <Notice title={`${sums.unpriced} ${sums.unpriced === 1 ? 'line isn’t' : 'lines aren’t'} priced`}>
           Not priced, and nothing was guessed. Set a rate or remove the line.
         </Notice>
       )}
@@ -262,7 +265,7 @@ function DraftEditor({ existing, onSaved, onClose, onDone, onConflict }: {
 
       {error ? <Notice title={conflict ? 'This draft changed' : 'Not saved'} alert>{error}</Notice> : null}
       {conflict ? <GoButton label="Reload drafts" onPress={onConflict} /> : (
-        <GoButton label={saving ? 'Saving…' : 'Save draft'} onPress={() => void save()} disabled={saving || !!problem} />
+        <GoButton label={saving ? 'Saving…' : 'Save draft'} onPress={() => void save()} disabled={saving || !!problem || (!!existing && !dirty)} />
       )}
       {problem && dirty && !conflict ? <Text style={ui.small}>{problem}</Text> : null}
       <SecondaryButton label="Preview" disabled={saving} onPress={() => setPreview(true)} />
@@ -400,7 +403,7 @@ function DraftPreview({ title, customer, lines, tax, sums, saved, saving, canSav
     <View style={styles.stack}>
       <View style={styles.topline}>
         <TextLink label="Back to edit" onPress={onBack} />
-        <Tag label={saved ? 'Draft · saved on this device' : 'Draft · not saved yet'} />
+        <View><Tag label={saved ? 'Draft · saved on this device' : 'Draft · not saved yet'} /></View>
       </View>
       <Title>Review estimate</Title>
       <Body small>This is what your customer will see. Issue makes it final and gives it a number — after that you change it by making a new version. Issuing doesn’t send it.</Body>

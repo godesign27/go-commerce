@@ -112,7 +112,7 @@ export function blockers(lines: EstimateLine[], tax: TaxChoice): Blocker[] {
   if (noRate.length) {
     list.push({
       key: 'lines',
-      title: `${noRate.length} ${noRate.length === 1 ? "line isn't" : "lines aren't"} priced`,
+      title: `${noRate.length} ${noRate.length === 1 ? 'line isn’t' : 'lines aren’t'} priced`,
       detail: `${names(noRate)}. Nothing was guessed. Set a rate or remove the line.`,
       message: 'M-04',
     })

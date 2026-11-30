@@ -4,12 +4,28 @@ Keel is the working name. The MVP is a universal Expo iPhone and iPad app for a 
 
 ## What runs now
 
-The app opens saved estimate drafts. New estimates and edits are stored in SQLite on this device and can be reopened after restart. Each draft holds one fixed-quantity line, a customer name, and a rate in integer cents. Save errors keep the form open. An edit based on an outdated version prompts a reload. The practice flow is available through **Try with sample records**.
+The app opens saved estimate drafts. New estimates and edits are stored in SQLite on this device and can be reopened after restart. A draft holds a job name, a customer name, any number of lines and a tax choice. Each line has a description, a quantity, a unit, an optional rate in integer cents, and a taxable flag. Drafts saved by the earlier one-line editor open as one line: quantity 1 × the saved rate, with tax not set. Save errors keep the form open. An edit based on an outdated version prompts a reload. The practice flow is available through **Try with sample records**.
 
+Draft math comes from `src/estimate.ts`, the deterministic money engine (R-13, D-29):
+- Cents are whole numbers, quantities are kept in thousandths, and tax rates in thousandths of a percent.
+- Each line is rounded to the cent, half up. Tax is computed once on the taxable subtotal and rounded once.
+- A line with no rate or no quantity stays visibly unpriced and isn't counted in the total, which then reads "Total so far".
+- Tax is either a rate the operator enters or an explicit "No tax". Keel never suggests one.
 
-- **Implemented UI.** Five tabs, contextual help, a one-line manual draft editor, document review, confirmation gates, job filters, search from 10 jobs, Owed, a customer list in My Biz, and an adaptive job/invoice list and detail. The app consumes GO Mobile's GoButton and GoCard with Keel's blue accent.
-- **Simulated.** The seeded records, issuing, sharing, acceptance, invoice conversion, full manual payment, costs and cash-based profit. State stays in memory. Draft pricing uses one amount entered by the operator. The confirmation screens affect synthetic records only.
-- **Deferred.** Account sync, issued records, real onboarding, first-run tips, full walkthrough, production document math and PDF, iOS share sheet, payment providers, voice and AI, entitlements, notifications, and legal/privacy actions. Decline, expiry, revision, part payments, refunds, past-due amounts, and customer management still need native flows.
+Run `npm run test:money` for the calculation fixtures.
+
+- **Implemented UI.**
+  - Multi-line draft editor: add, edit, reorder, duplicate and remove lines; set unit, quantity, rate and taxable on each line.
+  - Totals with "How this is calculated".
+  - A review screen with the draft document preview (DRAFT watermark) and the G-03 readiness list.
+  - In the practice flow: five tabs, contextual help, confirmation gates, job filters, search from 10 jobs, Owed, a customer list in My Biz, and an adaptive job/invoice list and detail.
+  - Styling follows the Listly app's GO Mobile look: separator rows, outlined secondary buttons, underlined links, square tags, dark selected chips, 2px notices and an accent tab bar. It uses GO Mobile's GoButton and GoCard, with Keel's blue accent. The other building blocks are local, in `src/ui.tsx`, and are tracked as GO Mobile gaps.
+- **Simulated.** In the practice flow: the seeded records, issuing, sharing, acceptance, invoice conversion, full manual payment, costs and cash-based profit. That state stays in memory, and the confirmation screens affect synthetic records only. On a saved draft, Issue is shown but turned off.
+- **Deferred.**
+  - Platform: account sync, real onboarding, first-run tips, the full walkthrough, payment providers, voice and AI, entitlements, notifications, and legal/privacy actions.
+  - Documents: issued records and numbering, the PDF, the iOS share sheet, and the business profile on the document.
+  - Estimate editor: saved rates (R-7), discounts and markup (R-9), expiry and notes, custom units, and saved customers in the editor.
+  - Native flows still needed: decline, expiry, revision, part payments, refunds, past-due amounts and customer management.
 
 ## Milestones
 
