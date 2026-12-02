@@ -1,6 +1,15 @@
 import { createTamagui } from 'tamagui'
-import { themes } from './themes'
+import { themes, themesFor, type GoAccent } from './themes'
 import { fonts, tokens } from './tokens'
+
+/** One config per app: shared tokens and fonts, the app's own accent (DESIGN.md, "Colour"). */
+export const createGoConfig = (accent: GoAccent) =>
+  createTamagui({
+    tokens,
+    fonts,
+    themes: themesFor(accent),
+    defaultFont: 'body',
+  })
 
 export const config = createTamagui({
   tokens,
