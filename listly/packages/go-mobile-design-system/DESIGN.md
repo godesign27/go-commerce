@@ -47,6 +47,7 @@ Green and red are status only (success, danger), never a call to action.
 |---|---|---|---|
 | `listly` | Listly | `#1F5FD6` | `#7AAEFF` |
 | `emerald` | GO default | `#006840` | `#38DD98` |
+| `keel` | Keel | `#8E2C8A` | `#F09AE9` |
 
 Each accent defines the same roles: `background`, `groupedBackground`, `surface`, `color`, `mutedColor`,
 `borderColor`, `actionBackground`, `actionPressed`, `actionColor`, `success`, `successSoft`, `danger`.

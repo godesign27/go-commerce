@@ -1,7 +1,7 @@
 export type GoThemeName = 'light' | 'dark'
 
 /** Each GO app picks one accent. Everything else in the system is shared (DESIGN.md, "Colour"). */
-export type GoAccent = 'listly' | 'emerald'
+export type GoAccent = 'listly' | 'emerald' | 'keel'
 
 export type GoTheme = {
   /** Plain screens. */
@@ -88,7 +88,24 @@ const emerald = {
   },
 } satisfies Record<GoThemeName, GoTheme>
 
-export const goThemes = { listly, emerald } satisfies Record<GoAccent, Record<GoThemeName, GoTheme>>
+// Keel plum. Hue 302°, clear of Listly blue (219°), success green (146°) and danger red (4°).
+// Neutrals are Listly's cool slate set, so only the accent differs between the two apps.
+const keel = {
+  light: {
+    ...listly.light,
+    actionBackground: '#8E2C8A',
+    actionPressed: '#74226F',
+    actionColor: '#FFFFFF',
+  },
+  dark: {
+    ...listly.dark,
+    actionBackground: '#F09AE9',
+    actionPressed: '#E77FDF',
+    actionColor: '#2E0A2C',
+  },
+} satisfies Record<GoThemeName, GoTheme>
+
+export const goThemes = { listly, emerald, keel } satisfies Record<GoAccent, Record<GoThemeName, GoTheme>>
 
 /** The light and dark themes for one app's accent. */
 export const themesFor = (accent: GoAccent) => goThemes[accent]
