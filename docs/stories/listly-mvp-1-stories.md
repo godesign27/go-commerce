@@ -2416,9 +2416,11 @@ granting before Listly posts for me.
 
 *Functional Requirements*
 1. Given eBay isn't connected, when the seller taps "Connect with eBay", then a screen first says what Listly
-   will be able to do (post a listing when the seller taps Post to eBay; see orders, so sales show up) and
-   won't (see the eBay password, post anything the seller hasn't asked it to, see payment details)
-   `[copy — ux-lead]`, then sends them to eBay's own sign-in in a secure browser sheet.
+   will be able to do (publish a listing when the seller taps Publish to eBay; read their eBay selling
+   policies, to show them before publishing) and won't (see the eBay password, post anything the seller
+   hasn't asked it to, see payment details) `[copy — ux-lead]`, then sends them to eBay's own sign-in in a
+   secure browser sheet. It doesn't mention orders or sales until order sync (S-55) ships with its own,
+   read-only scope (D-14).
 2. Given success, then the status shows Connected, with the eBay username.
 3. Given cancel or failure, then nothing changes and the seller can try again.
 4. Given "Disconnect", then Listly stops posting to eBay and detecting eBay sales. The seller is told that
