@@ -14,6 +14,8 @@ export type EstimateLine = {
   unit: Unit
   rate: number | null // cents; null = not priced (M-04)
   taxable: boolean
+  /** Where the rate came from on an assisted draft (R-12). Absent when the operator set it in the editor. */
+  source?: 'said'
 }
 
 export type TaxChoice =

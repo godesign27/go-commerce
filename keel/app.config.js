@@ -6,4 +6,10 @@ module.exports = {
   version: '0.1.0',
   userInterfaceStyle: 'light',
   ios: { supportsTablet: true, bundleIdentifier: 'com.gocommerce.keel.local' },
+  plugins: [
+    ['expo-speech-recognition', {
+      microphonePermission: 'Keel uses the microphone so you can describe a job out loud.',
+      speechRecognitionPermission: 'Keel turns what you say into text on this iPhone to draft your estimate.',
+    }],
+  ],
 }

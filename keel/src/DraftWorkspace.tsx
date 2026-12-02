@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { AccessibilityInfo, Alert, Switch } from 'react-native'
 import { Text, XStack, YStack } from 'tamagui'
 import { GoButton, GoCard } from '@go-commerce/mobile-design-system'
+import { CaptureFlow, priceSource, type CaptureResult } from './CaptureFlow'
 import { DraftConflict, listDrafts, saveDraft, validateDraft, type LocalDraft } from './drafts'
 import {
   UNITS, blankLine, blockers, lineAmount, newLineKey, parseQuantity, parseRate, parseTaxRate,
@@ -20,6 +21,8 @@ import {
 export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
   const [drafts, setDrafts] = useState<LocalDraft[]>()
   const [editing, setEditing] = useState<LocalDraft | 'new'>()
+  const [capturing, setCapturing] = useState(false)
+  const [start, setStart] = useState<CaptureResult>()
   const [loadAttempt, setLoadAttempt] = useState(0)
   const [loadFailed, setLoadFailed] = useState(false)
   const [notice, setNotice] = useState('')
@@ -40,24 +43,34 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
     setLoadAttempt((attempt) => attempt + 1)
   }
 
+  if (capturing) {
+    return (
+      <CaptureFlow
+        onCancel={() => setCapturing(false)}
+        onByHand={() => { setCapturing(false); setStart(undefined); setEditing('new') }}
+        onDraft={(result) => { setCapturing(false); setStart(result); setEditing('new') }} />
+    )
+  }
+
   if (editing) {
     return (
       <DraftEditor
         existing={editing === 'new' ? undefined : editing}
-        onClose={() => setEditing(undefined)}
+        start={editing === 'new' ? start : undefined}
+        onClose={() => { setEditing(undefined); setStart(undefined) }}
         onConflict={reload}
         onSaved={(draft) => {
           setDrafts((rows) => [draft, ...(rows ?? []).filter((row) => row.id !== draft.id)])
           setEditing(draft)
         }}
-        onDone={(message) => { setEditing(undefined); setNotice(message) }}
+        onDone={(message) => { setEditing(undefined); setStart(undefined); setNotice(message) }}
       />
     )
   }
 
   return (
     <Screen footer={<>
-      <GoButton label="New estimate" onPress={() => { setNotice(''); setEditing('new') }} />
+      <GoButton label="New estimate" onPress={() => { setNotice(''); setCapturing(true) }} />
       <GoButton label="Try with sample records" variant="ghost" size="md" onPress={onPractice} />
     </>}>
       <KeelMark size="md" />
@@ -105,13 +118,14 @@ function draftStatus(draft: LocalDraft) {
 
 // ─── Editor (R-9) ─────────────────────────────────────────────────────────────
 
-type LineForm = { key: string; description: string; quantity: string; unit: Unit; rate: string; taxable: boolean }
+type LineForm = { key: string; description: string; quantity: string; unit: Unit; rate: string; taxable: boolean; source?: 'said' }
 type TaxForm = { kind: TaxChoice['kind']; label: string; rate: string }
 
 function toForm(line: EstimateLine): LineForm {
   return {
     key: line.key, description: line.description, unit: line.unit, taxable: line.taxable,
     quantity: line.quantity === null ? '' : quantityText(line.quantity), rate: rateInput(line.rate),
+    ...(line.source ? { source: line.source } : {}),
   }
 }
 
@@ -129,7 +143,10 @@ function parse(forms: LineForm[], tax: TaxForm): Parsed {
     const rate = form.rate.trim() === '' ? null : parseRate(form.rate)
     if (form.quantity.trim() !== '' && quantity === null) errors[`${form.key}:q`] = 'Use a number, up to 3 decimal places.'
     if (form.rate.trim() !== '' && rate === null) errors[`${form.key}:r`] = 'Use an amount, up to 2 decimal places.'
-    return { key: form.key, description: form.description, unit: form.unit, taxable: form.taxable, quantity, rate }
+    return {
+      key: form.key, description: form.description, unit: form.unit, taxable: form.taxable, quantity, rate,
+      ...(form.source && rate !== null ? { source: form.source } : {}),
+    }
   })
   let choice: TaxChoice = { kind: tax.kind === 'rate' ? 'unset' : tax.kind } as TaxChoice
   if (tax.kind === 'rate') {
@@ -141,19 +158,22 @@ function parse(forms: LineForm[], tax: TaxForm): Parsed {
   return { lines, tax: choice, errors }
 }
 
-function DraftEditor({ existing, onSaved, onClose, onDone, onConflict }: {
+function DraftEditor({ existing, start, onSaved, onClose, onDone, onConflict }: {
   existing?: LocalDraft
+  start?: CaptureResult
   onSaved: (draft: LocalDraft) => void
   onClose: () => void
   onDone: (message: string) => void
   onConflict: () => void
 }) {
-  const [title, setTitle] = useState(existing?.title ?? '')
-  const [customer, setCustomer] = useState(existing?.customer ?? '')
-  const [lines, setLines] = useState<LineForm[]>(() => (existing?.lines ?? [blankLine()]).map(toForm))
-  const [tax, setTax] = useState<TaxForm>(() => taxForm(existing?.tax ?? { kind: 'unset' }))
+  const source = existing ?? start
+  const [title, setTitle] = useState(source?.title ?? '')
+  const [customer, setCustomer] = useState(source?.customer ?? '')
+  const [lines, setLines] = useState<LineForm[]>(() => (source?.lines.length ? source.lines : [blankLine()]).map(toForm))
+  const [tax, setTax] = useState<TaxForm>(() => taxForm(source?.tax ?? { kind: 'unset' }))
+  const transcript = source?.transcript ?? ''
   const [saving, setSaving] = useState(false)
-  const [dirty, setDirty] = useState(false)
+  const [dirty, setDirty] = useState(!!start) // an assisted draft isn't saved until the operator saves it
   const [error, setError] = useState('')
   const [conflict, setConflict] = useState(false)
   const [preview, setPreview] = useState(false)
@@ -163,14 +183,16 @@ function DraftEditor({ existing, onSaved, onClose, onDone, onConflict }: {
   const parsed = useMemo(() => parse(lines, tax), [lines, tax])
   const sums = totals(parsed.lines, parsed.tax)
   const hasErrors = Object.keys(parsed.errors).length > 0
-  const input = { title, customer, lines: parsed.lines, tax: parsed.tax }
+  const input = { title, customer, lines: parsed.lines, tax: parsed.tax, transcript }
   const problem = hasErrors ? 'Fix the highlighted fields first.' : validateDraft(input)
 
   function edit<T>(set: (value: T) => void) {
     return (value: T) => { set(value); setDirty(true); setError('') }
   }
   function changeLine(key: string, patch: Partial<LineForm>) {
-    setLines((rows) => rows.map((row) => row.key === key ? { ...row, ...patch } : row))
+    // Changing the rate makes it the operator's own: the "you said" label no longer describes it.
+    const own = 'rate' in patch ? { source: undefined } : {}
+    setLines((rows) => rows.map((row) => row.key === key ? { ...row, ...patch, ...own } : row))
     setDirty(true)
     setError('')
   }
@@ -253,8 +275,18 @@ function DraftEditor({ existing, onSaved, onClose, onDone, onConflict }: {
       </XStack>
       <YStack gap="$1">
         <Title>{existing ? 'Edit estimate draft' : 'New estimate'}</Title>
-        <Helper>Built by hand. You set every quantity and rate.</Helper>
+        <Helper>{transcript ?
+          'Drafted from what you said by Keel’s test drafter (not AI). A line is priced only if you said its price. Check each line; your edits win.' :
+          'Built by hand. You set every quantity and rate.'}</Helper>
       </YStack>
+
+      {transcript ? (
+        <GoCard>
+          <Overline>Heard</Overline>
+          <Body>{`“${transcript}”`}</Body>
+          {start?.notes.map((note) => <Helper key={note}>{note}</Helper>)}
+        </GoCard>
+      ) : null}
 
       <GoCard>
         <Field label="Job" value={title} onChangeText={edit(setTitle)} editable={!saving} maxLength={200} />
@@ -304,7 +336,8 @@ function LineEditor({ line, parsed, index, count, errors, locked, change, move, 
     <GoCard>
       <XStack justifyContent="space-between" alignItems="center" gap="$2" flexWrap="wrap">
         <Section>{`Line ${n}`}</Section>
-        {parsed.quantity === null ? <Tag label="Quantity missing" flag /> : parsed.rate === null ? <Tag label="Not priced" flag /> : null}
+        {parsed.quantity === null ? <Tag label="Quantity missing" flag /> : parsed.rate === null ? <Tag label="Not priced" flag /> :
+          priceSource(parsed) ? <Tag label={priceSource(parsed)!} /> : null}
       </XStack>
       <Field label={`Line ${n} description`} value={line.description} maxLength={200} editable={!locked}
         onChangeText={(description) => change({ description })} multiline />

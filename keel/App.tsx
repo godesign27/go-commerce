@@ -4,7 +4,9 @@ import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-cont
 import { TamaguiProvider, Text, XStack, YStack } from 'tamagui'
 import { GoButton, GoCard } from '@go-commerce/mobile-design-system'
 import { createGoConfig } from '@go-commerce/mobile-design-system/config'
+import { CaptureFlow } from './src/CaptureFlow'
 import { DraftWorkspace } from './src/DraftWorkspace'
+import { totals } from './src/estimate'
 import { cents, money } from './src/money'
 import { APP_NAME, advance, isOwed, sampleJobs, type Job } from './src/practice'
 import {
@@ -126,7 +128,7 @@ function JobDetail({ job, update }: { job: Job; update: (job: Job) => void }) {
 const help: Record<Tab, string> = {
   Home: 'Start an estimate, or open a recent job to see what needs your attention.',
   Jobs: 'Review the estimate, issue it, then share it. After the customer says yes, record acceptance and convert it to an invoice.',
-  New: 'Enter the job, customer and your rate to start a draft.',
+  New: 'Tap to talk and say what the job is, or type it. Keel asks about anything missing, then drafts the estimate.',
   Money: 'Open an invoice to record a payment. Add your costs to see what the job made.',
   'My Biz': 'Find customer records, your plan and help here.',
 }
@@ -138,6 +140,7 @@ function PracticeApp({ onExit }: { onExit: () => void }) {
   const [filter, setFilter] = useState<Filter>('Open')
   const [search, setSearch] = useState('')
   const [settings, setSettings] = useState<'Customers' | 'Plan'>()
+  const [byHand, setByHand] = useState(false)
   const { width, fontScale } = useWindowDimensions()
   const wide = width >= 760 && fontScale < 1.65
   const job = jobs.find((item) => item.id === jobId)
@@ -150,6 +153,7 @@ function PracticeApp({ onExit }: { onExit: () => void }) {
 
   function navigate(destination: Tab) {
     setTab(destination)
+    setByHand(false)
     setJobId(undefined)
     setSettings(undefined)
   }
@@ -173,6 +177,13 @@ function PracticeApp({ onExit }: { onExit: () => void }) {
   const detail = job && <JobDetail key={job.id} job={job}
     update={(next) => setJobs((current) => current.map((item) => item.id === next.id ? next : item))} />
   const showingList = tab === 'Jobs' || tab === 'Money'
+  // New is talk first: the capture screen takes the whole screen, like a task (DESIGN.md principle 1 trade-off).
+  if (tab === 'New' && !byHand) {
+    return (
+      <CaptureFlow practice onCancel={() => navigate('Home')} onByHand={() => setByHand(true)}
+        onDraft={(result) => save(result.title || 'New job', result.customer || 'Customer to add', totals(result.lines, result.tax).total)} />
+    )
+  }
   return (
     <YStack flex={1} backgroundColor="$groupedBackground">
       {wide && navigation}

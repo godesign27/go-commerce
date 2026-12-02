@@ -4,12 +4,13 @@ import {
   type EstimateLine, type TaxChoice,
 } from './estimate'
 
-export type DraftInput = { title: string; customer: string; lines: EstimateLine[]; tax: TaxChoice }
+/** `transcript` is what the person said or typed when the draft was assisted (shown as "Heard:"); empty when built by hand. */
+export type DraftInput = { title: string; customer: string; lines: EstimateLine[]; tax: TaxChoice; transcript?: string }
 export type LocalDraft = DraftInput & { id: number; revision: number; total: number; unpriced: number }
 
 type DraftRow = {
   id: number; title: string; customer: string; total: number; revision: number
-  lines_json: string | null; tax_json: string | null
+  lines_json: string | null; tax_json: string | null; transcript: string | null
 }
 
 let database: Promise<SQLiteDatabase> | undefined
@@ -33,6 +34,8 @@ async function openDraftDatabase() {
     const names = new Set(columns.map((column) => column.name))
     if (!names.has('lines_json')) await db.execAsync('ALTER TABLE estimate_drafts ADD COLUMN lines_json TEXT')
     if (!names.has('tax_json')) await db.execAsync('ALTER TABLE estimate_drafts ADD COLUMN tax_json TEXT')
+    if (!names.has('transcript')) await db.execAsync('ALTER TABLE estimate_drafts ADD COLUMN transcript TEXT')
+    await db.execAsync('CREATE TABLE IF NOT EXISTS keel_flags (name TEXT PRIMARY KEY NOT NULL, value INTEGER NOT NULL)')
     return db
   } catch (error) {
     await db.closeAsync().catch(() => undefined)
@@ -61,6 +64,8 @@ function readLine(value: unknown): EstimateLine | null {
   return {
     key: newLineKey(), description: line.description, quantity: line.quantity as number | null,
     unit: line.unit as EstimateLine['unit'], rate: line.rate as number | null, taxable: line.taxable,
+    // A source label only stays while the rate it describes is still there.
+    ...(line.source === 'said' && line.rate !== null ? { source: 'said' as const } : {}),
   }
 }
 
@@ -91,13 +96,16 @@ export function fromRow(row: DraftRow): LocalDraft {
   }
   const tax = readTax(row.tax_json)
   const sums = totals(lines, tax)
-  return { id: row.id, title: row.title, customer: row.customer, revision: row.revision, lines, tax, total: sums.total, unpriced: sums.unpriced }
+  return {
+    id: row.id, title: row.title, customer: row.customer, revision: row.revision, lines, tax,
+    transcript: row.transcript ?? '', total: sums.total, unpriced: sums.unpriced,
+  }
 }
 
 export async function listDrafts(): Promise<LocalDraft[]> {
   const db = await getDatabase()
   const rows = await db.getAllAsync<DraftRow>(`
-    SELECT id, title, customer, total, revision, lines_json, tax_json FROM estimate_drafts
+    SELECT id, title, customer, total, revision, lines_json, tax_json, transcript FROM estimate_drafts
     ORDER BY updated_at DESC, id DESC
   `)
   return rows.map(fromRow)
@@ -124,20 +132,33 @@ export async function saveDraft(input: DraftInput, existing?: LocalDraft): Promi
   const lines = input.lines.map((line) => ({ ...line, description: line.description.trim() }))
   const linesJson = JSON.stringify(lines.map(({ key: _key, ...line }) => line))
   const taxJson = JSON.stringify(input.tax)
+  const transcript = (input.transcript ?? existing?.transcript ?? '').slice(0, 4000)
   const sums = totals(lines, input.tax)
 
   const db = await getDatabase()
   if (existing) {
     const result = await db.runAsync(`
       UPDATE estimate_drafts
-      SET title = ?, customer = ?, total = ?, lines_json = ?, tax_json = ?, revision = revision + 1, updated_at = ?
+      SET title = ?, customer = ?, total = ?, lines_json = ?, tax_json = ?, transcript = ?, revision = revision + 1, updated_at = ?
       WHERE id = ? AND revision = ?
-    `, title, customer, sums.total, linesJson, taxJson, Date.now(), existing.id, existing.revision)
+    `, title, customer, sums.total, linesJson, taxJson, transcript || null, Date.now(), existing.id, existing.revision)
     if (result.changes !== 1) throw new DraftConflict('This draft changed since you opened it.')
-    return { id: existing.id, title, customer, lines, tax: input.tax, total: sums.total, unpriced: sums.unpriced, revision: existing.revision + 1 }
+    return { id: existing.id, title, customer, lines, tax: input.tax, transcript, total: sums.total, unpriced: sums.unpriced, revision: existing.revision + 1 }
   }
   const result = await db.runAsync(`
-    INSERT INTO estimate_drafts (title, customer, total, lines_json, tax_json, updated_at) VALUES (?, ?, ?, ?, ?, ?)
-  `, title, customer, sums.total, linesJson, taxJson, Date.now())
-  return { id: result.lastInsertRowId, title, customer, lines, tax: input.tax, total: sums.total, unpriced: sums.unpriced, revision: 1 }
+    INSERT INTO estimate_drafts (title, customer, total, lines_json, tax_json, transcript, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)
+  `, title, customer, sums.total, linesJson, taxJson, transcript || null, Date.now())
+  return { id: result.lastInsertRowId, title, customer, lines, tax: input.tax, transcript, total: sums.total, unpriced: sums.unpriced, revision: 1 }
+}
+
+/** One-time flags kept on this device, such as "the microphone notice was shown" (R-51). */
+export async function readFlag(name: string): Promise<boolean> {
+  const db = await getDatabase()
+  const row = await db.getFirstAsync<{ value: number }>('SELECT value FROM keel_flags WHERE name = ?', name)
+  return row?.value === 1
+}
+
+export async function setFlag(name: string): Promise<void> {
+  const db = await getDatabase()
+  await db.runAsync('INSERT OR REPLACE INTO keel_flags (name, value) VALUES (?, 1)', name)
 }
