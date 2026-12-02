@@ -5,5 +5,5 @@ module.exports = {
   slug: 'keel-local',
   version: '0.1.0',
   userInterfaceStyle: 'light',
-  ios: { supportsTablet: true },
+  ios: { supportsTablet: true, bundleIdentifier: 'com.gocommerce.keel.local' },
 }

@@ -158,6 +158,7 @@ function DraftEditor({ existing, onSaved, onClose, onDone, onConflict }: {
   const [conflict, setConflict] = useState(false)
   const [preview, setPreview] = useState(false)
   const inFlight = useRef(false)
+  const savedHere = useRef(false) // only say "saved" if this visit saved it (DESIGN.md principle 4)
 
   const parsed = useMemo(() => parse(lines, tax), [lines, tax])
   const sums = totals(parsed.lines, parsed.tax)
@@ -202,6 +203,7 @@ function DraftEditor({ existing, onSaved, onClose, onDone, onConflict }: {
     try {
       const saved = await saveDraft(input, existing)
       onSaved(saved)
+      savedHere.current = true
       setDirty(false)
       AccessibilityInfo.announceForAccessibility('Draft saved on this device.')
       return true
@@ -246,7 +248,7 @@ function DraftEditor({ existing, onSaved, onClose, onDone, onConflict }: {
       <XStack justifyContent="space-between" alignItems="center" gap="$2" flexWrap="wrap">
         <GoButton variant="ghost" size="md" disabled={saving}
           label={savedClean ? 'Done' : dirty ? 'Cancel' : 'Close'}
-          onPress={savedClean ? () => onDone('Draft saved on this device.') : close} />
+          onPress={savedClean ? () => onDone(savedHere.current ? 'Draft saved on this device.' : '') : close} />
         <Tag label={savedClean ? 'Draft · saved on this device' : 'Draft · not saved yet'} />
       </XStack>
       <YStack gap="$1">

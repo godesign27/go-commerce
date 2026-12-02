@@ -4,7 +4,7 @@
 // money row) are composed here from those roles and tokens. Choice is a design-system gap (no chip or
 // segmented control in DESIGN.md yet); see the design doc's open questions.
 import { useState, type ReactNode } from 'react'
-import { Pressable, ScrollView, TextInput, View, type TextInputProps } from 'react-native'
+import { Pressable, Text as RNText, ScrollView, TextInput, View, type TextInputProps } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Text, XStack, YStack, useTheme } from 'tamagui'
 import { GoBrandMark, GoGlassFooter } from '@go-commerce/mobile-design-system'
@@ -69,7 +69,7 @@ export function SheetTitle({ children }: { children: string }) {
 
 /** Section and row titles: 17 semibold. */
 export function Section({ children, header = true }: { children: ReactNode; header?: boolean }) {
-  return <Text accessibilityRole={header ? 'header' : undefined} color="$color" fontFamily="$heading" fontSize="$1" lineHeight="$1" fontWeight="$1">{children}</Text>
+  return <Text accessibilityRole={header ? 'header' : undefined} color="$color" fontFamily="$heading" fontSize="$1" lineHeight="$1" fontWeight="600">{children}</Text>
 }
 
 export function Body({ children, strong = false }: { children: ReactNode; strong?: boolean }) {
@@ -84,8 +84,10 @@ export function Helper({ children, live = false }: { children: ReactNode; live?:
 /** Section label above a group: 12, uppercase, tracked, semibold, muted. */
 export function Overline({ children }: { children: string }) {
   return (
-    <Text accessibilityRole="header" color="$mutedColor" fontFamily="$body" fontSize={12} lineHeight={16} fontWeight="600"
-      letterSpacing={0.6} textTransform="uppercase" paddingHorizontal="$4" marginBottom={-8}>{children}</Text>
+    <RNText accessibilityRole="header" style={{
+      color: useColors().muted, fontSize: 12, lineHeight: 16, fontWeight: '600', letterSpacing: 0.6,
+      textTransform: 'uppercase', paddingHorizontal: 16, marginBottom: -8,
+    }}>{children}</RNText>
   )
 }
 
@@ -101,12 +103,13 @@ export function Amount({ children, strong = false, small = false }: { children: 
 
 /** A short status in words. `flag` marks something that blocks issuing: bolder and outlined in the text colour. */
 export function Tag({ label, flag = false }: { label: string; flag?: boolean }) {
+  const c = useColors()
   return (
-    <View style={{ alignSelf: 'flex-start' }}>
-      <XStack borderWidth={1} borderColor={flag ? '$color' : '$borderColor'} borderRadius="$pill" paddingHorizontal="$2" paddingVertical={2}
-        backgroundColor="$surface">
-        <Text color="$color" fontFamily="$body" fontSize={13} lineHeight={18} fontWeight={flag ? '600' : '400'}>{label}</Text>
-      </XStack>
+    <View style={{
+      alignSelf: 'flex-start', borderWidth: 1, borderColor: flag ? c.color : c.border, borderRadius: 999,
+      paddingHorizontal: 8, paddingVertical: 2, backgroundColor: c.surface,
+    }}>
+      <RNText style={{ color: c.color, fontSize: 13, lineHeight: 18, fontWeight: flag ? '600' : '400' }}>{label}</RNText>
     </View>
   )
 }
@@ -195,16 +198,17 @@ export function ListGroup({ children }: { children: ReactNode }) {
 export function ListRow({ title, detail, trailing, extra, onPress, accessibilityLabel, last = false }: {
   title: string; detail?: string; trailing?: ReactNode; extra?: ReactNode; onPress?: () => void; accessibilityLabel?: string; last?: boolean
 }) {
+  const muted = useColors().muted
   const row = (pressed: boolean) => (
     <XStack minHeight={56} paddingVertical="$3" paddingLeft="$4" paddingRight="$3" gap="$3" alignItems="center"
       backgroundColor={pressed ? '$groupedBackground' : 'transparent'}>
       <YStack flex={1} minWidth={0} gap={2}>
-        <Text color="$color" fontFamily="$heading" fontSize="$1" lineHeight="$1" fontWeight="$1">{title}</Text>
+        <Text color="$color" fontFamily="$heading" fontSize="$1" lineHeight="$1" fontWeight="600">{title}</Text>
         {detail ? <Helper>{detail}</Helper> : null}
         {extra}
       </YStack>
       {trailing}
-      {onPress ? <Text color="$mutedColor" fontSize={20} lineHeight={24}>›</Text> : null}
+      {onPress ? <RNText style={{ color: muted, fontSize: 20, lineHeight: 24 }}>›</RNText> : null}
       {last ? null : <YStack position="absolute" left="$4" right={0} bottom={0} height={1} backgroundColor="$borderColor" />}
     </XStack>
   )
