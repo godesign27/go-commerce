@@ -1,59 +1,37 @@
-import { useState, type ReactNode } from 'react'
-import { Alert, Pressable, ScrollView, StatusBar, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native'
-import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context'
-import { TamaguiProvider, ThemeUpdate } from 'tamagui'
+import { useState } from 'react'
+import { Alert, Pressable, StatusBar, useColorScheme, useWindowDimensions } from 'react-native'
+import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context'
+import { TamaguiProvider, Text, XStack, YStack } from 'tamagui'
 import { GoButton, GoCard } from '@go-commerce/mobile-design-system'
-import { config } from '@go-commerce/mobile-design-system/config'
+import { createGoConfig } from '@go-commerce/mobile-design-system/config'
 import { DraftWorkspace } from './src/DraftWorkspace'
 import { cents, money } from './src/money'
 import { APP_NAME, advance, isOwed, sampleJobs, type Job } from './src/practice'
+import {
+  Body, Choice, Field, Greeting, Helper, KeelMark, ListGroup, ListRow, Overline, Screen, SheetTitle, Title,
+} from './src/ui'
+
+// Keel's accent is plum (goThemes.keel, D-23). Loaded once, here.
+const config = createGoConfig('keel')
 
 const tabs = ['Home', 'Jobs', 'New', 'Money', 'My Biz'] as const
 type Tab = typeof tabs[number]
 const filters = ['Open', 'Paid', 'Not won', 'All'] as const
 type Filter = typeof filters[number]
-const theme = {
-  actionBackground: '#1F4FB8',
-  actionPressed: '#183E91',
-  actionColor: '#FFFFFF',
-}
 
-function Heading({ children }: { children: string }) {
-  return <Text accessibilityRole="header" style={styles.heading}>{children}</Text>
-}
-
-function Body({ children }: { children: ReactNode }) {
-  return <Text style={styles.body}>{children}</Text>
-}
-
-function Link({ label, onPress, selected }: { label: string; onPress: () => void; selected?: boolean }) {
+function JobRow({ job, open, last }: { job: Job; open: () => void; last?: boolean }) {
   return (
-    <Pressable accessibilityRole="button" accessibilityState={{ selected }} onPress={onPress}
-      style={({ pressed }) => [styles.link, (pressed || selected) && styles.selected]}>
-      <Text style={styles.linkLabel}>{label}</Text>
-    </Pressable>
+    <ListRow title={job.title} detail={`${job.customer} · ${job.stage}`} last={last} onPress={open}
+      accessibilityLabel={`${job.title}, ${job.customer}, ${job.stage}, ${money(job.total)}`}
+      trailing={<Body strong>{money(job.total)}</Body>} />
   )
 }
 
-function Field({ label, value, change, amount = false }: {
-  label: string; value: string; change: (value: string) => void; amount?: boolean
-}) {
+function Jobs({ jobs, open }: { jobs: Job[]; open: (job: Job) => void }) {
   return (
-    <View style={styles.field}>
-      <Body>{label}</Body>
-      <TextInput accessibilityLabel={label} value={value} onChangeText={change}
-        keyboardType={amount ? 'decimal-pad' : 'default'} style={styles.input} />
-    </View>
-  )
-}
-
-function JobRow({ job, open }: { job: Job; open: () => void }) {
-  return (
-    <Pressable accessibilityRole="button" onPress={open}
-      style={({ pressed }) => [styles.row, pressed && styles.selected]}>
-      <Text style={styles.rowTitle}>{job.title}</Text>
-      <Body>{job.customer} · {job.stage} · {money(job.total)}</Body>
-    </Pressable>
+    <ListGroup>
+      {jobs.map((item, index) => <JobRow key={item.id} job={item} open={() => open(item)} last={index === jobs.length - 1} />)}
+    </ListGroup>
   )
 }
 
@@ -64,12 +42,12 @@ function DraftEditor({ save }: { save: (title: string, customer: string, total: 
   const total = cents(amount)
   return (
     <GoCard>
-      <Heading>New estimate</Heading>
-      <Field label="Job" value={title} change={setTitle} />
-      <Field label="Customer" value={customer} change={setCustomer} />
-      <Field label="Set rate" value={amount} change={setAmount} amount />
-      <Body>{total === null ? "No rate set, so it isn't priced." : 'One line · quantity 1 · rate set by you'}</Body>
-      <GoButton label="Save draft" disabled={!title.trim() || !customer.trim() || total === null}
+      <SheetTitle>New estimate</SheetTitle>
+      <Field label="Job" value={title} onChangeText={setTitle} />
+      <Field label="Customer" value={customer} onChangeText={setCustomer} />
+      <Field label="Set rate" value={amount} onChangeText={setAmount} keyboardType="decimal-pad" />
+      <Helper>{total === null ? "No rate set, so it isn't priced." : 'One line · quantity 1 · rate set by you'}</Helper>
+      <GoButton label="Save draft" size="md" disabled={!title.trim() || !customer.trim() || total === null}
         onPress={() => { if (total !== null) save(title.trim(), customer.trim(), total) }} />
     </GoCard>
   )
@@ -90,40 +68,41 @@ function JobDetail({ job, update }: { job: Job; update: (job: Job) => void }) {
   const invoiceDraft = job.stage === 'Invoice draft'
   const draft = job.stage === 'Draft' || invoiceDraft
   const document = invoiceDraft ? 'invoice' : 'estimate'
+  // Each stage has exactly one primary action (DESIGN.md principle 2).
   return (
     <GoCard>
-      <Heading>{job.title}</Heading>
-      <Body>{job.customer} · {job.stage}</Body>
+      <SheetTitle>{job.title}</SheetTitle>
+      <Helper>{job.customer} · {job.stage}</Helper>
       <Body>{money(job.total)} · One line · rate set by you</Body>
       {draft && (
         review ? (
           <>
-            <Heading>Document preview</Heading>
+            <SheetTitle>Document preview</SheetTitle>
             <Body>Draft · {job.customer} · {money(job.total)}</Body>
-            <Body>How this is calculated · quantity 1 × {money(job.total)}</Body>
-            <GoButton label={`Issue ${document}`} onPress={() => confirm(
+            <Helper>How this is calculated · quantity 1 × {money(job.total)}</Helper>
+            <GoButton label={`Issue ${document}`} size="md" onPress={() => confirm(
               `Issue ${document}?`,
               "Issuing makes it final. Issuing doesn't send it. This is a practice record.",
               `Issue ${document}`,
             )} />
-            <Link label="Back to draft" onPress={() => setReview(false)} />
+            <GoButton label="Back to draft" variant="ghost" size="md" onPress={() => setReview(false)} />
           </>
-        ) : <GoButton label="Review" onPress={() => setReview(true)} />
+        ) : <GoButton label="Review" size="md" onPress={() => setReview(true)} />
       )}
       {(job.stage === 'Issued, not shared' || job.stage === 'Invoiced') && (
-        <GoButton label={job.stage === 'Invoiced' ? 'Share invoice' : 'Share estimate'}
+        <GoButton label={job.stage === 'Invoiced' ? 'Share invoice' : 'Share estimate'} size="md"
           onPress={() => confirm('Practice share', 'This sample stays in the app.', 'Simulate share')} />
       )}
       {job.stage === 'Shared' && (
-        <GoButton label="Mark accepted" onPress={() => confirm(
+        <GoButton label="Mark accepted" size="md" onPress={() => confirm(
           `Record that ${job.customer} accepted?`, 'This only changes your practice records.', 'Record acceptance',
         )} />
       )}
       {job.stage === 'Accepted' && (
-        <GoButton label="Convert to invoice" onPress={() => update(advance(job, 'Accepted'))} />
+        <GoButton label="Convert to invoice" size="md" onPress={() => update(advance(job, 'Accepted'))} />
       )}
       {job.stage === 'Invoice shared' && (
-        <GoButton label="Record a payment" onPress={() => confirm(
+        <GoButton label="Record a payment" size="md" onPress={() => confirm(
           'Record a payment', `Record a manual payment of ${money(job.total)} against this invoice?`,
           `Record ${money(job.total)} payment`,
         )} />
@@ -131,12 +110,12 @@ function JobDetail({ job, update }: { job: Job; update: (job: Job) => void }) {
       {job.stage === 'Paid' && (
         <>
           <Body>Payment · {money(job.total)} · Manual</Body>
-          <Heading>What the job made</Heading>
+          <SheetTitle>What the job made</SheetTitle>
           <Body>{job.cost === null ? "Not known yet. No costs recorded yet." :
             `${money(Math.abs(job.total - job.cost))} ${job.total < job.cost ? 'loss' : 'profit'} before your own time`}</Body>
-          {job.cost !== null && <Body>How this is calculated · {money(job.total)} received minus {money(job.cost)} in costs.</Body>}
-          <Field label="Cost amount" value={cost} change={setCost} amount />
-          <GoButton label={job.cost === null ? 'Add a cost' : 'Update cost'} disabled={costValue === null}
+          {job.cost !== null && <Helper>How this is calculated · {money(job.total)} received minus {money(job.cost)} in costs.</Helper>}
+          <Field label="Cost amount" value={cost} onChangeText={setCost} keyboardType="decimal-pad" />
+          <GoButton label={job.cost === null ? 'Add a cost' : 'Update cost'} size="md" disabled={costValue === null}
             onPress={() => { if (costValue !== null) update({ ...job, cost: costValue }) }} />
         </>
       )}
@@ -189,162 +168,134 @@ function PracticeApp({ onExit }: { onExit: () => void }) {
     setJobId(id)
   }
 
-  const navigation = (
-    <View style={styles.tabs}>
-      {tabs.map((name) => (
-        <Pressable key={name} onPress={() => navigate(name)} accessibilityRole="tab"
-          accessibilityState={{ selected: name === tab }}
-          accessibilityLabel={name === 'My Biz' ? 'My Biz: business profile and settings' : name}
-          style={[styles.tab, name === tab && styles.tabSelected]}>
-          <Text style={[styles.tabLabel, name === 'New' && styles.newLabel]}>{name === 'New' ? '+ New' : name}</Text>
-        </Pressable>
-      ))}
-    </View>
-  )
+  const navigation = <TabBar tab={tab} navigate={navigate} />
 
   const detail = job && <JobDetail key={job.id} job={job}
     update={(next) => setJobs((current) => current.map((item) => item.id === next.id ? next : item))} />
   const showingList = tab === 'Jobs' || tab === 'Money'
   return (
-    <SafeAreaView style={styles.screen}>
+    <YStack flex={1} backgroundColor="$groupedBackground">
       {wide && navigation}
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.scroll}>
-        <View style={[styles.content, wide && showingList && styles.wide]}>
-          <View style={styles.header}>
-            <Text accessibilityRole="header" accessibilityLabel={tab === 'Home' ? `${APP_NAME}, Home` : undefined}
-              style={[styles.title, tab === 'Home' && styles.linkLabel]}>{tab === 'Home' ? APP_NAME : tab}</Text>
-            <Pressable style={styles.link} accessibilityRole="button" accessibilityLabel={`Help with ${tab}`}
-              onPress={() => Alert.alert(`${tab} help`, help[tab])}>
-              <Text style={styles.linkLabel}>?</Text>
-            </Pressable>
-          </View>
-          <Body>Practice · sample records</Body>
-          <Link label="Back to saved drafts" onPress={onExit} />
+      <YStack flex={1}>
+        <Screen>
+          <XStack justifyContent="space-between" alignItems="center" gap="$2">
+            {tab === 'Home' ? <KeelMark size="md" /> : <Title>{tab}</Title>}
+            <GoButton label="Help" variant="ghost" size="md" onPress={() => Alert.alert(`${tab} help`, help[tab])} />
+          </XStack>
+          <XStack justifyContent="space-between" alignItems="center" gap="$2" flexWrap="wrap">
+            <Helper>Practice · sample records</Helper>
+            <GoButton label="Back to saved drafts" variant="ghost" size="md" onPress={onExit} />
+          </XStack>
           {tab === 'Home' && (
             <>
+              <Greeting>{`Welcome to ${APP_NAME}`}</Greeting>
               <GoCard>
-                <Heading>Needs action</Heading>
+                <SheetTitle>Needs action</SheetTitle>
                 <Body>{owed.length ? `${owed.length} ${owed.length === 1 ? 'invoice' : 'invoices'} waiting for payment` : 'Nothing owed'}</Body>
-                <GoButton label="New estimate" onPress={() => navigate('New')} />
-                <Link label={`See how ${APP_NAME} works`} onPress={() => Alert.alert('How it works',
+                <GoButton label="New estimate" size="md" onPress={() => navigate('New')} />
+                <GoButton label={`See how ${APP_NAME} works`} variant="ghost" size="md" onPress={() => Alert.alert('How it works',
                   'Describe the job. Check the draft. Issue and share. Record the yes. Invoice and get paid. Add costs to see what you made.')} />
               </GoCard>
-              <Heading>Recent jobs</Heading>
-              {jobs.slice(-3).reverse().map((item) => <JobRow key={item.id} job={item} open={() => open(item)} />)}
+              <Overline>Recent jobs</Overline>
+              <Jobs jobs={jobs.slice(-3).reverse()} open={open} />
             </>
           )}
           {tab === 'New' && <DraftEditor save={save} />}
           {showingList && (
-            <View style={[styles.columns, wide && styles.columnsWide]}>
+            <XStack gap="$4" flexDirection={wide ? 'row' : 'column'} alignItems="flex-start">
               {(!job || wide) && (
-                <View style={styles.column}>
+                <YStack flex={1} minWidth={0} gap="$3" width="100%">
                   {tab === 'Jobs' ? (
                     <>
-                      <View style={styles.filters}>
-                        {filters.map((option) => <Link key={option} label={option} selected={filter === option}
-                          onPress={() => { setFilter(option); setJobId(undefined) }} />)}
-                      </View>
-                      {jobs.length >= 10 && <Field label="Search jobs" value={search} change={setSearch} />}
+                      <Choice label="Show" options={filters} value={filter}
+                        onChange={(option) => { setFilter(option); setJobId(undefined) }} />
+                      {jobs.length >= 10 && <Field label="Search jobs" value={search} onChangeText={setSearch} />}
                       {filtered.length === 0 && <Body>{search ? 'No jobs match' : filter === 'Open' ? 'No open jobs' : 'No jobs in this view'}</Body>}
-                      {search.length > 0 && <Link label="Clear search" onPress={() => setSearch('')} />}
-                      {filtered.map((item) => <JobRow key={item.id} job={item} open={() => open(item)} />)}
+                      {search.length > 0 && <GoButton label="Clear search" variant="ghost" size="md" onPress={() => setSearch('')} />}
+                      {filtered.length > 0 && <Jobs jobs={filtered} open={open} />}
                     </>
                   ) : (
                     <>
-                      <Heading>Owed</Heading>
-                      <Body>{owed.length ? money(owed.reduce((total, item) => total + item.total, 0)) : 'Nothing owed'}</Body>
-                      {owed.map((item) => <JobRow key={item.id} job={item} open={() => open(item)} />)}
+                      <Overline>Owed</Overline>
+                      <SheetTitle>{owed.length ? money(owed.reduce((total, item) => total + item.total, 0)) : 'Nothing owed'}</SheetTitle>
+                      {owed.length > 0 && <Jobs jobs={owed} open={open} />}
                     </>
                   )}
-                </View>
+                </YStack>
               )}
               {job && (
-                <View style={styles.column}>
-                  {!wide && <Link label={tab === 'Jobs' ? 'Back to Jobs' : 'Back to Owed'} onPress={() => setJobId(undefined)} />}
+                <YStack flex={1} minWidth={0} gap="$3" width="100%">
+                  {!wide && <GoButton label={tab === 'Jobs' ? 'Back to Jobs' : 'Back to Owed'} variant="ghost" size="md" onPress={() => setJobId(undefined)} />}
                   {detail}
-                </View>
+                </YStack>
               )}
-            </View>
+            </XStack>
           )}
           {tab === 'My Biz' && (
-            <GoCard>
-              {settings === 'Customers' && (
-                <>
-                  <Heading>Customers</Heading>
-                  {[...new Set(jobs.map((item) => item.customer))].map((customer) => <Body key={customer}>{customer}</Body>)}
-                </>
-              )}
-              {settings === 'Plan' && (
-                <>
-                  <Heading>Plan</Heading>
-                  <Body>Free · 10 AI drafts left in this sample account.</Body>
-                </>
-              )}
-              {settings ? <Link label="Back to My Biz" onPress={() => setSettings(undefined)} /> : (
-                <>
-                  <Link label="Customers" onPress={() => setSettings('Customers')} />
-                  <Link label="Plan" onPress={() => setSettings('Plan')} />
-                  <Link label="Help" onPress={() => Alert.alert('Help', help.Jobs)} />
-                  <Body>About {APP_NAME} · 0.1.0</Body>
-                </>
-              )}
-            </GoCard>
+            settings ? (
+              <GoCard>
+                <SheetTitle>{settings}</SheetTitle>
+                {settings === 'Customers'
+                  ? [...new Set(jobs.map((item) => item.customer))].map((customer) => <Body key={customer}>{customer}</Body>)
+                  : <Body>Free · 10 AI drafts left in this sample account.</Body>}
+                <GoButton label="Back to My Biz" variant="ghost" size="md" onPress={() => setSettings(undefined)} />
+              </GoCard>
+            ) : (
+              <>
+                <ListGroup>
+                  <ListRow title="Customers" onPress={() => setSettings('Customers')} />
+                  <ListRow title="Plan" onPress={() => setSettings('Plan')} />
+                  <ListRow title="Help" onPress={() => Alert.alert('Help', help.Jobs)} last />
+                </ListGroup>
+                <Helper>About {APP_NAME} · 0.1.0</Helper>
+              </>
+            )
           )}
-        </View>
-      </ScrollView>
+        </Screen>
+      </YStack>
       {!wide && navigation}
-    </SafeAreaView>
+    </YStack>
+  )
+}
+
+/**
+ * Practice-mode tab bar. Still drawn in JavaScript: the system tab bar (Expo Router native tabs) is the next
+ * piece of work (D-13, D-37). Colours are theme roles; the selected tab is bold, marked and announced, not colour alone.
+ */
+function TabBar({ tab, navigate }: { tab: Tab; navigate: (tab: Tab) => void }) {
+  const insets = useSafeAreaInsets()
+  return (
+    <XStack backgroundColor="$surface" borderTopWidth={1} borderColor="$borderColor" paddingBottom={insets.bottom}>
+      {tabs.map((name) => {
+        const selected = name === tab
+        return (
+          <Pressable key={name} accessibilityRole="tab" accessibilityState={{ selected }} style={{ flex: 1 }}
+            accessibilityLabel={name === 'My Biz' ? 'My Biz: business profile and settings' : name} onPress={() => navigate(name)}>
+            {({ pressed }) => (
+              <YStack minHeight={52} minWidth={44} alignItems="center" justifyContent="center" padding="$1" opacity={pressed ? 0.7 : 1}
+                borderTopWidth={3} borderColor={selected ? '$actionBackground' : 'transparent'}>
+                <Text color={selected || name === 'New' ? '$actionBackground' : '$mutedColor'} fontFamily="$body" fontSize={13}
+                  fontWeight={selected ? '700' : '600'} textAlign="center">{name === 'New' ? '+ New' : name}</Text>
+              </YStack>
+            )}
+          </Pressable>
+        )
+      })}
+    </XStack>
   )
 }
 
 export default function App() {
   const [practice, setPractice] = useState(false)
+  // Keel ships light-only for now (Q-20, app.config userInterfaceStyle), so this resolves to light.
+  // The dark theme is ready in goThemes.keel for when that decision changes.
+  const scheme = useColorScheme() === 'dark' ? 'dark' : 'light'
   return (
     <SafeAreaProvider>
-      <TamaguiProvider config={config} defaultTheme="light">
-        <ThemeUpdate {...theme}>
-          <StatusBar barStyle="dark-content" />
-          {practice ? <PracticeApp onExit={() => setPractice(false)} /> : (
-            <SafeAreaView style={styles.screen}>
-              <ScrollView automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled">
-                <View style={[styles.content, styles.scroll]}>
-                  <Text accessibilityRole="header" style={styles.wordmark}>{APP_NAME}</Text>
-                </View>
-                <DraftWorkspace onPractice={() => setPractice(true)} />
-              </ScrollView>
-            </SafeAreaView>
-          )}
-        </ThemeUpdate>
+      <TamaguiProvider config={config} defaultTheme={scheme}>
+        <StatusBar barStyle={scheme === 'dark' ? 'light-content' : 'dark-content'} />
+        {practice ? <PracticeApp onExit={() => setPractice(false)} /> : <DraftWorkspace onPractice={() => setPractice(true)} />}
       </TamaguiProvider>
     </SafeAreaProvider>
   )
 }
-
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: '#FCFDFD' },
-  scroll: { paddingHorizontal: 16, paddingVertical: 20 },
-  content: { width: '100%', maxWidth: 640, alignSelf: 'center', gap: 16 },
-  wide: { maxWidth: 1056 },
-  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  title: { fontSize: 32, fontWeight: '700', color: '#232925', flexShrink: 1 },
-  heading: { fontSize: 22, fontWeight: '700', color: '#232925' },
-  body: { fontSize: 16, color: '#232925' },
-  wordmark: { fontSize: 20, lineHeight: 28, fontWeight: '700', color: '#1F4FB8' },
-  // Rows, filters and tabs follow the Listly app: separator rows, dark-filled selection, accent tab bar.
-  row: { minHeight: 52, paddingVertical: 12, gap: 4, borderBottomWidth: 1, borderBottomColor: '#F0F6F4' },
-  rowTitle: { fontSize: 17, fontWeight: '600', color: '#232925' },
-  link: { minHeight: 44, minWidth: 44, paddingHorizontal: 10, paddingVertical: 8, justifyContent: 'center', borderRadius: 8 },
-  linkLabel: { color: '#1F4FB8', fontWeight: '700' },
-  selected: { backgroundColor: '#F0F6F4' },
-  tabs: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', borderTopColor: '#627C72', borderTopWidth: 1, backgroundColor: '#FCFDFD' },
-  tab: { flexGrow: 1, flexBasis: '18%', minHeight: 52, minWidth: 44, alignItems: 'center', justifyContent: 'center', padding: 4, borderTopWidth: 3, borderTopColor: 'transparent' },
-  tabSelected: { borderTopColor: '#1F4FB8' },
-  tabLabel: { color: '#232925', fontSize: 15, fontWeight: '600', textAlign: 'center' },
-  newLabel: { color: '#1F4FB8' },
-  filters: { flexDirection: 'row', flexWrap: 'wrap', gap: 4 },
-  columns: { gap: 16 },
-  columnsWide: { flexDirection: 'row', alignItems: 'flex-start' },
-  column: { flex: 1, minWidth: 0, gap: 12 },
-  field: { gap: 6 },
-  input: { minHeight: 48, borderWidth: 1, borderRadius: 8, padding: 10, fontSize: 16, color: '#232925', borderColor: '#627C72', backgroundColor: '#FCFDFD' },
-})

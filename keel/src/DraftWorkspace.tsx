@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { AccessibilityInfo, Alert, Pressable, StyleSheet, Switch, Text, View } from 'react-native'
+import { AccessibilityInfo, Alert, Switch } from 'react-native'
+import { Text, XStack, YStack } from 'tamagui'
 import { GoButton, GoCard } from '@go-commerce/mobile-design-system'
 import { DraftConflict, listDrafts, saveDraft, validateDraft, type LocalDraft } from './drafts'
 import {
@@ -10,10 +11,11 @@ import {
 import { money } from './money'
 import { APP_NAME } from './practice'
 import {
-  Body, Chip, Field, Heading, MoneyRow, Notice, SecondaryButton, Tag, TextLink, Title, k, s as ui,
+  Actions, Amount, Body, Choice, Field, Greeting, Helper, KeelMark, ListGroup, ListRow, MoneyRow, Notice, Overline,
+  Screen, Section, SheetTitle, Tag, Title, useColors,
 } from './ui'
 
-// ─── Saved drafts list ────────────────────────────────────────────────────────
+// ─── Saved drafts list (Home for this build) ──────────────────────────────────
 
 export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
   const [drafts, setDrafts] = useState<LocalDraft[]>()
@@ -40,53 +42,59 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
 
   if (editing) {
     return (
-      <View style={styles.workspace}>
-        <DraftEditor
-          existing={editing === 'new' ? undefined : editing}
-          onClose={() => setEditing(undefined)}
-          onConflict={reload}
-          onSaved={(draft) => {
-            setDrafts((rows) => [draft, ...(rows ?? []).filter((row) => row.id !== draft.id)])
-            setEditing(draft)
-          }}
-          onDone={(message) => { setEditing(undefined); setNotice(message) }}
-        />
-      </View>
+      <DraftEditor
+        existing={editing === 'new' ? undefined : editing}
+        onClose={() => setEditing(undefined)}
+        onConflict={reload}
+        onSaved={(draft) => {
+          setDrafts((rows) => [draft, ...(rows ?? []).filter((row) => row.id !== draft.id)])
+          setEditing(draft)
+        }}
+        onDone={(message) => { setEditing(undefined); setNotice(message) }}
+      />
     )
   }
 
   return (
-    <View style={styles.workspace}>
-      <Title>Estimate drafts</Title>
-      <Body>Drafts are saved on this device.</Body>
-      {notice ? <Text accessibilityLiveRegion="polite" style={[ui.body, ui.strong]}>{notice}</Text> : null}
-      {loadFailed ? (
-        <Notice title="Drafts couldn’t be opened" alert>Nothing was deleted. Try again.</Notice>
-      ) : null}
-      {loadFailed ? <SecondaryButton label="Try again" onPress={reload} /> : drafts ? (
-        <View>
-          {drafts.length === 0 && <Body>No saved drafts yet.</Body>}
-          {drafts.map((draft) => (
-            <Pressable key={draft.id} accessibilityRole="button"
-              accessibilityLabel={`${draft.title}, ${draft.customer}, ${draftStatus(draft)}`}
-              onPress={() => { setNotice(''); setEditing(draft) }}
-              style={({ pressed }) => [ui.row, pressed && ui.pressed]}>
-              <View style={ui.grow}>
-                <Text style={[ui.body, ui.bold]}>{draft.title}</Text>
-                <Text style={ui.small}>{draft.customer} · {draft.lines.length} {draft.lines.length === 1 ? 'line' : 'lines'}</Text>
-                {draft.unpriced > 0 && <Tag label={`${draft.unpriced} not priced`} flag />}
-              </View>
-              <View>
-                <Text style={[ui.body, ui.amount, ui.strong]}>{money(draft.total)}</Text>
-                {draft.unpriced > 0 && <Text style={[ui.small, ui.amount]}>so far</Text>}
-              </View>
-            </Pressable>
-          ))}
-        </View>
-      ) : <Text accessibilityLiveRegion="polite" style={ui.body}>Loading drafts…</Text>}
+    <Screen footer={<>
       <GoButton label="New estimate" onPress={() => { setNotice(''); setEditing('new') }} />
-      <TextLink label="Try with sample records" onPress={onPractice} />
-    </View>
+      <GoButton label="Try with sample records" variant="ghost" size="md" onPress={onPractice} />
+    </>}>
+      <KeelMark size="md" />
+      {/* [H] Greeting wording follows DESIGN.md; Keel's copy deck has no Home greeting yet. */}
+      <Greeting>{drafts && drafts.length > 0 ? 'Welcome back' : `Welcome to ${APP_NAME}`}</Greeting>
+      {notice ? <Helper live>{notice}</Helper> : null}
+      {loadFailed ? (
+        <>
+          <Notice title="Drafts couldn’t be opened" alert>Nothing was deleted. Try again.</Notice>
+          <GoButton label="Try again" variant="secondary" size="md" onPress={reload} />
+        </>
+      ) : drafts ? (
+        <YStack gap="$3">
+          <Overline>Estimate drafts</Overline>
+          {drafts.length === 0 ? (
+            <ListGroup><ListRow title="No saved drafts yet" detail="Drafts are saved on this device." last /></ListGroup>
+          ) : (
+            <ListGroup>
+              {drafts.map((draft, index) => (
+                <ListRow key={draft.id} title={draft.title} last={index === drafts.length - 1}
+                  detail={`${draft.customer} · ${draft.lines.length} ${draft.lines.length === 1 ? 'line' : 'lines'}`}
+                  extra={draft.unpriced > 0 ? <Tag label={`${draft.unpriced} not priced`} flag /> : undefined}
+                  accessibilityLabel={`${draft.title}, ${draft.customer}, ${draftStatus(draft)}`}
+                  onPress={() => { setNotice(''); setEditing(draft) }}
+                  trailing={
+                    <YStack>
+                      <Amount strong>{money(draft.total)}</Amount>
+                      {draft.unpriced > 0 ? <Amount small>so far</Amount> : null}
+                    </YStack>
+                  } />
+              ))}
+            </ListGroup>
+          )}
+          <Helper>Drafts are saved on this device.</Helper>
+        </YStack>
+      ) : <Helper live>Loading drafts…</Helper>}
+    </Screen>
   )
 }
 
@@ -227,21 +235,31 @@ function DraftEditor({ existing, onSaved, onClose, onDone, onConflict }: {
     )
   }
 
+  const savedClean = !!existing && !dirty
   return (
-    <View style={styles.stack}>
-      <View style={styles.topline}>
-        <TextLink label={dirty ? 'Cancel' : 'Close'} onPress={close} disabled={saving} />
-        <View><Tag label={existing && !dirty ? 'Draft · saved on this device' : 'Draft · not saved yet'} /></View>
-      </View>
-      <Title>{existing ? 'Edit estimate draft' : 'New estimate'}</Title>
-      <Body small>Built by hand. You set every quantity and rate.</Body>
+    <Screen footer={<>
+      {conflict ? <GoButton label="Reload drafts" onPress={onConflict} /> : (
+        <GoButton label="Save draft" loading={saving} onPress={() => void save()} disabled={!!problem || savedClean} />
+      )}
+      <GoButton label="Preview" variant="secondary" size="md" disabled={saving} onPress={() => setPreview(true)} />
+    </>}>
+      <XStack justifyContent="space-between" alignItems="center" gap="$2" flexWrap="wrap">
+        <GoButton variant="ghost" size="md" disabled={saving}
+          label={savedClean ? 'Done' : dirty ? 'Cancel' : 'Close'}
+          onPress={savedClean ? () => onDone('Draft saved on this device.') : close} />
+        <Tag label={savedClean ? 'Draft · saved on this device' : 'Draft · not saved yet'} />
+      </XStack>
+      <YStack gap="$1">
+        <Title>{existing ? 'Edit estimate draft' : 'New estimate'}</Title>
+        <Helper>Built by hand. You set every quantity and rate.</Helper>
+      </YStack>
 
       <GoCard>
         <Field label="Job" value={title} onChangeText={edit(setTitle)} editable={!saving} maxLength={200} />
         <Field label="Customer" value={customer} onChangeText={edit(setCustomer)} editable={!saving} maxLength={200} />
       </GoCard>
 
-      <Heading>{`Lines (${lines.length})`}</Heading>
+      <Overline>{`Lines (${lines.length})`}</Overline>
       {sums.unpriced > 0 && (
         <Notice title={`${sums.unpriced} ${sums.unpriced === 1 ? 'line isn’t' : 'lines aren’t'} priced`}>
           Not priced, and nothing was guessed. Set a rate or remove the line.
@@ -253,24 +271,21 @@ function DraftEditor({ existing, onSaved, onClose, onDone, onConflict }: {
           change={(patch) => changeLine(line.key, patch)}
           move={(by) => moveLine(index, by)} duplicate={() => duplicateLine(index)} remove={() => removeLine(index)} />
       ))}
-      <SecondaryButton label="+ Add a line" disabled={saving || lines.length >= 200}
+      <GoButton label="Add a line" variant="secondary" size="md" disabled={saving || lines.length >= 200}
         onPress={() => { setLines((rows) => [...rows, toForm(blankLine())]); setDirty(true) }} />
 
+      <Overline>Tax</Overline>
       <TaxEditor tax={tax} error={parsed.errors['tax:r']} locked={saving}
         change={(patch) => { setTax((current) => ({ ...current, ...patch })); setDirty(true); setError('') }} />
 
+      <Overline>Totals</Overline>
       <GoCard>
         <TotalsBreakdown sums={sums} tax={parsed.tax} />
       </GoCard>
 
       {error ? <Notice title={conflict ? 'This draft changed' : 'Not saved'} alert>{error}</Notice> : null}
-      {conflict ? <GoButton label="Reload drafts" onPress={onConflict} /> : (
-        <GoButton label={saving ? 'Saving…' : 'Save draft'} onPress={() => void save()} disabled={saving || !!problem || (!!existing && !dirty)} />
-      )}
-      {problem && dirty && !conflict ? <Text style={ui.small}>{problem}</Text> : null}
-      <SecondaryButton label="Preview" disabled={saving} onPress={() => setPreview(true)} />
-      {existing && !dirty ? <TextLink label="Done" onPress={() => onDone('Draft saved on this device.')} /> : null}
-    </View>
+      {problem && dirty && !conflict ? <Helper>{problem}</Helper> : null}
+    </Screen>
   )
 }
 
@@ -278,76 +293,70 @@ function LineEditor({ line, parsed, index, count, errors, locked, change, move, 
   line: LineForm; parsed: EstimateLine; index: number; count: number; errors: Record<string, string>; locked: boolean
   change: (patch: Partial<LineForm>) => void; move: (by: -1 | 1) => void; duplicate: () => void; remove: () => void
 }) {
+  const c = useColors()
   const n = index + 1
   const amount = lineAmount(parsed)
-  const name = line.description.trim() || `Line ${n}`
+  // GoButton has no accessibilityLabel prop yet, so these read as "Move up" etc. inside the "Line n" card.
+  // Raised as a package gap; the old labels named the line ("Move Tile removal up").
   return (
     <GoCard>
-      <View style={styles.lineHead}>
-        <Text accessibilityRole="header" style={[ui.body, ui.bold]}>{`Line ${n}`}</Text>
+      <XStack justifyContent="space-between" alignItems="center" gap="$2" flexWrap="wrap">
+        <Section>{`Line ${n}`}</Section>
         {parsed.quantity === null ? <Tag label="Quantity missing" flag /> : parsed.rate === null ? <Tag label="Not priced" flag /> : null}
-      </View>
+      </XStack>
       <Field label={`Line ${n} description`} value={line.description} maxLength={200} editable={!locked}
         onChangeText={(description) => change({ description })} multiline />
-      <View style={styles.pair}>
+      <XStack flexWrap="wrap" gap="$3">
         <Field label="Quantity" value={line.quantity} keyboardType="decimal-pad" maxLength={13} editable={!locked}
           accessibilityLabel={`Line ${n} quantity`} onChangeText={(quantity) => change({ quantity })}
           error={errors[`${line.key}:q`]} />
         <Field label="Rate ($)" value={line.rate} keyboardType="decimal-pad" maxLength={12} editable={!locked}
           accessibilityLabel={`Line ${n} rate in dollars`} onChangeText={(rate) => change({ rate })}
           error={errors[`${line.key}:r`]} hint={line.rate.trim() === '' ? 'Leave blank if you don’t know yet.' : undefined} />
-      </View>
-      <View style={ui.field}>
-        <Text style={ui.label}>Unit</Text>
-        <View accessibilityRole="radiogroup" accessibilityLabel={`Line ${n} unit`} style={ui.chips}>
-          {UNITS.map((unit) => (
-            <Chip key={unit} label={unit} selected={line.unit === unit} onPress={() => change({ unit })}
-              accessibilityLabel={`Unit ${unit}`} />
-          ))}
-        </View>
-      </View>
-      <View style={styles.switchRow}>
-        <Text style={[ui.body, ui.strong]}>Taxable</Text>
+      </XStack>
+      <Choice label={`Line ${n} unit`} options={UNITS} value={line.unit} disabled={locked} onChange={(unit) => change({ unit })} />
+      <XStack justifyContent="space-between" alignItems="center" minHeight={44}>
+        <Body strong>Taxable</Body>
+        {/* System switch; only the on colour is the accent (it's the control's own tint). */}
         <Switch value={line.taxable} disabled={locked} onValueChange={(taxable) => change({ taxable })}
-          accessibilityLabel={`Line ${n} taxable`} trackColor={{ true: k.accent, false: k.surface }} />
-      </View>
+          accessibilityLabel={`Line ${n} taxable`} trackColor={{ true: c.action }} />
+      </XStack>
       {amount === null ? (
-        <Body small>{parsed.quantity === null ? 'A quantity is needed before this line can be priced.' :
-          'No rate set, so it isn’t priced. Nothing was guessed.'}</Body>
+        <Helper>{parsed.quantity === null ? 'A quantity is needed before this line can be priced.' :
+          'No rate set, so it isn’t priced. Nothing was guessed.'}</Helper>
       ) : (
         <MoneyRow label={`${unitText(parsed.quantity!, parsed.unit)} × ${money(parsed.rate!)}${parsed.taxable ? ' · taxable' : ''}`}
           value={money(amount)} />
       )}
-      <View style={ui.actions}>
-        <SecondaryButton small label="Move up" accessibilityLabel={`Move ${name} up`} disabled={locked || index === 0} onPress={() => move(-1)} />
-        <SecondaryButton small label="Move down" accessibilityLabel={`Move ${name} down`} disabled={locked || index === count - 1} onPress={() => move(1)} />
-        <SecondaryButton small label="Duplicate" accessibilityLabel={`Duplicate ${name}`} disabled={locked} onPress={duplicate} />
-        <SecondaryButton small label="Remove line" accessibilityLabel={`Remove ${name}`} disabled={locked} onPress={remove} />
-      </View>
+      <Actions>
+        <GoButton variant="ghost" size="md" label="Move up" disabled={locked || index === 0} onPress={() => move(-1)} />
+        <GoButton variant="ghost" size="md" label="Move down" disabled={locked || index === count - 1} onPress={() => move(1)} />
+        <GoButton variant="ghost" size="md" label="Duplicate" disabled={locked} onPress={duplicate} />
+        <GoButton variant="ghost" size="md" label="Remove line" disabled={locked} onPress={remove} />
+      </Actions>
     </GoCard>
   )
 }
+
+const TAX_KINDS = ['rate', 'none'] as const
 
 function TaxEditor({ tax, error, locked, change }: {
   tax: TaxForm; error?: string; locked: boolean; change: (patch: Partial<TaxForm>) => void
 }) {
   return (
     <GoCard>
-      <Heading>Tax</Heading>
-      <Body small>Set by you. {APP_NAME} doesn’t check tax rules.</Body>
-      <View accessibilityRole="radiogroup" accessibilityLabel="Tax on this estimate" style={ui.chips}>
-        <Chip label="Use a tax rate" selected={tax.kind === 'rate'} onPress={() => !locked && change({ kind: 'rate' })} />
-        <Chip label="No tax" selected={tax.kind === 'none'} onPress={() => !locked && change({ kind: 'none' })} />
-      </View>
+      <Helper>Set by you. {APP_NAME} doesn’t check tax rules.</Helper>
+      <Choice label="Tax on this estimate" options={TAX_KINDS} value={tax.kind === 'unset' ? null : tax.kind} disabled={locked}
+        describe={(kind) => kind === 'rate' ? 'Use a tax rate' : 'No tax'} onChange={(kind) => change({ kind })} />
       {tax.kind === 'unset' && <Notice title="Tax isn’t set">{APP_NAME} doesn’t check tax rules. Choose a rate or “no tax”.</Notice>}
-      {tax.kind === 'none' && <Body small>No tax on this job (your choice).</Body>}
+      {tax.kind === 'none' && <Helper>No tax on this job (your choice).</Helper>}
       {tax.kind === 'rate' && (
-        <View style={styles.pair}>
+        <XStack flexWrap="wrap" gap="$3">
           <Field label="Tax name" value={tax.label} maxLength={60} editable={!locked} onChangeText={(label) => change({ label })} />
           <Field label="Rate (%)" value={tax.rate} keyboardType="decimal-pad" maxLength={7} editable={!locked}
             accessibilityLabel="Tax rate in percent" onChangeText={(rate) => change({ rate })} error={error}
             hint={tax.rate.trim() === '' ? 'Enter your rate, for example 7.25.' : undefined} />
-        </View>
+        </XStack>
       )}
     </GoCard>
   )
@@ -362,26 +371,26 @@ function taxNote(tax: TaxChoice, sums: Totals) {
 function TotalsBreakdown({ sums, tax }: { sums: Totals; tax: TaxChoice }) {
   const [open, setOpen] = useState(false)
   return (
-    <View>
+    <YStack>
       <MoneyRow label="Subtotal" value={money(sums.subtotal)}
         note={sums.unpriced ? `${sums.unpriced} ${sums.unpriced === 1 ? 'line' : 'lines'} not priced — not included` : undefined} />
       <MoneyRow label="Tax" value={tax.kind === 'unset' ? 'Not set' : money(sums.tax)} note={taxNote(tax, sums)} />
       <MoneyRow label={sums.unpriced ? 'Total so far' : 'Total'} value={money(sums.total)} total />
-      <Pressable accessibilityRole="button" accessibilityState={{ expanded: open }} onPress={() => setOpen(!open)}
-        style={({ pressed }) => [ui.link, pressed && ui.pressed]}>
-        <Text style={ui.linkLabel}>{open ? 'Hide how this is calculated' : 'How this is calculated'}</Text>
-      </Pressable>
+      <XStack marginTop="$2">
+        <GoButton variant="ghost" size="md" onPress={() => setOpen(!open)}
+          label={open ? 'Hide how this is calculated' : 'How this is calculated'} />
+      </XStack>
       {open && (
-        <View style={styles.basis}>
-          <Body small>Each line: quantity × rate, rounded to the cent (half up).</Body>
-          <Body small>Subtotal: the sum of priced lines = {money(sums.subtotal)}.</Body>
-          <Body small>{tax.kind === 'rate' ?
+        <YStack gap="$1" paddingTop="$1">
+          <Helper>Each line: quantity × rate, rounded to the cent (half up).</Helper>
+          <Helper>Subtotal: the sum of priced lines = {money(sums.subtotal)}.</Helper>
+          <Helper>{tax.kind === 'rate' ?
             `Tax: ${taxRateText(tax.rate)} of the lines marked taxable (${money(sums.taxable)}) = ${money(sums.tax)}, rounded once.` :
-            'Tax: none applied.'} Taxable lines are set by you.</Body>
-          <Body small>Total: subtotal + tax = {money(sums.total)}. Calculated by {APP_NAME}, not by AI.</Body>
-        </View>
+            'Tax: none applied.'} Taxable lines are set by you.</Helper>
+          <Helper>Total: subtotal + tax = {money(sums.total)}. Calculated by {APP_NAME}, not by AI.</Helper>
+        </YStack>
       )}
-    </View>
+    </YStack>
   )
 }
 
@@ -400,62 +409,70 @@ function DraftPreview({ title, customer, lines, tax, sums, saved, saving, canSav
   }, [blocked.length])
 
   return (
-    <View style={styles.stack}>
-      <View style={styles.topline}>
-        <TextLink label="Back to edit" onPress={onBack} />
-        <View><Tag label={saved ? 'Draft · saved on this device' : 'Draft · not saved yet'} /></View>
-      </View>
-      <Title>Review estimate</Title>
-      <Body small>This is what your customer will see. Issue makes it final and gives it a number — after that you change it by making a new version. Issuing doesn’t send it.</Body>
+    <Screen footer={<>
+      {/* One primary: Issue. It stays disabled in this build and says why just above the footer. */}
+      <GoButton label="Issue estimate" disabled onPress={() => undefined} />
+      {saved ? null : <GoButton label="Save draft" variant="secondary" size="md" loading={saving} disabled={!canSave} onPress={onSave} />}
+    </>}>
+      <XStack justifyContent="space-between" alignItems="center" gap="$2" flexWrap="wrap">
+        <GoButton variant="ghost" size="md" label="Back to edit" onPress={onBack} />
+        <Tag label={saved ? 'Draft · saved on this device' : 'Draft · not saved yet'} />
+      </XStack>
+      <YStack gap="$1">
+        <Title>Review estimate</Title>
+        <Helper>This is what your customer will see. Issue makes it final and gives it a number — after that you change it by making a new version. Issuing doesn’t send it.</Helper>
+      </YStack>
 
-      <View style={styles.doc} accessibilityLabel="Estimate preview, draft">
-        <Text style={styles.watermark} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">DRAFT</Text>
-        <View style={styles.docHead}>
-          <View style={ui.grow}>
-            <Text style={[ui.body, ui.bold]}>Your business</Text>
-            <Text style={ui.small}>Name, logo and contact details come from your business profile.</Text>
-          </View>
-        </View>
-        <View style={styles.docHead}>
-          <View style={ui.grow}>
-            <Text style={[ui.body, ui.bold]}>Estimate</Text>
-            <Text style={ui.small}>Number assigned at issue</Text>
-            <Text style={ui.small}>Date: {today()}</Text>
-          </View>
-          <View style={ui.grow}>
-            <Text style={ui.small}>To</Text>
-            <Text style={[ui.body, ui.strong]}>{customer.trim() || '—'}</Text>
-          </View>
-        </View>
-        <Text style={[ui.body, ui.bold]}>{title.trim() || 'Untitled job'}</Text>
+      {/* The document is the customer's page, so it sits on the plain background like paper. */}
+      <YStack accessibilityLabel="Estimate preview, draft" gap="$2" padding="$4" overflow="hidden"
+        backgroundColor="$background" borderWidth={1} borderColor="$borderColor" borderRadius="$3">
+        <Text position="absolute" top="40%" left={0} right={0} textAlign="center" fontSize={72} fontWeight="700"
+          color="$color" opacity={0.06} style={{ transform: [{ rotate: '-24deg' }] }}
+          accessibilityElementsHidden importantForAccessibility="no-hide-descendants">DRAFT</Text>
+        <YStack paddingBottom="$2" borderBottomWidth={1} borderColor="$borderColor" gap={2}>
+          <Section header={false}>Your business</Section>
+          <Helper>Name, logo and contact details come from your business profile.</Helper>
+        </YStack>
+        <XStack flexWrap="wrap" gap="$3" paddingBottom="$2" borderBottomWidth={1} borderColor="$borderColor">
+          <YStack flex={1} minWidth={120} gap={2}>
+            <Section header={false}>Estimate</Section>
+            <Helper>Number assigned at issue</Helper>
+            <Helper>Date: {today()}</Helper>
+          </YStack>
+          <YStack flex={1} minWidth={120} gap={2}>
+            <Helper>To</Helper>
+            <Body strong>{customer.trim() || '—'}</Body>
+          </YStack>
+        </XStack>
+        <Section header={false}>{title.trim() || 'Untitled job'}</Section>
         {lines.map((line, index) => {
           const amount = lineAmount(line)
           return (
-            <View key={line.key} style={styles.docLine} accessible
+            <XStack key={line.key} accessible alignItems="flex-start" gap="$2" paddingVertical={6} borderBottomWidth={1} borderColor="$borderColor"
               accessibilityLabel={`${line.description.trim() || `Line ${index + 1}`}, ${line.quantity === null ? 'quantity missing' :
                 `${unitText(line.quantity, line.unit)} at ${line.rate === null ? 'no rate' : money(line.rate)}`}, ${amount === null ? 'not priced' : money(amount)}`}>
-              <View style={ui.grow}>
-                <Text style={ui.body}>{line.description.trim() || `Line ${index + 1}`}</Text>
-                <Text style={ui.small}>{line.quantity === null ? 'Quantity missing' : unitText(line.quantity, line.unit)} × {line.rate === null ? '—' : money(line.rate)}</Text>
-              </View>
-              {amount === null ? <Tag label="Not priced" flag /> : <Text style={[ui.body, ui.amount]}>{money(amount)}</Text>}
-            </View>
+              <YStack flex={1} minWidth={0} gap={2}>
+                <Body>{line.description.trim() || `Line ${index + 1}`}</Body>
+                <Helper>{line.quantity === null ? 'Quantity missing' : unitText(line.quantity, line.unit)} × {line.rate === null ? '—' : money(line.rate)}</Helper>
+              </YStack>
+              {amount === null ? <Tag label="Not priced" flag /> : <Amount>{money(amount)}</Amount>}
+            </XStack>
           )
         })}
-        {lines.length === 0 && <Body small>No lines yet.</Body>}
+        {lines.length === 0 && <Helper>No lines yet.</Helper>}
         <MoneyRow label="Subtotal" value={money(sums.subtotal)} />
         <MoneyRow label={tax.kind === 'rate' ? `${tax.label} (${taxRateText(tax.rate)})` : 'Tax'}
           value={tax.kind === 'unset' ? 'Not set' : money(sums.tax)} />
         <MoneyRow label={sums.unpriced ? 'Total so far' : 'Total'} value={money(sums.total)} total />
-      </View>
+      </YStack>
 
       <GoCard>
-        <Heading>{blocked.length ? 'Not ready to issue yet' : 'Ready to issue'}</Heading>
+        <SheetTitle>{blocked.length ? 'Not ready to issue yet' : 'Ready to issue'}</SheetTitle>
         {blocked.length ? blocked.map((item) => (
-          <View key={item.title} style={styles.check}>
-            <Text style={[ui.body, ui.bold]}>{item.title}</Text>
-            <Text style={ui.small}>{item.detail}</Text>
-          </View>
+          <YStack key={item.title} gap={2} borderLeftWidth={3} borderColor="$color" paddingLeft="$2">
+            <Body strong>{item.title}</Body>
+            <Helper>{item.detail}</Helper>
+          </YStack>
         )) : (
           <>
             <Body>Customer: {customer.trim()}</Body>
@@ -464,32 +481,7 @@ function DraftPreview({ title, customer, lines, tax, sums, saved, saving, canSav
           </>
         )}
       </GoCard>
-
-      <GoButton label="Issue estimate" disabled onPress={() => undefined} />
-      <Body small>Issuing isn’t in this build yet. Drafts stay on this device and nothing is sent.</Body>
-      {!saved && <SecondaryButton label={saving ? 'Saving…' : 'Save draft'} disabled={saving || !canSave} onPress={onSave} />}
-      <SecondaryButton label="Back to edit" onPress={onBack} />
-    </View>
+      <Helper>Issuing isn’t in this build yet. Drafts stay on this device and nothing is sent.</Helper>
+    </Screen>
   )
 }
-
-const styles = StyleSheet.create({
-  workspace: { alignSelf: 'center', width: '100%', maxWidth: 640, paddingHorizontal: 16, paddingBottom: 24, gap: 12 },
-  stack: { gap: 12 },
-  topline: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
-  lineHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
-  pair: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
-  switchRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 44 },
-  basis: { gap: 4, paddingTop: 4 },
-  doc: {
-    gap: 8, padding: 16, overflow: 'hidden', backgroundColor: '#FFFFFF',
-    borderWidth: 1, borderColor: k.border, borderRadius: 12,
-  },
-  watermark: {
-    position: 'absolute', top: '40%', left: 0, right: 0, textAlign: 'center',
-    fontSize: 72, fontWeight: '700', color: k.text, opacity: 0.08, transform: [{ rotate: '-24deg' }],
-  },
-  docHead: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, paddingBottom: 8, borderBottomWidth: 1, borderBottomColor: k.surface },
-  docLine: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: k.surface },
-  check: { gap: 2, borderLeftWidth: 3, borderLeftColor: k.text, paddingLeft: 8 },
-})

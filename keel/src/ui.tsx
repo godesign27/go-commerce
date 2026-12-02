@@ -1,158 +1,235 @@
-// Keel's local building blocks, matched to the Listly app's look (GO Mobile light theme,
-// docs/design/listly-mvp-1): mint surface cards with a 1px border, outlined secondary
-// buttons, underlined text links, small square tags, dark-filled selected chips, and
-// 2px-bordered notices. Only GoButton and GoCard come from GO Mobile; everything here is
-// a GO Mobile gap (design §10.2) styled from GO tokens plus Keel's accent (D-23).
-import type { ReactNode } from 'react'
-import { Pressable, StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native'
-import { themes } from '@go-commerce/mobile-design-system'
+// Keel's screen building blocks on top of the GO mobile design system (DESIGN.md).
+// Colours come only from the theme roles of createGoConfig('keel'); geometry and type from GO tokens.
+// Components DESIGN.md doesn't provide (screen shell, text styles, field, choice, tag, notice, list group,
+// money row) are composed here from those roles and tokens. Choice is a design-system gap (no chip or
+// segmented control in DESIGN.md yet); see the design doc's open questions.
+import { useState, type ReactNode } from 'react'
+import { Pressable, ScrollView, TextInput, View, type TextInputProps } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { Text, XStack, YStack, useTheme } from 'tamagui'
+import { GoBrandMark, GoGlassFooter } from '@go-commerce/mobile-design-system'
+import { APP_NAME } from './practice'
 
-const go = themes.light
-export const k = {
-  background: go.background, // #FCFDFD
-  surface: go.surface, // #F0F6F4
-  text: go.color, // #232925
-  border: go.borderColor, // #627C72 (non-text only: 4.44:1 as text)
-  accent: '#1F4FB8', // Keel accent, D-23; white on it 6.69:1
-  accentPressed: '#183E91',
-  onAccent: '#FFFFFF',
-} as const
+/** Plain theme values, for React Native props that can't take tokens (placeholder, switch, cursor). */
+export function useColors() {
+  const theme = useTheme()
+  return {
+    color: theme.color?.val as string,
+    muted: theme.mutedColor?.val as string,
+    border: theme.borderColor?.val as string,
+    action: theme.actionBackground?.val as string,
+    surface: theme.surface?.val as string,
+  }
+}
+
+// ─── Screen shell ─────────────────────────────────────────────────────────────
+
+/**
+ * A scrolling screen with an optional glass footer for its main action (DESIGN.md, "Glass bars").
+ * Lists of cards use the grouped background; plain screens use background.
+ */
+export function Screen({ children, footer, grouped = true }: { children: ReactNode; footer?: ReactNode; grouped?: boolean }) {
+  const insets = useSafeAreaInsets()
+  const [footerHeight, setFooterHeight] = useState(0)
+  return (
+    <YStack flex={1} backgroundColor={grouped ? '$groupedBackground' : '$background'}>
+      <ScrollView automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled"
+        contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: footerHeight + 24 }}>
+        <YStack width="100%" maxWidth={640} alignSelf="center" paddingHorizontal="$4" gap="$4">
+          {children}
+        </YStack>
+      </ScrollView>
+      {footer ? <GoGlassFooter bottomInset={insets.bottom} onHeight={setFooterHeight}>{footer}</GoGlassFooter> : null}
+    </YStack>
+  )
+}
+
+/** Keel's brand mark. The glyph is a placeholder until the founder supplies one [TBD — founder]. */
+export function KeelMark({ size = 'md' }: { size?: 'sm' | 'md' | 'lg' }) {
+  const glyph = { sm: 14, md: 17, lg: 23 }[size]
+  return (
+    <GoBrandMark name={APP_NAME} size={size}
+      glyph={<Text color="$actionColor" fontFamily="$heading" fontSize={glyph} fontWeight="700">K</Text>} />
+  )
+}
+
+// ─── Type (DESIGN.md, "Type") ─────────────────────────────────────────────────
+
+export function Greeting({ children }: { children: string }) {
+  return <Text accessibilityRole="header" color="$color" fontFamily="$heading" fontSize="$4" lineHeight="$4" fontWeight="$4" letterSpacing="$4">{children}</Text>
+}
 
 export function Title({ children }: { children: string }) {
-  return <Text accessibilityRole="header" style={s.title}>{children}</Text>
+  return <Text accessibilityRole="header" color="$color" fontFamily="$heading" fontSize="$3" lineHeight="$3" fontWeight="$3" letterSpacing="$3">{children}</Text>
 }
 
-export function Heading({ children }: { children: string }) {
-  return <Text accessibilityRole="header" style={s.heading}>{children}</Text>
+export function SheetTitle({ children }: { children: string }) {
+  return <Text accessibilityRole="header" color="$color" fontFamily="$heading" fontSize="$2" lineHeight="$2" fontWeight="$2" letterSpacing="$2">{children}</Text>
 }
 
-export function Body({ children, strong = false, small = false }: { children: ReactNode; strong?: boolean; small?: boolean }) {
-  return <Text style={[s.body, strong && s.strong, small && s.small]}>{children}</Text>
+/** Section and row titles: 17 semibold. */
+export function Section({ children, header = true }: { children: ReactNode; header?: boolean }) {
+  return <Text accessibilityRole={header ? 'header' : undefined} color="$color" fontFamily="$heading" fontSize="$1" lineHeight="$1" fontWeight="$1">{children}</Text>
 }
 
-export function Wordmark({ name }: { name: string }) {
-  return <Text accessibilityRole="header" style={s.wordmark}>{name}</Text>
+export function Body({ children, strong = false }: { children: ReactNode; strong?: boolean }) {
+  return <Text color="$color" fontFamily="$body" fontSize="$2" lineHeight="$2" fontWeight={strong ? '600' : '400'}>{children}</Text>
 }
 
-export function SecondaryButton({ label, onPress, disabled = false, small = false, accessibilityLabel }: {
-  label: string; onPress: () => void; disabled?: boolean; small?: boolean; accessibilityLabel?: string
-}) {
+/** Helper and metadata text: 14/20 in mutedColor. */
+export function Helper({ children, live = false }: { children: ReactNode; live?: boolean }) {
+  return <Text accessibilityLiveRegion={live ? 'polite' : undefined} color="$mutedColor" fontFamily="$body" fontSize="$1" lineHeight="$1">{children}</Text>
+}
+
+/** Section label above a group: 12, uppercase, tracked, semibold, muted. */
+export function Overline({ children }: { children: string }) {
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? label}
-      accessibilityState={{ disabled }} disabled={disabled} onPress={onPress}
-      style={({ pressed }) => [s.secondary, small && s.secondarySmall, pressed && s.pressed, disabled && s.disabled]}>
-      <Text style={[s.secondaryLabel, small && s.small]}>{label}</Text>
-    </Pressable>
+    <Text accessibilityRole="header" color="$mutedColor" fontFamily="$body" fontSize={12} lineHeight={16} fontWeight="600"
+      letterSpacing={0.6} textTransform="uppercase" paddingHorizontal="$4" marginBottom={-8}>{children}</Text>
   )
 }
 
-export function TextLink({ label, onPress, disabled = false }: { label: string; onPress: () => void; disabled?: boolean }) {
+/** Right-aligned money, tabular figures. */
+export function Amount({ children, strong = false, small = false }: { children: string; strong?: boolean; small?: boolean }) {
   return (
-    <Pressable accessibilityRole="button" accessibilityState={{ disabled }} disabled={disabled} onPress={onPress}
-      style={({ pressed }) => [s.link, pressed && s.pressed, disabled && s.disabled]}>
-      <Text style={s.linkLabel}>{label}</Text>
-    </Pressable>
+    <Text color={small ? '$mutedColor' : '$color'} fontFamily="$body" fontSize={small ? '$1' : '$2'} lineHeight={small ? '$1' : '$2'}
+      fontWeight={strong ? '600' : '400'} textAlign="right" style={{ fontVariant: ['tabular-nums'] }}>{children}</Text>
   )
 }
 
+// ─── Status ───────────────────────────────────────────────────────────────────
+
+/** A short status in words. `flag` marks something that blocks issuing: bolder and outlined in the text colour. */
 export function Tag({ label, flag = false }: { label: string; flag?: boolean }) {
   return (
-    <View style={[s.tag, flag && s.tagFlag]}>
-      <Text style={[s.tagLabel, flag && s.tagFlagLabel]}>{label}</Text>
+    <View style={{ alignSelf: 'flex-start' }}>
+      <XStack borderWidth={1} borderColor={flag ? '$color' : '$borderColor'} borderRadius="$pill" paddingHorizontal="$2" paddingVertical={2}
+        backgroundColor="$surface">
+        <Text color="$color" fontFamily="$body" fontSize={13} lineHeight={18} fontWeight={flag ? '600' : '400'}>{label}</Text>
+      </XStack>
     </View>
   )
 }
 
-export function Chip({ label, selected, onPress, accessibilityLabel }: {
-  label: string; selected: boolean; onPress: () => void; accessibilityLabel?: string
+/** An inline message. Errors use the danger role and always say what happened in words. */
+export function Notice({ title, children, alert = false }: { title: string; children?: ReactNode; alert?: boolean }) {
+  return (
+    <YStack accessibilityRole={alert ? 'alert' : 'summary'} backgroundColor="$surface" borderRadius="$3" borderWidth={1}
+      borderColor={alert ? '$danger' : '$borderColor'} padding="$3" gap="$1">
+      <Text color={alert ? '$danger' : '$color'} fontFamily="$body" fontSize="$2" lineHeight="$2" fontWeight="600">{title}</Text>
+      {children ? <Text color="$color" fontFamily="$body" fontSize="$1" lineHeight="$1">{children}</Text> : null}
+    </YStack>
+  )
+}
+
+// ─── Inputs ───────────────────────────────────────────────────────────────────
+
+export function Field({ label, hint, error, ...input }: TextInputProps & { label: string; hint?: string; error?: string }) {
+  const c = useColors()
+  const theme = useTheme()
+  return (
+    <YStack gap="$1" flexGrow={1} flexBasis={120}>
+      <Text color="$color" fontFamily="$body" fontSize="$1" lineHeight="$1" fontWeight="600">{label}</Text>
+      <TextInput accessibilityLabel={label} accessibilityHint={error ?? hint} placeholderTextColor={c.muted}
+        selectionColor={c.action} cursorColor={c.action}
+        style={{
+          minHeight: 44, paddingHorizontal: 12, paddingVertical: 10, fontSize: 16, color: c.color,
+          backgroundColor: theme.background?.val as string, borderRadius: 12,
+          borderWidth: error ? 2 : 1, borderColor: error ? theme.danger?.val as string : c.border,
+        }} {...input} />
+      {error ? (
+        <Text accessibilityLiveRegion="polite" color="$danger" fontFamily="$body" fontSize="$1" lineHeight="$1" fontWeight="600">{error}</Text>
+      ) : hint ? <Helper>{hint}</Helper> : null}
+    </YStack>
+  )
+}
+
+/**
+ * Pick one of a few options. Selected is shown by a check mark, a heavier outline and bold text,
+ * never by colour alone; the accent stays reserved for actions. [Design-system gap: no chip or segmented control.]
+ */
+export function Choice<T extends string>({ label, options, value, onChange, disabled = false, describe = (o) => o }: {
+  label: string; options: readonly T[]; value: T | null; onChange: (value: T) => void; disabled?: boolean; describe?: (option: T) => string
 }) {
   return (
-    <Pressable accessibilityRole="radio" accessibilityLabel={accessibilityLabel ?? label}
-      accessibilityState={{ selected, checked: selected }} onPress={onPress}
-      style={({ pressed }) => [s.chip, selected && s.chipOn, pressed && !selected && s.pressed]}>
-      <Text style={[s.chipLabel, selected && s.chipLabelOn]}>{label}</Text>
+    <YStack gap="$1">
+      <Text color="$color" fontFamily="$body" fontSize="$1" lineHeight="$1" fontWeight="600">{label}</Text>
+      <XStack accessibilityRole="radiogroup" accessibilityLabel={label} flexWrap="wrap" gap="$2">
+        {options.map((option) => {
+          const selected = option === value
+          return (
+            <ChoiceOption key={option} label={describe(option)} selected={selected} disabled={disabled} onPress={() => onChange(option)} />
+          )
+        })}
+      </XStack>
+    </YStack>
+  )
+}
+
+function ChoiceOption({ label, selected, disabled, onPress }: { label: string; selected: boolean; disabled: boolean; onPress: () => void }) {
+  return (
+    <Pressable accessibilityRole="radio" accessibilityLabel={label} accessibilityState={{ selected, checked: selected, disabled }}
+      disabled={disabled} onPress={onPress}>
+      {({ pressed }) => (
+        <XStack minHeight={44} minWidth={44} paddingHorizontal="$3" alignItems="center" justifyContent="center"
+          borderRadius="$pill" borderWidth={selected ? 2 : 1} borderColor={selected ? '$color' : '$borderColor'}
+          backgroundColor={selected ? '$surface' : '$groupedBackground'} opacity={disabled ? 0.5 : pressed ? 0.7 : 1}>
+          <Text color="$color" fontFamily="$body" fontSize="$1" lineHeight="$1" fontWeight={selected ? '600' : '400'}>
+            {selected ? `✓ ${label}` : label}
+          </Text>
+        </XStack>
+      )}
     </Pressable>
   )
 }
 
-export function Notice({ title, children, alert = false }: { title: string; children?: ReactNode; alert?: boolean }) {
+// ─── Lists and money ──────────────────────────────────────────────────────────
+
+/** An inset group of rows on surface (Listly's ListGroup): radius 12, hairline separators. */
+export function ListGroup({ children }: { children: ReactNode }) {
   return (
-    <View accessibilityRole={alert ? 'alert' : 'summary'} style={s.notice}>
-      <Text style={[s.body, s.bold]}>{title}</Text>
-      {children ? <Text style={s.body}>{children}</Text> : null}
-    </View>
+    <YStack backgroundColor="$surface" borderRadius="$3" borderWidth={1} borderColor="$borderColor" overflow="hidden">{children}</YStack>
   )
 }
 
-export function Field({ label, hint, error, ...input }: TextInputProps & { label: string; hint?: string; error?: string }) {
+export function ListRow({ title, detail, trailing, extra, onPress, accessibilityLabel, last = false }: {
+  title: string; detail?: string; trailing?: ReactNode; extra?: ReactNode; onPress?: () => void; accessibilityLabel?: string; last?: boolean
+}) {
+  const row = (pressed: boolean) => (
+    <XStack minHeight={56} paddingVertical="$3" paddingLeft="$4" paddingRight="$3" gap="$3" alignItems="center"
+      backgroundColor={pressed ? '$groupedBackground' : 'transparent'}>
+      <YStack flex={1} minWidth={0} gap={2}>
+        <Text color="$color" fontFamily="$heading" fontSize="$1" lineHeight="$1" fontWeight="$1">{title}</Text>
+        {detail ? <Helper>{detail}</Helper> : null}
+        {extra}
+      </YStack>
+      {trailing}
+      {onPress ? <Text color="$mutedColor" fontSize={20} lineHeight={24}>›</Text> : null}
+      {last ? null : <YStack position="absolute" left="$4" right={0} bottom={0} height={1} backgroundColor="$borderColor" />}
+    </XStack>
+  )
+  if (!onPress) return <View accessible accessibilityLabel={accessibilityLabel}>{row(false)}</View>
   return (
-    <View style={s.field}>
-      <Text style={s.label}>{label}</Text>
-      <TextInput accessibilityLabel={label} accessibilityHint={error ?? hint} placeholderTextColor={k.text}
-        style={[s.input, error ? s.inputError : null]} {...input} />
-      {error ? <Text accessibilityLiveRegion="polite" style={[s.small, s.bold]}>{error}</Text> :
-        hint ? <Text style={s.small}>{hint}</Text> : null}
-    </View>
+    <Pressable accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? title} onPress={onPress}>
+      {({ pressed }) => row(pressed)}
+    </Pressable>
   )
 }
 
 export function MoneyRow({ label, value, note, total = false }: { label: string; value: string; note?: string; total?: boolean }) {
   return (
-    <View accessible accessibilityLabel={`${label}, ${value}${note ? `. ${note}` : ''}`} style={[s.mrow, total && s.mrowTotal]}>
-      <View style={s.grow}>
-        <Text style={[s.body, total && s.bold]}>{label}</Text>
-        {note ? <Text style={s.small}>{note}</Text> : null}
-      </View>
-      <Text style={[s.body, s.amount, total && s.bold]}>{value}</Text>
-    </View>
+    <XStack accessible accessibilityLabel={`${label}, ${value}${note ? `. ${note}` : ''}`} justifyContent="space-between"
+      alignItems="flex-start" gap="$2" paddingVertical={6} borderTopWidth={total ? 1 : 0} borderColor="$color" paddingTop={total ? '$2' : 6}>
+      <YStack flex={1} minWidth={0} gap={2}>
+        <Body strong={total}>{label}</Body>
+        {note ? <Helper>{note}</Helper> : null}
+      </YStack>
+      <Amount strong={total}>{value}</Amount>
+    </XStack>
   )
 }
 
-export const s = StyleSheet.create({
-  title: { fontSize: 24, lineHeight: 30, fontWeight: '700', color: k.text },
-  heading: { fontSize: 20, lineHeight: 28, fontWeight: '700', color: k.text },
-  wordmark: { fontSize: 20, lineHeight: 28, fontWeight: '700', color: k.accent },
-  body: { fontSize: 16, lineHeight: 24, color: k.text },
-  small: { fontSize: 14, lineHeight: 20, color: k.text },
-  strong: { fontWeight: '600' },
-  bold: { fontWeight: '700' },
-  grow: { flex: 1, minWidth: 0, gap: 2 },
-  amount: { fontVariant: ['tabular-nums'], textAlign: 'right' },
-  pressed: { opacity: 0.7 },
-  disabled: { opacity: 0.45 },
-  secondary: {
-    minHeight: 44, minWidth: 44, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 12,
-    borderWidth: 1, borderColor: k.border, borderRadius: 8, backgroundColor: k.background,
-  },
-  secondarySmall: { paddingHorizontal: 8 },
-  secondaryLabel: { fontSize: 16, lineHeight: 24, fontWeight: '600', color: k.text, textAlign: 'center' },
-  link: { minHeight: 44, minWidth: 44, justifyContent: 'center', alignSelf: 'flex-start', paddingHorizontal: 4 },
-  linkLabel: { fontSize: 16, lineHeight: 24, fontWeight: '600', color: k.text, textDecorationLine: 'underline' },
-  tag: { alignSelf: 'flex-start', borderWidth: 1, borderColor: k.border, borderRadius: 4, paddingHorizontal: 6 },
-  tagLabel: { fontSize: 13, lineHeight: 20, color: k.text },
-  tagFlag: { backgroundColor: k.text, borderColor: k.text },
-  tagFlagLabel: { color: k.background, fontWeight: '600' },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: {
-    minHeight: 44, minWidth: 44, justifyContent: 'center', paddingHorizontal: 12,
-    borderWidth: 1, borderColor: k.border, borderRadius: 16, backgroundColor: k.background,
-  },
-  chipOn: { backgroundColor: k.text, borderColor: k.text },
-  chipLabel: { fontSize: 14, lineHeight: 20, color: k.text },
-  chipLabelOn: { color: k.background, fontWeight: '600' },
-  notice: { borderWidth: 2, borderColor: k.text, borderRadius: 8, padding: 12, gap: 8 },
-  field: { gap: 4, flexGrow: 1, flexBasis: 120 },
-  label: { fontSize: 14, lineHeight: 20, fontWeight: '600', color: k.text },
-  input: {
-    minHeight: 44, paddingHorizontal: 12, paddingVertical: 8, fontSize: 16, color: k.text,
-    backgroundColor: k.background, borderWidth: 1, borderColor: k.border, borderRadius: 8,
-  },
-  inputError: { borderWidth: 2, borderColor: k.text },
-  mrow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8, paddingVertical: 6 },
-  mrowTotal: { borderTopWidth: 2, borderTopColor: k.text, paddingTop: 8 },
-  row: {
-    flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 52, paddingVertical: 12,
-    borderBottomWidth: 1, borderBottomColor: k.surface,
-  },
-  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-})
+/** A row of secondary actions inside a card. */
+export function Actions({ children }: { children: ReactNode }) {
+  return <XStack flexWrap="wrap" gap="$2">{children}</XStack>
+}

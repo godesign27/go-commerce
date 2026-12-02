@@ -324,6 +324,7 @@ until the Phase 0 prototype test.
 | 2026-11-29 | **DD-42** **Refund statuses use the strong-border tag** ("flag" variant, 2 px) in every list and badge, so Refunded and Partly refunded stand out from Paid without colour | DD-09, D-35 | A new colour | ux-lead |
 | 2026-11-29 | **DD-43** **Plain names for icon controls:** "?" is "Help: steps for this screen"; the microphone's name is its visible text, "Tap to talk" | R-52; WCAG 2.5.3 label in name | "Help for this screen"; "Tap to start talking" | ux-lead |
 | 2026-11-29 | **DD-44** **Messages keep one structure:** a bold outcome line, then one or two plain sentences (what happened, what didn't, whether anything changed, what to do), then the actions, with the main action first. The copy deck (`ux-copy.md`) owns the words per M-ID | Voice guide §8; D-10 | Free-form copy per screen | ux-lead |
+| 2026-12-02 | **DD-45** Keel's accent becomes **plum: #8E2C8A** (pressed #74226F, white text), dark **#F09AE9** (pressed #E77FDF, text #2E0A2C), added to the shared package as `goThemes.keel` with Listly's slate neutrals [H]. **Supersedes DD-18's #1F4FB8.** Keel loads it with `createGoConfig('keel')` | The GO system now gives Listly #1F5FD6, 2° of hue from #1F4FB8, so the two apps looked alike again. Plum (hue 302°) is clear of Listly blue, success green (146°) and danger red (4°). `npm run validate` passes: white on it 7.30:1 (pressed 9.54:1), dark 8.78:1 | Ochre #8A5A00; violet #6B3FD1; keeping #1F4FB8 | PM ("Plum"), 2026-12-02. Package change on its own branch `design/go-ds-keel-accent` |
 
 ## 10. Design sources
 | Source | Location | Notes |
@@ -391,7 +392,7 @@ component, reused wherever it appears.
 | Token | Value | Use |
 |---|---|---|
 | `background` / `surface` / `color` / `borderColor` | #FCFDFD / #F0F6F4 / #232925 / #627C72 | All surfaces, text, borders. `borderColor` is never used for text (4.44:1) |
-| `actionBackground` / `actionPressed` / `actionColor` | Keel accent #1F4FB8 / #183E91 / #FFFFFF (per-app layer, DD-18) | Primary buttons, New, avatar, tab indicator, focus ring, links |
+| `actionBackground` / `actionPressed` / `actionColor` | Keel accent #8E2C8A / #74226F / #FFFFFF (`goThemes.keel`, DD-45; was #1F4FB8, DD-18) | Primary buttons, New, avatar, tab indicator, focus ring, links |
 | space 1–5 | 4 / 8 / 12 / 16 / 24 | All spacing |
 | radius 1–4 | 4 / 8 / 12 / 16 | Tags / buttons / cards / sheets |
 | size 4 / 5 | 44 / 52 | Minimum target / tab bar and large-text buttons |
@@ -467,6 +468,11 @@ without approval (working rule); each is a proposal.
 | 48 | **Receipt photos on account deletion:** D-30 keeps invoices, payments and audit records for 7 years; are receipt photos attached to costs kept or deleted? The design says deleted [H] (PRD change C-24) | No (before the pilot) | Legal |
 | 49 | **Real Dynamic Type check:** the prototype simulates 1.35× and 2×; iOS AX5 is about 3×. Every sheet must still show its main action. Needs the built app (accessibility review §6) | No (Phase 1) | Eng + ux-lead |
 | 50 | **Default refund amount** in Record a refund: the prototype pre-fills $200.00 for the demo. Proposed for the build: blank, with "Received so far" shown above it [H] | No | ux-lead |
+| 51 | **Light only vs DESIGN.md's dark mode:** Keel ships light-only (Q-20, `userInterfaceStyle: 'light'`); the GO system expects both and `goThemes.keel` already has a validated dark theme. Turn dark mode on? | No | PM + ux-lead |
+| 52 | **Choice control is a GO gap:** units, tax kind and the Jobs filters use a Keel-composed pill choice (check mark + heavier outline when selected, not colour alone). DESIGN.md has no chip or segmented control; native segmented control or menu instead? Raise on the package | No | ux-lead + Design System |
+| 53 | **GoButton has no `accessibilityLabel` prop:** line actions read "Move up", "Duplicate" inside the "Line n" card instead of naming the line. Add the prop in the package (its own PR) | No (before release) | Design System |
+| 54 | **Home greeting copy:** the build uses DESIGN.md's pattern, "Welcome to Keel" then "Welcome back" [H]; the copy deck has no Home greeting yet | No | ux-lead |
+| 55 | **Keel glyph and app icon** for `GoBrandMark` (a placeholder "K" for now) [TBD — founder] | No (before TestFlight) | Founder |
 
 **Research plan coverage** (`research-plan.md` §10):
 - **Closes:** Q-1, Q-3, Q-5, Q-7, Q-8, Q-17, Q-23, Q-25.
