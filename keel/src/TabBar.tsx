@@ -46,7 +46,7 @@ function NewPill({ selected, onPress }: { selected: boolean; onPress: () => void
       {({ pressed }) => (
         <XStack alignItems="center" gap={6} paddingHorizontal={14} height={40} borderRadius={999}
           backgroundColor={pressed ? '$actionPressed' : '$actionBackground'}
-          shadowColor="$shadowColor" shadowOpacity={0.25} shadowRadius={8} shadowOffset={{ width: 0, height: 3 }}>
+          shadowColor={theme.color?.val as string} shadowOpacity={0.25} shadowRadius={8} shadowOffset={{ width: 0, height: 3 }}>
           <SparkleIcon color={ink} size={16} />
           <Text color="$actionColor" fontFamily="$body" fontSize={15} fontWeight="700" numberOfLines={1}>New</Text>
         </XStack>

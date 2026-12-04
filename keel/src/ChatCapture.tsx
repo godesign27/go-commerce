@@ -31,6 +31,8 @@ export function ChatCapture({ header, onDone, onTalk }: {
   const [thinking, setThinking] = useState(false)
   const nextId = useRef(first.replies.length)
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null)
+  // Cleared natively as well as in state, so a pending iOS autocorrect can't put the sent text back.
+  const input = useRef<ComponentRef<typeof TextInput>>(null)
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
 
   useEffect(() => () => clearTimeout(timer.current), [])
@@ -38,7 +40,10 @@ export function ChatCapture({ header, onDone, onTalk }: {
   function send(raw: string) {
     const text = raw.trim().slice(0, 2000)
     if (!text || thinking) return
+    // iOS commits a pending autocorrect right after Send and writes the text back, so clear again on the next tick.
+    input.current?.clear()
     setDraft('')
+    setTimeout(() => { input.current?.clear(); setDraft('') }, 60)
     setMessages((list) => [...list, { id: nextId.current++, from: 'person', text }])
     setThinking(true)
     timer.current = setTimeout(() => {
@@ -93,7 +98,7 @@ export function ChatCapture({ header, onDone, onTalk }: {
             {canTalk && (
               <RoundButton symbol="mic.fill" fallback="●" label="Talk instead" hint="Goes back to Tap to talk." onPress={onTalk} primary={false} />
             )}
-            <TextInput value={draft} onChangeText={setDraft} multiline maxLength={2000} autoFocus
+            <TextInput ref={input} value={draft} onChangeText={setDraft} multiline maxLength={2000} autoFocus
               accessibilityLabel={done ? `Message ${APP_NAME}` : turn.state.stage === 'describe' ? 'Describe the job' : 'Your answer'}
               keyboardType={turn.keyboard === 'number' ? 'numbers-and-punctuation' : 'default'}
               placeholder={turn.state.stage === 'describe' ? 'Describe the job…' : 'Type your answer…'}

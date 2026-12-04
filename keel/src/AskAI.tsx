@@ -27,13 +27,18 @@ export function AskAI({ records, onAction, onClose, practice = false }: {
   const [thinking, setThinking] = useState(false)
   const nextId = useRef(1)
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null)
+  // Cleared natively as well as in state, so a pending iOS autocorrect can't put the sent text back.
+  const input = useRef<ComponentRef<typeof TextInput>>(null)
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
   useEffect(() => () => clearTimeout(timer.current), [])
 
   function send(raw: string) {
     const text = raw.trim().slice(0, 2000)
     if (!text || thinking) return
+    // iOS commits a pending autocorrect right after Send and writes the text back, so clear again on the next tick.
+    input.current?.clear()
     setDraft('')
+    setTimeout(() => { input.current?.clear(); setDraft('') }, 60)
     setMessages((list) => [...list, { id: nextId.current++, from: 'person', text }])
     setThinking(true)
     timer.current = setTimeout(() => {
@@ -92,7 +97,7 @@ export function AskAI({ records, onAction, onClose, practice = false }: {
             </XStack>
           )}
           <XStack gap="$2" alignItems="flex-end">
-            <TextInput value={draft} onChangeText={setDraft} multiline maxLength={2000}
+            <TextInput ref={input} value={draft} onChangeText={setDraft} multiline maxLength={2000}
               accessibilityLabel={`Ask ${APP_NAME}`} placeholder="Ask anything…"
               placeholderTextColor={c.muted} selectionColor={c.action} cursorColor={c.action}
               style={{
