@@ -1,25 +1,38 @@
 import { useState } from 'react'
-import { Alert, Pressable, StatusBar, useColorScheme, useWindowDimensions } from 'react-native'
-import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context'
-import { TamaguiProvider, Text, XStack, YStack } from 'tamagui'
+import { Alert, StatusBar, useColorScheme, useWindowDimensions } from 'react-native'
+import { SafeAreaProvider } from 'react-native-safe-area-context'
+import { TamaguiProvider, XStack, YStack } from 'tamagui'
 import { GoButton, GoCard } from '@go-commerce/mobile-design-system'
 import { createGoConfig } from '@go-commerce/mobile-design-system/config'
+import { AskAI, AskAIButton } from './src/AskAI'
+import { TabBar, type Tab } from './src/TabBar'
+import type { AskAction, AskRecord } from './src/askAgent'
 import { CaptureFlow } from './src/CaptureFlow'
 import { DraftWorkspace } from './src/DraftWorkspace'
 import { totals } from './src/estimate'
 import { cents, money } from './src/money'
-import { APP_NAME, advance, isOwed, sampleJobs, type Job } from './src/practice'
+import { APP_NAME, advance, invoiceState, isOwed, sampleJobs, type Job } from './src/practice'
 import {
-  Body, Choice, Field, Greeting, Helper, KeelMark, ListGroup, ListRow, Overline, Screen, SheetTitle, Title,
+  Body, Choice, Field, Greeting, Helper, KeelMark, ListGroup, ListRow, Overline, Screen, SheetTitle, Tag, Title,
 } from './src/ui'
 
 // Keel's accent is plum (goThemes.keel, D-23). Loaded once, here.
 const config = createGoConfig('keel')
 
-const tabs = ['Home', 'Jobs', 'New', 'Money', 'My Biz'] as const
-type Tab = typeof tabs[number]
 const filters = ['Open', 'Paid', 'Not won', 'All'] as const
 type Filter = typeof filters[number]
+const invoiceFilters = ['Unpaid', 'Paid', 'All'] as const
+type InvoiceFilter = typeof invoiceFilters[number]
+
+function InvoiceRow({ job, open, last }: { job: Job; open: () => void; last?: boolean }) {
+  const state = invoiceState(job) ?? 'Draft'
+  return (
+    <ListRow title={job.title} detail={job.customer} last={last} onPress={open}
+      extra={<Tag label={state} flag={state === 'Unpaid'} />}
+      accessibilityLabel={`${job.title}, ${job.customer}, ${state}, ${money(job.total)}`}
+      trailing={<Body strong>{money(job.total)}</Body>} />
+  )
+}
 
 function JobRow({ job, open, last }: { job: Job; open: () => void; last?: boolean }) {
   return (
@@ -125,14 +138,6 @@ function JobDetail({ job, update }: { job: Job; update: (job: Job) => void }) {
   )
 }
 
-const help: Record<Tab, string> = {
-  Home: 'Start an estimate, or open a recent job to see what needs your attention.',
-  Jobs: 'Review the estimate, issue it, then share it. After the customer says yes, record acceptance and convert it to an invoice.',
-  New: 'Tap to talk and say what the job is, or type it. Keel asks about anything missing, then drafts the estimate.',
-  Money: 'Open an invoice to record a payment. Add your costs to see what the job made.',
-  'My Biz': 'Find customer records, your plan and help here.',
-}
-
 function PracticeApp({ onExit }: { onExit: () => void }) {
   const [tab, setTab] = useState<Tab>('Home')
   const [jobs, setJobs] = useState(sampleJobs)
@@ -141,10 +146,14 @@ function PracticeApp({ onExit }: { onExit: () => void }) {
   const [search, setSearch] = useState('')
   const [settings, setSettings] = useState<'Customers' | 'Plan'>()
   const [byHand, setByHand] = useState(false)
+  const [asking, setAsking] = useState(false)
+  const [invoiceFilter, setInvoiceFilter] = useState<InvoiceFilter>('Unpaid')
   const { width, fontScale } = useWindowDimensions()
   const wide = width >= 760 && fontScale < 1.65
   const job = jobs.find((item) => item.id === jobId)
   const owed = jobs.filter(isOwed)
+  const invoices = jobs.filter((item) => invoiceState(item) !== null &&
+    (invoiceFilter === 'All' || invoiceState(item) === invoiceFilter))
   const filtered = jobs.filter((item) =>
     (filter === 'All' || (filter === 'Paid' && item.stage === 'Paid') ||
       (filter === 'Open' && item.stage !== 'Paid')) &&
@@ -176,7 +185,21 @@ function PracticeApp({ onExit }: { onExit: () => void }) {
 
   const detail = job && <JobDetail key={job.id} job={job}
     update={(next) => setJobs((current) => current.map((item) => item.id === next.id ? next : item))} />
-  const showingList = tab === 'Jobs' || tab === 'Money'
+  const showingList = tab === 'Jobs' || tab === 'Invoices'
+
+  // Ask AI takes over the screen (DD-49). It reads only these practice records.
+  if (asking) {
+    const records: AskRecord[] = jobs.map((item) => ({ ...item, invoice: invoiceState(item) }))
+    return (
+      <AskAI practice records={records} onClose={() => setAsking(false)} onAction={(action: AskAction) => {
+        setAsking(false)
+        if (action.kind === 'newEstimate') navigate('New')
+        else if (action.kind === 'showJobs') { navigate('Jobs'); setFilter('Open') }
+        else if (action.kind === 'showInvoices') { navigate('Invoices'); setInvoiceFilter(action.filter) }
+        else { navigate('Jobs'); setFilter('All'); setJobId(action.id) }
+      }} />
+    )
+  }
   // New is talk first: the capture screen takes the whole screen, like a task (DESIGN.md principle 1 trade-off).
   if (tab === 'New' && !byHand) {
     return (
@@ -191,7 +214,7 @@ function PracticeApp({ onExit }: { onExit: () => void }) {
         <Screen>
           <XStack justifyContent="space-between" alignItems="center" gap="$2">
             {tab === 'Home' ? <KeelMark size="md" /> : <Title>{tab}</Title>}
-            <GoButton label="Help" variant="ghost" size="md" onPress={() => Alert.alert(`${tab} help`, help[tab])} />
+            <AskAIButton onPress={() => setAsking(true)} />
           </XStack>
           <XStack justifyContent="space-between" alignItems="center" gap="$2" flexWrap="wrap">
             <Helper>Practice · sample records</Helper>
@@ -227,16 +250,26 @@ function PracticeApp({ onExit }: { onExit: () => void }) {
                     </>
                   ) : (
                     <>
-                      <Overline>Owed</Overline>
-                      <SheetTitle>{owed.length ? money(owed.reduce((total, item) => total + item.total, 0)) : 'Nothing owed'}</SheetTitle>
-                      {owed.length > 0 && <Jobs jobs={owed} open={open} />}
+                      <Overline>Unpaid</Overline>
+                      <SheetTitle>{owed.length ? `${money(owed.reduce((total, item) => total + item.total, 0))} owed` : 'Nothing owed'}</SheetTitle>
+                      <Choice label="Show" options={invoiceFilters} value={invoiceFilter}
+                        onChange={(option) => { setInvoiceFilter(option); setJobId(undefined) }} />
+                      {invoices.length === 0 ? (
+                        <Body>{invoiceFilter === 'Unpaid' ? 'No unpaid invoices' : invoiceFilter === 'Paid' ? 'No paid invoices yet' : 'No invoices yet'}</Body>
+                      ) : (
+                        <ListGroup>
+                          {invoices.map((item, index) => (
+                            <InvoiceRow key={item.id} job={item} open={() => open(item)} last={index === invoices.length - 1} />
+                          ))}
+                        </ListGroup>
+                      )}
                     </>
                   )}
                 </YStack>
               )}
               {job && (
                 <YStack flex={1} minWidth={0} gap="$3" width="100%">
-                  {!wide && <GoButton label={tab === 'Jobs' ? 'Back to Jobs' : 'Back to Owed'} variant="ghost" size="md" onPress={() => setJobId(undefined)} />}
+                  {!wide && <GoButton label={tab === 'Jobs' ? 'Back to Jobs' : 'Back to Invoices'} variant="ghost" size="md" onPress={() => setJobId(undefined)} />}
                   {detail}
                 </YStack>
               )}
@@ -256,7 +289,7 @@ function PracticeApp({ onExit }: { onExit: () => void }) {
                 <ListGroup>
                   <ListRow title="Customers" onPress={() => setSettings('Customers')} />
                   <ListRow title="Plan" onPress={() => setSettings('Plan')} />
-                  <ListRow title="Help" onPress={() => Alert.alert('Help', help.Jobs)} last />
+                  <ListRow title="Ask AI" detail="How to do something, or about your jobs" onPress={() => setAsking(true)} last />
                 </ListGroup>
                 <Helper>About {APP_NAME} · 0.1.0</Helper>
               </>
@@ -266,33 +299,6 @@ function PracticeApp({ onExit }: { onExit: () => void }) {
       </YStack>
       {!wide && navigation}
     </YStack>
-  )
-}
-
-/**
- * Practice-mode tab bar. Still drawn in JavaScript: the system tab bar (Expo Router native tabs) is the next
- * piece of work (D-13, D-37). Colours are theme roles; the selected tab is bold, marked and announced, not colour alone.
- */
-function TabBar({ tab, navigate }: { tab: Tab; navigate: (tab: Tab) => void }) {
-  const insets = useSafeAreaInsets()
-  return (
-    <XStack backgroundColor="$surface" borderTopWidth={1} borderColor="$borderColor" paddingBottom={insets.bottom}>
-      {tabs.map((name) => {
-        const selected = name === tab
-        return (
-          <Pressable key={name} accessibilityRole="tab" accessibilityState={{ selected }} style={{ flex: 1 }}
-            accessibilityLabel={name === 'My Biz' ? 'My Biz: business profile and settings' : name} onPress={() => navigate(name)}>
-            {({ pressed }) => (
-              <YStack minHeight={52} minWidth={44} alignItems="center" justifyContent="center" padding="$1" opacity={pressed ? 0.7 : 1}
-                borderTopWidth={3} borderColor={selected ? '$actionBackground' : 'transparent'}>
-                <Text color={selected || name === 'New' ? '$actionBackground' : '$mutedColor'} fontFamily="$body" fontSize={13}
-                  fontWeight={selected ? '700' : '600'} textAlign="center">{name === 'New' ? '+ New' : name}</Text>
-              </YStack>
-            )}
-          </Pressable>
-        )
-      })}
-    </XStack>
   )
 }
 

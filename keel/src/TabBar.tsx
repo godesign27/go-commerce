@@ -1,0 +1,57 @@
+// The bottom tab bar (DD-48, DD-50): Home · Jobs · New · Invoices · My Biz, with New as a filled AI pill.
+import { Pressable } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { Text, XStack, YStack, useTheme } from 'tamagui'
+import { SparkleIcon } from './AskAI'
+
+export const tabs = ['Home', 'Jobs', 'New', 'Invoices', 'My Biz'] as const
+export type Tab = typeof tabs[number]
+
+/**
+ * The tab bar, on Home and the practice app. Still drawn in JavaScript: the system tab bar (Expo Router native tabs) is the next
+ * piece of work (D-13, D-37). Colours are theme roles; the selected tab is bold, marked and announced, not colour alone.
+ */
+export function TabBar({ tab, navigate }: { tab: Tab; navigate: (tab: Tab) => void }) {
+  const insets = useSafeAreaInsets()
+  return (
+    <XStack backgroundColor="$surface" borderTopWidth={1} borderColor="$borderColor" paddingBottom={insets.bottom} alignItems="center">
+      {tabs.map((name) => {
+        const selected = name === tab
+        if (name === 'New') return <NewPill key={name} selected={selected} onPress={() => navigate(name)} />
+        return (
+          <Pressable key={name} accessibilityRole="tab" accessibilityState={{ selected }} style={{ flex: 1 }}
+            accessibilityLabel={name === 'My Biz' ? 'My Biz: business profile and settings' : name} onPress={() => navigate(name)}>
+            {({ pressed }) => (
+              <YStack minHeight={52} minWidth={44} alignItems="center" justifyContent="center" padding="$1" opacity={pressed ? 0.7 : 1}
+                borderTopWidth={3} borderColor={selected ? '$actionBackground' : 'transparent'}>
+                <Text color={selected ? '$actionBackground' : '$mutedColor'} fontFamily="$body" fontSize={13}
+                  fontWeight={selected ? '700' : '600'} textAlign="center" numberOfLines={1}>{name}</Text>
+              </YStack>
+            )}
+          </Pressable>
+        )
+      })}
+    </XStack>
+  )
+}
+
+/** New stands out from the other tabs: a filled pill with the AI mark (DD-48). It starts a talk-first estimate. */
+function NewPill({ selected, onPress }: { selected: boolean; onPress: () => void }) {
+  const theme = useTheme()
+  const ink = theme.actionColor?.val as string
+  return (
+    <Pressable accessibilityRole="tab" accessibilityState={{ selected }} accessibilityLabel="New estimate"
+      accessibilityHint="Talk or type the job, and it's drafted for you." onPress={onPress}
+      style={{ flex: 1.2, alignItems: 'center', justifyContent: 'center', minHeight: 52 }}>
+      {({ pressed }) => (
+        <XStack alignItems="center" gap={6} paddingHorizontal={14} height={40} borderRadius={999}
+          backgroundColor={pressed ? '$actionPressed' : '$actionBackground'}
+          shadowColor="$shadowColor" shadowOpacity={0.25} shadowRadius={8} shadowOffset={{ width: 0, height: 3 }}>
+          <SparkleIcon color={ink} size={16} />
+          <Text color="$actionColor" fontFamily="$body" fontSize={15} fontWeight="700" numberOfLines={1}>New</Text>
+        </XStack>
+      )}
+    </Pressable>
+  )
+}
+

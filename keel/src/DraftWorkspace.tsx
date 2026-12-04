@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { AccessibilityInfo, Alert, Switch } from 'react-native'
 import { Text, XStack, YStack } from 'tamagui'
 import { GoButton, GoCard } from '@go-commerce/mobile-design-system'
+import { AskAI, AskAIButton } from './AskAI'
+import { TabBar, type Tab } from './TabBar'
 import { CaptureFlow, priceSource, type CaptureResult } from './CaptureFlow'
 import { DraftConflict, listDrafts, saveDraft, validateDraft, type LocalDraft } from './drafts'
 import {
@@ -26,6 +28,8 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
   const [loadAttempt, setLoadAttempt] = useState(0)
   const [loadFailed, setLoadFailed] = useState(false)
   const [notice, setNotice] = useState('')
+  const [asking, setAsking] = useState(false)
+  const [tab, setTab] = useState<Tab>('Home')
 
   useEffect(() => {
     let active = true
@@ -41,6 +45,24 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
     setDrafts(undefined)
     setLoadFailed(false)
     setLoadAttempt((attempt) => attempt + 1)
+  }
+
+  // Ask AI takes over the screen (DD-49). Here it reads only the drafts saved on this iPhone.
+  if (asking) {
+    return (
+      <AskAI onClose={() => setAsking(false)}
+        records={(drafts ?? []).map((d) => ({ id: d.id, title: d.title, customer: d.customer, stage: 'Draft', total: d.total, invoice: null }))}
+        onAction={(action) => {
+          setAsking(false)
+          if (action.kind === 'newEstimate') { setNotice(''); setCapturing(true) }
+          else if (action.kind === 'showJobs') setTab('Jobs')
+          else if (action.kind === 'showInvoices') setTab('Invoices')
+          else if (action.kind === 'openJob') {
+            const draft = drafts?.find((d) => d.id === action.id)
+            if (draft) setEditing(draft)
+          }
+        }} />
+    )
   }
 
   if (capturing) {
@@ -68,46 +90,75 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
     )
   }
 
+  const list = loadFailed ? (
+    <>
+      <Notice title="Drafts couldn’t be opened" alert>Nothing was deleted. Try again.</Notice>
+      <GoButton label="Try again" variant="secondary" size="md" onPress={reload} />
+    </>
+  ) : drafts ? (
+    <YStack gap="$3">
+      <Overline>Estimate drafts</Overline>
+      {drafts.length === 0 ? (
+        <ListGroup><ListRow title="No saved drafts yet" detail="Tap New to talk or type a job." last /></ListGroup>
+      ) : (
+        <ListGroup>
+          {drafts.map((draft, index) => (
+            <ListRow key={draft.id} title={draft.title} last={index === drafts.length - 1}
+              detail={`${draft.customer} · ${draft.lines.length} ${draft.lines.length === 1 ? 'line' : 'lines'}`}
+              extra={draft.unpriced > 0 ? <Tag label={`${draft.unpriced} not priced`} flag /> : undefined}
+              accessibilityLabel={`${draft.title}, ${draft.customer}, ${draftStatus(draft)}`}
+              onPress={() => { setNotice(''); setEditing(draft) }}
+              trailing={
+                <YStack>
+                  <Amount strong>{money(draft.total)}</Amount>
+                  {draft.unpriced > 0 ? <Amount small>so far</Amount> : null}
+                </YStack>
+              } />
+          ))}
+        </ListGroup>
+      )}
+      <Helper>Drafts are saved on this device.</Helper>
+    </YStack>
+  ) : <Helper live>Loading drafts…</Helper>
+
+  // The same tab bar as the practice app (DD-50). New opens the talk-first capture screen.
   return (
-    <Screen footer={<>
-      <GoButton label="New estimate" onPress={() => { setNotice(''); setCapturing(true) }} />
-      <GoButton label="Try with sample records" variant="ghost" size="md" onPress={onPractice} />
-    </>}>
-      <KeelMark size="md" />
-      {/* [H] Greeting wording follows DESIGN.md; Keel's copy deck has no Home greeting yet. */}
-      <Greeting>{drafts && drafts.length > 0 ? 'Welcome back' : `Welcome to ${APP_NAME}`}</Greeting>
-      {notice ? <Helper live>{notice}</Helper> : null}
-      {loadFailed ? (
-        <>
-          <Notice title="Drafts couldn’t be opened" alert>Nothing was deleted. Try again.</Notice>
-          <GoButton label="Try again" variant="secondary" size="md" onPress={reload} />
-        </>
-      ) : drafts ? (
-        <YStack gap="$3">
-          <Overline>Estimate drafts</Overline>
-          {drafts.length === 0 ? (
-            <ListGroup><ListRow title="No saved drafts yet" detail="Drafts are saved on this device." last /></ListGroup>
-          ) : (
+    <YStack flex={1} backgroundColor="$groupedBackground">
+      <Screen>
+        <XStack justifyContent="space-between" alignItems="center" gap="$2">
+          {tab === 'Home' ? <KeelMark size="md" /> : <Title>{tab}</Title>}
+          <AskAIButton onPress={() => setAsking(true)} />
+        </XStack>
+        {tab === 'Home' && (
+          <>
+            {/* [H] Greeting wording follows DESIGN.md; Keel's copy deck has no Home greeting yet. */}
+            <Greeting>{drafts && drafts.length > 0 ? 'Welcome back' : `Welcome to ${APP_NAME}`}</Greeting>
+            {notice ? <Helper live>{notice}</Helper> : null}
+            {list}
+            <GoButton label="Try with sample records" variant="ghost" size="md" onPress={onPractice} />
+          </>
+        )}
+        {tab === 'Jobs' && list}
+        {tab === 'Invoices' && (
+          <ListGroup>
+            <ListRow title="No invoices yet" detail="When a customer says yes to an estimate, convert it to an invoice. It shows here as Unpaid until it’s paid." last />
+          </ListGroup>
+        )}
+        {tab === 'My Biz' && (
+          <>
             <ListGroup>
-              {drafts.map((draft, index) => (
-                <ListRow key={draft.id} title={draft.title} last={index === drafts.length - 1}
-                  detail={`${draft.customer} · ${draft.lines.length} ${draft.lines.length === 1 ? 'line' : 'lines'}`}
-                  extra={draft.unpriced > 0 ? <Tag label={`${draft.unpriced} not priced`} flag /> : undefined}
-                  accessibilityLabel={`${draft.title}, ${draft.customer}, ${draftStatus(draft)}`}
-                  onPress={() => { setNotice(''); setEditing(draft) }}
-                  trailing={
-                    <YStack>
-                      <Amount strong>{money(draft.total)}</Amount>
-                      {draft.unpriced > 0 ? <Amount small>so far</Amount> : null}
-                    </YStack>
-                  } />
-              ))}
+              <ListRow title="Ask AI" detail="How to do something, or about your jobs" onPress={() => setAsking(true)} />
+              <ListRow title="Try with sample records" detail="Practice with sample jobs and invoices" onPress={onPractice} last />
             </ListGroup>
-          )}
-          <Helper>Drafts are saved on this device.</Helper>
-        </YStack>
-      ) : <Helper live>Loading drafts…</Helper>}
-    </Screen>
+            <Helper>About {APP_NAME} · 0.1.0</Helper>
+          </>
+        )}
+      </Screen>
+      <TabBar tab={tab} navigate={(next) => {
+        if (next === 'New') { setNotice(''); setCapturing(true); return }
+        setTab(next)
+      }} />
+    </YStack>
   )
 }
 

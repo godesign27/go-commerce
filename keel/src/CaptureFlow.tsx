@@ -1,5 +1,6 @@
-// New estimate, talk first (F-1, R-10, R-11, R-51, R-52). Tap to talk is the main action; typing and
-// building by hand are the alternatives. What was said is shown back ("Heard"), then Keel asks for what's
+// New estimate, talk first (F-1, R-10, R-11, R-51, R-52; DD-46, DD-47). Three ways in, in this order:
+// Tap to talk (the main action), then a typed chat with the agent (ChatCapture), then Build by hand as the
+// last resort. What was said is shown back ("Heard"), then Keel asks for what's
 // missing one question at a time, then the draft opens in the editor. Copy: ux-copy.md M-01, M-02, M-11, M-12, M-18.
 //
 // Drafting here is the stand-in in drafter.ts (rules on this iPhone, not AI) until the server AI gateway exists.
@@ -12,6 +13,7 @@ import { GoButton, GoCard } from '@go-commerce/mobile-design-system'
 import { draftFromDescription, questionsFor, type DraftProposal, type Question } from './drafter'
 import { parseQuantity, parseTaxRate, unitText, type EstimateLine, type TaxChoice } from './estimate'
 import { readFlag, setFlag } from './drafts'
+import { ChatCapture } from './ChatCapture'
 import { APP_NAME } from './practice'
 import { Body, Field, Helper, Notice, Overline, Screen, Tag, Title, useColors } from './ui'
 
@@ -25,7 +27,7 @@ export type CaptureResult = {
   notes: string[]
 }
 
-type Phase = 'idle' | 'notice' | 'listening' | 'typing' | 'heard' | 'drafting' | 'clarify' | 'micDenied' | 'unclear' | 'unavailable'
+type Phase = 'idle' | 'notice' | 'listening' | 'chat' | 'typing' | 'heard' | 'drafting' | 'clarify' | 'micDenied' | 'unclear' | 'unavailable'
 
 const NOTICE_FLAG = 'voice-notice-shown'
 const DRAFT_DELAY_MS = 900 // the stand-in is instant; a short beat keeps the "Drafting" state and its Cancel visible
@@ -218,7 +220,7 @@ export function CaptureFlow({ onDraft, onByHand, onCancel, practice = false }: {
     return (
       <Screen grouped={false} footer={<>
         <GoButton label="Continue" onPress={() => void acceptNotice()} />
-        <GoButton label="Type instead" variant="secondary" size="md" onPress={() => setPhase('typing')} />
+        <GoButton label="Type a message instead" variant="secondary" size="md" onPress={() => setPhase('chat')} />
       </>}>
         {header}
         <Title>Before you talk</Title>
@@ -235,6 +237,11 @@ export function CaptureFlow({ onDraft, onByHand, onCancel, practice = false }: {
     )
   }
 
+  if (phase === 'chat') {
+    return <ChatCapture header={header} onDone={finish} onTalk={() => setPhase('idle')} />
+  }
+
+  // Only for fixing the words of what was heard before drafting ("Change the words").
   if (phase === 'typing') {
     return (
       <Screen grouped={false} footer={<>
@@ -243,7 +250,7 @@ export function CaptureFlow({ onDraft, onByHand, onCancel, practice = false }: {
       </>}>
         {header}
         <YStack gap="$1">
-          <Title>Type the job</Title>
+          <Title>Change the words</Title>
           <Helper>The rooms or areas, the work, how long, and the materials. Say a price only if you know it.</Helper>
         </YStack>
         <Field label="What’s the job?" value={text} onChangeText={setText} multiline autoFocus maxLength={2000}
@@ -292,14 +299,15 @@ export function CaptureFlow({ onDraft, onByHand, onCancel, practice = false }: {
     <Screen grouped={false} footer={listening ? (
       <GoButton label="Cancel — nothing is drafted" variant="secondary" onPress={cancelListening} />
     ) : <>
-      <GoButton label="Type instead" variant="secondary" onPress={() => setPhase('typing')} />
-      <GoButton label="Build by hand" variant="ghost" size="md" onPress={onByHand} />
+      {/* Second: chat with the agent by typing. Last resort: fill in every line yourself. */}
+      <GoButton label="Type a message instead" variant="secondary" onPress={() => setPhase('chat')} />
+      <GoButton label="Build it by hand" variant="ghost" size="md" onPress={onByHand} />
     </>}>
       {header}
       <YStack gap="$1">
         <Title>{listening ? 'Listening…' : 'Describe the job'}</Title>
         {!listening && (
-          <Body>Say what the job is: the rooms or areas, the work, how long, and the materials. {APP_NAME} drafts the estimate and asks about anything missing.</Body>
+          <Body>Say what the job is: the rooms or areas, the work, how long, and the materials. {APP_NAME} drafts the estimate and asks about anything missing. Rather type? Send it as a message.</Body>
         )}
       </YStack>
 

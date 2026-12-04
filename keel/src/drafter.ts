@@ -47,7 +47,8 @@ const UNIT = `(?:hours?|hrs?|days?|gallons?|gals?|square\\s+(?:feet|foot)|sq\\.?
 const NOT_ITEMS = new Set(['coats', 'coat', 'rooms', 'room', 'sides', 'side', 'layers', 'layer', 'times', 'weeks', 'week',
   'months', 'month', 'minutes', 'minute', 'people', 'guys', 'men', 'of', 'dollars', 'bucks', 'percent', 'and', 'or'])
 
-function numberValue(text: string): number | null {
+/** "three", "6", "two and a half" → thousandths; null if it isn't one exact number. */
+export function numberValue(text: string): number | null {
   const t = text.trim().toLowerCase()
   if (/^half\s+an?$/.test(t)) return 500
   if (/^an?$/.test(t)) return 1000

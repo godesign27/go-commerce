@@ -8,7 +8,7 @@
     "ios": "expo run:ios",
     "typecheck": "tsc --noEmit",
     "bundle:ios": "expo export --platform ios",
-    "test:money": "node --test src/estimate.test.ts src/drafter.test.ts"
+    "test:money": "node --test src/estimate.test.ts src/drafter.test.ts src/chatAgent.test.ts src/askAgent.test.ts"
   },
   "dependencies": {
     "@go-commerce/mobile-design-system": "file:../listly/packages/go-mobile-design-system",
