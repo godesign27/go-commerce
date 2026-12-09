@@ -98,7 +98,7 @@ export function Screen({ children, footer, actions, grouped = true }: {
       ) : null}
       {actions ? (
         <View pointerEvents="box-none" onLayout={(event) => setActionsHeight(event.nativeEvent.layout.height)}
-          style={{ position: 'absolute', right: 16, bottom: Math.max(insets.bottom, 16) + 8 }}>
+          style={{ position: 'absolute', right: 12, bottom: Math.max(insets.bottom - 8, 8) }}>
           {actions}
         </View>
       ) : null}

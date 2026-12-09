@@ -2,7 +2,8 @@
 // It covers a narrow column on the right, so a thumb can scroll the page anywhere to its left.
 // Each button has a spoken name; holding one shows its name beside it, because icons alone can be misread [H] (Q-76).
 import { useEffect, useRef, useState } from 'react'
-import { ActivityIndicator, Pressable, Text as RNText, View } from 'react-native'
+import { AccessibilityInfo, ActivityIndicator, Platform, Pressable, Text as RNText, View } from 'react-native'
+import { GlassView, isLiquidGlassAvailable } from 'expo-glass-effect'
 import { useTheme } from 'tamagui'
 import { SymbolView, type SFSymbol } from 'expo-symbols'
 import { useColors } from './ui'
@@ -25,6 +26,20 @@ export type StackAction = {
 
 const SIZE = 52
 const LABEL_MS = 2500
+const PAD = 10
+const GLASS = Platform.OS === 'ios' && isLiquidGlassAvailable()
+
+/** Liquid Glass unless it's unavailable or Reduce Transparency is on, the same rule as the GO glass footer. */
+function useGlass() {
+  const [reduce, setReduce] = useState(false)
+  useEffect(() => {
+    if (!GLASS) return
+    void AccessibilityInfo.isReduceTransparencyEnabled().then(setReduce)
+    const sub = AccessibilityInfo.addEventListener('reduceTransparencyChanged', setReduce)
+    return () => sub.remove()
+  }, [])
+  return GLASS && !reduce
+}
 
 export function ActionStack({ actions }: { actions: StackAction[] }) {
   const [named, setNamed] = useState<string | null>(null)
@@ -37,16 +52,38 @@ export function ActionStack({ actions }: { actions: StackAction[] }) {
     timer.current = setTimeout(() => setNamed(null), LABEL_MS)
   }
 
+  const glass = useGlass()
+  const c = useColors()
+  const buttons = actions.map((action) => (
+    <ActionButton key={action.key} action={action} named={named === action.key} onLongPress={() => showName(action.key)} />
+  ))
+  // The names pop out to the left of the container, so the container is only as wide as one button.
+  const shape = { borderRadius: SIZE / 2 + PAD, padding: PAD, gap: 10, width: SIZE + PAD * 2, alignItems: 'center' as const }
+  const index = actions.findIndex((action) => action.key === named)
+  const label = index < 0 ? null : (
+    // Drawn outside the container, so the glass doesn't clip it.
+    <View pointerEvents="none" style={{
+      position: 'absolute', right: SIZE + PAD * 2 + 8, top: PAD + index * (SIZE + 10) + SIZE / 2 - 16, height: 32,
+      justifyContent: 'center', paddingHorizontal: 12, borderRadius: 16, backgroundColor: c.color,
+    }}>
+      <RNText numberOfLines={1} style={{ color: c.surface, fontSize: 15, fontWeight: '600' }}>{actions[index].label}</RNText>
+    </View>
+  )
   return (
-    <View style={{ gap: 12, alignItems: 'flex-end' }}>
-      {actions.map((action) => (
-        <ActionButton key={action.key} action={action} named={named === action.key} onLongPress={() => showName(action.key)} />
-      ))}
+    <View pointerEvents="box-none">
+      {glass ? <GlassView glassEffectStyle="regular" style={shape}>{buttons}</GlassView> : (
+        // Solid fallback: older iOS, Android, or Reduce Transparency.
+        <View style={{ ...shape, backgroundColor: c.surface, borderWidth: 1, borderColor: c.border,
+          shadowColor: '#000', shadowOpacity: 0.12, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 6 }}>
+          {buttons}
+        </View>
+      )}
+      {label}
     </View>
   )
 }
 
-function ActionButton({ action, named, onLongPress }: { action: StackAction; named: boolean; onLongPress: () => void }) {
+function ActionButton({ action, onLongPress }: { action: StackAction; named: boolean; onLongPress: () => void }) {
   const theme = useTheme()
   const c = useColors()
   const { primary, disabled, loading } = action
@@ -55,16 +92,8 @@ function ActionButton({ action, named, onLongPress }: { action: StackAction; nam
   const off = disabled || loading
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }} pointerEvents="box-none">
-      {named && (
-        <View pointerEvents="none" style={{
-          paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999, backgroundColor: c.color,
-        }}>
-          <RNText style={{ color: c.surface, fontSize: 15, fontWeight: '600' }}>{action.label}</RNText>
-        </View>
-      )}
       {/* A solid backing, so a dimmed button never lets the page show through it. */}
-      <View style={{ width: SIZE, height: SIZE, borderRadius: SIZE / 2, backgroundColor: c.surface,
-        shadowColor: '#000', shadowOpacity: 0.16, shadowRadius: 8, shadowOffset: { width: 0, height: 3 }, elevation: 4 }}>
+      <View style={{ width: SIZE, height: SIZE, borderRadius: SIZE / 2, backgroundColor: c.surface }}>
       <Pressable accessibilityRole="button" accessibilityLabel={action.label} accessibilityHint={action.hint}
         accessibilityState={{ disabled: !!disabled, busy: !!loading }}
         disabled={off} onPress={action.onPress} onLongPress={onLongPress} delayLongPress={350}
