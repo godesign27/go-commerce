@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { AccessibilityInfo, Alert, Switch } from 'react-native'
+import { Children, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { AccessibilityInfo, Alert, Switch, View } from 'react-native'
 import { Text, XStack, YStack } from 'tamagui'
 import { GoButton, GoCard } from '@go-commerce/mobile-design-system'
 import { AskAI, AskAIButton } from './AskAI'
@@ -396,12 +396,12 @@ function DraftEditor({ profile, saveProfile, existing, start, onSaved, onClose, 
 
   const savedClean = !!existing && !dirty
   return (
-    <Screen footer={<>
+    <Screen footer={<FooterRow>
+      <GoButton label="Preview" variant="secondary" disabled={saving} onPress={() => setPreview(true)} />
       {conflict ? <GoButton label="Reload drafts" onPress={onConflict} /> : (
         <GoButton label="Save draft" loading={saving} onPress={() => void save()} disabled={!!problem || savedClean} />
       )}
-      <GoButton label="Preview" variant="secondary" size="md" disabled={saving} onPress={() => setPreview(true)} />
-    </>}>
+    </FooterRow>}>
       <XStack justifyContent="space-between" alignItems="center" gap="$2" flexWrap="wrap">
         <GoButton variant="ghost" size="md" disabled={saving}
           label={savedClean ? 'Done' : dirty ? 'Cancel' : 'Close'}
@@ -616,11 +616,11 @@ function DraftPreview({ profile, onSetUpProfile, title, customer, lines, tax, su
   }, [blocked.length])
 
   return (
-    <Screen footer={<>
+    <Screen footer={<FooterRow>
       {/* One primary: Issue. It stays disabled in this build and says why just above the footer. */}
+      {saved ? null : <GoButton label="Save draft" variant="secondary" loading={saving} disabled={!canSave} onPress={onSave} />}
       <GoButton label="Issue estimate" disabled onPress={() => undefined} />
-      {saved ? null : <GoButton label="Save draft" variant="secondary" size="md" loading={saving} disabled={!canSave} onPress={onSave} />}
-    </>}>
+    </FooterRow>}>
       <XStack justifyContent="space-between" alignItems="center" gap="$2" flexWrap="wrap">
         <GoButton variant="ghost" size="md" label="Back to edit" onPress={onBack} />
         <Tag label={saved ? 'Draft · saved on this device' : 'Draft · not saved yet'} />
@@ -656,5 +656,18 @@ function DraftPreview({ profile, onSetUpProfile, title, customer, lines, tax, su
       </GoCard>
       <Helper>Issuing isn’t in this build yet. Drafts stay on this device. Keel sends nothing unless you share it.</Helper>
     </Screen>
+  )
+}
+
+/**
+ * Footer buttons side by side, so the footer takes one row instead of two and covers less of the draft.
+ * The secondary action is on the left and the primary on the right, where a right thumb reaches.
+ */
+function FooterRow({ children }: { children: ReactNode }) {
+  const items = Children.toArray(children).filter(Boolean)
+  return (
+    <XStack gap="$2">
+      {items.map((child, index) => <View key={index} style={{ flex: 1 }}>{child}</View>)}
+    </XStack>
   )
 }
