@@ -204,7 +204,7 @@ export function Notice({ title, children, alert = false }: { title: string; chil
 
 // ─── Inputs ───────────────────────────────────────────────────────────────────
 
-export function Field({ label, hint, error, ...input }: TextInputProps & { label: string; hint?: string; error?: string }) {
+export function Field({ label, hint, error, style, ...input }: TextInputProps & { label: string; hint?: string; error?: string }) {
   const c = useColors()
   const theme = useTheme()
   return (
@@ -212,11 +212,11 @@ export function Field({ label, hint, error, ...input }: TextInputProps & { label
       <Text color="$color" fontFamily="$body" fontSize="$1" lineHeight="$1" fontWeight="600">{label}</Text>
       <TextInput accessibilityLabel={label} accessibilityHint={error ?? hint} placeholderTextColor={c.muted}
         selectionColor={c.action} cursorColor={c.action}
-        style={{
+        style={[{
           minHeight: 44, paddingHorizontal: 12, paddingVertical: 10, fontSize: 16, color: c.color,
           backgroundColor: theme.background?.val as string, borderRadius: 12,
           borderWidth: error ? 2 : 1, borderColor: error ? theme.danger?.val as string : c.border,
-        }} {...input} />
+        }, style]} {...input} />
       {error ? (
         <Text accessibilityLiveRegion="polite" color="$danger" fontFamily="$body" fontSize="$1" lineHeight="$1" fontWeight="600">{error}</Text>
       ) : hint ? <Helper>{hint}</Helper> : null}

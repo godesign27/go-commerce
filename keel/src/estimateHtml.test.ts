@@ -31,9 +31,17 @@ test('a draft is watermarked and has no number', () => {
 
 test('unpriced lines and unset tax are shown as such, never as a guess', () => {
   const html = estimateHtml({ ...base, lines: [line('Labour', null)], tax: { kind: 'unset' } })
-  assert.ok(html.includes('Not priced'))
+  assert.ok(html.includes('Price to follow'))
   assert.ok(html.includes('Not set'))
   assert.ok(html.includes('Total so far'))
+  assert.ok(html.includes('Doesn’t include 1 item with a price to follow.'))
+})
+
+test('notes are printed as written, escaped, and left out when empty', () => {
+  const html = estimateHtml({ ...base, notes: 'Price holds if <work> starts\nby March & we have access.' })
+  assert.ok(html.includes('<p class="label">Notes</p>'))
+  assert.ok(html.includes('Price holds if &lt;work&gt; starts\nby March &amp; we have access.'))
+  assert.ok(!estimateHtml({ ...base, notes: '  ' }).includes('class="notes"'))
 })
 
 test('typed text is escaped, never markup', () => {
@@ -57,5 +65,5 @@ test('the message with the PDF uses saved details only', () => {
   assert.equal(draft.subject, 'Draft estimate from Ridgeline Carpentry')
   assert.ok(draft.body.startsWith('Hi,'))
   assert.ok(draft.body.includes('isn’t final yet'))
-  assert.ok(draft.body.includes('Total so far: $0.00'))
+  assert.ok(draft.body.includes('Total so far: $0.00 (doesn’t include 1 item with a price to follow)'))
 })

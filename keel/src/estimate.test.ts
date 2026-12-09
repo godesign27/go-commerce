@@ -55,9 +55,10 @@ test('input parsing is exact and bounded', () => {
   assert.equal(parseTaxRate('100.5'), null)
 })
 
-test('blockers list missing quantity, unpriced lines and unset tax (G-03)', () => {
+test('blockers list missing quantity and unset tax; an unpriced line doesn’t block (G-03, DD-54)', () => {
   const keys = blockers([line(null, 100), line(1000, null)], { kind: 'unset' }).map((b) => b.key)
-  assert.deepEqual(keys, ['quantity', 'lines', 'tax'])
+  assert.deepEqual(keys, ['quantity', 'tax'])
+  assert.deepEqual(blockers([line(1000, 100), line(1000, null)], { kind: 'none' }), [])
   assert.deepEqual(blockers([], { kind: 'none' }).map((b) => b.key), ['empty'])
   assert.deepEqual(blockers([line(1000, 100)], rate(0)), [])
 })

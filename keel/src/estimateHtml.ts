@@ -1,7 +1,7 @@
 // The estimate PDF's page (R-18), as HTML for expo-print. Pure: no I/O, so it's tested in node.
 // It holds the same content as EstimateDocument.tsx, laid out for US Letter paper.
 // Every value from the operator or the customer is escaped: a job title is never markup.
-import { lineAmount, taxRateText, totals, unitText, type EstimateLine, type TaxChoice } from './estimate.ts'
+import { lineAmount, taxRateText, toFollowNote, totals, unitText, type EstimateLine, type TaxChoice } from './estimate.ts'
 import { money } from './money.ts'
 import { addDays, contactLines, formatDate, initials, type BusinessProfile } from './profile.ts'
 
@@ -15,6 +15,8 @@ export type EstimatePdfInput = {
   lines: EstimateLine[]
   tax: TaxChoice
   draft: boolean
+  /** The operator's notes to the customer, printed as written. */
+  notes?: string
 }
 
 export function escapeHtml(text: string): string {
@@ -28,7 +30,7 @@ export function estimateFileName(number: string | null, customer: string): strin
 }
 
 export function estimateHtml(input: EstimatePdfInput): string {
-  const { profile, number, date, customer, title, lines, tax, draft } = input
+  const { profile, number, date, customer, title, lines, tax, draft, notes = '' } = input
   const e = escapeHtml
   const sums = totals(lines, tax)
   const validUntil = formatDate(addDays(date, profile.expiryDays))
@@ -39,7 +41,7 @@ export function estimateHtml(input: EstimatePdfInput): string {
       <td>${e(line.description.trim() || `Line ${index + 1}`)}</td>
       <td class="num">${e(quantity)}</td>
       <td class="num">${line.rate === null ? '—' : e(money(line.rate))}</td>
-      <td class="num">${amount === null ? 'Not priced' : e(money(amount))}</td>
+      <td class="num">${amount === null ? 'Price to follow' : e(money(amount))}</td>
     </tr>`
   }).join('')
   const taxLabel = tax.kind === 'rate' ? `${tax.label} (${taxRateText(tax.rate)})` : 'Tax'
@@ -72,6 +74,9 @@ export function estimateHtml(input: EstimatePdfInput): string {
   .totals { margin-left: auto; width: 46%; margin-top: 12px; }
   .totals div { display: flex; justify-content: space-between; padding: 4px 0; font-variant-numeric: tabular-nums; }
   .totals .total { border-top: 1.5px solid #111827; margin-top: 4px; padding-top: 8px; font-weight: 700; font-size: 13pt; }
+  .notes { margin-top: 24px; }
+  .notes p { margin: 0; white-space: pre-line; }
+  .follow { text-align: right; font-size: 9.5pt; color: #4b5563; margin-top: 4px; }
   .terms { margin-top: 28px; padding-top: 12px; border-top: 1px solid #e5e7eb; }
   .terms p { margin: 0 0 4px; }
   tr { page-break-inside: avoid; }
@@ -107,6 +112,8 @@ ${draft ? '<div class="watermark">DRAFT</div>' : ''}
   <div><span>${e(taxLabel)}</span><span>${e(taxValue)}</span></div>
   <div class="total"><span>${sums.unpriced ? 'Total so far' : 'Total'}</span><span>${e(money(sums.total))}</span></div>
 </div>
+${sums.unpriced ? `<p class="follow">${e(toFollowNote(sums.unpriced))}</p>` : ''}
+${notes.trim() ? `<section class="notes"><p class="label">Notes</p><p>${e(notes.trim())}</p></section>` : ''}
 <section class="terms">
   <p class="label">Terms</p>
   <p class="muted">This price is valid until ${e(validUntil)}.</p>
@@ -125,7 +132,7 @@ export function estimateMessage(input: EstimatePdfInput): { subject: string; bod
   const sums = totals(lines, tax)
   const hello = customer.trim() ? `Hi ${customer.trim()},` : 'Hi,'
   const job = title.trim() || 'the job'
-  const total = `${sums.unpriced ? 'Total so far' : 'Total'}: ${money(sums.total)}`
+  const total = `${sums.unpriced ? 'Total so far' : 'Total'}: ${money(sums.total)}${sums.unpriced ? ` (${toFollowNote(sums.unpriced).replace(/\.$/, '').toLowerCase()})` : ''}`
   if (draft || !number) {
     return {
       subject: `Draft estimate from ${profile.name}`,

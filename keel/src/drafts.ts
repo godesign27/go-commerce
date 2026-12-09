@@ -6,12 +6,14 @@ import {
 import { readProfile, validateProfile, type BusinessProfile } from './profile'
 
 /** `transcript` is what the person said or typed when the draft was assisted (shown as "Heard:"); empty when built by hand. */
-export type DraftInput = { title: string; customer: string; lines: EstimateLine[]; tax: TaxChoice; transcript?: string }
+/** Notes to the customer, printed on the estimate. Written by the operator only, never by AI. */
+export const MAX_NOTES = 1000
+export type DraftInput = { title: string; customer: string; lines: EstimateLine[]; tax: TaxChoice; transcript?: string; notes?: string }
 export type LocalDraft = DraftInput & { id: number; revision: number; total: number; unpriced: number }
 
 type DraftRow = {
   id: number; title: string; customer: string; total: number; revision: number
-  lines_json: string | null; tax_json: string | null; transcript: string | null
+  lines_json: string | null; tax_json: string | null; transcript: string | null; notes?: string | null
 }
 
 let database: Promise<SQLiteDatabase> | undefined
@@ -36,6 +38,7 @@ async function openDraftDatabase() {
     if (!names.has('lines_json')) await db.execAsync('ALTER TABLE estimate_drafts ADD COLUMN lines_json TEXT')
     if (!names.has('tax_json')) await db.execAsync('ALTER TABLE estimate_drafts ADD COLUMN tax_json TEXT')
     if (!names.has('transcript')) await db.execAsync('ALTER TABLE estimate_drafts ADD COLUMN transcript TEXT')
+    if (!names.has('notes')) await db.execAsync('ALTER TABLE estimate_drafts ADD COLUMN notes TEXT')
     await db.execAsync('CREATE TABLE IF NOT EXISTS keel_flags (name TEXT PRIMARY KEY NOT NULL, value INTEGER NOT NULL)')
     // One row: the business profile (R-2), stored as JSON and checked again on every read.
     await db.execAsync('CREATE TABLE IF NOT EXISTS business_profile (id INTEGER PRIMARY KEY CHECK (id = 1), profile_json TEXT NOT NULL)')
@@ -101,14 +104,14 @@ export function fromRow(row: DraftRow): LocalDraft {
   const sums = totals(lines, tax)
   return {
     id: row.id, title: row.title, customer: row.customer, revision: row.revision, lines, tax,
-    transcript: row.transcript ?? '', total: sums.total, unpriced: sums.unpriced,
+    transcript: row.transcript ?? '', notes: (row.notes ?? '').slice(0, MAX_NOTES), total: sums.total, unpriced: sums.unpriced,
   }
 }
 
 export async function listDrafts(): Promise<LocalDraft[]> {
   const db = await getDatabase()
   const rows = await db.getAllAsync<DraftRow>(`
-    SELECT id, title, customer, total, revision, lines_json, tax_json, transcript FROM estimate_drafts
+    SELECT id, title, customer, total, revision, lines_json, tax_json, transcript, notes FROM estimate_drafts
     ORDER BY updated_at DESC, id DESC
   `)
   return rows.map(fromRow)
@@ -123,6 +126,7 @@ export function validateDraft(input: DraftInput): string | null {
   if (!customer || customer.length > 200) return 'Add who this estimate is for.'
   if (input.lines.length > 200) return 'An estimate can have up to 200 lines.'
   if (input.lines.some((line) => line.description.trim().length > 200)) return 'Keep each line under 200 characters.'
+  if ((input.notes ?? '').trim().length > MAX_NOTES) return `Keep the notes under ${MAX_NOTES} characters.`
   if (totals(input.lines, input.tax).total > MAX_TOTAL) return 'This total is too large to save.'
   return null
 }
@@ -136,22 +140,23 @@ export async function saveDraft(input: DraftInput, existing?: LocalDraft): Promi
   const linesJson = JSON.stringify(lines.map(({ key: _key, ...line }) => line))
   const taxJson = JSON.stringify(input.tax)
   const transcript = (input.transcript ?? existing?.transcript ?? '').slice(0, 4000)
+  const notes = (input.notes ?? '').trim()
   const sums = totals(lines, input.tax)
 
   const db = await getDatabase()
   if (existing) {
     const result = await db.runAsync(`
       UPDATE estimate_drafts
-      SET title = ?, customer = ?, total = ?, lines_json = ?, tax_json = ?, transcript = ?, revision = revision + 1, updated_at = ?
+      SET title = ?, customer = ?, total = ?, lines_json = ?, tax_json = ?, transcript = ?, notes = ?, revision = revision + 1, updated_at = ?
       WHERE id = ? AND revision = ?
-    `, title, customer, sums.total, linesJson, taxJson, transcript || null, Date.now(), existing.id, existing.revision)
+    `, title, customer, sums.total, linesJson, taxJson, transcript || null, notes || null, Date.now(), existing.id, existing.revision)
     if (result.changes !== 1) throw new DraftConflict('This draft changed since you opened it.')
-    return { id: existing.id, title, customer, lines, tax: input.tax, transcript, total: sums.total, unpriced: sums.unpriced, revision: existing.revision + 1 }
+    return { id: existing.id, title, customer, lines, tax: input.tax, transcript, notes, total: sums.total, unpriced: sums.unpriced, revision: existing.revision + 1 }
   }
   const result = await db.runAsync(`
-    INSERT INTO estimate_drafts (title, customer, total, lines_json, tax_json, transcript, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)
-  `, title, customer, sums.total, linesJson, taxJson, transcript || null, Date.now())
-  return { id: result.lastInsertRowId, title, customer, lines, tax: input.tax, transcript, total: sums.total, unpriced: sums.unpriced, revision: 1 }
+    INSERT INTO estimate_drafts (title, customer, total, lines_json, tax_json, transcript, notes, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+  `, title, customer, sums.total, linesJson, taxJson, transcript || null, notes || null, Date.now())
+  return { id: result.lastInsertRowId, title, customer, lines, tax: input.tax, transcript, notes, total: sums.total, unpriced: sums.unpriced, revision: 1 }
 }
 
 /** One-time flags kept on this device, such as "the microphone notice was shown" (R-51). */

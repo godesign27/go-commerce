@@ -253,6 +253,7 @@ function DraftEditor({ profile, saveProfile, existing, start, onSaved, onClose, 
   const source = existing ?? start
   const [title, setTitle] = useState(source?.title ?? '')
   const [customer, setCustomer] = useState(source?.customer ?? '')
+  const [notes, setNotes] = useState(existing?.notes ?? '')
   const [lines, setLines] = useState<LineForm[]>(() => (source?.lines.length ? source.lines : [blankLine()]).map(toForm))
   const [tax, setTax] = useState<TaxForm>(() => taxForm(source?.tax ?? { kind: 'unset' }))
   const transcript = source?.transcript ?? ''
@@ -271,7 +272,7 @@ function DraftEditor({ profile, saveProfile, existing, start, onSaved, onClose, 
   const parsed = useMemo(() => parse(lines, tax), [lines, tax])
   const sums = totals(parsed.lines, parsed.tax)
   const hasErrors = Object.keys(parsed.errors).length > 0
-  const input = { title, customer, lines: parsed.lines, tax: parsed.tax, transcript }
+  const input = { title, customer, lines: parsed.lines, tax: parsed.tax, transcript, notes }
   const problem = hasErrors ? 'Fix the highlighted fields first.' : validateDraft(input)
 
   function edit<T>(set: (value: T) => void) {
@@ -388,7 +389,7 @@ function DraftEditor({ profile, saveProfile, existing, start, onSaved, onClose, 
 
   if (preview) {
     return (
-      <DraftPreview profile={profile} onSetUpProfile={() => setProfileOpen(true)} title={title} customer={customer} lines={parsed.lines} tax={parsed.tax} sums={sums}
+      <DraftPreview profile={profile} onSetUpProfile={() => setProfileOpen(true)} title={title} customer={customer} notes={notes} lines={parsed.lines} tax={parsed.tax} sums={sums}
         saved={!!existing && !dirty} saving={saving} canSave={!problem && !conflict}
         onBack={() => setPreview(false)}
         onSave={() => void save()} />
@@ -450,7 +451,7 @@ function DraftEditor({ profile, saveProfile, existing, start, onSaved, onClose, 
       <Overline>{`Lines (${lines.length})`}</Overline>
       {sums.unpriced > 0 && (
         <Notice title={`${sums.unpriced} ${sums.unpriced === 1 ? 'line isn’t' : 'lines aren’t'} priced`}>
-          Not priced, and nothing was guessed. Set a rate or remove the line.
+          Nothing was guessed. You can set a rate now, or leave it: the estimate shows “Price to follow” and the total doesn’t include it.
         </Notice>
       )}
       {lines.map((line, index) => (
@@ -470,6 +471,15 @@ function DraftEditor({ profile, saveProfile, existing, start, onSaved, onClose, 
       <Overline>Totals</Overline>
       <GoCard>
         <TotalsBreakdown sums={sums} tax={parsed.tax} />
+      </GoCard>
+
+      <Overline>Notes to the customer</Overline>
+      <GoCard>
+        {/* Written by the operator only; Ask AI doesn't change it (GO Commerce rule: AI drafts never invent facts). */}
+        <Field label="Notes" hint="Printed on the estimate as you write it. Optional."
+          placeholder="For example: price includes clean-up; work starts within two weeks of approval."
+          value={notes} onChangeText={edit(setNotes)} editable={!saving} maxLength={1000} multiline
+          style={{ minHeight: 120, textAlignVertical: 'top' }} />
       </GoCard>
 
       {error ? <Notice title={conflict ? 'This draft changed' : 'Not saved'} alert>{error}</Notice> : null}
@@ -590,9 +600,9 @@ function TotalsBreakdown({ sums, tax }: { sums: Totals; tax: TaxChoice }) {
 // ─── Review / document preview (R-18 draft preview, G-03) ─────────────────────
 
 
-function DraftPreview({ profile, onSetUpProfile, title, customer, lines, tax, sums, saved, saving, canSave, onBack, onSave }: {
+function DraftPreview({ profile, onSetUpProfile, title, customer, notes, lines, tax, sums, saved, saving, canSave, onBack, onSave }: {
   profile: BusinessProfile | null; onSetUpProfile: () => void
-  title: string; customer: string; lines: EstimateLine[]; tax: TaxChoice; sums: Totals
+  title: string; customer: string; notes: string; lines: EstimateLine[]; tax: TaxChoice; sums: Totals
   saved: boolean; saving: boolean; canSave: boolean; onBack: () => void; onSave: () => void
 }) {
   const [sharing, setSharing] = useState(false)
@@ -604,7 +614,7 @@ function DraftPreview({ profile, onSetUpProfile, title, customer, lines, tax, su
     if (!method) return
     setSharing(true)
     try {
-      await shareEstimate({ profile, number: null, date: new Date(), customer, title, lines, tax, draft: true }, method)
+      await shareEstimate({ profile, number: null, date: new Date(), customer, title, lines, tax, notes, draft: true }, method)
     } catch (error) {
       Alert.alert('The PDF couldn’t be made', error instanceof Error ? error.message : 'Try again.')
     } finally {
@@ -633,7 +643,7 @@ function DraftPreview({ profile, onSetUpProfile, title, customer, lines, tax, su
         <Helper>This is what your customer will see. Issue makes it final and gives it a number — after that you change it by making a new version. Issuing doesn’t send it.</Helper>
       </YStack>
 
-      <EstimateDocument profile={profile} number={null} date={new Date()} customer={customer} title={title}
+      <EstimateDocument profile={profile} number={null} date={new Date()} customer={customer} title={title} notes={notes}
         lines={lines} tax={tax} sums={sums} draft onSetUpProfile={onSetUpProfile} />
       {profile && (
         <YStack gap="$1">
@@ -652,7 +662,9 @@ function DraftPreview({ profile, onSetUpProfile, title, customer, lines, tax, su
         )) : (
           <>
             <Body>Customer: {customer.trim()}</Body>
-            <Body>Every line priced ({lines.length} {lines.length === 1 ? 'line' : 'lines'})</Body>
+            <Body>{sums.unpriced
+              ? `${lines.length - sums.unpriced} of ${lines.length} lines priced · ${sums.unpriced} with a price to follow`
+              : `Every line priced (${lines.length} ${lines.length === 1 ? 'line' : 'lines'})`}</Body>
             <Body>Tax: {tax.kind === 'none' ? 'No tax' : tax.kind === 'rate' ? `${tax.label} ${taxRateText(tax.rate)}` : ''}</Body>
           </>
         )}

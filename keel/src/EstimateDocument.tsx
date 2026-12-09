@@ -4,7 +4,7 @@
 import { Text as RNText } from 'react-native'
 import { Text, XStack, YStack } from 'tamagui'
 import { GoButton } from '@go-commerce/mobile-design-system'
-import { lineAmount, taxRateText, unitText, type EstimateLine, type TaxChoice, type Totals } from './estimate'
+import { lineAmount, taxRateText, toFollowNote, unitText, type EstimateLine, type TaxChoice, type Totals } from './estimate'
 import { money } from './money'
 import { addDays, contactLines, formatDate, initials, type BusinessProfile } from './profile'
 import { Amount, Body, Helper, MoneyRow, Tag, useColors } from './ui'
@@ -18,6 +18,8 @@ export type EstimateDocumentProps = {
   title: string
   lines: EstimateLine[]
   tax: TaxChoice
+  /** The operator's notes to the customer. */
+  notes?: string
   sums: Totals
   /** Draft previews are watermarked (R-18). */
   draft: boolean
@@ -47,7 +49,7 @@ function Rule() {
   return <YStack height={1} backgroundColor="$borderColor" />
 }
 
-export function EstimateDocument({ profile, number, date, customer, title, lines, tax, sums, draft, onSetUpProfile }: EstimateDocumentProps) {
+export function EstimateDocument({ profile, number, date, customer, title, lines, tax, notes = '', sums, draft, onSetUpProfile }: EstimateDocumentProps) {
   const ink = useColors().color
   const validUntil = profile ? formatDate(addDays(date, profile.expiryDays)) : null
   return (
@@ -114,12 +116,12 @@ export function EstimateDocument({ profile, number, date, customer, title, lines
           const quantity = line.quantity === null ? 'Quantity missing' : unitText(line.quantity, line.unit)
           return (
             <XStack key={line.key} accessible alignItems="flex-start" gap="$2" paddingVertical={8} borderBottomWidth={1} borderColor="$borderColor"
-              accessibilityLabel={`${description}, ${quantity} at ${line.rate === null ? 'no rate' : money(line.rate)}, ${amount === null ? 'not priced' : money(amount)}`}>
+              accessibilityLabel={`${description}, ${quantity} at ${line.rate === null ? 'no rate' : money(line.rate)}, ${amount === null ? 'price to follow' : money(amount)}`}>
               <YStack flex={1} minWidth={0} gap={2}>
                 <Body>{description}</Body>
                 <Helper>{quantity} × {line.rate === null ? '—' : money(line.rate)}{line.taxable && tax.kind === 'rate' ? ' · taxed' : ''}</Helper>
               </YStack>
-              {amount === null ? <Tag label="Not priced" flag /> : <Amount>{money(amount)}</Amount>}
+              {amount === null ? <Tag label="Price to follow" /> : <Amount>{money(amount)}</Amount>}
             </XStack>
           )
         })}
@@ -132,7 +134,15 @@ export function EstimateDocument({ profile, number, date, customer, title, lines
         <MoneyRow label={tax.kind === 'rate' ? `${tax.label} (${taxRateText(tax.rate)})` : 'Tax'}
           value={tax.kind === 'unset' ? 'Not set' : money(sums.tax)} />
         <MoneyRow label={sums.unpriced ? 'Total so far' : 'Total'} value={money(sums.total)} total />
+        {sums.unpriced ? <Helper>{toFollowNote(sums.unpriced)}</Helper> : null}
       </YStack>
+
+      {notes.trim() ? (
+        <YStack gap="$1">
+          <Label>Notes</Label>
+          <Body>{notes.trim()}</Body>
+        </YStack>
+      ) : null}
 
       {/* Terms: [H] wording, from ux-copy once it covers the document */}
       {profile && (

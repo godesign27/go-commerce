@@ -95,8 +95,12 @@ export function unitText(quantity: number, unit: Unit): string {
   return `${quantityText(quantity)} ${unit}${plural ? 's' : ''}`
 }
 
-/** Issue blockers, in the order the review screen lists them (G-03). */
-export type Blocker = { key: 'empty' | 'quantity' | 'lines' | 'tax'; title: string; detail: string; message: string }
+/**
+ * Issue blockers, in the order the review screen lists them (G-03).
+ * An unpriced line doesn't block (DD-54, a change to G-03 and R-12 pending in the PRD, Q-77): it goes out as
+ * "Price to follow", left out of the total, and is never given a guessed price.
+ */
+export type Blocker = { key: 'empty' | 'quantity' | 'tax'; title: string; detail: string; message: string }
 
 export function blockers(lines: EstimateLine[], tax: TaxChoice): Blocker[] {
   const list: Blocker[] = []
@@ -107,15 +111,6 @@ export function blockers(lines: EstimateLine[], tax: TaxChoice): Blocker[] {
       key: 'quantity',
       title: `${noQuantity.length} ${noQuantity.length === 1 ? 'line needs' : 'lines need'} a quantity`,
       detail: `${names(noQuantity)}. A quantity is needed before a line can be priced.`,
-      message: 'M-04',
-    })
-  }
-  const noRate = lines.filter((line) => line.quantity !== null && line.rate === null)
-  if (noRate.length) {
-    list.push({
-      key: 'lines',
-      title: `${noRate.length} ${noRate.length === 1 ? 'line isn’t' : 'lines aren’t'} priced`,
-      detail: `${names(noRate)}. Nothing was guessed. Set a rate or remove the line.`,
       message: 'M-04',
     })
   }
@@ -137,4 +132,9 @@ export function newLineKey(): string {
 
 export function blankLine(): EstimateLine {
   return { key: newLineKey(), description: '', quantity: 1000, unit: 'each', rate: null, taxable: true }
+}
+
+/** The customer-facing note under the total when some lines have no price yet. Wording [H] until ux-copy covers it. */
+export function toFollowNote(unpriced: number): string {
+  return `Doesn’t include ${unpriced === 1 ? '1 item' : `${unpriced} items`} with a price to follow.`
 }
