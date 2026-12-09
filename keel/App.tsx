@@ -8,10 +8,13 @@ import { AskAI, AskAIButton } from './src/AskAI'
 import { TabBar, type Tab } from './src/TabBar'
 import type { AskAction, AskRecord } from './src/askAgent'
 import { CaptureFlow } from './src/CaptureFlow'
+import { BusinessProfileScreen } from './src/BusinessProfileScreen'
 import { DraftWorkspace } from './src/DraftWorkspace'
-import { totals } from './src/estimate'
+import { EstimateDocument } from './src/EstimateDocument'
+import { newLineKey, totals } from './src/estimate'
 import { cents, money } from './src/money'
-import { APP_NAME, advance, invoiceState, isOwed, sampleJobs, type Job } from './src/practice'
+import { APP_NAME, advance, invoiceState, isOwed, practiceJob, sampleJobs, type Job } from './src/practice'
+import { addDays, estimateNumber, formatDate, sampleProfile, type BusinessProfile } from './src/profile'
 import {
   Body, Choice, Field, Greeting, Helper, KeelMark, ListGroup, ListRow, Overline, Screen, SheetTitle, Tag, Title,
 } from './src/ui'
@@ -50,7 +53,7 @@ function Jobs({ jobs, open }: { jobs: Job[]; open: (job: Job) => void }) {
   )
 }
 
-function DraftEditor({ save }: { save: (title: string, customer: string, total: number) => void }) {
+function DraftEditor({ save }: { save: (title: string, customer: string, lines: Job['lines']) => void }) {
   const [title, setTitle] = useState('')
   const [customer, setCustomer] = useState('')
   const [amount, setAmount] = useState('')
@@ -63,12 +66,13 @@ function DraftEditor({ save }: { save: (title: string, customer: string, total: 
       <Field label="Set rate" value={amount} onChangeText={setAmount} keyboardType="decimal-pad" />
       <Helper>{total === null ? "No rate set, so it isn't priced." : 'One line · quantity 1 · rate set by you'}</Helper>
       <GoButton label="Save draft" size="md" disabled={!title.trim() || !customer.trim() || total === null}
-        onPress={() => { if (total !== null) save(title.trim(), customer.trim(), total) }} />
+        onPress={() => { if (total !== null) save(title.trim(), customer.trim(),
+          [{ key: newLineKey(), description: title.trim(), quantity: 1000, unit: 'each', rate: total, taxable: false }]) }} />
     </GoCard>
   )
 }
 
-function JobDetail({ job, update }: { job: Job; update: (job: Job) => void }) {
+function JobDetail({ job, profile, update }: { job: Job; profile: BusinessProfile; update: (job: Job) => void }) {
   const [cost, setCost] = useState(job.cost === null ? '' : (job.cost / 100).toFixed(2))
   const [review, setReview] = useState(false)
   const costValue = cents(cost)
@@ -80,6 +84,15 @@ function JobDetail({ job, update }: { job: Job; update: (job: Job) => void }) {
     ])
   }
 
+  const estimateStage = job.stage === 'Draft' || job.stage === 'Issued, not shared' || job.stage === 'Shared'
+  const issued = job.stage !== 'Draft'
+  const lineCount = `${job.lines.length} ${job.lines.length === 1 ? 'line' : 'lines'}`
+  // The practice record's estimate, as the customer sees it (R-18). Issue date is today in practice.
+  const estimate = (
+    <EstimateDocument profile={profile} number={issued ? estimateNumber(job.id) : null} date={new Date()}
+      customer={job.customer} title={job.title} lines={job.lines} tax={job.tax} sums={totals(job.lines, job.tax)} draft={!issued} />
+  )
+
   const invoiceDraft = job.stage === 'Invoice draft'
   const draft = job.stage === 'Draft' || invoiceDraft
   const document = invoiceDraft ? 'invoice' : 'estimate'
@@ -88,13 +101,19 @@ function JobDetail({ job, update }: { job: Job; update: (job: Job) => void }) {
     <GoCard>
       <SheetTitle>{job.title}</SheetTitle>
       <Helper>{job.customer} · {job.stage}</Helper>
-      <Body>{money(job.total)} · One line · rate set by you</Body>
+      <Body>{money(job.total)} · {lineCount}</Body>
+      {estimateStage && issued && (
+        <Helper>{`Estimate ${estimateNumber(job.id)} · valid until ${formatDate(addDays(new Date(), profile.expiryDays))}`}</Helper>
+      )}
       {draft && (
         review ? (
           <>
-            <SheetTitle>Document preview</SheetTitle>
-            <Body>Draft · {job.customer} · {money(job.total)}</Body>
-            <Helper>How this is calculated · quantity 1 × {money(job.total)}</Helper>
+            {invoiceDraft ? (
+              <>
+                <SheetTitle>Document preview</SheetTitle>
+                <Body>Draft · {job.customer} · {money(job.total)}</Body>
+              </>
+            ) : estimate}
             <GoButton label={`Issue ${document}`} size="md" onPress={() => confirm(
               `Issue ${document}?`,
               "Issuing makes it final. Issuing doesn't send it. This is a practice record.",
@@ -104,8 +123,27 @@ function JobDetail({ job, update }: { job: Job; update: (job: Job) => void }) {
           </>
         ) : <GoButton label="Review" size="md" onPress={() => setReview(true)} />
       )}
-      {(job.stage === 'Issued, not shared' || job.stage === 'Invoiced') && (
-        <GoButton label={job.stage === 'Invoiced' ? 'Share invoice' : 'Share estimate'} size="md"
+      {job.stage === 'Issued, not shared' && (
+        review ? (
+          <>
+            {estimate}
+            <Helper>This is the page your customer gets. Share sends it as a PDF through the app you pick.</Helper>
+            <GoButton label="Share estimate" size="md"
+              onPress={() => confirm('Practice share', 'This sample stays in the app. Nothing is sent.', 'Simulate share')} />
+            <GoButton label="Back" variant="ghost" size="md" onPress={() => setReview(false)} />
+          </>
+        ) : <GoButton label="Preview and share" size="md" onPress={() => setReview(true)} />
+      )}
+      {job.stage === 'Shared' && (
+        review ? (
+          <>
+            {estimate}
+            <GoButton label="Hide the estimate" variant="ghost" size="md" onPress={() => setReview(false)} />
+          </>
+        ) : <GoButton label="See the estimate" variant="ghost" size="md" onPress={() => setReview(true)} />
+      )}
+      {job.stage === 'Invoiced' && (
+        <GoButton label="Share invoice" size="md"
           onPress={() => confirm('Practice share', 'This sample stays in the app.', 'Simulate share')} />
       )}
       {job.stage === 'Shared' && (
@@ -148,6 +186,8 @@ function PracticeApp({ onExit }: { onExit: () => void }) {
   const [byHand, setByHand] = useState(false)
   const [asking, setAsking] = useState(false)
   const [invoiceFilter, setInvoiceFilter] = useState<InvoiceFilter>('Unpaid')
+  const [profile, setProfile] = useState<BusinessProfile>(sampleProfile)
+  const [profileOpen, setProfileOpen] = useState(false)
   const { width, fontScale } = useWindowDimensions()
   const wide = width >= 760 && fontScale < 1.65
   const job = jobs.find((item) => item.id === jobId)
@@ -172,9 +212,9 @@ function PracticeApp({ onExit }: { onExit: () => void }) {
     setJobId(item.id)
   }
 
-  function save(title: string, customer: string, total: number) {
+  function save(title: string, customer: string, lines: Job['lines'], tax: Job['tax'] = { kind: 'none' }) {
     const id = Math.max(...jobs.map((item) => item.id), 0) + 1
-    setJobs([...jobs, { id, title, customer, total, stage: 'Draft', cost: null }])
+    setJobs([...jobs, practiceJob({ id, title, customer, stage: 'Draft', cost: null, lines, tax })])
     setFilter('Open')
     setSearch('')
     navigate('Jobs')
@@ -183,9 +223,14 @@ function PracticeApp({ onExit }: { onExit: () => void }) {
 
   const navigation = <TabBar tab={tab} navigate={navigate} />
 
-  const detail = job && <JobDetail key={job.id} job={job}
+  const detail = job && <JobDetail key={job.id} job={job} profile={profile}
     update={(next) => setJobs((current) => current.map((item) => item.id === next.id ? next : item))} />
   const showingList = tab === 'Jobs' || tab === 'Invoices'
+
+  if (profileOpen) {
+    return <BusinessProfileScreen practice initial={profile} onClose={() => setProfileOpen(false)}
+      onSave={(next) => { setProfile(next); setProfileOpen(false) }} />
+  }
 
   // Ask AI takes over the screen (DD-49). It reads only these practice records.
   if (asking) {
@@ -204,7 +249,7 @@ function PracticeApp({ onExit }: { onExit: () => void }) {
   if (tab === 'New' && !byHand) {
     return (
       <CaptureFlow practice onCancel={() => navigate('Home')} onByHand={() => setByHand(true)}
-        onDraft={(result) => save(result.title || 'New job', result.customer || 'Customer to add', totals(result.lines, result.tax).total)} />
+        onDraft={(result) => save(result.title || 'New job', result.customer || 'Customer to add', result.lines, result.tax)} />
     )
   }
   return (
@@ -287,6 +332,7 @@ function PracticeApp({ onExit }: { onExit: () => void }) {
             ) : (
               <>
                 <ListGroup>
+                  <ListRow title="Business profile" detail={profile.name} onPress={() => setProfileOpen(true)} />
                   <ListRow title="Customers" onPress={() => setSettings('Customers')} />
                   <ListRow title="Plan" onPress={() => setSettings('Plan')} />
                   <ListRow title="Ask AI" detail="How to do something, or about your jobs" onPress={() => setAsking(true)} last />

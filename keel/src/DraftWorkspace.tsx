@@ -5,7 +5,10 @@ import { GoButton, GoCard } from '@go-commerce/mobile-design-system'
 import { AskAI, AskAIButton } from './AskAI'
 import { TabBar, type Tab } from './TabBar'
 import { CaptureFlow, priceSource, type CaptureResult } from './CaptureFlow'
-import { DraftConflict, listDrafts, saveDraft, validateDraft, type LocalDraft } from './drafts'
+import { BusinessProfileScreen } from './BusinessProfileScreen'
+import { DraftConflict, listDrafts, loadProfile, saveDraft, storeProfile, validateDraft, type LocalDraft } from './drafts'
+import { EstimateDocument } from './EstimateDocument'
+import type { BusinessProfile } from './profile'
 import {
   UNITS, blankLine, blockers, lineAmount, newLineKey, parseQuantity, parseRate, parseTaxRate,
   quantityText, rateInput, taxRateText, totals, unitText,
@@ -30,6 +33,18 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
   const [notice, setNotice] = useState('')
   const [asking, setAsking] = useState(false)
   const [tab, setTab] = useState<Tab>('Home')
+  const [profile, setProfile] = useState<BusinessProfile | null>(null)
+  const [profileOpen, setProfileOpen] = useState(false)
+
+  useEffect(() => {
+    let active = true
+    loadProfile().then((saved) => { if (active) setProfile(saved) }, () => undefined)
+    return () => { active = false }
+  }, [])
+
+  async function saveProfile(next: BusinessProfile) {
+    setProfile(await storeProfile(next))
+  }
 
   useEffect(() => {
     let active = true
@@ -65,6 +80,13 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
     )
   }
 
+  if (profileOpen) {
+    return (
+      <BusinessProfileScreen initial={profile} onClose={() => setProfileOpen(false)}
+        onSave={async (next) => { await saveProfile(next); setProfileOpen(false); setNotice('Business profile saved.') }} />
+    )
+  }
+
   if (capturing) {
     return (
       <CaptureFlow
@@ -77,6 +99,8 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
   if (editing) {
     return (
       <DraftEditor
+        profile={profile}
+        saveProfile={saveProfile}
         existing={editing === 'new' ? undefined : editing}
         start={editing === 'new' ? start : undefined}
         onClose={() => { setEditing(undefined); setStart(undefined) }}
@@ -146,7 +170,10 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
         )}
         {tab === 'My Biz' && (
           <>
+            {notice ? <Helper live>{notice}</Helper> : null}
             <ListGroup>
+              <ListRow title="Business profile" detail={profile ? profile.name : 'Not set up yet. It goes on every estimate.'}
+                extra={profile ? undefined : <Tag label="Set up" flag />} onPress={() => setProfileOpen(true)} />
               <ListRow title="Ask AI" detail="How to do something, or about your jobs" onPress={() => setAsking(true)} />
               <ListRow title="Try with sample records" detail="Practice with sample jobs and invoices" onPress={onPractice} last />
             </ListGroup>
@@ -209,7 +236,9 @@ function parse(forms: LineForm[], tax: TaxForm): Parsed {
   return { lines, tax: choice, errors }
 }
 
-function DraftEditor({ existing, start, onSaved, onClose, onDone, onConflict }: {
+function DraftEditor({ profile, saveProfile, existing, start, onSaved, onClose, onDone, onConflict }: {
+  profile: BusinessProfile | null
+  saveProfile: (profile: BusinessProfile) => Promise<void>
   existing?: LocalDraft
   start?: CaptureResult
   onSaved: (draft: LocalDraft) => void
@@ -228,6 +257,7 @@ function DraftEditor({ existing, start, onSaved, onClose, onDone, onConflict }: 
   const [error, setError] = useState('')
   const [conflict, setConflict] = useState(false)
   const [preview, setPreview] = useState(false)
+  const [profileOpen, setProfileOpen] = useState(false)
   const inFlight = useRef(false)
   const savedHere = useRef(false) // only say "saved" if this visit saved it (DESIGN.md principle 4)
 
@@ -301,9 +331,16 @@ function DraftEditor({ existing, start, onSaved, onClose, onDone, onConflict }: 
     ])
   }
 
+  if (profileOpen) {
+    return (
+      <BusinessProfileScreen initial={profile} onClose={() => setProfileOpen(false)}
+        onSave={async (next) => { await saveProfile(next); setProfileOpen(false) }} />
+    )
+  }
+
   if (preview) {
     return (
-      <DraftPreview title={title} customer={customer} lines={parsed.lines} tax={parsed.tax} sums={sums}
+      <DraftPreview profile={profile} onSetUpProfile={() => setProfileOpen(true)} title={title} customer={customer} lines={parsed.lines} tax={parsed.tax} sums={sums}
         saved={!!existing && !dirty} saving={saving} canSave={!problem && !conflict}
         onBack={() => setPreview(false)}
         onSave={() => void save()} />
@@ -482,13 +519,14 @@ function TotalsBreakdown({ sums, tax }: { sums: Totals; tax: TaxChoice }) {
 
 // ─── Review / document preview (R-18 draft preview, G-03) ─────────────────────
 
-const today = () => new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' }).format(new Date())
 
-function DraftPreview({ title, customer, lines, tax, sums, saved, saving, canSave, onBack, onSave }: {
+function DraftPreview({ profile, onSetUpProfile, title, customer, lines, tax, sums, saved, saving, canSave, onBack, onSave }: {
+  profile: BusinessProfile | null; onSetUpProfile: () => void
   title: string; customer: string; lines: EstimateLine[]; tax: TaxChoice; sums: Totals
   saved: boolean; saving: boolean; canSave: boolean; onBack: () => void; onSave: () => void
 }) {
   const blocked = blockers(lines, tax)
+  if (!profile) blocked.unshift({ key: 'empty', title: 'No business profile', detail: 'Add your business name and contact details. They go at the top of the estimate.', message: 'M-02' })
   if (!customer.trim()) blocked.unshift({ key: 'empty', title: 'No customer', detail: 'Add who this estimate is for.', message: 'M-02' })
   useEffect(() => {
     AccessibilityInfo.announceForAccessibility(blocked.length ? 'Not ready to issue yet.' : 'Ready to issue.')
@@ -509,48 +547,8 @@ function DraftPreview({ title, customer, lines, tax, sums, saved, saving, canSav
         <Helper>This is what your customer will see. Issue makes it final and gives it a number — after that you change it by making a new version. Issuing doesn’t send it.</Helper>
       </YStack>
 
-      {/* The document is the customer's page, so it sits on the plain background like paper. */}
-      <YStack accessibilityLabel="Estimate preview, draft" gap="$2" padding="$4" overflow="hidden"
-        backgroundColor="$background" borderWidth={1} borderColor="$borderColor" borderRadius="$3">
-        <Text position="absolute" top="40%" left={0} right={0} textAlign="center" fontSize={72} fontWeight="700"
-          color="$color" opacity={0.06} style={{ transform: [{ rotate: '-24deg' }] }}
-          accessibilityElementsHidden importantForAccessibility="no-hide-descendants">DRAFT</Text>
-        <YStack paddingBottom="$2" borderBottomWidth={1} borderColor="$borderColor" gap={2}>
-          <Section header={false}>Your business</Section>
-          <Helper>Name, logo and contact details come from your business profile.</Helper>
-        </YStack>
-        <XStack flexWrap="wrap" gap="$3" paddingBottom="$2" borderBottomWidth={1} borderColor="$borderColor">
-          <YStack flex={1} minWidth={120} gap={2}>
-            <Section header={false}>Estimate</Section>
-            <Helper>Number assigned at issue</Helper>
-            <Helper>Date: {today()}</Helper>
-          </YStack>
-          <YStack flex={1} minWidth={120} gap={2}>
-            <Helper>To</Helper>
-            <Body strong>{customer.trim() || '—'}</Body>
-          </YStack>
-        </XStack>
-        <Section header={false}>{title.trim() || 'Untitled job'}</Section>
-        {lines.map((line, index) => {
-          const amount = lineAmount(line)
-          return (
-            <XStack key={line.key} accessible alignItems="flex-start" gap="$2" paddingVertical={6} borderBottomWidth={1} borderColor="$borderColor"
-              accessibilityLabel={`${line.description.trim() || `Line ${index + 1}`}, ${line.quantity === null ? 'quantity missing' :
-                `${unitText(line.quantity, line.unit)} at ${line.rate === null ? 'no rate' : money(line.rate)}`}, ${amount === null ? 'not priced' : money(amount)}`}>
-              <YStack flex={1} minWidth={0} gap={2}>
-                <Body>{line.description.trim() || `Line ${index + 1}`}</Body>
-                <Helper>{line.quantity === null ? 'Quantity missing' : unitText(line.quantity, line.unit)} × {line.rate === null ? '—' : money(line.rate)}</Helper>
-              </YStack>
-              {amount === null ? <Tag label="Not priced" flag /> : <Amount>{money(amount)}</Amount>}
-            </XStack>
-          )
-        })}
-        {lines.length === 0 && <Helper>No lines yet.</Helper>}
-        <MoneyRow label="Subtotal" value={money(sums.subtotal)} />
-        <MoneyRow label={tax.kind === 'rate' ? `${tax.label} (${taxRateText(tax.rate)})` : 'Tax'}
-          value={tax.kind === 'unset' ? 'Not set' : money(sums.tax)} />
-        <MoneyRow label={sums.unpriced ? 'Total so far' : 'Total'} value={money(sums.total)} total />
-      </YStack>
+      <EstimateDocument profile={profile} number={null} date={new Date()} customer={customer} title={title}
+        lines={lines} tax={tax} sums={sums} draft onSetUpProfile={onSetUpProfile} />
 
       <GoCard>
         <SheetTitle>{blocked.length ? 'Not ready to issue yet' : 'Ready to issue'}</SheetTitle>

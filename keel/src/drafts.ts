@@ -3,6 +3,7 @@ import {
   MAX_QUANTITY, MAX_RATE, MAX_TAX_RATE, MAX_TOTAL, UNITS, newLineKey, totals,
   type EstimateLine, type TaxChoice,
 } from './estimate'
+import { readProfile, validateProfile, type BusinessProfile } from './profile'
 
 /** `transcript` is what the person said or typed when the draft was assisted (shown as "Heard:"); empty when built by hand. */
 export type DraftInput = { title: string; customer: string; lines: EstimateLine[]; tax: TaxChoice; transcript?: string }
@@ -36,6 +37,8 @@ async function openDraftDatabase() {
     if (!names.has('tax_json')) await db.execAsync('ALTER TABLE estimate_drafts ADD COLUMN tax_json TEXT')
     if (!names.has('transcript')) await db.execAsync('ALTER TABLE estimate_drafts ADD COLUMN transcript TEXT')
     await db.execAsync('CREATE TABLE IF NOT EXISTS keel_flags (name TEXT PRIMARY KEY NOT NULL, value INTEGER NOT NULL)')
+    // One row: the business profile (R-2), stored as JSON and checked again on every read.
+    await db.execAsync('CREATE TABLE IF NOT EXISTS business_profile (id INTEGER PRIMARY KEY CHECK (id = 1), profile_json TEXT NOT NULL)')
     return db
   } catch (error) {
     await db.closeAsync().catch(() => undefined)
@@ -161,4 +164,22 @@ export async function readFlag(name: string): Promise<boolean> {
 export async function setFlag(name: string): Promise<void> {
   const db = await getDatabase()
   await db.runAsync('INSERT OR REPLACE INTO keel_flags (name, value) VALUES (?, 1)', name)
+}
+
+/** The business profile on this device, or null before it's set up. */
+export async function loadProfile(): Promise<BusinessProfile | null> {
+  const db = await getDatabase()
+  const row = await db.getFirstAsync<{ profile_json: string }>('SELECT profile_json FROM business_profile WHERE id = 1')
+  return readProfile(row?.profile_json ?? null)
+}
+
+/** Saves the profile. Changes apply to new documents only; issued ones keep their snapshot (R-2, R-17). */
+export async function storeProfile(profile: BusinessProfile): Promise<BusinessProfile> {
+  const clean = { ...profile, name: profile.name.trim(), phone: profile.phone.trim(), email: profile.email.trim(),
+    address: profile.address.trim(), footer: profile.footer.trim() }
+  const problems = Object.values(validateProfile(clean))
+  if (problems.length) throw new RangeError(problems[0])
+  const db = await getDatabase()
+  await db.runAsync('INSERT OR REPLACE INTO business_profile (id, profile_json) VALUES (1, ?)', JSON.stringify(clean))
+  return clean
 }

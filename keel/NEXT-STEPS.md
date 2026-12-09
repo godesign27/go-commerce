@@ -1,6 +1,6 @@
 # Keel: where things stand and what's next
 
-Handoff notes for picking Keel up on another computer. Last updated 4 Dec 2026, at commit `29ae640` on `design/keel-mvp-1-detailed`. [DEVELOPMENT.md](DEVELOPMENT.md) has the full picture of what runs. This file covers only the latest round and what to do next.
+Handoff notes for picking Keel up on another computer. Last updated 9 Dec 2026 on `design/keel-mvp-1-detailed`. [DEVELOPMENT.md](DEVELOPMENT.md) has the full picture of what runs. This file covers only the latest round and what to do next.
 
 ## Set up on a new computer
 
@@ -11,7 +11,7 @@ Handoff notes for picking Keel up on another computer. Last updated 4 Dec 2026, 
    ```
 2. `keel/ios/` isn't in git (and must never be committed), so build the native app once on that machine: `npm run ios` (`expo run:ios`). It needs Xcode and a simulator. After that, JavaScript changes only need Expo.
 3. Start Expo: `npx expo start` (add `--port 8082` if Listly's Expo is already on 8081). The Keel app loads its bundle from Expo. If Keel shows a red "RNGestureHandlerModule could not be found" error, it has loaded Listly's bundle from the wrong port.
-4. Checks: `npm run typecheck` and `npm run test:money` (27 tests, all passing at `29ae640`).
+4. Checks: `npm run typecheck` and `npm run test:money` (33 tests, all passing).
 
 ## What the last round added (commits `abc6288`, `2328749`, `29ae640`)
 
@@ -24,8 +24,19 @@ Handoff notes for picking Keel up on another computer. Last updated 4 Dec 2026, 
 
 **Both chats are stand-ins, not AI.** They're rule-based and labelled "Test drafter · not AI" and "Practice · not AI". They never guess a quantity, price or tax rate (R-10 to R-12).
 
+## Latest: the estimate document (9 Dec 2026)
+
+Prompted by "a shared estimate looks unprofessional". [The research](docs/design/keel-mvp-1/estimate-document-research.md) compares what Jobber, Housecall Pro, Joist, Square and Invoice2go send, and lists what a professional estimate contains.
+
+- **Business profile (R-2)** under My Biz: name, phone, email, address, how long estimates stay valid, invoice due days, and a footer note. It's stored on the device (`src/profile.ts`, `business_profile` table in `src/drafts.ts`, `src/BusinessProfileScreen.tsx`). There's no logo upload yet: the initials stand in for it.
+- **The estimate document (R-18)** (`src/EstimateDocument.tsx`): business header, estimate number, date, valid-until, "Prepared for", the job, a lines table, totals and terms. Drafts carry a DRAFT watermark. It's used in the real draft Review screen and in practice.
+- **Practice:** the sample jobs have real lines that add up to their totals, and the business is a made-up "Ridgeline Carpentry". "Share estimate" became "Preview and share", which shows the document first.
+- **Not done:** producing a PDF and the real share sheet (R-19). That needs `expo-print` and `expo-sharing`, so `npm run ios` again after installing them. Issuing a real draft isn't built either.
+- **Open questions 67 to 70** (licence number and signature line, job-site address, scope note, state notices) decide what else goes on the document. Q-67 needs Legal.
+
 ## To do next
 
+0. **PDF and share sheet for the estimate** (R-19): render `EstimateDocument`'s content to a PDF and open the share sheet. Then decide Q-67 to Q-70.
 1. **Finish the simulator check of the typed chat.** Run it through to "Open the draft" and check the saved draft: lines, customer and the unpriced flags. The customer question and the Ask AI answer have been checked. The rest hasn't.
 2. **Re-check "Build it by hand"** and the talk path. Speech needs a real device or the simulator's microphone access.
 3. **"plus labour" makes no line.** A message mentioning labour without hours drafts no Labour line. Decide whether the drafter should add an unpriced "Labour: how many hours?" line (`src/drafter.ts`, with a test).
