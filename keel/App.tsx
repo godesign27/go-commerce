@@ -11,7 +11,7 @@ import { CaptureFlow } from './src/CaptureFlow'
 import { BusinessProfileScreen } from './src/BusinessProfileScreen'
 import { DraftWorkspace } from './src/DraftWorkspace'
 import { EstimateDocument } from './src/EstimateDocument'
-import { shareEstimatePdf } from './src/sharePdf'
+import { chooseShareMethod, shareEstimate } from './src/sharePdf'
 import { newLineKey, totals } from './src/estimate'
 import { cents, money } from './src/money'
 import { APP_NAME, advance, invoiceState, isOwed, practiceJob, sampleJobs, type Job } from './src/practice'
@@ -97,14 +97,22 @@ function JobDetail({ job, profile, update }: { job: Job; profile: BusinessProfil
 
   // R-19: the share sheet can't tell Keel whether it was sent, so the operator says so afterwards.
   async function share() {
+    const method = await chooseShareMethod(false)
+    if (!method) return
     setSharing(true)
     try {
-      await shareEstimatePdf({ profile, number: estimateNumber(job.id), date: new Date(), customer: job.customer,
-        title: job.title, lines: job.lines, tax: job.tax, draft: false })
-      Alert.alert(`Did you send it to ${job.customer}?`, 'Keel can’t see what happens in the share sheet. This only changes your practice records.', [
-        { text: 'Not yet', style: 'cancel' },
-        { text: 'Yes, mark as shared', onPress: () => { update(advance(job, 'Issued, not shared')); setReview(false) } },
-      ])
+      const outcome = await shareEstimate({ profile, number: estimateNumber(job.id), date: new Date(), customer: job.customer,
+        title: job.title, lines: job.lines, tax: job.tax, draft: false }, method)
+      const markShared = () => { update(advance(job, 'Issued, not shared')); setReview(false) }
+      // Text and email say when the message was sent, so that records "shared" (never "delivered").
+      if (outcome === 'sent') markShared()
+      if (outcome === 'saved') Alert.alert('Saved in Mail, not sent', 'Send it from Mail, then share again here to mark it as shared.')
+      if (outcome === 'unknown') {
+        Alert.alert(`Did you send it to ${job.customer}?`, 'Keel can’t see what happens in that app. This only changes your practice records.', [
+          { text: 'Not yet', style: 'cancel' },
+          { text: 'Yes, mark as shared', onPress: markShared },
+        ])
+      }
     } catch (error) {
       Alert.alert('The PDF couldn’t be made', error instanceof Error ? error.message : 'Try again.')
     } finally {
@@ -146,7 +154,7 @@ function JobDetail({ job, profile, update }: { job: Job; profile: BusinessProfil
         review ? (
           <>
             {estimate}
-            <Helper>This is the page your customer gets. Share makes a PDF and opens the share sheet. You pick the app and who gets it.</Helper>
+            <Helper>This is the page your customer gets. Share sends it as a PDF by text message or email, or to another app. You choose who gets it.</Helper>
             <GoButton label="Share estimate PDF" size="md" loading={sharing} onPress={() => void share()} />
             <GoButton label="Back" variant="ghost" size="md" onPress={() => setReview(false)} />
           </>

@@ -1,10 +1,20 @@
-// Makes the estimate PDF and opens the iOS share sheet (R-18, R-19).
-// The operator picks the app and the recipient; Keel never sends anything itself (D-36).
+// Makes the estimate PDF and sends it the way the operator picks: text message, email, or the share sheet (R-18, R-19).
+// The operator picks the recipient in iOS's own screen; Keel never sends anything itself (D-36).
 // The PDF is made on the phone: nothing goes to a server or an AI provider.
+import { ActionSheetIOS, Alert, Platform } from 'react-native'
 import { File, Paths } from 'expo-file-system'
+import * as MailComposer from 'expo-mail-composer'
 import { printToFileAsync } from 'expo-print'
-import { isAvailableAsync, shareAsync } from 'expo-sharing'
-import { estimateFileName, estimateHtml, type EstimatePdfInput } from './estimateHtml'
+import * as Sharing from 'expo-sharing'
+import * as SMS from 'expo-sms'
+import { estimateFileName, estimateHtml, estimateMessage, type EstimatePdfInput } from './estimateHtml'
+
+export type ShareMethod = 'text' | 'email' | 'pdf'
+/**
+ * What iOS reported. Text and email say whether the message was sent; the share sheet can't,
+ * so it's 'unknown' and the caller asks the operator. Keel records "shared", never "delivered" (R-19).
+ */
+export type ShareOutcome = 'sent' | 'saved' | 'cancelled' | 'unknown' | 'unavailable'
 
 /** Writes the PDF to the cache with a readable name and returns its URI. */
 export async function makeEstimatePdf(input: EstimatePdfInput): Promise<string> {
@@ -21,12 +31,56 @@ export async function makeEstimatePdf(input: EstimatePdfInput): Promise<string> 
   }
 }
 
-/**
- * Opens the share sheet with the PDF. Resolves when the sheet closes.
- * iOS doesn't say whether the person actually sent it, so callers record "shared", never "delivered" (R-19).
- */
-export async function shareEstimatePdf(input: EstimatePdfInput): Promise<void> {
-  if (!(await isAvailableAsync())) throw new Error('Sharing isn’t available on this device.')
+/** Asks how to send it. Resolves null if the operator backs out. */
+export function chooseShareMethod(draft: boolean): Promise<ShareMethod | null> {
+  const title = draft ? 'Share draft estimate' : 'Share estimate'
+  const message = 'The PDF is attached. You choose who gets it.'
+  const methods: ShareMethod[] = ['text', 'email', 'pdf']
+  const labels = ['Text message', 'Email', 'PDF to another app']
+  return new Promise((resolve) => {
+    if (Platform.OS === 'ios') {
+      ActionSheetIOS.showActionSheetWithOptions(
+        { title, message, options: [...labels, 'Cancel'], cancelButtonIndex: labels.length },
+        (index) => resolve(methods[index] ?? null),
+      )
+    } else {
+      Alert.alert(title, message, [
+        ...labels.map((text, index) => ({ text, onPress: () => resolve(methods[index]!) })),
+        { text: 'Cancel', style: 'cancel' as const, onPress: () => resolve(null) },
+      ], { cancelable: true, onDismiss: () => resolve(null) })
+    }
+  })
+}
+
+const unavailableText: Record<ShareMethod, string> = {
+  text: 'Messages can’t send from this iPhone. Choose “PDF to another app” instead.',
+  email: 'Mail isn’t set up on this iPhone. Choose “PDF to another app” to use another email app.',
+  pdf: 'Sharing isn’t available on this device.',
+}
+
+/** Makes the PDF and opens the screen for the chosen method. Resolves when that screen closes. */
+export async function shareEstimate(input: EstimatePdfInput, method: ShareMethod): Promise<ShareOutcome> {
+  const available = method === 'text' ? await SMS.isAvailableAsync()
+    : method === 'email' ? await MailComposer.isAvailableAsync()
+    : await Sharing.isAvailableAsync()
+  if (!available) {
+    Alert.alert('Can’t share that way', unavailableText[method])
+    return 'unavailable'
+  }
   const uri = await makeEstimatePdf(input)
-  await shareAsync(uri, { mimeType: 'application/pdf', UTI: 'com.adobe.pdf', dialogTitle: estimateFileName(input.number, input.customer) })
+  const filename = estimateFileName(input.number, input.customer)
+  const { subject, body } = estimateMessage(input)
+
+  if (method === 'text') {
+    const { result } = await SMS.sendSMSAsync([], body, { attachments: { uri, mimeType: 'application/pdf', filename } })
+    return result
+  }
+  if (method === 'email') {
+    const { status } = await MailComposer.composeAsync({ subject, body, attachments: [uri] })
+    return status === MailComposer.MailComposerStatus.SENT ? 'sent'
+      : status === MailComposer.MailComposerStatus.SAVED ? 'saved'
+      : status === MailComposer.MailComposerStatus.CANCELLED ? 'cancelled' : 'unknown'
+  }
+  await Sharing.shareAsync(uri, { mimeType: 'application/pdf', UTI: 'com.adobe.pdf', dialogTitle: filename })
+  return 'unknown'
 }

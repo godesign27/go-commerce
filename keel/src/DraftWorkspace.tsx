@@ -8,6 +8,7 @@ import { CaptureFlow, priceSource, type CaptureResult } from './CaptureFlow'
 import { BusinessProfileScreen } from './BusinessProfileScreen'
 import { DraftConflict, listDrafts, loadProfile, saveDraft, storeProfile, validateDraft, type LocalDraft } from './drafts'
 import { EstimateDocument } from './EstimateDocument'
+import { chooseShareMethod, shareEstimate } from './sharePdf'
 import type { BusinessProfile } from './profile'
 import {
   UNITS, blankLine, blockers, lineAmount, newLineKey, parseQuantity, parseRate, parseTaxRate,
@@ -525,6 +526,22 @@ function DraftPreview({ profile, onSetUpProfile, title, customer, lines, tax, su
   title: string; customer: string; lines: EstimateLine[]; tax: TaxChoice; sums: Totals
   saved: boolean; saving: boolean; canSave: boolean; onBack: () => void; onSave: () => void
 }) {
+  const [sharing, setSharing] = useState(false)
+  // A draft PDF is for checking with the customer before issue (R-18): watermarked, no number, and it
+  // changes nothing in Keel — only issuing records anything [H].
+  async function shareDraft() {
+    if (!profile) return
+    const method = await chooseShareMethod(true)
+    if (!method) return
+    setSharing(true)
+    try {
+      await shareEstimate({ profile, number: null, date: new Date(), customer, title, lines, tax, draft: true }, method)
+    } catch (error) {
+      Alert.alert('The PDF couldn’t be made', error instanceof Error ? error.message : 'Try again.')
+    } finally {
+      setSharing(false)
+    }
+  }
   const blocked = blockers(lines, tax)
   if (!profile) blocked.unshift({ key: 'empty', title: 'No business profile', detail: 'Add your business name and contact details. They go at the top of the estimate.', message: 'M-02' })
   if (!customer.trim()) blocked.unshift({ key: 'empty', title: 'No customer', detail: 'Add who this estimate is for.', message: 'M-02' })
@@ -549,6 +566,12 @@ function DraftPreview({ profile, onSetUpProfile, title, customer, lines, tax, su
 
       <EstimateDocument profile={profile} number={null} date={new Date()} customer={customer} title={title}
         lines={lines} tax={tax} sums={sums} draft onSetUpProfile={onSetUpProfile} />
+      {profile && (
+        <YStack gap="$1">
+          <GoButton label="Share draft PDF" variant="secondary" size="md" loading={sharing} onPress={() => void shareDraft()} />
+          <Helper>The PDF is marked DRAFT and has no number. Use it to check the details with your customer. It isn’t the final estimate.</Helper>
+        </YStack>
+      )}
 
       <GoCard>
         <SheetTitle>{blocked.length ? 'Not ready to issue yet' : 'Ready to issue'}</SheetTitle>
@@ -565,7 +588,7 @@ function DraftPreview({ profile, onSetUpProfile, title, customer, lines, tax, su
           </>
         )}
       </GoCard>
-      <Helper>Issuing isn’t in this build yet. Drafts stay on this device and nothing is sent.</Helper>
+      <Helper>Issuing isn’t in this build yet. Drafts stay on this device. Keel sends nothing unless you share it.</Helper>
     </Screen>
   )
 }

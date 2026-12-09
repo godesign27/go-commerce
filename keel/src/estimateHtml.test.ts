@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import type { EstimateLine } from './estimate.ts'
-import { escapeHtml, estimateFileName, estimateHtml, type EstimatePdfInput } from './estimateHtml.ts'
+import { escapeHtml, estimateFileName, estimateHtml, estimateMessage, type EstimatePdfInput } from './estimateHtml.ts'
 import { sampleProfile } from './profile.ts'
 
 const line = (description: string, rate: number | null): EstimateLine =>
@@ -46,4 +46,16 @@ test('typed text is escaped, never markup', () => {
 test('file names are readable and safe', () => {
   assert.equal(estimateFileName('E-0001', 'Pat Henley'), 'Estimate E-0001 - Pat Henley.pdf')
   assert.equal(estimateFileName(null, '../../etc/passwd'), 'Estimate draft - ....etcpasswd.pdf')
+})
+
+test('the message with the PDF uses saved details only', () => {
+  const issued = estimateMessage(base)
+  assert.equal(issued.subject, 'Estimate E-0001 from Ridgeline Carpentry')
+  for (const text of ['Hi Pat Henley,', 'estimate E-0001 for Replace porch steps', 'Total: $911.63', 'Valid until Jan 8, 2027', 'The PDF is attached.'])
+    assert.ok(issued.body.includes(text), `missing ${text}`)
+  const draft = estimateMessage({ ...base, number: null, draft: true, customer: ' ', lines: [line('Labour', null)] })
+  assert.equal(draft.subject, 'Draft estimate from Ridgeline Carpentry')
+  assert.ok(draft.body.startsWith('Hi,'))
+  assert.ok(draft.body.includes('isn’t final yet'))
+  assert.ok(draft.body.includes('Total so far: $0.00'))
 })

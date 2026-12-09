@@ -11,7 +11,7 @@ Handoff notes for picking Keel up on another computer. Last updated 9 Dec 2026 o
    ```
 2. `keel/ios/` isn't in git (and must never be committed), so build the native app once on that machine: `npm run ios` (`expo run:ios`). It needs Xcode and a simulator. After that, JavaScript changes only need Expo.
 3. Start Expo: `npx expo start` (add `--port 8082` if Listly's Expo is already on 8081). The Keel app loads its bundle from Expo. If Keel shows a red "RNGestureHandlerModule could not be found" error, it has loaded Listly's bundle from the wrong port.
-4. Checks: `npm run typecheck` and `npm run test:money` (38 tests, all passing).
+4. Checks: `npm run typecheck` and `npm run test:money` (39 tests, all passing).
 
 ## What the last round added (commits `abc6288`, `2328749`, `29ae640`)
 
@@ -36,7 +36,7 @@ Prompted by "a shared estimate looks unprofessional". [The research](docs/design
 
 ## To do next
 
-0. **Estimate PDF and share sheet: done for practice** (R-18, R-19). `src/estimateHtml.ts` builds the page (tested), `src/sharePdf.ts` makes the PDF on the phone and opens the share sheet. After the sheet closes Keel asks "Did you send it?", because iOS doesn't say; only a yes records "shared". Still to do: a watermarked "Share draft PDF" on the real draft preview, sharing real issued estimates once issue and snapshots (R-17) are built, and the Q-67 to Q-70 decisions. A rebuild is needed after pulling (`expo-print`, `expo-sharing`, `expo-file-system` are native). If `pod install` crashes with an encoding error, run it with `LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8`.
+0. **Sharing the estimate** (R-18, R-19). Share offers **Text message**, **Email** or **PDF to another app**, each with the PDF attached (`src/sharePdf.ts`). The page and the message text are pure, tested builders in `src/estimateHtml.ts`, from saved details only. Text and email report whether the message was sent, so a send records "shared" (never "delivered"). The PDF route can't tell, so Keel asks. A draft can be shared from the real draft preview: watermarked DRAFT, no number, and it records nothing. Issued estimates can only be shared in practice until issue and snapshots (R-17) are built. The simulator has no Messages or Mail, so the text and email screens need checking on a real iPhone. Message wording is [H] until ux-copy covers it. A rebuild is needed after pulling (`expo-print`, `expo-sharing`, `expo-file-system`, `expo-mail-composer` and `expo-sms` are native). If `pod install` crashes with an encoding error, run it with `LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8`.
 1. **Finish the simulator check of the typed chat.** Run it through to "Open the draft" and check the saved draft: lines, customer and the unpriced flags. The customer question and the Ask AI answer have been checked. The rest hasn't.
 2. **Re-check "Build it by hand"** and the talk path. Speech needs a real device or the simulator's microphone access.
 3. **"plus labour" makes no line.** A message mentioning labour without hours drafts no Labour line. Decide whether the drafter should add an unpriced "Labour: how many hours?" line (`src/drafter.ts`, with a test).

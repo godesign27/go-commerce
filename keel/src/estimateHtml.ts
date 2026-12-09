@@ -115,3 +115,25 @@ ${draft ? '<div class="watermark">DRAFT</div>' : ''}
 </section>
 </body></html>`
 }
+
+/**
+ * The words that go with the PDF in a text or email. Built only from saved details, never by AI.
+ * Wording is [H] until ux-copy covers sharing.
+ */
+export function estimateMessage(input: EstimatePdfInput): { subject: string; body: string } {
+  const { profile, number, customer, title, lines, tax, draft, date } = input
+  const sums = totals(lines, tax)
+  const hello = customer.trim() ? `Hi ${customer.trim()},` : 'Hi,'
+  const job = title.trim() || 'the job'
+  const total = `${sums.unpriced ? 'Total so far' : 'Total'}: ${money(sums.total)}`
+  if (draft || !number) {
+    return {
+      subject: `Draft estimate from ${profile.name}`,
+      body: `${hello}\n\nHere is a draft estimate for ${job}, so we can check the details together. It isn’t final yet.\n\n${total}\n\nThe PDF is attached.\n\n${profile.name}`,
+    }
+  }
+  return {
+    subject: `Estimate ${number} from ${profile.name}`,
+    body: `${hello}\n\nHere is estimate ${number} for ${job}.\n\n${total}\nValid until ${formatDate(addDays(date, profile.expiryDays))}\n\nThe PDF is attached.\n\n${profile.name}`,
+  }
+}
