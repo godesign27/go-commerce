@@ -10,8 +10,8 @@ import { useColors } from './ui'
 
 export type StackAction = {
   key: string
-  /** SF Symbol name. */
-  symbol: SFSymbol
+  /** SF Symbol name, or 'save-disk': Apple has no floppy-disk symbol, so Keel draws one. */
+  symbol: SFSymbol | 'save-disk'
   /** Shown when the symbol can't be drawn (Android, older iOS). */
   fallback: string
   /** Spoken by VoiceOver and shown on a long press. */
@@ -102,12 +102,32 @@ function ActionButton({ action, onLongPress }: { action: StackAction; named: boo
           backgroundColor: pressed ? (primary ? theme.actionPressed?.val as string : c.border) : fill,
           borderWidth: primary ? 0 : 1, borderColor: c.border, opacity: disabled ? 0.45 : 1,
         })}>
-        {loading ? <ActivityIndicator color={ink} /> : (
-          <SymbolView name={action.symbol} tintColor={ink} size={22} type="monochrome" weight="semibold"
-            fallback={<RNText style={{ color: ink, fontSize: 20, fontWeight: '700' }}>{action.fallback}</RNText>} />
-        )}
+        {({ pressed }) => loading ? <ActivityIndicator color={ink} />
+          : action.symbol === 'save-disk'
+            ? <SaveDisk ink={ink} paper={pressed ? (primary ? theme.actionPressed?.val as string : c.border) : fill} />
+            : <SymbolView name={action.symbol} tintColor={ink} size={22} type="monochrome" weight="semibold"
+              fallback={<RNText style={{ color: ink, fontSize: 20, fontWeight: '700' }}>{action.fallback}</RNText>} />}
       </Pressable>
       </View>
+    </View>
+  )
+}
+
+/**
+ * A save icon in the shape of a floppy disk, 22 points, drawn with views (no SVG library in Keel).
+ * `paper` is the button's fill, used to cut the disk's top-right corner.
+ */
+function SaveDisk({ ink, paper }: { ink: string; paper: string }) {
+  const D = 22
+  return (
+    <View accessible={false} style={{ width: D, height: D, borderWidth: 2, borderColor: ink, borderRadius: 3, overflow: 'hidden' }}>
+      {/* The cut corner: a turned square whose inner edge draws the diagonal. */}
+      <View style={{ position: 'absolute', top: -6, right: -6, width: 10, height: 10, backgroundColor: paper,
+        borderWidth: 2, borderColor: ink, transform: [{ rotate: '45deg' }] }} />
+      {/* Shutter at the top. */}
+      <View style={{ position: 'absolute', top: -2, left: 3, width: 8, height: 7, borderWidth: 2, borderColor: ink, borderRadius: 1 }} />
+      {/* Label at the bottom. */}
+      <View style={{ position: 'absolute', bottom: -2, left: 2, right: 2, height: 9, borderWidth: 2, borderColor: ink, borderRadius: 1.5 }} />
     </View>
   )
 }

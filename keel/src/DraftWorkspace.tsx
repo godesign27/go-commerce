@@ -408,7 +408,7 @@ function DraftEditor({ profile, saveProfile, existing, start, onSaved, onClose, 
         disabled: saving, onPress: () => setPreview(true) },
       conflict
         ? { key: 'save', symbol: 'arrow.clockwise', fallback: '↻', label: 'Reload drafts', primary: true, onPress: onConflict }
-        : { key: 'save', symbol: 'square.and.arrow.down', fallback: '↓', label: savedClean ? 'Saved' : 'Save draft', primary: true,
+        : { key: 'save', symbol: 'save-disk', fallback: '■', label: savedClean ? 'Saved' : 'Save draft', primary: true,
           loading: saving, disabled: !!problem || savedClean, onPress: () => void save() },
     ]} />}>
       <YStack gap="$1">
