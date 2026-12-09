@@ -7,6 +7,7 @@ import { TabBar, type Tab } from './TabBar'
 import { CaptureFlow, priceSource, type CaptureResult } from './CaptureFlow'
 import { BusinessProfileScreen } from './BusinessProfileScreen'
 import { DraftConflict, listDrafts, loadProfile, saveDraft, storeProfile, validateDraft, type LocalDraft } from './drafts'
+import { ActionStack } from './ActionStack'
 import { EditChat } from './EditChat'
 import { applyEdit } from './editAgent'
 import { EstimateDocument } from './EstimateDocument'
@@ -396,18 +397,20 @@ function DraftEditor({ profile, saveProfile, existing, start, onSaved, onClose, 
 
   const savedClean = !!existing && !dirty
   return (
-    <Screen footer={<FooterRow>
-      <GoButton label="Preview" variant="secondary" disabled={saving} onPress={() => setPreview(true)} />
-      {conflict ? <GoButton label="Reload drafts" onPress={onConflict} /> : (
-        <GoButton label="Save draft" loading={saving} onPress={() => void save()} disabled={!!problem || savedClean} />
-      )}
-    </FooterRow>}>
-      <XStack justifyContent="space-between" alignItems="center" gap="$2" flexWrap="wrap">
-        <GoButton variant="ghost" size="md" disabled={saving}
-          label={savedClean ? 'Done' : dirty ? 'Cancel' : 'Close'}
-          onPress={savedClean ? () => onDone(savedHere.current ? 'Draft saved on this device.' : '') : close} />
-        <AskAIButton onPress={() => setChanging(true)} hint="Change this draft by talking or typing." />
-      </XStack>
+    <Screen actions={<ActionStack actions={[
+      savedClean
+        ? { key: 'close', symbol: 'checkmark', fallback: '✓', label: 'Done', disabled: saving,
+          onPress: () => onDone(savedHere.current ? 'Draft saved on this device.' : '') }
+        : { key: 'close', symbol: 'xmark', fallback: '✕', label: dirty ? 'Cancel' : 'Close', disabled: saving, onPress: close },
+      { key: 'ask', symbol: 'sparkles', fallback: '✦', label: 'Ask AI', hint: 'Change this draft by talking or typing.',
+        disabled: saving, onPress: () => setChanging(true) },
+      { key: 'preview', symbol: 'eye', fallback: '◉', label: 'Preview', hint: 'See the estimate as your customer will.',
+        disabled: saving, onPress: () => setPreview(true) },
+      conflict
+        ? { key: 'save', symbol: 'arrow.clockwise', fallback: '↻', label: 'Reload drafts', primary: true, onPress: onConflict }
+        : { key: 'save', symbol: 'square.and.arrow.down', fallback: '↓', label: savedClean ? 'Saved' : 'Save draft', primary: true,
+          loading: saving, disabled: !!problem || savedClean, onPress: () => void save() },
+    ]} />}>
       <YStack gap="$1">
         <Tag label={savedClean ? 'Draft · saved on this device' : 'Draft · not saved yet'} />
         <Title>{existing ? 'Edit estimate draft' : 'New estimate'}</Title>

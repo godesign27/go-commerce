@@ -29,14 +29,22 @@ export function useColors() {
  * Lists of cards use the grouped background; plain screens use background.
  *
  * The footer slides away while the person scrolls down, so it doesn't cover the content or block a swipe
- * that starts on it, and comes back on any scroll up, near the top, and at the end of the page (DD-52).
+ * that starts on it, and comes back on any scroll up, near the top, at the end of the page, and when scrolling pauses for 3 seconds (DD-52).
  * It never hides while VoiceOver is on, and moves without animation when Reduce Motion is on.
  */
-export function Screen({ children, footer, grouped = true }: { children: ReactNode; footer?: ReactNode; grouped?: boolean }) {
+const FOOTER_IDLE_MS = 3000
+
+export function Screen({ children, footer, actions, grouped = true }: {
+  children: ReactNode; footer?: ReactNode; grouped?: boolean
+  /** A vertical stack of icon buttons at the bottom right, in place of a footer (DD-53). */
+  actions?: ReactNode
+}) {
   const insets = useSafeAreaInsets()
   const [footerHeight, setFooterHeight] = useState(0)
+  const [actionsHeight, setActionsHeight] = useState(0)
   const [hidden, setHidden] = useState(false)
   const lastY = useRef(0)
+  const idle = useRef<ReturnType<typeof setTimeout>>(undefined)
   const offset = useRef(new Animated.Value(0)).current
   const { reduceMotion, screenReader } = useAccessibilitySettings()
   // The glass footer floats over the content and reports its height; the plain one sits in the layout
@@ -45,6 +53,7 @@ export function Screen({ children, footer, grouped = true }: { children: ReactNo
   const canHide = floating && !screenReader
 
   useEffect(() => { if (!canHide) setHidden(false) }, [canHide])
+  useEffect(() => () => clearTimeout(idle.current), [])
   useEffect(() => {
     Animated.timing(offset, {
       toValue: hidden ? footerHeight + 16 : 0,
@@ -60,6 +69,9 @@ export function Screen({ children, footer, grouped = true }: { children: ReactNo
     const delta = y - lastY.current
     lastY.current = y
     if (!canHide) return
+    // Whenever scrolling pauses for 3 seconds, the footer comes back.
+    clearTimeout(idle.current)
+    idle.current = setTimeout(() => setHidden(false), FOOTER_IDLE_MS)
     const nearTop = y < 24
     const nearEnd = y + layoutMeasurement.height >= contentSize.height - 48
     if (nearTop || nearEnd || delta < -6) setHidden(false)
@@ -70,7 +82,7 @@ export function Screen({ children, footer, grouped = true }: { children: ReactNo
     <YStack flex={1} backgroundColor={grouped ? '$groupedBackground' : '$background'}>
       <ScrollView automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled"
         onScroll={footer ? onScroll : undefined} scrollEventThrottle={32}
-        contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: footerHeight + 24 }}>
+        contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: footerHeight + (actionsHeight ? actionsHeight + 24 : 0) + 24 }}>
         <YStack width="100%" maxWidth={640} alignSelf="center" paddingHorizontal="$4" gap="$4">
           {children}
         </YStack>
@@ -83,6 +95,12 @@ export function Screen({ children, footer, grouped = true }: { children: ReactNo
             : undefined}>
           <GoGlassFooter bottomInset={insets.bottom} onHeight={setFooterHeight}>{footer}</GoGlassFooter>
         </Animated.View>
+      ) : null}
+      {actions ? (
+        <View pointerEvents="box-none" onLayout={(event) => setActionsHeight(event.nativeEvent.layout.height)}
+          style={{ position: 'absolute', right: 16, bottom: Math.max(insets.bottom, 16) + 8 }}>
+          {actions}
+        </View>
       ) : null}
     </YStack>
   )
