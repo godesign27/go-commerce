@@ -7,6 +7,8 @@ import { TabBar, type Tab } from './TabBar'
 import { CaptureFlow, priceSource, type CaptureResult } from './CaptureFlow'
 import { BusinessProfileScreen } from './BusinessProfileScreen'
 import { DraftConflict, listDrafts, loadProfile, saveDraft, storeProfile, validateDraft, type LocalDraft } from './drafts'
+import { EditChat } from './EditChat'
+import { applyEdit } from './editAgent'
 import { EstimateDocument } from './EstimateDocument'
 import { chooseShareMethod, shareEstimate } from './sharePdf'
 import type { BusinessProfile } from './profile'
@@ -259,6 +261,9 @@ function DraftEditor({ profile, saveProfile, existing, start, onSaved, onClose, 
   const [conflict, setConflict] = useState(false)
   const [preview, setPreview] = useState(false)
   const [profileOpen, setProfileOpen] = useState(false)
+  const [changing, setChanging] = useState(false) // the "Change this draft" chat (R-16)
+  const [changed, setChanged] = useState<string[]>([]) // lines the last chat change touched
+  const history = useRef<{ said: string; title: string; customer: string; lines: LineForm[]; tax: TaxForm; dirty: boolean }[]>([])
   const inFlight = useRef(false)
   const savedHere = useRef(false) // only say "saved" if this visit saved it (DESIGN.md principle 4)
 
@@ -297,6 +302,40 @@ function DraftEditor({ profile, saveProfile, existing, start, onSaved, onClose, 
     setLines((rows) => rows.filter((_, at) => at !== index))
     setDirty(true)
     AccessibilityInfo.announceForAccessibility(`Line ${index + 1} removed`)
+  }
+
+  // ─── Change by talking or typing (R-16) ───
+  function summaryText() {
+    const total = `${sums.unpriced ? 'total so far' : 'total'} ${money(sums.total)}`
+    return [`${lines.length} ${lines.length === 1 ? 'line' : 'lines'}`, total, sums.unpriced ? `${sums.unpriced} not priced` : '']
+      .filter(Boolean).join(' · ')
+  }
+  function applyChange(said: string): string[] {
+    if (hasErrors) return ['Some fields have numbers Keel can’t read. Fix the highlighted fields first, then try again.']
+    const out = applyEdit({ title, customer, lines: parsed.lines, tax: parsed.tax }, said)
+    if (out.undo && !out.applied) return [undoChange() ?? 'There’s nothing to undo.']
+    if (!out.applied) return out.replies
+    history.current.push({ said, title, customer, lines, tax, dirty })
+    setTitle(out.draft.title)
+    setCustomer(out.draft.customer)
+    setLines(out.draft.lines.map(toForm))
+    setTax(taxForm(out.draft.tax))
+    setChanged(out.changedKeys)
+    setDirty(true)
+    setError('')
+    const next = totals(out.draft.lines, out.draft.tax)
+    return [...out.replies, `${next.unpriced ? 'Total so far' : 'Total'}: ${money(next.total)}.`]
+  }
+  function undoChange(): string | null {
+    const last = history.current.pop()
+    if (!last) return null
+    setTitle(last.title)
+    setCustomer(last.customer)
+    setLines(last.lines)
+    setTax(last.tax)
+    setChanged([])
+    setDirty(last.dirty) // undoing back to the saved draft makes it saved again
+    return `Undone. The draft is back to how it was before “${last.said}”.`
   }
 
   async function save(): Promise<boolean> {
@@ -339,6 +378,13 @@ function DraftEditor({ profile, saveProfile, existing, start, onSaved, onClose, 
     )
   }
 
+  if (changing) {
+    return (
+      <EditChat apply={applyChange} undo={undoChange} canUndo={history.current.length > 0} summary={summaryText()}
+        onClose={() => setChanging(false)} />
+    )
+  }
+
   if (preview) {
     return (
       <DraftPreview profile={profile} onSetUpProfile={() => setProfileOpen(true)} title={title} customer={customer} lines={parsed.lines} tax={parsed.tax} sums={sums}
@@ -360,14 +406,30 @@ function DraftEditor({ profile, saveProfile, existing, start, onSaved, onClose, 
         <GoButton variant="ghost" size="md" disabled={saving}
           label={savedClean ? 'Done' : dirty ? 'Cancel' : 'Close'}
           onPress={savedClean ? () => onDone(savedHere.current ? 'Draft saved on this device.' : '') : close} />
-        <Tag label={savedClean ? 'Draft · saved on this device' : 'Draft · not saved yet'} />
+        <AskAIButton onPress={() => setChanging(true)} hint="Change this draft by talking or typing." />
       </XStack>
       <YStack gap="$1">
+        <Tag label={savedClean ? 'Draft · saved on this device' : 'Draft · not saved yet'} />
         <Title>{existing ? 'Edit estimate draft' : 'New estimate'}</Title>
         <Helper>{transcript ?
           'Drafted from what you said by Keel’s test drafter (not AI). A line is priced only if you said its price. Check each line; your edits win.' :
-          'Built by hand. You set every quantity and rate.'}</Helper>
+          'Built by hand. You set every quantity and rate.'} Tap Ask AI to change it by talking or typing.</Helper>
       </YStack>
+
+      {history.current.length > 0 && (
+        <YStack gap="$2">
+          <Notice title="Changed with Ask AI">
+            {`Last change: “${history.current[history.current.length - 1].said}”. Check it before you save.`}
+          </Notice>
+          <XStack gap="$2" flexWrap="wrap">
+            <GoButton label="Undo" variant="secondary" size="md" disabled={saving} onPress={() => {
+              const reply = undoChange()
+              if (reply) AccessibilityInfo.announceForAccessibility(reply)
+            }} />
+            <GoButton label="Keep changing" variant="ghost" size="md" disabled={saving} onPress={() => setChanging(true)} />
+          </XStack>
+        </YStack>
+      )}
 
       {transcript ? (
         <GoCard>
@@ -390,6 +452,7 @@ function DraftEditor({ profile, saveProfile, existing, start, onSaved, onClose, 
       )}
       {lines.map((line, index) => (
         <LineEditor key={line.key} line={line} parsed={parsed.lines[index]} index={index} count={lines.length}
+          changed={changed.includes(line.key)}
           errors={parsed.errors} locked={saving}
           change={(patch) => changeLine(line.key, patch)}
           move={(by) => moveLine(index, by)} duplicate={() => duplicateLine(index)} remove={() => removeLine(index)} />
@@ -412,8 +475,8 @@ function DraftEditor({ profile, saveProfile, existing, start, onSaved, onClose, 
   )
 }
 
-function LineEditor({ line, parsed, index, count, errors, locked, change, move, duplicate, remove }: {
-  line: LineForm; parsed: EstimateLine; index: number; count: number; errors: Record<string, string>; locked: boolean
+function LineEditor({ line, parsed, index, count, changed = false, errors, locked, change, move, duplicate, remove }: {
+  line: LineForm; parsed: EstimateLine; index: number; count: number; changed?: boolean; errors: Record<string, string>; locked: boolean
   change: (patch: Partial<LineForm>) => void; move: (by: -1 | 1) => void; duplicate: () => void; remove: () => void
 }) {
   const c = useColors()
@@ -424,7 +487,10 @@ function LineEditor({ line, parsed, index, count, errors, locked, change, move, 
   return (
     <GoCard>
       <XStack justifyContent="space-between" alignItems="center" gap="$2" flexWrap="wrap">
-        <Section>{`Line ${n}`}</Section>
+        <XStack gap="$2" alignItems="center">
+          <Section>{`Line ${n}`}</Section>
+          {changed ? <Tag label="Just changed" /> : null}
+        </XStack>
         {parsed.quantity === null ? <Tag label="Quantity missing" flag /> : parsed.rate === null ? <Tag label="Not priced" flag /> :
           priceSource(parsed) ? <Tag label={priceSource(parsed)!} /> : null}
       </XStack>

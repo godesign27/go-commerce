@@ -114,11 +114,11 @@ export function AskAI({ records, onAction, onClose, practice = false }: {
 }
 
 /** The "Ask AI" pill used in screen headers (replaces Help). */
-export function AskAIButton({ onPress }: { onPress: () => void }) {
+export function AskAIButton({ onPress, hint = 'Opens a chat. Ask how to do something, or about your jobs.' }: { onPress: () => void; hint?: string }) {
   const theme = useTheme()
   const c = useColors()
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel="Ask AI" accessibilityHint="Opens a chat. Ask how to do something, or about your jobs."
+    <Pressable accessibilityRole="button" accessibilityLabel="Ask AI" accessibilityHint={hint}
       onPress={onPress} hitSlop={4}
       style={({ pressed }) => ({
         flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, paddingHorizontal: 14, borderRadius: 999,

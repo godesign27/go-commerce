@@ -134,7 +134,7 @@ export function Bubble({ message }: { message: Message }) {
 }
 
 export function RoundButton({ symbol, fallback, label, hint, onPress, disabled = false, primary }: {
-  symbol: 'mic.fill' | 'arrow.up' | 'sparkles'; fallback: string; label: string; hint: string | undefined
+  symbol: 'mic.fill' | 'stop.fill' | 'arrow.up' | 'sparkles'; fallback: string; label: string; hint: string | undefined
   onPress: () => void; disabled?: boolean; primary: boolean
 }) {
   const theme = useTheme()
