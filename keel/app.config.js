@@ -11,5 +11,7 @@ module.exports = {
       microphonePermission: 'Keel uses the microphone so you can describe a job out loud.',
       speechRecognitionPermission: 'Keel turns what you say into text on this iPhone to draft your estimate.',
     }],
+    // Shares the estimate PDF through the iOS share sheet (R-19).
+    'expo-sharing',
   ],
 }

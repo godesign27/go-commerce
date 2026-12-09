@@ -8,12 +8,15 @@
     "ios": "expo run:ios",
     "typecheck": "tsc --noEmit",
     "bundle:ios": "expo export --platform ios",
-    "test:money": "node --test src/estimate.test.ts src/drafter.test.ts src/chatAgent.test.ts src/askAgent.test.ts src/profile.test.ts"
+    "test:money": "node --test src/estimate.test.ts src/drafter.test.ts src/chatAgent.test.ts src/askAgent.test.ts src/profile.test.ts src/estimateHtml.test.ts"
   },
   "dependencies": {
     "@go-commerce/mobile-design-system": "file:../listly/packages/go-mobile-design-system",
     "expo": "~58.0.24",
+    "expo-file-system": "~58.0.17",
     "expo-glass-effect": "~58.0.6",
+    "expo-print": "~58.0.9",
+    "expo-sharing": "~58.0.24",
     "expo-speech-recognition": "~58.1.1",
     "expo-sqlite": "~58.0.18",
     "expo-symbols": "~58.0.5",

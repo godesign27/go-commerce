@@ -11,6 +11,7 @@ import { CaptureFlow } from './src/CaptureFlow'
 import { BusinessProfileScreen } from './src/BusinessProfileScreen'
 import { DraftWorkspace } from './src/DraftWorkspace'
 import { EstimateDocument } from './src/EstimateDocument'
+import { shareEstimatePdf } from './src/sharePdf'
 import { newLineKey, totals } from './src/estimate'
 import { cents, money } from './src/money'
 import { APP_NAME, advance, invoiceState, isOwed, practiceJob, sampleJobs, type Job } from './src/practice'
@@ -75,6 +76,7 @@ function DraftEditor({ save }: { save: (title: string, customer: string, lines: 
 function JobDetail({ job, profile, update }: { job: Job; profile: BusinessProfile; update: (job: Job) => void }) {
   const [cost, setCost] = useState(job.cost === null ? '' : (job.cost / 100).toFixed(2))
   const [review, setReview] = useState(false)
+  const [sharing, setSharing] = useState(false)
   const costValue = cents(cost)
 
   function confirm(title: string, description: string, action: string) {
@@ -92,6 +94,23 @@ function JobDetail({ job, profile, update }: { job: Job; profile: BusinessProfil
     <EstimateDocument profile={profile} number={issued ? estimateNumber(job.id) : null} date={new Date()}
       customer={job.customer} title={job.title} lines={job.lines} tax={job.tax} sums={totals(job.lines, job.tax)} draft={!issued} />
   )
+
+  // R-19: the share sheet can't tell Keel whether it was sent, so the operator says so afterwards.
+  async function share() {
+    setSharing(true)
+    try {
+      await shareEstimatePdf({ profile, number: estimateNumber(job.id), date: new Date(), customer: job.customer,
+        title: job.title, lines: job.lines, tax: job.tax, draft: false })
+      Alert.alert(`Did you send it to ${job.customer}?`, 'Keel can’t see what happens in the share sheet. This only changes your practice records.', [
+        { text: 'Not yet', style: 'cancel' },
+        { text: 'Yes, mark as shared', onPress: () => { update(advance(job, 'Issued, not shared')); setReview(false) } },
+      ])
+    } catch (error) {
+      Alert.alert('The PDF couldn’t be made', error instanceof Error ? error.message : 'Try again.')
+    } finally {
+      setSharing(false)
+    }
+  }
 
   const invoiceDraft = job.stage === 'Invoice draft'
   const draft = job.stage === 'Draft' || invoiceDraft
@@ -127,9 +146,8 @@ function JobDetail({ job, profile, update }: { job: Job; profile: BusinessProfil
         review ? (
           <>
             {estimate}
-            <Helper>This is the page your customer gets. Share sends it as a PDF through the app you pick.</Helper>
-            <GoButton label="Share estimate" size="md"
-              onPress={() => confirm('Practice share', 'This sample stays in the app. Nothing is sent.', 'Simulate share')} />
+            <Helper>This is the page your customer gets. Share makes a PDF and opens the share sheet. You pick the app and who gets it.</Helper>
+            <GoButton label="Share estimate PDF" size="md" loading={sharing} onPress={() => void share()} />
             <GoButton label="Back" variant="ghost" size="md" onPress={() => setReview(false)} />
           </>
         ) : <GoButton label="Preview and share" size="md" onPress={() => setReview(true)} />
