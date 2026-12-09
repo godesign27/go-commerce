@@ -3,8 +3,8 @@
 // Components DESIGN.md doesn't provide (screen shell, text styles, field, choice, tag, notice, list group,
 // money row) are composed here from those roles and tokens. Choice is a design-system gap (no chip or
 // segmented control in DESIGN.md yet); see the design doc's open questions.
-import { useState, type ReactNode } from 'react'
-import { Pressable, Text as RNText, ScrollView, TextInput, View, type TextInputProps } from 'react-native'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { AccessibilityInfo, Animated, Easing, Pressable, Text as RNText, ScrollView, TextInput, View, type NativeScrollEvent, type NativeSyntheticEvent, type TextInputProps } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Text, XStack, YStack, useTheme } from 'tamagui'
 import { GoBrandMark, GoGlassFooter } from '@go-commerce/mobile-design-system'
@@ -27,21 +27,80 @@ export function useColors() {
 /**
  * A scrolling screen with an optional glass footer for its main action (DESIGN.md, "Glass bars").
  * Lists of cards use the grouped background; plain screens use background.
+ *
+ * The footer slides away while the person scrolls down, so it doesn't cover the content or block a swipe
+ * that starts on it, and comes back on any scroll up, near the top, and at the end of the page (DD-52).
+ * It never hides while VoiceOver is on, and moves without animation when Reduce Motion is on.
  */
 export function Screen({ children, footer, grouped = true }: { children: ReactNode; footer?: ReactNode; grouped?: boolean }) {
   const insets = useSafeAreaInsets()
   const [footerHeight, setFooterHeight] = useState(0)
+  const [hidden, setHidden] = useState(false)
+  const lastY = useRef(0)
+  const offset = useRef(new Animated.Value(0)).current
+  const { reduceMotion, screenReader } = useAccessibilitySettings()
+  // The glass footer floats over the content and reports its height; the plain one sits in the layout
+  // flow and reports 0, and there is nothing to hide.
+  const floating = footerHeight > 0
+  const canHide = floating && !screenReader
+
+  useEffect(() => { if (!canHide) setHidden(false) }, [canHide])
+  useEffect(() => {
+    Animated.timing(offset, {
+      toValue: hidden ? footerHeight + 16 : 0,
+      duration: reduceMotion ? 0 : hidden ? 200 : 260,
+      easing: hidden ? Easing.in(Easing.quad) : Easing.out(Easing.cubic),
+      useNativeDriver: true,
+    }).start()
+  }, [hidden, footerHeight, reduceMotion, offset])
+
+  function onScroll(event: NativeSyntheticEvent<NativeScrollEvent>) {
+    const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent
+    const y = contentOffset.y
+    const delta = y - lastY.current
+    lastY.current = y
+    if (!canHide) return
+    const nearTop = y < 24
+    const nearEnd = y + layoutMeasurement.height >= contentSize.height - 48
+    if (nearTop || nearEnd || delta < -6) setHidden(false)
+    else if (delta > 6) setHidden(true)
+  }
+
   return (
     <YStack flex={1} backgroundColor={grouped ? '$groupedBackground' : '$background'}>
       <ScrollView automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled"
+        onScroll={footer ? onScroll : undefined} scrollEventThrottle={32}
         contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: footerHeight + 24 }}>
         <YStack width="100%" maxWidth={640} alignSelf="center" paddingHorizontal="$4" gap="$4">
           {children}
         </YStack>
       </ScrollView>
-      {footer ? <GoGlassFooter bottomInset={insets.bottom} onHeight={setFooterHeight}>{footer}</GoGlassFooter> : null}
+      {footer ? (
+        <Animated.View pointerEvents={hidden ? 'none' : 'box-none'}
+          accessibilityElementsHidden={hidden} importantForAccessibility={hidden ? 'no-hide-descendants' : 'auto'}
+          style={floating
+            ? { position: 'absolute', left: 0, right: 0, bottom: 0, height: footerHeight, transform: [{ translateY: offset }] }
+            : undefined}>
+          <GoGlassFooter bottomInset={insets.bottom} onHeight={setFooterHeight}>{footer}</GoGlassFooter>
+        </Animated.View>
+      ) : null}
     </YStack>
   )
+}
+
+/** Reduce Motion and VoiceOver, kept current while the screen is open. */
+function useAccessibilitySettings() {
+  const [reduceMotion, setReduceMotion] = useState(false)
+  const [screenReader, setScreenReader] = useState(false)
+  useEffect(() => {
+    let live = true
+    void AccessibilityInfo.isReduceMotionEnabled().then((on) => { if (live) setReduceMotion(on) })
+    void AccessibilityInfo.isScreenReaderEnabled().then((on) => { if (live) setScreenReader(on) })
+    const a = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduceMotion)
+    const b = AccessibilityInfo.addEventListener('screenReaderChanged', setScreenReader)
+    return () => { live = false; a.remove(); b.remove() }
+  }, [])
+  return { reduceMotion, screenReader }
 }
 
 /** Keel's brand mark. The glyph is a placeholder until the founder supplies one [TBD — founder]. */
