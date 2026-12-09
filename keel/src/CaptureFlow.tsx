@@ -15,6 +15,7 @@ import { parseQuantity, parseTaxRate, unitText, type EstimateLine, type TaxChoic
 import { readFlag, setFlag } from './drafts'
 import { ChatCapture } from './ChatCapture'
 import { APP_NAME } from './practice'
+import { ActionStack, type StackAction } from './ActionStack'
 import { Body, Field, Helper, Notice, Overline, Screen, Tag, Title, useColors } from './ui'
 
 export type CaptureResult = {
@@ -202,26 +203,23 @@ export function CaptureFlow({ onDraft, onByHand, onCancel, practice = false }: {
 
   // ─── Screens ────────────────────────────────────────────────────────────────
 
-  const header = (
-    <XStack justifyContent="space-between" alignItems="center" gap="$2" flexWrap="wrap">
-      {/* During questions, Cancel goes back and keeps what was said (M-02); elsewhere it leaves New. */}
-      <GoButton variant="ghost" size="md" label="Cancel" onPress={() => {
-        if (phase === 'clarify') return backToHeard()
-        if (phase === 'drafting') return cancelDrafting()
-        if (phase === 'listening') cancelListening()
-        onCancel()
-      }} />
-      {/* [H] Says plainly that this build's drafting isn't the AI the PRD describes. */}
-      <Tag label={practice ? 'Practice · test drafter, not AI' : 'Test drafter · not AI'} />
-    </XStack>
-  )
+  // [H] Says plainly that this build's drafting isn't the AI the PRD describes.
+  const header = <Tag label={practice ? 'Practice · test drafter, not AI' : 'Test drafter · not AI'} />
+  // Cancel is always first in the stack. During questions it goes back and keeps what was said (M-02); elsewhere it leaves New.
+  const cancel: StackAction = { key: 'cancel', symbol: 'xmark', fallback: '✕', label: 'Cancel', onPress: () => {
+    if (phase === 'clarify') return backToHeard()
+    if (phase === 'drafting') return cancelDrafting()
+    if (phase === 'listening') cancelListening()
+    onCancel()
+  } }
+  const stack = (...actions: StackAction[]) => <ActionStack actions={[cancel, ...actions]} />
 
   if (phase === 'notice') {
     return (
-      <Screen grouped={false} footer={<>
-        <GoButton label="Continue" onPress={() => void acceptNotice()} />
-        <GoButton label="Type a message instead" variant="secondary" size="md" onPress={() => setPhase('chat')} />
-      </>}>
+      <Screen grouped={false} actions={stack(
+        { key: 'type', symbol: 'keyboard', fallback: '⌨', label: 'Type a message instead', onPress: () => setPhase('chat') },
+        { key: 'continue', symbol: 'arrow.right', fallback: '→', label: 'Continue', primary: true, onPress: () => void acceptNotice() },
+      )}>
         {header}
         <Title>Before you talk</Title>
         {/* [H] R-51 notice, worded for this build: Apple transcribes and a rule-based stand-in drafts. Deck wording (an outside
@@ -238,16 +236,23 @@ export function CaptureFlow({ onDraft, onByHand, onCancel, practice = false }: {
   }
 
   if (phase === 'chat') {
-    return <ChatCapture header={header} onDone={finish} onTalk={() => setPhase('idle')} />
+    // Chat keeps Cancel at the top: its message box sits where the action stack would go.
+    const chatHeader = (
+      <XStack justifyContent="space-between" alignItems="center" gap="$2" flexWrap="wrap">
+        <GoButton variant="ghost" size="md" label="Cancel" onPress={onCancel} />
+        {header}
+      </XStack>
+    )
+    return <ChatCapture header={chatHeader} onDone={finish} onTalk={() => setPhase('idle')} />
   }
 
   // Only for fixing the words of what was heard before drafting ("Change the words").
   if (phase === 'typing') {
     return (
-      <Screen grouped={false} footer={<>
-        <GoButton label="Draft estimate" disabled={!text.trim()} onPress={draft} />
-        <GoButton label="Talk instead" variant="secondary" size="md" onPress={() => { setText(''); setPhase('idle') }} />
-      </>}>
+      <Screen grouped={false} actions={stack(
+        { key: 'talk', symbol: 'mic', fallback: '●', label: 'Talk instead', onPress: () => { setText(''); setPhase('idle') } },
+        { key: 'draft', symbol: 'doc.badge.plus', fallback: '+', label: 'Draft estimate', primary: true, disabled: !text.trim(), onPress: draft },
+      )}>
         {header}
         <YStack gap="$1">
           <Title>Change the words</Title>
@@ -262,14 +267,13 @@ export function CaptureFlow({ onDraft, onByHand, onCancel, practice = false }: {
   if (phase === 'heard' || phase === 'drafting') {
     const drafting = phase === 'drafting'
     return (
-      <Screen grouped={false} footer={drafting ? (
-        <GoButton label="Cancel — keeps what you said" variant="secondary" onPress={cancelDrafting} />
-      ) : <>
-        <GoButton label="Draft estimate" onPress={draft} />
-        <GoButton label="Record again" variant="secondary" size="md" onPress={() => { setText(''); void startListening() }} />
-        {/* [H] Not in the deck: lets the operator fix a misheard word before drafting. */}
-        <GoButton label="Change the words" variant="ghost" size="md" onPress={() => setPhase('typing')} />
-      </>}>
+      // While drafting, Cancel (first in the stack) stops it and keeps what was said.
+      <Screen grouped={false} actions={drafting ? stack() : stack(
+        // [H] Not in the deck: lets the operator fix a misheard word before drafting.
+        { key: 'words', symbol: 'pencil', fallback: '✎', label: 'Change the words', onPress: () => setPhase('typing') },
+        { key: 'again', symbol: 'arrow.counterclockwise', fallback: '↺', label: 'Record again', onPress: () => { setText(''); void startListening() } },
+        { key: 'draft', symbol: 'doc.badge.plus', fallback: '+', label: 'Draft estimate', primary: true, onPress: draft },
+      )}>
         {header}
         <Title>{drafting ? 'Drafting your estimate…' : `Here’s what ${APP_NAME} heard`}</Title>
         <GoCard>
@@ -289,20 +293,18 @@ export function CaptureFlow({ onDraft, onByHand, onCancel, practice = false }: {
   if (phase === 'clarify' && proposal && questions[step]) {
     return (
       <ClarifyStep key={step} question={questions[step]} proposal={proposal} index={step} count={questions.length}
-        header={header} answer={answer} />
+        header={header} stack={stack} answer={answer} />
     )
   }
 
   // idle, listening, and the failures that come back to the talk screen
   const listening = phase === 'listening'
   return (
-    <Screen grouped={false} footer={listening ? (
-      <GoButton label="Cancel — nothing is drafted" variant="secondary" onPress={cancelListening} />
-    ) : <>
-      {/* Second: chat with the agent by typing. Last resort: fill in every line yourself. */}
-      <GoButton label="Type a message instead" variant="secondary" onPress={() => setPhase('chat')} />
-      <GoButton label="Build it by hand" variant="ghost" size="md" onPress={onByHand} />
-    </>}>
+    // While listening, Cancel stops it and nothing is drafted. Otherwise: chat by typing, or (last resort) fill in every line yourself.
+    <Screen grouped={false} actions={listening ? stack() : stack(
+      { key: 'hand', symbol: 'square.and.pencil', fallback: '✎', label: 'Build it by hand', onPress: onByHand },
+      { key: 'type', symbol: 'keyboard', fallback: '⌨', label: 'Type a message instead', onPress: () => setPhase('chat') },
+    )}>
       {header}
       <YStack gap="$1">
         <Title>{listening ? 'Listening…' : 'Describe the job'}</Title>
@@ -375,8 +377,9 @@ function MicButton({ listening, onPressIn, onPressOut, onPress }: {
 
 // ─── One question at a time (M-02, R-11) ──────────────────────────────────────
 
-function ClarifyStep({ question, index, count, header, answer }: {
+function ClarifyStep({ question, index, count, header, stack, answer }: {
   question: Question; proposal: DraftProposal; index: number; count: number; header: ReactNode
+  stack: (...actions: StackAction[]) => ReactNode
   answer: (update: (current: DraftProposal) => DraftProposal) => void
 }) {
   const [value, setValue] = useState(question.kind === 'customer' ? question.heard ?? '' : '')
@@ -390,10 +393,11 @@ function ClarifyStep({ question, index, count, header, answer }: {
   if (question.kind === 'customer') {
     const name = value.trim()
     return (
-      <Screen grouped={false} footer={<>
-        <GoButton label="Add customer" disabled={!name} onPress={() => answer((p) => ({ ...p, customer: name.slice(0, 200) }))} />
-        <GoButton label="Skip — add the customer later" variant="ghost" size="md" onPress={() => answer((p) => ({ ...p, customer: null }))} />
-      </>}>
+      <Screen grouped={false} actions={stack(
+        { key: 'skip', symbol: 'forward.end', fallback: '»', label: 'Skip — add the customer later', onPress: () => answer((p) => ({ ...p, customer: null })) },
+        { key: 'add', symbol: 'checkmark', fallback: '✓', label: 'Add customer', primary: true, disabled: !name,
+          onPress: () => answer((p) => ({ ...p, customer: name.slice(0, 200) })) },
+      )}>
         {header}
         {progress}
         <Title>Who’s the customer?</Title>
@@ -412,11 +416,11 @@ function ClarifyStep({ question, index, count, header, answer }: {
     const bad = value.trim() !== '' && quantity === null
     const unitWord = question.unit === 'each' ? '' : ` (${unitText(2000, question.unit).replace(/^2\s*/, '')})`
     return (
-      <Screen grouped={false} footer={<>
-        <GoButton label="Continue" disabled={quantity === null || quantity === 0}
-          onPress={() => answer((p) => ({ ...p, lines: p.lines.map((line) => line.key === question.lineKey ? { ...line, quantity } : line) }))} />
-        <GoButton label="Skip — leave it unpriced for now" variant="ghost" size="md" onPress={() => answer((p) => p)} />
-      </>}>
+      <Screen grouped={false} actions={stack(
+        { key: 'skip', symbol: 'forward.end', fallback: '»', label: 'Skip — leave it unpriced for now', onPress: () => answer((p) => p) },
+        { key: 'continue', symbol: 'checkmark', fallback: '✓', label: 'Continue', primary: true, disabled: quantity === null || quantity === 0,
+          onPress: () => answer((p) => ({ ...p, lines: p.lines.map((line) => line.key === question.lineKey ? { ...line, quantity } : line) })) },
+      )}>
         {header}
         {progress}
         <Title>{`How many for “${question.description}”?`}</Title>
@@ -431,12 +435,12 @@ function ClarifyStep({ question, index, count, header, answer }: {
   const rate = value.trim() ? parseTaxRate(value) : null
   const bad = value.trim() !== '' && rate === null
   return (
-    <Screen grouped={false} footer={<>
-      <GoButton label="Use this rate" disabled={rate === null}
-        onPress={() => answer((p) => ({ ...p, tax: { kind: 'rate', label: 'Sales tax', rate: rate! } }))} />
-      <GoButton label="No tax on this job" variant="secondary" size="md" onPress={() => answer((p) => ({ ...p, tax: { kind: 'none' } }))} />
-      <GoButton label="Skip — decide before issuing" variant="ghost" size="md" onPress={() => answer((p) => p)} />
-    </>}>
+    <Screen grouped={false} actions={stack(
+      { key: 'skip', symbol: 'forward.end', fallback: '»', label: 'Skip — decide before issuing', onPress: () => answer((p) => p) },
+      { key: 'none', symbol: 'nosign', fallback: '⊘', label: 'No tax on this job', onPress: () => answer((p) => ({ ...p, tax: { kind: 'none' } })) },
+      { key: 'rate', symbol: 'checkmark', fallback: '✓', label: 'Use this rate', primary: true, disabled: rate === null,
+        onPress: () => answer((p) => ({ ...p, tax: { kind: 'rate', label: 'Sales tax', rate: rate! } })) },
+    )}>
       {header}
       {progress}
       <Title>Tax on this job?</Title>

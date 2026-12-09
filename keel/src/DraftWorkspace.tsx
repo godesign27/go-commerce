@@ -1,4 +1,4 @@
-import { Children, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { AccessibilityInfo, Alert, Switch, View } from 'react-native'
 import { Text, XStack, YStack } from 'tamagui'
 import { GoButton, GoCard } from '@go-commerce/mobile-design-system'
@@ -629,15 +629,17 @@ function DraftPreview({ profile, onSetUpProfile, title, customer, notes, lines, 
   }, [blocked.length])
 
   return (
-    <Screen footer={<FooterRow>
-      {/* One primary: Issue. It stays disabled in this build and says why just above the footer. */}
-      {saved ? null : <GoButton label="Save draft" variant="secondary" loading={saving} disabled={!canSave} onPress={onSave} />}
-      <GoButton label="Issue estimate" disabled onPress={() => undefined} />
-    </FooterRow>}>
-      <XStack justifyContent="space-between" alignItems="center" gap="$2" flexWrap="wrap">
-        <GoButton variant="ghost" size="md" label="Back to edit" onPress={onBack} />
-        <Tag label={saved ? 'Draft · saved on this device' : 'Draft · not saved yet'} />
-      </XStack>
+    // One primary: Issue, last, nearest the thumb. It stays disabled in this build; the card below says why.
+    <Screen actions={<ActionStack actions={[
+      { key: 'back', symbol: 'chevron.backward', fallback: '‹', label: 'Back to edit', onPress: onBack },
+      ...(profile ? [{ key: 'share', symbol: 'square.and.arrow.up' as const, fallback: '↑', label: 'Share draft PDF',
+        hint: 'Marked DRAFT, with no number.', loading: sharing, onPress: () => void shareDraft() }] : []),
+      ...(saved ? [] : [{ key: 'save', symbol: 'save-disk' as const, fallback: '■', label: 'Save draft', loading: saving,
+        disabled: !canSave, onPress: onSave }]),
+      { key: 'issue', symbol: 'checkmark.seal', fallback: '✓', label: 'Issue estimate', hint: 'Not in this build yet.',
+        primary: true, disabled: true, onPress: () => undefined },
+    ]} />}>
+      <Tag label={saved ? 'Draft · saved on this device' : 'Draft · not saved yet'} />
       <YStack gap="$1">
         <Title>Review estimate</Title>
         <Helper>This is what your customer will see. Issue makes it final and gives it a number — after that you change it by making a new version. Issuing doesn’t send it.</Helper>
@@ -646,10 +648,7 @@ function DraftPreview({ profile, onSetUpProfile, title, customer, notes, lines, 
       <EstimateDocument profile={profile} number={null} date={new Date()} customer={customer} title={title} notes={notes}
         lines={lines} tax={tax} sums={sums} draft onSetUpProfile={onSetUpProfile} />
       {profile && (
-        <YStack gap="$1">
-          <GoButton label="Share draft PDF" variant="secondary" size="md" loading={sharing} onPress={() => void shareDraft()} />
-          <Helper>The PDF is marked DRAFT and has no number. Use it to check the details with your customer. It isn’t the final estimate.</Helper>
-        </YStack>
+        <Helper>Share draft PDF sends a copy marked DRAFT, with no number, to check the details with your customer. It isn’t the final estimate.</Helper>
       )}
 
       <GoCard>
@@ -674,15 +673,3 @@ function DraftPreview({ profile, onSetUpProfile, title, customer, notes, lines, 
   )
 }
 
-/**
- * Footer buttons side by side, so the footer takes one row instead of two and covers less of the draft.
- * The secondary action is on the left and the primary on the right, where a right thumb reaches.
- */
-function FooterRow({ children }: { children: ReactNode }) {
-  const items = Children.toArray(children).filter(Boolean)
-  return (
-    <XStack gap="$2">
-      {items.map((child, index) => <View key={index} style={{ flex: 1 }}>{child}</View>)}
-    </XStack>
-  )
-}

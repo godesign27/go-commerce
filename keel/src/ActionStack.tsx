@@ -1,8 +1,10 @@
 // A vertical stack of round icon buttons at the bottom right of a screen (DD-53).
 // It covers a narrow column on the right, so a thumb can scroll the page anywhere to its left.
 // Each button has a spoken name; holding one shows its name beside it, because icons alone can be misread [H] (Q-76).
+// The expand button at the top opens the stack across the screen with every action's name (DD-56). Every screen with
+// screen-level actions uses this stack, so the actions are always in the same place.
 import { useEffect, useRef, useState } from 'react'
-import { AccessibilityInfo, ActivityIndicator, Platform, Pressable, Text as RNText, View } from 'react-native'
+import { AccessibilityInfo, ActivityIndicator, LayoutAnimation, Platform, Pressable, Text as RNText, View, useWindowDimensions } from 'react-native'
 import { GlassView, isLiquidGlassAvailable } from 'expo-glass-effect'
 import { useTheme } from 'tamagui'
 import { SymbolView, type SFSymbol } from 'expo-symbols'
@@ -28,6 +30,8 @@ const SIZE = 52
 const LABEL_MS = 2500
 const PAD = 10
 const GLASS = Platform.OS === 'ios' && isLiquidGlassAvailable()
+/** Open or closed is kept while the app runs, so the names stay shown from screen to screen once opened [H] (Q-79). */
+let rememberedExpanded = false
 
 /** Liquid Glass unless it's unavailable or Reduce Transparency is on, the same rule as the GO glass footer. */
 function useGlass() {
@@ -43,8 +47,24 @@ function useGlass() {
 
 export function ActionStack({ actions }: { actions: StackAction[] }) {
   const [named, setNamed] = useState<string | null>(null)
+  const [expanded, setExpanded] = useState(rememberedExpanded)
+  const [reduceMotion, setReduceMotion] = useState(false)
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
+  const window = useWindowDimensions()
   useEffect(() => () => clearTimeout(timer.current), [])
+  useEffect(() => {
+    void AccessibilityInfo.isReduceMotionEnabled().then(setReduceMotion)
+    const sub = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduceMotion)
+    return () => sub.remove()
+  }, [])
+
+  function toggle() {
+    if (!reduceMotion) LayoutAnimation.configureNext(LayoutAnimation.create(220, 'easeInEaseOut', 'opacity'))
+    clearTimeout(timer.current)
+    setNamed(null)
+    rememberedExpanded = !expanded
+    setExpanded(!expanded)
+  }
 
   function showName(key: string) {
     clearTimeout(timer.current)
@@ -54,19 +74,24 @@ export function ActionStack({ actions }: { actions: StackAction[] }) {
 
   const glass = useGlass()
   const c = useColors()
-  const buttons = actions.map((action) => (
-    <ActionButton key={action.key} action={action} named={named === action.key} onLongPress={() => showName(action.key)} />
-  ))
-  // The names pop out to the left of the container, so the container is only as wide as one button.
-  const shape = { borderRadius: SIZE / 2 + PAD, padding: PAD, gap: 10, width: SIZE + PAD * 2, alignItems: 'center' as const }
-  const index = actions.findIndex((action) => action.key === named)
+  const toggleAction: StackAction = expanded
+    ? { key: 'expand', symbol: 'arrow.down.right.and.arrow.up.left', fallback: '›', label: 'Hide names', onPress: toggle }
+    : { key: 'expand', symbol: 'arrow.up.left.and.arrow.down.right', fallback: '‹', label: 'Show names', hint: 'Shows each action with its name.', onPress: toggle }
+  const all = [toggleAction, ...actions]
+  const buttons = all.map((action) => action.key === 'expand'
+    ? <ActionButton key="expand" action={action} expanded={expanded} quiet onLongPress={() => showName('expand')} />
+    : <ActionButton key={action.key} action={action} expanded={expanded} onLongPress={() => showName(action.key)} />)
+  // Closed: one button wide, and the names pop out to the left. Open: across the screen, a name beside each icon.
+  const width = expanded ? Math.min(window.width - 24, 640) : SIZE + PAD * 2
+  const shape = { borderRadius: SIZE / 2 + PAD, padding: PAD, gap: 10, width, alignItems: expanded ? 'stretch' as const : 'center' as const }
+  const index = expanded ? -1 : all.findIndex((action) => action.key === named)
   const label = index < 0 ? null : (
     // Drawn outside the container, so the glass doesn't clip it.
     <View pointerEvents="none" style={{
       position: 'absolute', right: SIZE + PAD * 2 + 8, top: PAD + index * (SIZE + 10) + SIZE / 2 - 16, height: 32,
       justifyContent: 'center', paddingHorizontal: 12, borderRadius: 16, backgroundColor: c.color,
     }}>
-      <RNText numberOfLines={1} style={{ color: c.surface, fontSize: 15, fontWeight: '600' }}>{actions[index].label}</RNText>
+      <RNText numberOfLines={1} style={{ color: c.surface, fontSize: 15, fontWeight: '600' }}>{all[index].label}</RNText>
     </View>
   )
   return (
@@ -83,33 +108,60 @@ export function ActionStack({ actions }: { actions: StackAction[] }) {
   )
 }
 
-function ActionButton({ action, onLongPress }: { action: StackAction; named: boolean; onLongPress: () => void }) {
+function ActionButton({ action, expanded, quiet, onLongPress }: {
+  action: StackAction; expanded: boolean; quiet?: boolean; onLongPress: () => void
+}) {
   const theme = useTheme()
   const c = useColors()
   const { primary, disabled, loading } = action
   const fill = primary ? theme.actionBackground?.val as string : c.surface
   const ink = primary ? theme.actionColor?.val as string : c.color
+  const pressedFill = primary ? theme.actionPressed?.val as string : c.border
   const off = disabled || loading
-  return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }} pointerEvents="box-none">
-      {/* A solid backing, so a dimmed button never lets the page show through it. */}
-      <View style={{ width: SIZE, height: SIZE, borderRadius: SIZE / 2, backgroundColor: c.surface }}>
-      <Pressable accessibilityRole="button" accessibilityLabel={action.label} accessibilityHint={action.hint}
-        accessibilityState={{ disabled: !!disabled, busy: !!loading }}
-        disabled={off} onPress={action.onPress} onLongPress={onLongPress} delayLongPress={350}
-        style={({ pressed }) => ({
-          width: SIZE, height: SIZE, borderRadius: SIZE / 2, alignItems: 'center', justifyContent: 'center',
-          backgroundColor: pressed ? (primary ? theme.actionPressed?.val as string : c.border) : fill,
-          borderWidth: primary ? 0 : 1, borderColor: c.border, opacity: disabled ? 0.45 : 1,
-        })}>
-        {({ pressed }) => loading ? <ActivityIndicator color={ink} />
+  // Closed, the circle is the button. Open, the whole row is the button, and the circle stays where it was.
+  const circle = (pressed: boolean) => (
+    <View style={{ width: SIZE, height: SIZE, borderRadius: SIZE / 2, backgroundColor: quiet ? "transparent" : c.surface }}>
+      <View style={{
+        width: SIZE, height: SIZE, borderRadius: SIZE / 2, alignItems: 'center', justifyContent: 'center',
+        backgroundColor: quiet ? 'transparent' : pressed ? pressedFill : fill,
+        borderWidth: primary || quiet ? 0 : 1, borderColor: c.border, opacity: disabled ? 0.45 : 1,
+      }}>
+        {loading ? <ActivityIndicator color={ink} />
           : action.symbol === 'save-disk'
-            ? <SaveDisk ink={ink} paper={pressed ? (primary ? theme.actionPressed?.val as string : c.border) : fill} />
-            : <SymbolView name={action.symbol} tintColor={ink} size={22} type="monochrome" weight="semibold"
+            ? <SaveDisk ink={ink} paper={pressed ? pressedFill : fill} />
+            : <SymbolView name={action.symbol} tintColor={ink} size={quiet ? 20 : 22} type="monochrome" weight="semibold"
               fallback={<RNText style={{ color: ink, fontSize: 20, fontWeight: '700' }}>{action.fallback}</RNText>} />}
-      </Pressable>
       </View>
     </View>
+  )
+  const a11y = {
+    accessibilityRole: 'button' as const, accessibilityLabel: action.label, accessibilityHint: action.hint,
+    accessibilityState: { disabled: !!disabled, busy: !!loading, ...(quiet ? { expanded } : {}) },
+  }
+  if (!expanded) {
+    return (
+      <Pressable {...a11y} disabled={off} onPress={action.onPress} onLongPress={onLongPress} delayLongPress={350}
+        // The quiet expand button keeps a full 52-point target although it draws no circle.
+        style={quiet ? ({ pressed }) => ({ borderRadius: SIZE / 2, backgroundColor: pressed ? c.border : 'transparent' }) : undefined}>
+        {({ pressed }) => quiet ? circle(false) : circle(pressed)}
+      </Pressable>
+    )
+  }
+  return (
+    <Pressable {...a11y} disabled={off} onPress={action.onPress}
+      style={({ pressed }) => ({
+        flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: SIZE, paddingLeft: 16, borderRadius: SIZE / 2,
+        backgroundColor: pressed ? c.border : 'transparent',
+      })}>
+      {({ pressed }) => (
+        <>
+          <RNText numberOfLines={1} style={{
+            flex: 1, color: c.color, opacity: disabled ? 0.45 : 1, fontSize: 17, fontWeight: primary ? '700' : quiet ? '500' : '600',
+          }}>{action.label}</RNText>
+          {quiet ? circle(false) : circle(pressed)}
+        </>
+      )}
+    </Pressable>
   )
 }
 

@@ -2,8 +2,8 @@
 // The logo upload isn't in this build: the estimate shows your initials in its place.
 import { useState } from 'react'
 import { YStack } from 'tamagui'
-import { GoButton } from '@go-commerce/mobile-design-system'
 import { emptyProfile, parseDays, validateProfile, type BusinessProfile } from './profile'
+import { ActionStack } from './ActionStack'
 import { Field, Helper, Notice, Screen, Title } from './ui'
 
 export function BusinessProfileScreen({ initial, practice = false, onSave, onClose }: {
@@ -40,10 +40,10 @@ export function BusinessProfileScreen({ initial, practice = false, onSave, onClo
   }
 
   return (
-    <Screen footer={<>
-      <GoButton label="Save profile" loading={saving} onPress={() => void save()} />
-      <GoButton label="Cancel" variant="ghost" size="md" disabled={saving} onPress={onClose} />
-    </>}>
+    <Screen actions={<ActionStack actions={[
+      { key: 'cancel', symbol: 'xmark', fallback: '✕', label: 'Cancel', disabled: saving, onPress: onClose },
+      { key: 'save', symbol: 'save-disk', fallback: '■', label: 'Save profile', primary: true, loading: saving, onPress: () => void save() },
+    ]} />}>
       <YStack gap="$1">
         <Title>Business profile</Title>
         <Helper>{practice
