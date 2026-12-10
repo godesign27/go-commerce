@@ -261,3 +261,513 @@ S-12 (money), S-25 and S-35 (immutable versions and numbering), S-43 (invoice st
 (job costs), S-68 (audit) and S-69 (tenancy) account for it.
 
 ---
+# E-01 Onboarding, sign-in, navigation and My Biz (V1 · P0)
+
+**Goal:** a first-time tradesperson gets from install to a first estimate with an account, business basics
+and the AI notice seen, without being asked to pay; and can always find their business settings. KR2 (first
+estimate issued within 5 minutes of install) depends on this epic.
+**Out of scope:** the paywall (E-10); notification permission (asked later, S-48); the walkthrough itself (S-61).
+**Sequencing:** S-02 → S-01 → S-03; S-04, S-05 and S-06 in parallel once S-73 lands.
+
+## [S-01] Set up my business in a few steps, with nothing to pay
+
+**Format:** User story · **Dimensions:** UI · Backend · Data
+**Story Summary (Description):** As a solo tradesperson installing Keel for the first time, I want a short
+set-up that asks only for my business basics and lets me skip the rest, so that I can quote my first job
+within minutes without paying.
+**Design:** F-0 (ux-keel-design §8); detailed-prototype onboarding states ending at [wtOffer]
+**Traces to:** R-1 · R-2, R-7, R-8, R-27, R-51, R-62 · D-2, D-23, D-24 · JS-1, JS-3 · DO-1, DO-3 · KR2
+**Applicable for:** iPhone and iPad (IPAD-BASE); new accounts only. A returning user lands on Home (S-55).
+**Impact areas:** account (S-02) · business profile (S-06) · tax (S-08) · saved rates (S-07) · getting paid (S-37) · AI notice (S-03) · walkthrough offer (S-61) · tips (S-60) · events (S-70)
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given a first launch, when onboarding starts, then the steps appear in this order: Welcome (states the
+   first job is free with no card needed) → account sign-in (S-02) → Business basics → Default tax → Saved
+   rates → Getting paid → Microphone and AI notice (S-03), with a progress indicator "step n of 6" on the six
+   numbered steps (R-1).
+2. Given Business basics, then it asks for business name (required), trade (a short trades list plus "other"),
+   contact email and phone, timezone, currency fixed to USD, and an optional logo.
+3. Given Default tax, then the user sets a rate (S-08) or chooses "I'll set it per job"; given Saved rates, the
+   user adds a few items (S-07) or skips; given Getting paid, the user connects now (S-37) or later.
+4. Given any optional step, when the user skips it, then onboarding continues and the step can be finished
+   later from My Biz (S-05).
+5. Given the last step, then the walkthrough offer shows: Show me starts S-61; Skip opens a new estimate (S-14).
+   Either way, first-run tips (S-60) appear on each key screen's first visit.
+6. Given an onboarding session is interrupted (app closed), when it reopens, then completed steps are kept and
+   onboarding resumes at the first incomplete step `[H — eng lead]`.
+- [ ] Validation: business name empty → the step can't advance, and the error names the field and the fix
+  `[copy — ux-lead]`; email and phone formats are checked on Continue.
+- [ ] Must not: no step asks for payment or card details (R-1, D-2).
+- [ ] Must not: the Welcome screen doesn't say "from GO Commerce" (D-23, D-24).
+- [ ] Must not: notification permission isn't asked during onboarding (R-67).
+- [ ] Rest of the functionality should remain As-Is — this is a new app; nothing else changes.
+
+*Non-Functional Requirements*
+- [ ] NFR: KR2 is measured from install to first issued estimate (S-70); onboarding's own time target is
+  `[NFR TBD — PM, from the Phase 0 prototype test]`.
+- [ ] A11Y-BASE; the step change is announced ("step n of 6").
+- [ ] EVT: install; each onboarding step completed or skipped; walkthrough offered (S-70).
+- [ ] AUDIT: business profile creation and settings changes (R-48).
+
+*AI states* — not applicable: onboarding has no AI behaviour. No gate, commit boundary or terminal summary of its own.
+
+**Out of scope (this story):** sign-in mechanics (S-02); the notice wording (S-03); tips (S-60).
+**Optional engineering subtasks:** persist onboarding progress server-side so it resumes on another device `[H]`.
+**Dependencies:** S-02, S-06, S-07, S-08, S-37, S-03, S-73.
+**Open questions:** step order is [H], tested in the prototype (R-1 notes).
+**Test data needs:** a fresh synthetic account; "Test Painting Co."
+**Labels / components:** v1 · onboarding · **Estimate:** —
+
+---
+
+## [S-02] Sign in once with my GO Commerce account
+
+**Format:** User story · **Dimensions:** UI · Backend · Integration
+**Story Summary (Description):** As a solo tradesperson, I want to sign in with Apple, Google or email using
+one GO Commerce account, so that if I already use another GO Commerce app I don't make a second account.
+**Design:** F-0 (account step); R-66's Account row
+**Traces to:** R-1 (sign-in before step 2) · R-5 (separate subscription) · R-66 (Account row) · D-24
+**Applicable for:** all devices; new and returning users.
+**Impact areas:** shared GO Commerce identity · entitlements (S-59) · My Biz Account row (S-05) · account deletion (S-65)
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given a new user, when they choose Apple, Google or email, then a GO Commerce account is created and Keel's
+   onboarding continues at Business basics.
+2. Given someone who already uses another GO Commerce app (for example Listly) signs in with that account, then
+   they're signed in, and a screen says one sign-in covers both `[copy — ux-lead, per the app-identity guideline
+   row 6]`.
+3. Given a signed-in user, when they open My Biz → Account, then it shows "Your GO Commerce account", the email,
+   the GO Commerce apps the account is used in, and each app's plan separately (R-66, D-24).
+4. Given sign out, then local data stays protected and the next launch asks for sign-in.
+- [ ] Must not: Keel's data (customers, documents, payments, costs) is never readable by another GO Commerce
+  app on the shared account; only identity is shared (D-24, GO Commerce rule).
+- [ ] Must not: a Keel Pro purchase never grants another app's plan, or the reverse (R-5).
+- [ ] Rest of the functionality should remain As-Is — the shared GO Commerce sign-in used by Listly is
+  unchanged; only Keel is added as an app on it.
+
+*Non-Functional Requirements*
+- [ ] TENANT: the Keel tenant is derived server-side from the signed-in account.
+- [ ] LOG-REDACT: sign-in logs carry no email or name in plain text `[H — eng lead]`.
+- [ ] A11Y-BASE.
+
+*AI states* — not applicable. No gate, commit boundary or terminal summary of its own.
+
+**Out of scope (this story):** account deletion (S-65); subscriptions (S-59).
+**Dependencies:** the shared GO Commerce account service `[PKG]`.
+**Open questions:** none beyond §15's name clearance (not blocking design).
+**Test data needs:** synthetic accounts: one new, one already used in a Listly test environment.
+**Labels / components:** v1 · account · **Estimate:** —
+
+---
+
+## [S-03] Be told how my voice is used before I record
+
+**Format:** User story · **Dimensions:** UI · Backend
+**Story Summary (Description):** As a solo tradesperson, I want to know before my first recording that what I
+say is transcribed and processed by an outside AI provider and that the audio is deleted, so that I can decide
+to talk or type.
+**Design:** F-0 (mic and AI notice); ux-copy §3.10; design Q-57 (notice wording for the stand-in build)
+**Traces to:** R-51 (first sentence) · R-1 step 6 · R-52 (tap-to-start) · D-30 · §10 AI processing
+**Applicable for:** all devices; shown in onboarding before the iOS microphone prompt; re-readable from My Biz → Privacy and data.
+**Impact areas:** microphone permission · capture (S-14) · privacy (S-65)
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given onboarding reaches step 6, when the notice shows, then it states that speech is transcribed and
+   processed by a third-party AI provider and that audio is deleted right after transcription (R-51, D-30),
+   before the iOS microphone prompt is triggered.
+2. Given the user continues, then the iOS microphone prompt shows; given they deny it, then onboarding still
+   completes and capture offers typing (S-14).
+3. Given My Biz → Privacy and data, when the user opens the AI and voice notice, then the same notice shows.
+- [ ] Must not: the microphone isn't opened before the notice has been shown once.
+- [ ] Edge: the notice wording depends on the build: the current prototype uses Apple speech recognition and a
+  rule-based stand-in, not an AI provider (DD-46, design Q-57). The shipped wording is `[TBD — Legal]` and must
+  match what the shipped build actually does (see CF-07).
+- [ ] Rest of the functionality should remain As-Is.
+
+*Non-Functional Requirements*
+- [ ] A11Y-BASE.
+- [ ] EVT: microphone permission outcome (S-70).
+
+*AI states* — Pattern: none (a notice). No gate, commit boundary or terminal summary of its own.
+
+**Out of scope (this story):** the App Store privacy labels (release checklist, §10).
+**Dependencies:** S-01; Legal's wording.
+**Open questions:** OQ-11 (notice wording vs the build).
+**Test data needs:** none.
+**Labels / components:** v1 · privacy · ai · **Estimate:** —
+
+---
+
+## [S-04] Move around Keel with the tab bar
+
+**Format:** User story · **Dimensions:** UI
+**Story Summary (Description):** As a solo tradesperson, I want five fixed tabs with New in the middle, so
+that I can start an estimate from anywhere and get back to where I was.
+**Design:** R-39; DD-15 (My Biz label); DD-12 (iPad top bar, [H]). **Not** DD-48/DD-50's "Invoices" tab (CF-02)
+**Traces to:** R-39 · R-66 · D-13 · JS-1
+**Applicable for:** iPhone (bottom bar); iPad regular width in the iPadOS tab-bar position [H — `ux-lead`].
+**Impact areas:** every screen · New capture (S-14) · My Biz (S-05)
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given any main screen, then the tab bar shows Home, Jobs, New (central), Money, and the business avatar with
+   the visible label "My Biz" (R-39). The order of the first four is [H].
+2. Given New, when tapped, then voice capture opens with Type and Manual options (S-14).
+3. Given a flow started from a tab, when it ends or is cancelled, then the user returns to that tab.
+4. Given the screen reader, then the current tab is announced as selected, and the avatar reads "My Biz:
+   business profile and settings" (R-39, R-66).
+- [ ] Must not: nothing in the app is labelled "More" (R-66).
+- [ ] Rest of the functionality should remain As-Is.
+
+*Non-Functional Requirements*
+- [ ] A11Y-BASE; IPAD-BASE.
+- [ ] EVT: My Biz opened (S-70).
+
+*AI states* — not applicable. No gate, commit boundary or terminal summary of its own.
+
+**Out of scope (this story):** the iPad sidebar alternative (design Q-3, tested in Phase 0).
+**Dependencies:** S-73.
+**Open questions:** CF-02 (Money vs Invoices tab).
+**Test data needs:** none.
+**Labels / components:** v1 · navigation · **Estimate:** —
+
+---
+
+## [S-05] Find every business setting under My Biz
+
+**Format:** User story · **Dimensions:** UI
+**Story Summary (Description):** As a solo tradesperson, I want one My Biz screen behind my business avatar,
+so that I always know where my profile, customers, rates, tax, payments, plan and help live.
+**Design:** F-10; DD-15; DD-28
+**Traces to:** R-66 · D-13, D-23, D-24, D-37
+**Applicable for:** all devices; with or without Pro.
+**Impact areas:** S-06, S-09, S-07, S-08, S-37, S-59, S-62, S-60, S-65, S-48, S-79 (P1 export)
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given the fifth tab, then it shows the uploaded logo, or the business-name initials when there's no logo,
+   with the label "My Biz"; it updates as soon as the logo or business name changes.
+2. Given My Biz opens, then the screen is titled "My Biz" and holds, in R-66's order: business profile and logo;
+   customers; notifications; saved rates; tax; getting paid; plan with the free-job counter (and, on a free
+   account, the AI drafts left, DD-21); Help with Show tips again; export (P1, hidden until S-79 ships `[H]`);
+   privacy and data; Account (S-02); sign out; and, last, About Keel with app name, version, build, "from GO
+   Commerce" and legal links (D-23).
+3. Given each row, when tapped, then it opens the screen owned by its story.
+- [ ] Must not: the app name isn't repeated in permission prompts or notifications (D-23).
+- [ ] Rest of the functionality should remain As-Is.
+
+*Non-Functional Requirements*
+- [ ] A11Y-BASE; IPAD-BASE.
+- [ ] EVT: My Biz opened.
+
+*AI states* — not applicable. No gate, commit boundary or terminal summary of its own.
+
+**Out of scope (this story):** each row's own screen (its story).
+**Dependencies:** S-04.
+**Open questions:** "My Biz" label is tested in Phase 0 (RQ-6, §15); export row visibility before V1.1 `[H]`.
+**Test data needs:** an account with a logo, and one without.
+**Labels / components:** v1 · settings · **Estimate:** —
+
+---
+
+## [S-06] Keep my business profile, terms and numbering
+
+**Format:** User story · **Dimensions:** UI · Backend · Data
+**Story Summary (Description):** As a solo tradesperson, I want to set my business details, logo, default
+payment terms, estimate expiry, numbering prefixes and a footer note once, so that every new estimate and
+invoice looks like my business without retyping.
+**Design:** F-10 (profile); DD-56/DD-57 (action stack on the profile screen)
+**Traces to:** R-2 · R-17 (snapshot) · D-39 (the per-estimate note is separate) · JS-3 · DO-9
+**Applicable for:** all devices; with or without Pro.
+**Impact areas:** drafts (S-13) · issue snapshot (S-25, S-35) · PDF (S-26) · avatar (S-05)
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given My Biz → Business profile, then the user can view and edit business name, logo, contact details,
+   default payment terms (due in n days), estimate expiry (n days), numbering prefixes and the footer note.
+2. Given a change is saved, then it applies to new drafts only; issued documents keep their snapshot (R-17).
+3. Given a draft that already exists, when the profile changes, then the draft picks up the change `[rule TBD —
+   PM: R-2 says "new drafts only"; whether open drafts update isn't stated]`.
+- [ ] Validation: n days must be a whole number ≥ 0 `[rule TBD — PM: limits]`; defaults per SG-10.
+- [ ] Must not: the footer note isn't the per-estimate note to the customer (D-39); the assistant never writes either.
+- [ ] Rest of the functionality should remain As-Is.
+
+*Non-Functional Requirements*
+- [ ] AUDIT: settings changes (R-48). TENANT. A11Y-BASE; IPAD-BASE.
+
+*AI states* — not applicable. No gate, commit boundary or terminal summary of its own.
+
+**Out of scope (this story):** brand profiles beyond logo and details (R-59, P2); licence number (SG-15).
+**Dependencies:** S-73.
+**Open questions:** SG-10 (defaults, prefix format); a default note to the customer from the profile (§15, design Q-78).
+**Test data needs:** "Test Painting Co." with a synthetic logo image.
+**Labels / components:** v1 · settings · documents · **Estimate:** —
+
+---
+
+# E-02 Saved rates, tax and customers (V1 · P0)
+
+**Goal:** the operator's own rates, tax settings and customers exist as the only sources the assistant may
+price and resolve from.
+**Out of scope:** CSV import (S-80, P1); customer merge (D-21, not in V1).
+**Sequencing:** all three can be built in parallel; S-15 and S-17 depend on them.
+
+## [S-07] Save my own rates so drafts are priced my way
+
+**Format:** User story · **Dimensions:** UI · Backend · Data
+**Story Summary (Description):** As a solo tradesperson, I want to keep a list of my labour and material rates,
+so that drafted estimates are priced from my numbers and nothing else.
+**Design:** F-10 (saved rates); F-1 (Set rate with "Save for next time")
+**Traces to:** R-7 · R-12 · D-4 · JS-2 · DO-5, DO-6
+**Applicable for:** all devices; with or without Pro.
+**Impact areas:** AI drafting (S-15, S-18) · manual editor (S-13) · rate hints (S-75, P1)
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given My Biz → Saved rates, then the user can add an item with name, type (labour or material), unit (hour,
+   day, each, sq ft, linear ft, gallon or custom), rate, optional materials cost and markup, taxable yes/no; the
+   date the rate was last updated is set automatically on save.
+2. Given an item is edited, then lines on existing drafts and issued documents keep their rate (R-7); only new
+   lines use the new rate `[H — R-7 says "existing documents"; drafts are assumed included]`.
+3. Given an item is archived, then it no longer matches on new drafts and stays on documents that used it.
+4. Given markup is shown, then it's labelled and computed as profit ÷ cost, never as margin (R-13, DD-10).
+- [ ] Validation: rate must be a non-negative amount in cents; a custom unit needs a name.
+- [ ] Must not: the saved catalog is the only source of prices for AI drafts (R-12); no other tenant's catalog
+  is ever read (TENANT).
+- [ ] Rest of the functionality should remain As-Is.
+
+*Non-Functional Requirements*
+- [ ] MONEY-EXACT for rate storage (whole cents). AUDIT (settings change). A11Y-BASE; IPAD-BASE.
+
+*AI states* — not applicable here (the assistant reads this list in S-15). No gate of its own.
+
+**Out of scope (this story):** CSV import (S-80); rate hints (S-75).
+**Dependencies:** S-12, S-73.
+**Open questions:** none.
+**Test data needs:** synthetic items, for example "Interior painting, labour, hour, $65.00" and "Eggshell paint,
+material, gallon, $38.49, taxable" (MF-1).
+**Labels / components:** v1 · catalog · **Estimate:** —
+
+---
+
+## [S-08] Set my own tax rates and choose "no tax" explicitly
+
+**Format:** User story · **Dimensions:** UI · Backend · Data
+**Story Summary (Description):** As a solo tradesperson, I want to set the tax rates I use and a default, and
+mark each line taxable or not, so that documents carry the tax I chose, with nothing guessed.
+**Design:** F-0 (default tax); F-10 (tax)
+**Traces to:** R-8 · G-03 · M-05 · §10 Tax · §9.3 guardrails ("never infer tax")
+**Applicable for:** all devices; with or without Pro.
+**Impact areas:** money engine (S-12) · issue validation (S-24) · PDF (S-26)
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given My Biz → Tax, then the user can add zero or more named tax rates and choose one as the default.
+2. Given a line, then its taxable flag comes from the saved item and can be changed per line (R-8).
+3. Given the tax settings screen, then it carries R-8's label that tax is set by the user and not checked by
+   Keel `[copy — ux-lead]`.
+4. Given a document with no tax applied, when Issue is tapped, then G-03 requires an explicit "no tax" choice
+   (M-05; S-24).
+- [ ] Must not: Keel never infers, suggests or looks up a tax rate; the assistant never sets one (NO-INVENTED-FACTS).
+- [ ] Rest of the functionality should remain As-Is.
+
+*Non-Functional Requirements*
+- [ ] MONEY-EXACT: rates are stored with fixed precision `[TBD — eng lead: decimal places]`. AUDIT. A11Y-BASE.
+
+*AI states* — not applicable. No gate of its own (G-03 lives in S-24).
+
+**Out of scope (this story):** state-specific labour vs materials rules (accountant advisor, §15).
+**Dependencies:** S-12.
+**Open questions:** labour vs materials handling in settings (§15, accountant advisor).
+**Test data needs:** synthetic rates 8.25%, 7.5%, 6%, 8% (fixtures).
+**Labels / components:** v1 · tax · **Estimate:** —
+
+---
+
+## [S-09] Find a customer and see their jobs and what they owe
+
+**Format:** User story · **Dimensions:** UI · Backend
+**Story Summary (Description):** As a solo tradesperson, I want a customer list under My Biz with each
+customer's jobs, documents and amount owed, so that I can see one customer's history and start a new estimate
+for them.
+**Design:** F-17 (ux-flows §5.1–5.2); DD-28, DD-37
+**Traces to:** R-6 · R-66 · D-37 · JS-5 · DO-2, DO-19
+**Applicable for:** all devices; with or without Pro.
+**Impact areas:** drafting (S-17) · Jobs (S-49) · Owed (S-47)
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given My Biz → Customers, then customers show A–Z, filtered Active (default) or Archived.
+2. Given 10 or more customers [H], then a search field appears, matching name, phone and email, tenant-scoped.
+3. Given a customer, when opened, then detail shows contact, jobs, documents and amount owed (from the money
+   engine), plus New estimate for this customer, which opens S-14 with the customer prefilled.
+4. Given tapping the phone or email, then the user's own phone, messages or mail app opens (DD-37); Keel sends nothing.
+5. Given no customers, then the empty state says customers are added when a job is quoted `[copy — ux-copy §3.8]`.
+- [ ] Edge: a customer with no phone or email shows the prompt to add one to send them estimates (§9.1 states).
+- [ ] Must not: customer data never leaves this tenant (TENANT) or reaches an AI provider (AI-DATA).
+- [ ] Rest of the functionality should remain As-Is.
+
+*Non-Functional Requirements*
+- [ ] Search returns within `[NFR TBD — eng lead]`. A11Y-BASE; IPAD-BASE (list + detail at regular width [H], C-8).
+- [ ] EVT: customer search used.
+
+*AI states* — not applicable. No gate of its own.
+
+**Out of scope (this story):** add, edit, archive and delete (S-10, S-11).
+**Dependencies:** S-12 (owed amounts), S-47.
+**Open questions:** do archived customers count toward the 10 (design Q-47).
+**Test data needs:** 9 and 10 synthetic customers, one archived.
+**Labels / components:** v1 · customers · **Estimate:** —
+
+---
+
+## [S-10] Add or edit a customer without making a duplicate
+
+**Format:** User story · **Dimensions:** UI · Backend · Data
+**Story Summary (Description):** As a solo tradesperson, I want to be warned when a customer I'm saving looks
+like one I already have, so that I don't end up with two records for the same person.
+**Design:** F-17 (ux-flows §5.3); DD-37
+**Traces to:** R-6 · M-33 · D-21
+**Applicable for:** all devices; from the list, from a job, or inline while drafting (S-16, S-17).
+**Impact areas:** drafting · issued snapshots
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given add customer, then name is required; phone, email, address and notes are optional; phone and email
+   formats are checked on save, and a field error names the field and the fix and takes focus (DD-37).
+2. Given save, when the name, phone or email matches an active customer, then M-33 shows: open the saved one ·
+   save as new · cancel; nothing is saved until the user chooses (§9.3e failure modes).
+3. Given an edit is saved, then it applies to drafts and future documents only, and the confirmation says
+   issued documents keep their details (R-6).
+4. Given a customer is created inline while drafting, then the same validation and M-33 check apply.
+- [ ] Must not: no merge action exists (D-21).
+- [ ] Must not: an edit never changes an issued document's customer snapshot (R-17).
+- [ ] Rest of the functionality should remain As-Is.
+
+*Non-Functional Requirements*
+- [ ] OFFLINE: add and edit work offline (R-44). AUDIT: customer create, edit. TENANT. A11Y-BASE.
+- [ ] EVT: customer created, edited; duplicate warning shown and the choice made.
+
+*AI states* — not applicable. No gate of its own (M-33 is a validation warning, not a gate).
+
+**Out of scope (this story):** merge (D-21).
+**Dependencies:** S-09.
+**Open questions:** none.
+**Test data needs:** synthetic "Sam Rivera" twice with the same phone.
+**Labels / components:** v1 · customers · **Estimate:** —
+
+---
+
+## [S-11] Archive, restore or delete a customer safely
+
+**Format:** User story · **Dimensions:** UI · Backend · Data
+**Story Summary (Description):** As a solo tradesperson, I want to archive customers I no longer work with,
+and delete one I added by mistake, so that my list stays short without losing records.
+**Design:** F-17 (ux-flows §5.4); DD-37; ux-copy §3.8
+**Traces to:** R-6 · G-08 pattern · R-48
+**Applicable for:** all devices; with or without Pro.
+**Impact areas:** pickers in drafting · Owed · jobs
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given a customer who owes money, when Archive is tapped, then a warning shows the amount owed and archiving
+   is still allowed (R-6).
+2. Given an archived customer, then they leave pickers and search in drafting, stay on their jobs, and show
+   under Archived with Restore.
+3. Given Restore, then the customer returns to Active and to pickers.
+4. Given a customer with **no** issued documents, then Delete is offered; given any issued document, Delete
+   isn't shown (R-6).
+5. Given Delete, when confirmed in a destructive confirmation (the G-08 pattern), then the customer is removed
+   and the deletion is audited.
+6. Given the destructive confirmation, when Cancel is tapped, then nothing changes.
+- [ ] Must not: deleting a customer never removes or alters an issued document (none exists by rule 4).
+- [ ] Rest of the functionality should remain As-Is.
+
+*Non-Functional Requirements*
+- [ ] AUDIT: archive, restore, delete. OFFLINE: archive works offline as a customer edit `[H — R-44 lists "add
+  and edit customers"]`; delete needs a connection `[H]`. A11Y-BASE.
+- [ ] EVT: customer archived, restored, deleted.
+
+*AI states, state-changing only*
+- [ ] Gate (G-08 pattern): Delete customer — states that the deletion is permanent; drafts that used the
+  customer `[rule TBD — PM: what happens to drafts that reference a deleted customer]`.
+- [ ] Commit boundary: nothing changes until Delete is confirmed; Cancel says nothing was deleted.
+- [ ] Partial success: not applicable (one record).
+- [ ] Terminal summary: not applicable (no multi-step run).
+
+**Out of scope (this story):** merge.
+**Dependencies:** S-09, S-68.
+**Open questions:** drafts referencing a deleted customer (above).
+**Test data needs:** one synthetic customer with an issued estimate, one with only a draft, one with none.
+**Labels / components:** v1 · customers · **Estimate:** —
+
+---
+
+# E-03 The money engine (V1 · P0)
+
+**Goal:** every number Keel shows is calculated once, deterministically and exactly. KR4 (zero critical
+calculation defects) depends on it.
+**Out of scope:** anything a model computes (forbidden, R-13).
+**Sequencing:** first; nearly every other story reads it.
+
+## [S-12] Trust every total, tax, balance and profit to the cent
+
+**Format:** Technical enabler (user value stated) · **Dimensions:** Backend · Data
+**Story Summary (Description):** One deterministic calculation service for line totals, discounts, markup, tax,
+totals, balances, fees, pre-tax splits and profit. It unblocks every amount a solo tradesperson sees, so that
+the estimate, invoice, Owed and profit card always agree and are exact to the cent.
+**Design:** DD-10 ("How this is calculated" on every total)
+**Traces to:** R-13 · D-29 · R-30, R-32, R-37 (formulas) · §9.2b Money and tax · KR4 · CalculateDocument (§9.4)
+**Applicable for:** server and phone (the phone computes for offline drafts; both must give identical results).
+**Impact areas:** every document, Owed, Home, Jobs, profit card, exports
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given each fixture MF-1 to MF-13, when calculated, then the result equals the expected value in the fixture
+   table **exactly**, to the cent.
+2. Given MF-2, then the line is $113.33; an implementation using binary floating point fails this test.
+3. Given MF-3, then tax is computed once on the taxable subtotal ($1.51), not per line.
+4. Given MF-4, then the discount applies before tax ($503.50).
+5. Given MF-5, then an unpriced line contributes nothing to the total or tax, and the result reports "Total so
+   far" with a count of items with a price to follow (D-38).
+6. Given MF-6 to MF-8, then received-before-tax is split per R-37 with the remainder on the settling payment.
+7. Given markup and margin, then markup = profit ÷ cost and margin = profit ÷ revenue, never interchanged.
+8. Given every document, then the basis is available for display: line totals, taxable subtotal, tax rate, tax.
+9. Given the same inputs on the phone (offline) and on the server, then both return identical cents.
+- [ ] Validation: quantities and rates keep fixed precision `[TBD — eng lead: decimal places]`; currency is USD.
+- [ ] Edge: zero and negative cases are covered by fixtures once SG-04 is answered; until then, a negative total
+  is rejected with an error `[H — eng lead]`.
+- [ ] Must not: no model output is ever used as an authoritative number (R-13); the AI gateway (S-66) has no
+  path to write an amount.
+- [ ] Rest of the functionality should remain As-Is — new service.
+
+*Non-Functional Requirements*
+- [ ] NFR: a 50-line document calculates within `[NFR TBD — eng lead]`.
+- [ ] Release gate: the fixture suite passes in CI on every change (§13 Phase 1 launch gate "calculation fixtures").
+- [ ] TENANT: the service reads only the caller's tenant data.
+
+*AI states* — not applicable (deterministic). No gate, commit boundary or terminal summary of its own.
+
+**Out of scope (this story):** fee schedule values (SG-02); discount allocation across mixed lines (SG-03).
+**Optional engineering subtasks:** shared calculation package for phone and server; property-based tests on rounding.
+**Dependencies:** none.
+**Open questions:** SG-02, SG-03, SG-04, SG-06.
+**Test data needs:** MF-1 to MF-14.
+**Labels / components:** v1 · money · launch-gate · **Estimate:** —
+
+---
