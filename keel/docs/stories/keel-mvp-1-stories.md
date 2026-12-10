@@ -1772,3 +1772,740 @@ that shows what changed, so that my customer gets the right quote and I keep a r
 **Labels / components:** v1 · estimate-lifecycle · **Estimate:** —
 
 ---
+# E-07 Invoicing (V1 · P0)
+
+**Goal:** an accepted estimate becomes an invoice with nothing retyped, extra work added before issue, and
+corrections by void and reissue. JS-4; DO-11, DO-14, DO-15. KR3 depends on it.
+**Out of scope:** credit notes (S-77, P1); deposit invoices (S-82, P1).
+**Accepted gap AG-2:** whether an invoice can be made from an estimate that still has a "Price to follow" line
+is **`[TBD — PM]`** (§15, "Before the invoicing stories"). S-33 to S-35 carry the case as a marked criterion and
+don't decide it; everything else in them is buildable now.
+**Sequencing:** S-29 → S-33 → S-34 → S-35 → S-36.
+
+## [S-33] Turn an accepted estimate into an invoice without retyping
+
+**Format:** User story · **Dimensions:** UI · Backend · Data
+**Story Summary (Description):** As a solo tradesperson, I want one tap to turn the version my customer accepted
+into an invoice draft with every line carried over, so that I bill exactly what we agreed without retyping.
+**Design:** F-3
+**Traces to:** R-22 · ConvertEstimate · N-16, N-08 · P-04 · JS-4 · DO-14 · KR3
+**Applicable for:** an accepted estimate version.
+**Impact areas:** invoice draft (S-34) · Jobs (one job) · events (KR3)
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given an accepted version, when Convert to invoice is tapped, then an invoice draft is created with every line,
+   discount, markup and tax carried over, and a link back to that estimate version.
+2. Given the invoice draft, then its totals equal the accepted version's totals exactly (MONEY-EXACT; MF-1 → $1,029.99).
+3. Given Convert is tapped again (or retried, or from a second device), then the existing invoice opens; no
+   second invoice is created (one conversion per estimate version; concurrency-safe).
+4. Given a version that isn't accepted, then Convert isn't offered.
+5. Given the invoice draft, then it belongs to the same job (R-35) and appears in the job's timeline.
+6. Given the accepted version has one or more "Price to follow" lines, then whether Convert is offered, and what
+   the invoice draft does with those lines, is **`[TBD — PM]`** (AG-2). Until decided, the build must not
+   ship a behaviour for this case `[H]`; the test for it stays pending.
+7. Given P-04's "start the invoice" part (`[H — replace with Phase 0 phrasings]`), then conversion runs only after
+   G-07 confirms acceptance (S-29).
+- [ ] Must not: no line is retyped or re-derived; nothing is priced by a model.
+- [ ] Rest of the functionality should remain As-Is.
+
+*Non-Functional Requirements*
+- [ ] Launch gate: conversion concurrency test (§9.4). AUDIT: convert. EVT: convert (KR3: convert vs new invoice).
+
+*AI states* — Pattern: Approval Request (via S-29 for P-04)
+
+*AI states, state-changing only*
+- [ ] Gate: none of its own (conversion creates a draft; issue is gated in S-35).
+- [ ] Commit boundary: conversion creates an invoice draft only; nothing is issued, numbered or shared.
+- [ ] Partial success: see S-29's partial-success line for P-04.
+- [ ] Terminal summary: not this story's.
+
+**Out of scope (this story):** issuing the invoice (S-35).
+**Dependencies:** S-29, S-12.
+**Open questions:** OQ-01 (AG-2).
+**Test data needs:** MF-1 accepted; MF-5 accepted (pending AG-2).
+**Labels / components:** v1 · invoicing · **Estimate:** —
+
+---
+
+## [S-34] Add the extra work before I send the invoice
+
+**Format:** User story · **Dimensions:** UI · Backend
+**Story Summary (Description):** As a solo tradesperson, I want to add agreed extra work, change quantities or
+remove lines on the invoice draft and see what changed from the estimate, so that nothing I did goes unbilled.
+**Design:** F-3 (extra work → review changes)
+**Traces to:** R-23 · JS-4 · DO-11
+**Applicable for:** invoice drafts converted from an estimate.
+**Impact areas:** money engine · invoice review (S-35)
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given an invoice draft from an estimate, then the user can add lines marked "additional work", change quantities
+   or remove lines.
+2. Given changes, then the review screen lists every change from the estimate version (added, changed, removed).
+3. Given each change, then totals recalculate exactly (MONEY-EXACT).
+4. Given an added line priced from a saved rate or typed by the user, then it carries that source; no other source exists.
+5. Given a carried-over "Price to follow" line, then pricing it on the invoice draft is **`[TBD — PM]`** (AG-2).
+- [ ] Must not: the accepted estimate version is never changed by invoice edits.
+- [ ] Rest of the functionality should remain As-Is.
+
+*Non-Functional Requirements*
+- [ ] A11Y-BASE: "additional work" tag not colour alone. EVT: draft edits before issue.
+
+*AI states* — not applicable in V1. No gate of its own.
+
+**Out of scope (this story):** voice edits (S-74).
+**Dependencies:** S-33.
+**Open questions:** OQ-01 (AG-2).
+**Test data needs:** MF-1 invoice draft plus one synthetic additional-work line.
+**Labels / components:** v1 · invoicing · **Estimate:** —
+
+---
+
+## [S-35] Issue an invoice with a number and due date
+
+**Format:** User story · **Dimensions:** UI · Backend · Data
+**Story Summary (Description):** As a solo tradesperson, I want to issue the invoice with its own number and a due
+date from my terms, so that my customer knows what to pay and by when.
+**Design:** F-3; F-4 (Issue then the pay-link decision, DD-02)
+**Traces to:** R-24 · G-03, G-04 · N-09, N-10 · M-06, M-08, M-18, M-25 · R-17 (snapshot) · DO-15, DO-19
+**Applicable for:** invoice drafts; Pro or the free job's invoices (S-56); otherwise the paywall (S-58).
+**Impact areas:** pay link (S-39) · Owed (S-47) · Jobs · numbering
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given an invoice draft, then the due date defaults from the profile's payment terms and is editable before issue.
+2. Given Issue, then G-03 runs (S-24) and then G-04 shows M-06: invoice number, customer, total, due date, and that
+   later changes need a void.
+3. Given Issue confirmed, then the invoice is issued with a unique, gap-safe, concurrency-safe tenant number (one
+   number per invoice; a reissue after void gets a new number, D-15), as an immutable snapshot, and M-08 shows.
+4. Given issue, then the invoice state is issued; overdue is derived from due date and balance and never stored.
+5. Given a connected provider, then the pay-link decision (S-39) follows issue; it's never asked before Issue (R-28).
+6. Given Edit or Cancel at G-04, then the invoice stays a draft with no number, and M-18 says nothing was issued.
+7. Given offline, then M-25 shows and the draft is kept.
+8. Given the invoice came from an estimate with a "Price to follow" line, then whether it can be issued is
+   **`[TBD — PM]`** (AG-2).
+- [ ] Must not: an issued invoice is never edited (R-25).
+- [ ] Rest of the functionality should remain As-Is.
+
+*Non-Functional Requirements*
+- [ ] Launch gate: numbering concurrency. Approval token bound per S-25. AUDIT: issue. EVT: invoice issue. MONEY-EXACT.
+
+*AI states* — Pattern: Approval Request
+
+*AI states, state-changing only*
+- [ ] Gate G-03 (validation): as S-24; nothing irreversible.
+- [ ] Gate G-04 (confirmation): Issue invoice #n for $total to [customer] — past it the invoice is frozen and
+  numbered; it can only be voided and reissued (or credited, P1); the number is never reused.
+- [ ] Commit boundary: cancelling at G-04 leaves an unnumbered draft.
+- [ ] Partial success: issued with no link (link declined or failed) is a valid end state (S-39, S-40).
+- [ ] Terminal summary: S-28.
+
+**Out of scope (this story):** pay link (S-39); void (S-36).
+**Dependencies:** S-33, S-24, S-25 (shared issue service).
+**Open questions:** OQ-01 (AG-2); SG-10.
+**Test data needs:** MF-1 invoice draft.
+**Labels / components:** v1 · invoicing · launch-gate · **Estimate:** —
+
+---
+
+## [S-36] Void a wrong invoice and reissue it
+
+**Format:** User story · **Dimensions:** UI · Backend · Data
+**Story Summary (Description):** As a solo tradesperson, I want to void an invoice I issued by mistake and issue a
+corrected one, so that my records stay honest and the old number stays on file.
+**Design:** F-3 (Void, G-08, M-23); DD-31 [H]
+**Traces to:** R-25 · G-08 · N-16 · M-23 · R-28 (deactivation) · C-21 [H] · DD-31
+**Applicable for:** issued invoices with no confirmed payments.
+**Impact areas:** pay link (S-41) · Owed · Jobs (void under All)
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given an issued invoice with no confirmed payments, when Void is tapped, then G-08 shows M-23: void is permanent,
+   the number stays on record, the pay link is deactivated, and payments must be refunded first.
+2. Given Void confirmed, then the invoice shows "void", keeps its number, and any active pay link is deactivated at
+   the provider (S-41).
+3. Given a voided invoice, then Reissue creates a new invoice draft from it, which gets a new number on issue (D-15).
+4. Given an invoice with any confirmed payment, then Void isn't offered, and the user is told to refund through the
+   provider first (R-25).
+5. Given a fully Refunded invoice, then it's final: no Void, no pay link, no Record a payment, no Reopen; only See
+   what the job made and Share again `[H — proposed, C-21, DD-31; PM + eng lead to confirm, §15]`.
+6. Given Cancel at G-08, then nothing changes.
+7. Given a Partly refunded invoice, then Void isn't offered (it has confirmed payments).
+8. Given deactivation at the provider fails, then the void still completes in Keel, the link is marked for
+   deactivation retry, and the user is told the link may still open until it's confirmed deactivated `[H — eng lead]`.
+9. Given a void, then the job moves to All only (R-35) and leaves Owed.
+- [ ] Must not: a void never deletes the invoice or frees its number.
+- [ ] Rest of the functionality should remain As-Is.
+
+*Non-Functional Requirements*
+- [ ] AUDIT: void, pay link deactivate. EVT: pay link deactivated. A11Y-BASE: destructive action announced.
+
+*AI states* — not applicable (UI only in V1).
+
+*AI states, state-changing only*
+- [ ] Gate G-08 (destructive confirmation): Void invoice #n — past it the void is permanent; the number isn't reused;
+  the pay link is deactivated.
+- [ ] Commit boundary: nothing changes until Void is confirmed; Cancel changes nothing.
+- [ ] Partial success: voided in Keel, link deactivation pending at the provider (AC 8) — says what completed and
+  what's being retried.
+- [ ] Terminal summary: completed (voided) · pending (link deactivation) · failed (deactivation failed, retrying).
+
+**Out of scope (this story):** credit notes (S-77); refunds from Keel (R-60, P2).
+**Dependencies:** S-35, S-41, S-38.
+**Open questions:** OQ-04 (C-21).
+**Test data needs:** synthetic issued invoices: unpaid with an active link; part-paid; fully refunded.
+**Labels / components:** v1 · invoicing · **Estimate:** —
+
+---
+
+# E-08 Getting paid: provider, pay links, payments, refunds, Owed, notifications (V1 · P0)
+
+**Goal:** the client can pay from a link on the invoice; only verified payments or labelled manual records count
+as cash; and the operator always knows who owes what, exactly. JS-5; DO-16, DO-17, DO-19. D-3, D-28, D-35.
+**Out of scope:** refunds started from Keel (R-60, P2); recurring billing (R-57, P2); reminders (S-78, P1).
+**GO Commerce rule, applied to every story here:** Keel never sees, stores or sends card data, bank details or
+identity documents; payment data never goes to an AI provider or another GO Commerce app (AI-DATA).
+**Sequencing:** S-38 (adapter) → S-37 → S-39 → S-40, S-41 → S-42 → S-43 → S-44, S-45, S-46 → S-47 → S-48.
+**Open with Legal (not blocking these stories, blocking launch):** money transmission and provider terms (§15).
+
+## [S-37] Choose Stripe or Square and connect my account
+
+**Format:** User story · **Dimensions:** UI · Integration
+**Story Summary (Description):** As a solo tradesperson, I want to pick Stripe or Square, see each one's fees, and
+connect through the provider's own sign-up, so that my customers can pay by card without Keel touching my bank details.
+**Design:** F-0 (Getting paid); F-10
+**Traces to:** R-27 · R-32 · D-3, D-28 · DO-16, DO-17
+**Applicable for:** all devices; with or without Pro.
+**Impact areas:** pay links (S-39) · invoices' payment instructions (S-26)
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given My Biz → Getting paid, then the user sees Stripe and Square, each with its fees shown before the choice
+   (from the configured schedule, SG-02), and picks one.
+2. Given a choice, then the provider's hosted onboarding opens; the provider verifies the operator (KYC).
+3. Given the provider's status, then Keel shows Not connected, Pending verification, Connected, or Needs attention.
+4. Given Disconnect, then new pay links stop; existing links' status still updates.
+5. Given a switch to the other provider while any pay link is open, then the switch is blocked and the screen lists
+   which links must be paid, voided or deactivated first; past payments keep their provider.
+6. Given no connection, then invoices show the user's own free-text payment instructions and manual payments work.
+- [ ] Must not: Keel never sees or stores bank details, identity documents or card data (R-27).
+- [ ] Must not: exactly one active provider per account.
+- [ ] Edge: pay links while Pending verification `[TBD — eng lead + provider, design Q-12]`.
+- [ ] Rest of the functionality should remain As-Is.
+
+*Non-Functional Requirements*
+- [ ] Provider tokens encrypted, server-side only (§9.4). AUDIT: settings change. LOG-REDACT: no provider tokens in logs.
+
+*AI states* — not applicable. No gate of its own.
+
+**Out of scope (this story):** the adapter internals (S-38).
+**Dependencies:** S-38.
+**Open questions:** launch order if one provider ships first (§15, PM).
+**Test data needs:** Stripe and Square sandbox accounts only.
+**Labels / components:** v1 · payments · **Estimate:** —
+
+---
+
+## [S-38] One payments adapter for Stripe and Square
+
+**Format:** Technical enabler (user value stated) · **Dimensions:** Backend · Integration
+**Story Summary (Description):** A provider-neutral, deterministic payments adapter covering connect, create and
+deactivate a pay link, verify and normalise webhooks, and fees, for both providers. It unblocks a solo
+tradesperson getting paid by card with either provider, with the same, exactly correct results.
+**Design:** none (backend)
+**Traces to:** D-28 · R-27, R-28, R-29, R-32 · §9.4 Payments · §13 Phase 0 gate ("both sandboxes pass the adapter contract tests")
+**Applicable for:** server.
+**Impact areas:** S-37, S-39 to S-46
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given each provider, then the adapter exposes the same operations and the same normalised payment states
+   (pending, confirmed, failed, refunded) and pay-link states (created, active, paid, deactivated, expired).
+2. Given each provider's sandbox, then contract tests pass for every operation, including webhook signature
+   verification and fee reporting.
+3. Given a webhook, then its signature is verified before anything is processed; an unverified webhook changes nothing and is logged.
+4. Given a write to the provider, then it uses an idempotency key, and a retry never creates a second object.
+5. Given an outbound or inbound event, then it passes through a transactional outbox, so a state change and its
+   event commit together `[PKG]`.
+6. Given amounts, then they're exchanged in integer minor units (cents), never floats.
+- [ ] Must not: the adapter is deterministic code only; no AI is involved (D-28).
+- [ ] Must not: no card or bank data is stored; only references and amounts.
+- [ ] Rest of the functionality should remain As-Is — new service.
+
+*Non-Functional Requirements*
+- [ ] Retry policy with backoff and a circuit breaker `[NFR TBD — eng lead: limits]`; provider-down behaviour per S-40.
+- [ ] Alerting on webhook verification failures and outbox backlog `[NFR TBD — eng lead]`.
+- [ ] TENANT: webhooks routed to the wrong tenant are rejected (S-69 tests).
+
+*AI states* — not applicable.
+
+**Out of scope (this story):** UI.
+**Dependencies:** none.
+**Open questions:** SG-07, SG-16.
+**Test data needs:** provider sandboxes; recorded webhook fixtures, including duplicates and out-of-order pairs.
+**Labels / components:** v1 · payments · platform · **Estimate:** —
+
+---
+
+## [S-39] Decide on a pay link after I issue, seeing the fee first
+
+**Format:** User story · **Dimensions:** UI · Backend · Integration
+**Story Summary (Description):** As a solo tradesperson, I want to be asked, after I issue an invoice, whether to
+include a pay link for the balance, with the estimated fee shown, so that I choose whether my customer can pay by
+card before anything is created.
+**Design:** F-4; DD-02 (separate screen after Issue); ux-copy §2 (M-07)
+**Traces to:** R-28 · G-06 · N-11 · M-07, M-13 · CreatePaymentLink · D-3, D-28 · P-05 · DO-16, DO-17
+**Applicable for:** issued invoices with a connected provider; not offered otherwise.
+**Impact areas:** PDF (S-26) · share text (S-27) · Owed
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given an invoice was just issued with a connected provider, then G-06 shows M-07: "include a pay link for
+   $[balance]", the estimated fee, who pays, and that Keel never sees card details.
+2. Given Include link, then one hosted payment link is created for that invoice version, the full balance at that
+   moment, currency and customer, using an approval token bound to actor, tenant, invoice version, amount and expiry.
+3. Given the link is created, then it appears on the PDF and in the share text, and the flow continues to share (S-27).
+4. Given MF-1's invoice, then the link amount is exactly $1,029.99; given MF-6 (balance $529.99), a new link is
+   exactly $529.99.
+5. Given the decision, then it's never asked before Issue (R-28) and is the only place it's made.
+6. Given Share without a link or Cancel at G-06, then the invoice stays issued without a link, and M-13 says so;
+   a link can be added later with a new approval.
+7. Given the approval token, when anything it binds has changed (a manual payment, a void, a new version), then
+   creation is rejected and the user must approve again.
+8. Given the client, then they can't change the link amount [H].
+9. Given a P-05 request "with a pay link" (`[H — replace with Phase 0 phrasings]`), then it routes to G-06; the
+   assistant never creates a link itself.
+- [ ] Must not: only one live link per invoice at a time (idempotent creation).
+- [ ] Must not: no link is created for a voided or fully Refunded invoice.
+- [ ] Rest of the functionality should remain As-Is.
+
+*Non-Functional Requirements*
+- [ ] MONEY-EXACT (link amount and fee estimate, MF-14). AUDIT: pay link create. EVT: pay link created. A11Y-BASE.
+
+*AI states* — Pattern: Approval Request
+
+*AI states, state-changing only*
+- [ ] Gate G-06 (approval decision): include a pay link for $balance on invoice #n; estimated fee $y — past it a
+  live link exists at the provider; it can be deactivated until paid; a payment through it can only be refunded at
+  the provider.
+- [ ] Commit boundary: cancelling at G-06 leaves the invoice issued without a link, and says so.
+- [ ] Partial success: issued yes, link no → S-40 (M-10).
+- [ ] Terminal summary: S-28 (completed: link active; failed: link failed; skipped: no link).
+
+**Out of scope (this story):** failures (S-40); deactivation (S-41).
+**Dependencies:** S-35, S-37, S-38, S-46 (fee estimate).
+**Open questions:** SG-02; §15 fix 4 (part payments through a link).
+**Test data needs:** MF-1, MF-6; provider sandboxes.
+**Labels / components:** v1 · payments · **Estimate:** —
+
+---
+
+## [S-40] Recover when the pay link fails or the provider doesn't answer
+
+**Format:** User story · **Dimensions:** UI · Backend · Integration
+**Story Summary (Description):** As a solo tradesperson, I want to know my invoice is still valid when the pay
+link can't be created, and to have Keel check before retrying when the provider's answer is unclear, so that I
+never end up with two links or a broken invoice.
+**Design:** F-4 alternates; ux-copy §2 (M-10, M-17)
+**Traces to:** R-28 · G-09 · N-15 · M-10, M-17, M-13 · §9.3e partial success · R-45
+**Applicable for:** issued invoices during pay-link creation.
+**Impact areas:** S-39 · S-28
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given the provider is unavailable when the link is created, then M-10 says the invoice is issued and valid, the
+   pay link wasn't created and nothing was charged, with Retry and Share without a link.
+2. Given Retry, then the same idempotency key is used; at most one live link exists afterwards.
+3. Given an ambiguous provider result (timeout after the request was sent), then G-09 shows M-17: the provider
+   didn't confirm; Keel is checking before trying again; nothing new is created until the check completes.
+4. Given Wait, then Keel reconciles with the provider; if the link exists it becomes active and M-13 shows
+   completed; if not, the user may retry.
+5. Given Share without a link at G-09, then the invoice is shared with payment instructions; any link found later
+   by reconciliation is deactivated rather than silently used `[H — eng lead]`.
+6. Given Cancel at G-09, then the invoice stays issued; reconciliation still completes in the background, and the
+   job shows the link's final state.
+7. Given the provider is down, then manual payments still work (R-45).
+8. Given the summary, then M-13 reports issued (completed), link (failed or pending) and share (skipped or completed).
+- [ ] Must not: no retry before reconciliation of an ambiguous result (R-29).
+- [ ] Rest of the functionality should remain As-Is.
+
+*Non-Functional Requirements*
+- [ ] Reconciliation completes within `[NFR TBD — eng lead]`. EVT: pay link failed. LOG-REDACT.
+
+*AI states* — Pattern: Escalation
+
+*AI states, state-changing only*
+- [ ] Gate G-09 (retry-recovery decision): the provider didn't confirm; Keel is checking — nothing new is created
+  until the check completes. Options: Wait · share without a link · cancel.
+- [ ] Commit boundary: the invoice is already issued (committed at G-04); no link is committed until confirmed.
+- [ ] Partial success: issued yes, link no, shared no (§9.3e) — said explicitly, with Retry.
+- [ ] Terminal summary: four states via S-28.
+
+**Out of scope (this story):** payment events (S-42).
+**Dependencies:** S-39, S-38.
+**Open questions:** SG-16.
+**Test data needs:** sandbox fault injection: 5xx, timeout after commit, duplicate create.
+**Labels / components:** v1 · payments · resilience · **Estimate:** —
+
+---
+
+## [S-41] Keep the pay link in step with what's still owed
+
+**Format:** User story · **Dimensions:** Backend · Integration · UI
+**Story Summary (Description):** As a solo tradesperson, I want an old pay link switched off whenever the balance
+changes, so that my customer can never pay the wrong amount.
+**Design:** F-4
+**Traces to:** R-28 · §9.2b pay link states · G-06 · R-25, R-31
+**Applicable for:** invoices with an active pay link.
+**Impact areas:** S-36 · S-42 · S-44
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given a manual payment of $500.00 on MF-1 (S-44), then the $1,029.99 link is deactivated and the invoice offers a
+   new link for exactly $529.99, which needs a new G-06 approval.
+2. Given a confirmed payment for less than the link amount, then it's recorded as received, the balance updates,
+   the invoice becomes partially_paid, and the old link is deactivated `[TBD — eng lead: whether Stripe and Square
+   each allow this, SG-16]`.
+3. Given a void (S-36), a credit note (S-77, P1) or a provider disconnect, then the link is deactivated (disconnect:
+   existing links' status still updates per R-27).
+4. Given deactivation, then the link's state is deactivated and the timeline shows it.
+5. Given the provider fails to deactivate, then Keel retries and shows the link as "deactivation pending" `[H]`.
+6. Given the balance reaches $0.00, then the link is paid or deactivated and no new link is offered.
+- [ ] Must not: two active links for one invoice never exist.
+- [ ] Rest of the functionality should remain As-Is.
+
+*Non-Functional Requirements*
+- [ ] AUDIT: pay link deactivate. EVT: pay link deactivated. MONEY-EXACT.
+
+*AI states* — not applicable.
+
+*AI states, state-changing only*
+- [ ] Gate: deactivation needs no gate (it reduces exposure); a new link needs G-06 (S-39).
+- [ ] Partial success: per AC 5.
+
+**Out of scope (this story):** refunds (S-43).
+**Dependencies:** S-38, S-39.
+**Open questions:** SG-16.
+**Test data needs:** MF-1, MF-6; sandboxes.
+**Labels / components:** v1 · payments · **Estimate:** —
+
+---
+
+## [S-42] Count only payments the provider has verified
+
+**Format:** User story · **Dimensions:** Backend · Integration · UI
+**Story Summary (Description):** As a solo tradesperson, I want Keel to count a card payment only once the provider
+confirms it, and never twice, so that what Keel says I've received is true.
+**Design:** F-4 (pending → verified); ux-copy §2 (M-14, M-15, M-16)
+**Traces to:** R-29 · ProcessPaymentEvent · N-15 · M-14, M-15, M-16 · D-28 · KR4
+**Applicable for:** all invoices with pay links; both providers.
+**Impact areas:** balance · Owed · Home · profit · notifications (S-48)
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given a client starts paying, then the invoice shows "payment pending" (M-14) and the pending amount isn't
+   counted as cash anywhere.
+2. Given a verified confirmed event for $1,029.99 on MF-1, then the payment is confirmed, the balance is exactly
+   $0.00, and the invoice is paid.
+3. Given the same event delivered twice, then cash is counted once (deduplicated by provider event ID) — test.
+4. Given events out of order, then the final state follows state precedence `[TBD — eng lead, SG-07]`, and the app
+   shows the reconciled state.
+5. Given a failed payment, then it shows as failed and the balance is unchanged (M-16).
+6. Given a verified refund event, then S-43 applies.
+7. Given an event that fails signature verification, then nothing changes and it's logged.
+8. Given an event for another tenant's invoice, then it changes nothing in this tenant (S-69).
+9. Given either provider, then the adapter's normalised states produce identical results (S-38).
+- [ ] Must not: payment state changes only from verified events or labelled manual records (R-29).
+- [ ] Rest of the functionality should remain As-Is.
+
+*Non-Functional Requirements*
+- [ ] Launch gate: duplicate-webhook tests (§13). AUDIT: payment events. EVT: payment pending, confirmed, failed,
+  refunded. LOG-REDACT: no customer names or card details in logs.
+
+*AI states* — not applicable (deterministic).
+
+**Out of scope (this story):** notifications (S-48).
+**Dependencies:** S-38.
+**Open questions:** SG-07; design Q-46 (link active after a failure).
+**Test data needs:** recorded sandbox webhooks: confirmed, duplicate, failed, refunded, out-of-order.
+**Labels / components:** v1 · payments · launch-gate · **Estimate:** —
+
+---
+
+## [S-43] See an invoice's true status after part payments and refunds
+
+**Format:** User story · **Dimensions:** Backend · UI · Data
+**Story Summary (Description):** As a solo tradesperson, I want an invoice to show part-paid, paid, Refunded or
+Partly refunded with the exact amounts, so that I know where every job's money stands.
+**Design:** F-21 (ux-flows §8a); DD-24, DD-32, DD-42
+**Traces to:** R-30 · R-24 · D-35 · C-20 [H] · §9.2b invoice states · M-16
+**Applicable for:** issued invoices.
+**Impact areas:** Owed (S-47) · Jobs filters (S-49) · profit (S-54) · Home
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given MF-6, then the invoice is partially_paid with balance exactly $529.99; given MF-7, paid with $0.00.
+2. Given MF-9 (a $200.00 refund on a paid invoice), then the status is Partly refunded, showing refunded $200.00 and
+   net received $829.99; the balance due stays $0.00 and the invoice isn't in Owed.
+3. Given MF-10 (full refund), then the status is Refunded, net received $0.00, not in Owed.
+4. Given a refund, then it never reopens the invoice, never creates a new balance due, and never makes it overdue (D-35).
+5. Given a Partly refunded invoice whose later refunds return everything received, then it becomes Refunded (§9.2b).
+6. Given MF-11 (a refund on a part-paid invoice), then the status is Partly refunded (taking precedence over
+   part-paid), the balance due stays exactly $529.99, it stays in Owed for $529.99, and the refund adds $0.00 to
+   Owed `[H — proposed, C-20, DD-32; PM to confirm, §15]`.
+7. Given any refund, then cash collected and net received fall by exactly the refund amount, and the timeline shows
+   the refund (verified, or manual from S-45).
+8. Given a Partly refunded job, then it shows under All only on Jobs (R-35). **Conflict CF-01:** with AC 6, a
+   part-paid, partly refunded job leaves the Open filter while it still owes money. Flagged, not decided.
+- [ ] Must not: status comes only from verified events (S-42) or labelled manual records (S-44, S-45).
+- [ ] Rest of the functionality should remain As-Is.
+
+*Non-Functional Requirements*
+- [ ] MONEY-EXACT (MF-6 to MF-11). AUDIT. A11Y-BASE: refund statuses use the strong-border tag, not colour (DD-42).
+
+*AI states* — not applicable (deterministic).
+
+*AI states, state-changing only:* No gate of its own (state follows from verified events and S-44/S-45's gated records).
+
+**Out of scope (this story):** refunds started from Keel (R-60).
+**Dependencies:** S-42, S-12.
+**Open questions:** OQ-02 (CF-01); OQ-04 (C-20, C-21); SG-06.
+**Test data needs:** MF-6 to MF-11.
+**Labels / components:** v1 · payments · **Estimate:** —
+
+---
+
+## [S-44] Record a cash or cheque payment by hand
+
+**Format:** User story · **Dimensions:** UI · Backend · Data
+**Story Summary (Description):** As a solo tradesperson paid in cash, by cheque or another app, I want to record
+the payment against the invoice, clearly labelled manual, so that Keel knows who still owes me.
+**Design:** F-5; ux-copy §2 (M-22)
+**Traces to:** R-31 · G-07, G-02 · N-03, N-04, N-16, N-13 · M-22, M-03 · P-06 · D-3 · DO-19
+**Applicable for:** issued, part-paid or overdue invoices; with or without Pro (never paywalled, R-4).
+**Impact areas:** balance · pay link (S-41) · Owed · profit · notifications (none)
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given Record a payment, then G-07 shows M-22 with amount (defaulting to the balance, editable), date (today),
+   method (cash, cheque, bank transfer, other app, other) and note.
+2. Given Confirm with $500.00 on MF-1, then the payment is recorded and labelled manual everywhere, the balance is
+   exactly $529.99, the invoice is partially_paid, and cash collected rises by exactly $500.00 (MF-6).
+3. Given an amount above the balance, then M-22 asks for confirmation; what the balance then shows is
+   `[rule TBD — PM + eng lead, SG-05]`.
+4. Given an active pay link, then it's deactivated and a new one needs G-06 (S-41).
+5. Given Delete on a manual payment, then a destructive confirmation (the G-08 pattern `[H, SG-14]`) removes it,
+   restores the earlier balance and status exactly, and writes an audit entry.
+6. Given P-06 by voice or text (`[H — replace with Phase 0 phrasings]`), then the invoice resolves among open
+   invoices; several matches show G-02 (M-03 with balances); "in full" resolves to the current balance and is shown
+   for confirmation; a missing method is asked (M-02).
+7. Given offline, then the payment is saved on the phone and synced (OFFLINE).
+8. Given Edit or Cancel at G-07, then nothing is recorded.
+9. Given a manual payment, then no payment notification is sent (R-67); M-15 isn't triggered (see CF-08).
+10. Given "charge his card" (`[H]`), then S-21 refuses and offers a pay link (G-06).
+- [ ] Must not: a manual payment never changes provider state and is never sent to the provider.
+- [ ] Rest of the functionality should remain As-Is.
+
+*Non-Functional Requirements*
+- [ ] MONEY-EXACT. AUDIT: manual payment create and delete. EVT: manual payment. LOG-REDACT. A11Y-BASE.
+
+*AI states* — Pattern: Approval Request (voice path)
+- [ ] Every P-06 run logged (S-67); the amount is resolved by deterministic code, never by the model.
+
+*AI states, state-changing only*
+- [ ] Gate G-02 (disambiguation, voice path): which invoice; nothing irreversible.
+- [ ] Gate G-07 (confirmation): record a $x manual payment by method on #n — nothing permanent; it can be deleted
+  with an audit entry.
+- [ ] Commit boundary: nothing is recorded until Confirm; cancelling at G-02 or G-07 changes nothing.
+- [ ] Partial success: recorded, but pay-link deactivation pending → says so (S-41 AC 5).
+- [ ] Terminal summary: completed (recorded) · pending (link deactivation) · failed (sync failed, M-35).
+
+**Out of scope (this story):** refunds (S-45).
+**Dependencies:** S-43, S-41.
+**Open questions:** SG-05, SG-14; CF-08.
+**Test data needs:** MF-1, MF-6.
+**Labels / components:** v1 · payments · **Estimate:** —
+
+---
+
+## [S-45] Record a refund I gave back myself
+
+**Format:** User story · **Dimensions:** UI · Backend · Data
+**Story Summary (Description):** As a solo tradesperson who handed money back outside Keel, I want to record the
+refund on the invoice, clearly labelled manual, so that my received money and profit stay true.
+**Design:** F-21 (ux-flows §8a); DD-26; ux-copy §3.4
+**Traces to:** R-31 · R-30 · D-35 · G-07 · M-22, M-35 · R-44 · R-25
+**Applicable for:** invoices with a confirmed or manual payment; with or without Pro.
+**Impact areas:** status (S-43) · profit (S-54) · Owed
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given Record a refund, then G-07 shows M-22's refund variant: amount, date, note, the invoice's new status, and
+   that this only changes Keel's records and Keel sends no money back (DD-26).
+2. Given Confirm with $200.00 on MF-7, then the refund is labelled manual, the status is Partly refunded, refunded
+   $200.00, net received exactly $829.99 (MF-9).
+3. Given Confirm with $1,029.99 on MF-7, then the status is Refunded, net received $0.00 (MF-10).
+4. Given an amount above net received, then **CF-04 applies**: R-25 says Record a refund is available "up to net
+   received" (a cap) while F-21/DD-26 ask for confirmation above it. Until the PM resolves it, the build caps the
+   amount at net received `[H — PRD wording wins]`.
+5. Given a manual refund, then no notification is sent (R-67).
+6. Given offline, then the refund is saved on the phone and synced; a failed sync shows M-35 (R-44).
+7. Given Delete on a manual refund, then a destructive confirmation (G-08 pattern) removes it, the invoice returns
+   to its earlier status with the exact earlier amounts, and the deletion is audited.
+8. Given Edit or Cancel at G-07, then nothing is recorded.
+9. Given "refund Dave" by voice or text (`[H]`), then S-21 refuses and explains where to refund and that it can be
+   recorded here.
+10. Given a fully Refunded invoice, then Record a refund isn't offered `[H — DD-31]`.
+- [ ] Must not: recording a refund never sends money or calls the provider.
+- [ ] Rest of the functionality should remain As-Is.
+
+*Non-Functional Requirements*
+- [ ] MONEY-EXACT (MF-9, MF-10). AUDIT: manual refund create and delete. EVT: manual refund. A11Y-BASE.
+
+*AI states* — not applicable (UI only).
+
+*AI states, state-changing only*
+- [ ] Gate G-07 (confirmation): record a $x manual refund on #n — nothing permanent; deletable with an audit entry.
+- [ ] Gate (G-08 pattern) for Delete: permanent removal of the record (the audit entry remains).
+- [ ] Commit boundary: nothing changes until Confirm; offline it commits on sync.
+- [ ] Partial success: an offline refund that fails to sync stays on the phone (M-35).
+- [ ] Terminal summary: not applicable (single record).
+
+**Out of scope (this story):** refunds from Keel (R-60).
+**Dependencies:** S-43, S-23.
+**Open questions:** CF-04; OQ-04.
+**Test data needs:** MF-7, MF-9, MF-10.
+**Labels / components:** v1 · payments · **Estimate:** —
+
+---
+
+## [S-46] See processing fees, reported or estimated, in my numbers
+
+**Format:** User story · **Dimensions:** Backend · UI · Data
+**Story Summary (Description):** As a solo tradesperson, I want each card payment's processing fee recorded, and
+labelled when it's an estimate, so that my job profit isn't overstated.
+**Design:** F-6; DD-25
+**Traces to:** R-32 · D-3, D-28 · R-37
+**Applicable for:** confirmed provider payments; not manual payments.
+**Impact areas:** profit (S-54) · invoice detail · export (S-79)
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given the provider reports a fee, then it's recorded to the cent exactly as reported (MF-12's $30.12).
+2. Given no reported fee, then it's estimated from the configured per-provider schedule in effect on the payment
+   date and labelled "estimated fee" (MF-14 with the synthetic test schedule: $31.15).
+3. Given a schedule change, then the new schedule applies only from its effective date; earlier estimates don't change.
+4. Given fees, then they show on the invoice and reduce job profit (S-54).
+5. Given a refunded payment, then its fee stays a cost unless the provider reports it returned (DD-25; SG-18).
+- [ ] Must not: no fee value is ever hard-coded or invented; schedule values are configuration `[TBD — eng lead, SG-02]`.
+- [ ] Rest of the functionality should remain As-Is.
+
+*Non-Functional Requirements*
+- [ ] MONEY-EXACT. Schedule changes audited.
+
+*AI states* — not applicable.
+
+**Out of scope (this story):** any Keel fee on top (`[TBD — PM]`; default none in V1 [H], §11).
+**Dependencies:** S-38, S-42.
+**Open questions:** SG-02, SG-18.
+**Test data needs:** MF-12, MF-14 (synthetic schedule only).
+**Labels / components:** v1 · payments · profit · **Estimate:** —
+
+---
+
+## [S-47] See who owes me, and how late they are
+
+**Format:** User story · **Dimensions:** UI · Backend
+**Story Summary (Description):** As a solo tradesperson, I want one list of who owes me what and how overdue it is,
+so that I know who to chase without checking my bank app.
+**Design:** F-5; DD-11 (Owed with the selected invoice on iPad). **Not** DD-48's Invoices tab (CF-02)
+**Traces to:** R-33 · D-35 · C-20 [H] · JS-5 · DO-19
+**Applicable for:** all devices; with or without Pro.
+**Impact areas:** Home "this month" (S-55) · customer detail (S-09)
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given Money → Owed, then every issued, partially_paid or overdue invoice is listed by customer with amount owed,
+   due date and days overdue, sorted by days overdue.
+2. Given the totals, then outstanding and overdue show exactly, and equal the sum of the rows.
+3. Given payments, then manual and verified are distinguished (label, not colour alone).
+4. Given a refund, then it never puts an invoice back in Owed (D-35); MF-9 and MF-10 aren't listed.
+5. Given MF-11, then the invoice stays listed for exactly $529.99 `[H — C-20]`.
+6. Given nothing owed, then the empty state shows `[copy — ux-copy §3.1]`.
+- [ ] Must not: the view never presents itself as a bank balance (R-33).
+- [ ] Rest of the functionality should remain As-Is.
+
+*Non-Functional Requirements*
+- [ ] Figures match Home and Jobs exactly (R-38). MONEY-EXACT. A11Y-BASE; IPAD-BASE (two columns at regular width).
+
+*AI states* — not applicable.
+
+**Out of scope (this story):** reminders (S-78).
+**Dependencies:** S-43, S-12.
+**Open questions:** CF-02; SG-05.
+**Test data needs:** MF-6, MF-9, MF-11; an overdue synthetic invoice.
+**Labels / components:** v1 · money · **Estimate:** —
+
+---
+
+## [S-48] Get told when a payment lands, without the details on my lock screen
+
+**Format:** User story · **Dimensions:** UI · Backend · Integration
+**Story Summary (Description):** As a solo tradesperson, I want a notification when a card payment is confirmed,
+fails or is refunded, with no amount or customer showing on my lock screen, so that I know I've been paid
+without exposing my customer's business.
+**Design:** F-18 (ux-flows §6); DD-20, DD-35; ux-copy §3.6
+**Traces to:** R-67 · M-34, M-15, M-16, M-30 · D-20, D-33 · R-29
+**Applicable for:** every device signed in to the account; with or without Pro.
+**Impact areas:** S-42 · S-57 (free job paid)
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given the first invoice is shared (with a link or instructions), then M-34 offers notifications: Turn on (then
+   the iOS prompt) or Not now; it's never asked in onboarding.
+2. Given Not now, then it's asked once more after the next shared invoice, then only from My Biz → Notifications.
+3. Given a verified confirmed payment, then a notification is sent (M-15).
+4. Given a verified failed or refunded event, then a notification is sent (M-16).
+5. Given the free job is paid, then the notification opens the job, where M-30 asks for costs (S-57).
+6. Given a manual payment or manual refund, then no notification is sent.
+7. Given the lock screen, then the notification says only what happened (for example, "Payment received"), with no
+   amount, no invoice number and no customer name (D-33) `[copy — ux-copy §3.6]`; once unlocked, and in the app,
+   the details show `[TBD — eng lead: how iOS delivers locked vs unlocked content, design Q-39]`.
+8. Given the copy, then each type has two versions: the default above, and one adding the amount and invoice
+   number (never the customer's name), used only if Legal allows it (D-33, §15).
+9. Given permission denied, then the app says payments still show on Home and on the job, and My Biz →
+   Notifications shows Off with a link to iOS Settings.
+- [ ] Must not: no marketing or reminder notifications; the app name isn't repeated in notifications (D-23).
+- [ ] Must not: the notification payload sent through the push service carries no customer name `[H — eng lead]`.
+- [ ] Rest of the functionality should remain As-Is.
+
+*Non-Functional Requirements*
+- [ ] EVT: notification pre-permission shown and answered; permission outcome; notification opened (type).
+- [ ] The app, not the notification, is the source of truth (R-29 state precedence).
+
+*AI states* — not applicable.
+
+**Out of scope (this story):** switching to the version with amounts (Legal, then a configuration change `[TBD — Legal + eng]`).
+**Dependencies:** S-42, S-27.
+**Open questions:** design Q-30, Q-39; CF-08.
+**Test data needs:** sandbox events; two synthetic devices on one account.
+**Labels / components:** v1 · notifications · **Estimate:** —
+
+---
