@@ -2179,7 +2179,7 @@ changes, so that my customer can never pay the wrong amount.
 3. Given a void (S-36), a credit note (S-77, P1) or a provider disconnect, then the link is deactivated (disconnect:
    existing links' status still updates per R-27).
 4. Given deactivation, then the link's state is deactivated and the timeline shows it.
-5. Given the provider fails to deactivate, then Keel retries and shows the link as "deactivation pending" `[H]`.
+5. Given the provider fails to deactivate, then Keel retries and shows the link as pending deactivation `[H; copy — ux-lead, no M-ID]`.
 6. Given the balance reaches $0.00, then the link is paid or deactivated and no new link is offered.
 - [ ] Must not: two active links for one invoice never exist.
 - [ ] Rest of the functionality should remain As-Is.
