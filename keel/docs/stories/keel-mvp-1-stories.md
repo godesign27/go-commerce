@@ -7,7 +7,7 @@ aliases: [Keel MVP 1 stories, Keel V1 stories, keel-mvp-1 stories]
 status: draft
 author: product-lead (story-generator)
 created: 2026-12-10
-updated: 2026-12-10
+updated: 2026-12-10 # PRD v8.1 applied: D-56 to D-58 (notice from the registered list; Jobs rule; customer data to the AI, payment data never)
 epics: 15
 stories: 87 # P0 79 (S-01 to S-74, S-83 to S-87) · P1 8 (S-75 to S-82, V1.1) · P2 0 (E-15 placeholder)
 source:
@@ -4268,7 +4268,7 @@ actor on every record, R-58).
 
 | R-n | Priority | Stories | | R-n | Priority | Stories |
 |---|---|---|---|---|---|---|
-| R-1 | P0 | S-01, S-02 | | R-35 | P0 | S-49, S-51 |
+| R-1 | P0 | S-01, S-02 | | R-35 | P0 | S-49 (D-57 branches: AC 2, 7–10), S-51; S-30, S-31, S-36 |
 | R-2 | P0 | S-06 | | R-36 | P0 | S-52, S-53 |
 | R-3 | P0 | S-56 | | R-37 | P0 | S-54 |
 | R-4 | P0 | S-57, S-58, S-85 (R-4(d), D-49) | | R-38 | P0 | S-55 |
@@ -4278,13 +4278,13 @@ actor on every record, R-58).
 | R-8 | P0 | S-08 | | R-42 | P1 | S-81 |
 | R-9 | P0 | S-13 | | R-43 | P1 | S-82 |
 | R-10 | P0 | S-14, S-15 | | R-44 | P0 | S-23 |
-| R-11 | P0 | S-16, S-17 | | R-45 | P0 | S-20 |
+| R-11 | P0 | S-16, S-17, S-24 AC 10 (customer confirmed, D-58) | | R-45 | P0 | S-20 |
 | R-12 | P0 | S-18 | | R-46 | P0 | S-67 |
 | R-13 | P0 | S-12 | | R-47 | P0 | S-22 |
 | R-14 | P1 | S-75 | | R-48 | P0 | S-68 |
 | R-15 | P1 | S-76 | | R-49 | P0 | S-69 |
 | R-16 | P0 (D-42) | S-74 | | R-50 | P0 | S-70 |
-| R-17 | P0 | S-25 | | R-51 | P0 | S-87 (notice, D-47), S-03, S-65 |
+| R-17 | P0 | S-25 | | R-51 | P0 | S-87 (notice, D-47, D-56, D-58), S-03, S-65, S-66 AC 10 (registered list) |
 | R-18 | P0 | S-26 | | R-52 | P0 | S-71 |
 | R-19 | P0 | S-27 | | R-53 to R-60 | P2 | none (E-15) |
 | R-20 | P0 | S-29, S-30, S-31 | | R-61 | P0 | S-60 |
@@ -4296,7 +4296,7 @@ actor on every record, R-58).
 | R-26 | P1 | S-77 | | R-67 | P0 | S-48 |
 | R-27 | P0 | S-37 (and S-38) | | R-68 (new, v8) | P0 | S-84 |
 | R-28 | P0 | S-39, S-40, S-41 | | R-69 (new, v8) | P0 | S-83 |
-| R-29 | P0 | S-42 | | §9.3 data boundaries, evals | — | S-66, S-72 |
+| R-29 | P0 | S-42 | | §9.3 data boundaries, evals (D-58) | — | S-66, S-72 |
 | R-30 | P0 | S-43 | | §9.4 design system | — | S-73 |
 | R-31 | P0 | S-44, S-45, S-86 (cap, D-54) | | §9.3d N-13 terminal summary | — | S-28 |
 | R-32 | P0 | S-46 | | §9.3d G-03 | — | S-24 |
@@ -4316,13 +4316,22 @@ D-54), S-87 (R-51 notice, D-47). Stories whose criteria changed: S-03, S-04, S-1
 S-24, S-29, S-33, S-34, S-35, S-36, S-37, S-39, S-41, S-42, S-43, S-44, S-45, S-46, S-47, S-48, S-49, S-54, S-55, S-57,
 S-59, S-62, S-63, S-66, S-67, S-72, S-73, S-82.
 
+**Changed by the PM's follow-up decisions of 2026-12-10 (PRD v8.1, D-56 to D-58):** no story added, removed or
+renumbered (still 87). Baselines: AI-DATA rewritten (D-58), CUSTOMER-CONFIRMED new (D-58), LOG-REDACT noted (D-58).
+New criteria: S-16 AC 9 and S-24 AC 10 (customer confirmed on the phone before issue); S-49 AC 7 to 10 (each branch of
+the Jobs rule, D-57); S-66 AC 11 and 12 (payment-data check, provider terms); S-87 AC 9 and 10 (the registered-list
+test, first use); S-72 EV-19. Stories whose criteria or citations changed (19): S-03, S-09, S-14, S-15, S-16, S-17,
+S-24, S-30, S-31, S-36, S-49, S-66, S-67, S-72, S-74, S-78, S-83, S-84, S-87, and the spine and gate tables. S-13 was
+checked and needs no change: it cites neither the data baseline nor redaction.
+
 ---
 
 ## Conflicts
 
 Contradictions between the PRD, the design and the decisions, found while writing these stories. CF-01 to CF-11 were
-**closed by the PM's decisions of 2026-12-10** (PRD v8, D-40 to D-55). CF-12 to CF-14 are **new and not decided
-here**; each is also listed in PRD v8 §15.
+**closed by the PM's decisions of 2026-12-10** (PRD v8, D-40 to D-55). CF-12 to CF-14 were **closed by the PM's
+follow-up decisions of 2026-12-10** (PRD v8.1, D-56 to D-58). CF-15 is **new in v8.1 and not decided here**; it's also
+listed in PRD v8.1 §15.
 
 | ID | Conflict | Sources | Stories | Owner | Status |
 |---|---|---|---|---|---|
@@ -4337,9 +4346,10 @@ here**; each is also listed in PRD v8 §15.
 | CF-09 | Accepting an expired estimate by voice | §9.3c P-04; D-18 | S-29 | PM | **Closed by D-51:** P-04 reaches expired estimates, unexpired first |
 | CF-10 | Keel's accent colour | D-23; DD-45 | S-73 | PM | **Closed by D-45:** plum #8E2C8A; the dark shade #F09AE9 stays [H] until its contrast is checked |
 | CF-11 | Who writes the note to the customer | D-39; DD-55 | S-13, S-74, S-83 | PM | **Closed by D-52:** the AI suggests; the operator accepts or edits; nothing reaches the customer unaccepted |
-| CF-12 | **The D-47 notice omits estimate drafting.** D-47's release notice names Apple for speech and three features (draft changes, note suggestions, Ask AI) for the AI provider; drafting from a transcript (P-01, P-02) also calls a model (§9.3). Also, Apple transcription runs outside the AI gateway, so it isn't logged or metered there (S-66, S-67) | D-47; R-10, R-51; §9.3; S-66 AC 5 | S-03, S-66, S-87 AC 5 | PM + Legal + eng lead | **Open** (PRD v8 §15). S-87 lists drafting if the build sends it (no feature that sends data is left off) |
-| CF-13 | **D-55's hard gate vs the drafting transcript.** D-55 (provisional) sets 0 customer or payment data sent to the AI. The drafting transcript can name the customer; D-52 removes the name only before a note suggestion | D-52, D-55; §9.3 data boundaries | S-15, S-66 AC 1, S-72 EV-17 | PM + eng lead (data review) | **Open** (PRD v8 §15): extend the redaction (N-18) to drafting, or scope the gate |
-| CF-14 | **D-41 vs declined, expired and void jobs.** D-41 says Open holds jobs with money due and Paid holds jobs with $0.00 owed; a declined or expired estimate owes nothing, and R-35 keeps them under Not won and All; a void invoice owes nothing either | D-41; R-35; C-23 | S-49 AC 3, S-47 AC 8 | PM | **Open** (OQ-31, OQ-32) |
+| CF-12 | **The D-47 notice omits estimate drafting.** D-47's release notice names Apple for speech and three features (draft changes, note suggestions, Ask AI) for the AI provider; drafting from a transcript (P-01, P-02) also calls a model (§9.3). Also, Apple transcription runs outside the AI gateway, so it isn't logged or metered there (S-66, S-67) | D-47; R-10, R-51; §9.3; S-66 AC 5 | S-03, S-66, S-87 AC 5 | PM + Legal + eng lead | **Closed by D-56:** the notice is built from one registered list of every AI-calling feature, estimate drafting included, and a test fails on an unlisted AI call (S-87 AC 1, 2, 5, 9; S-66 AC 10). The transcription half continues as CF-15 |
+| CF-13 | **D-55's hard gate vs the drafting transcript.** D-55 (provisional) sets 0 customer or payment data sent to the AI. The drafting transcript can name the customer; D-52 removes the name only before a note suggestion | D-52, D-55; §9.3 data boundaries | S-15, S-66 AC 1, S-72 EV-17 | PM + eng lead (data review) | **Closed by D-58:** customer names, addresses and contact details may go to the AI (Keel only); the gate is 0 payment data in any outgoing AI request; no redaction of customer details |
+| CF-14 | **D-41 vs declined, expired and void jobs.** D-41 says Open holds jobs with money due and Paid holds jobs with $0.00 owed; a declined or expired estimate owes nothing, and R-35 keeps them under Not won and All; a void invoice owes nothing either | D-41; R-35; C-23 | S-49 AC 3, S-47 AC 8 | PM | **Closed by D-57:** the ordered rule (balance due → Open; paid in full → Paid; declined or expired with no active invoice → Not won; else Open); void invoices ignored (S-49 AC 2, 7–10). The Invoices filter for void invoices stays OQ-31 |
+| CF-15 | **R-46 and R-47 vs D-56 on transcription (new, v8.1).** D-56 makes speech to text Apple's service (on the phone, or Apple's servers) and says Keel never receives the audio. R-46 logs transcription "where it goes through the gateway", and R-47 meters transcription per user, separately, with a cost cap in the server gateway. With no gateway call there's nothing to log, meter or cap there | D-56; R-46, R-47 | S-14, S-66 AC 5, S-67 AC 1, S-87 | PM + eng lead | **Open** (PRD v8.1 §15). Stories log and meter every call that does go through the gateway, and assume nothing about transcription |
 
 ---
 
@@ -4371,20 +4381,22 @@ Answered questions stay in the table with their answer, so references to them st
 | OQ-20 | A draft that references a customer who's then deleted | PM | S-11 | **Open** |
 | OQ-21 | Defaults for expiry and terms; numbering prefix (SG-10); cost categories (SG-11); "export all data" contents (SG-12) | PM | S-06, S-25, S-35, S-52, S-65 | **Open** |
 | OQ-22 | `agent_contexts/knowledge/INDEX.md` doesn't exist in this repo, so no index row was written | PM | Nothing | **Open** |
-| OQ-23 | **The AI data review** for R-16, R-68 and R-69: what each prompt may send; that N-18 removes the customer's name and contact details before P-11; that nothing from the records reaches P-09 and P-10. Owner of the review `[TBD — PM]` | Eng lead + Legal | S-74, S-83, S-84 sending data to a provider [H — proposed blocking]; not design or build | **Open (new, v8)** |
-| OQ-24 | Which AI provider (D-47) | PM | S-66, S-87 AC 2 | **Open (new, v8)** |
-| OQ-25 | Legal approves the release wording of the AI notice before TestFlight (D-47) | Legal | S-87 AC 6; TestFlight | **Open (new, v8)** |
-| OQ-26 | = CF-12 (drafting and the notice; Apple transcription outside the gateway) | PM + Legal + eng lead | S-87 AC 5, S-66 AC 5 | **Open (new, v8)** |
-| OQ-27 | = CF-13 (the drafting transcript and the 0-customer-data gate) | PM + eng lead | S-66 AC 1, S-72 EV-17 | **Open (new, v8)** |
-| OQ-28 | Names in AI requests: a customer change by voice (R-16) and a name in an Ask AI question (R-68) put a name in the request. Remove it first, or not support it? | PM + eng lead (data review) | S-74 AC 12, S-84 AC 5 | **Open (new, v8)** |
+| OQ-23 | **The AI data review, narrowed by D-58 (v8.1).** Customer names, addresses and contact details may now go to the AI (Keel only), so the review no longer confirms their removal. It now covers: **payment data** (that no prompt, P-01 to P-03 or P-09 to P-11, sends any, including payment details said or typed into free text, OQ-37; hard gate EV-17), **the provider's terms** (no retention, no training, D-58), and that nothing from the records reaches P-09 and P-10 (D-46). Owner of the review `[TBD — PM]` | Eng lead + Legal | S-15, S-74, S-83, S-84 sending data to a provider [H — proposed blocking]; not design or build | **Open (new, v8; narrowed in v8.1, not fully answered)** |
+| OQ-24 | Which AI provider (D-47). **v8.1, D-58:** a selection criterion is that it doesn't retain or train on the data | PM | S-66 AC 12, S-87 AC 2 | **Open (new, v8)** |
+| OQ-25 | Legal approves the release wording of the AI notice before TestFlight (D-47). **v8.1:** Legal also signs off D-58's data rule (customer names, addresses and contact details to the AI provider) and the notice's statement that customer names and addresses are sent, and the wording for Apple's speech recognition (D-56) | Legal | S-87 AC 6; S-03; TestFlight | **Open (new, v8)** |
+| OQ-26 | = CF-12 (drafting and the notice; Apple transcription outside the gateway) | PM + Legal + eng lead | — | **Answered by D-56** (the registered list, drafting included); the transcription half continues as CF-15 |
+| OQ-27 | = CF-13 (the drafting transcript and the 0-customer-data gate) | PM + eng lead | — | **Answered by D-58** (customer details may go; the gate is 0 payment data) |
+| OQ-28 | Names in AI requests: a customer change by voice (R-16) and a name in an Ask AI question (R-68) put a name in the request. Remove it first, or not support it? | PM + eng lead (data review) | — | **Answered by D-58:** the name may go; it's resolved on the phone and the customer is confirmed there before issue (S-74 AC 12, S-84 AC 5) |
 | OQ-29 | Does Ask AI replace the "?" on each screen (DD-49), or sit beside it (R-62)? | PM + `ux-lead` | S-62 AC 3, S-84 | **Open (new, v8)** |
 | OQ-30 | The costs card: where it shows besides the job (Home?); how "Not for this job" and "Stop reminding me" affect Home's "finished jobs with no costs"; whether skipping the free job's M-30 counts toward the 3; refunded jobs | PM + `ux-lead` | S-85 AC 1, AC 8; S-55 AC 2; S-57 | **Open (new, v8)** |
 | OQ-31 | Which Invoices filter shows draft and void invoices (D-44 names Unpaid · Paid · All only) | PM | S-47 AC 8 | **Open (new, v8)** |
-| OQ-32 | = CF-14 (D-41 vs declined, expired and void jobs) | PM | S-49 AC 3 | **Open (new, v8)** |
+| OQ-32 | = CF-14 (D-41 vs declined, expired and void jobs) | PM | — | **Answered by D-57** (S-49 AC 2, 7–10) |
 | OQ-33 | Do draft changes (P-03), note suggestions (P-11) and Ask AI questions (P-09, P-10) count toward the free AI allowance and Pro fair use (R-47)? Also D-53's chat drafting count | PM + eng lead | S-22 AC 9, S-74, S-83, S-84 | **Open (new, v8)** |
 | OQ-34 | Is "no record figure in an Ask AI reply" (EV-16) a hard gate? | Eng lead | S-72 AC 4, S-84 | **Open (new, v8)** |
 | OQ-35 | When the note suggestion is offered: during drafting, or on request | `ux-lead` | S-83 AC 1 | **Open (new, v8)** |
 | OQ-36 | A deposit % of a total that isn't final (a "Price to follow" line, D-40) | PM | S-82 AC 3 (V1.1) | **Open (new, v8)** |
+| OQ-37 | **Payment data in free text (new, v8.1).** D-58's hard gate is 0 payment data in any outgoing AI request, but a transcript or chat message can contain a card number read out or bank details typed in. How does N-18 catch it (removed, or the request blocked), and what does the user see? | Eng lead (AI data review, OQ-23) | S-66 AC 11, S-72 EV-17 final; S-15, S-83 | **Open (new, v8.1)** |
+| OQ-38 | = CF-15 (transcription logging and metering when Keel never receives the audio, D-56) | PM + eng lead | S-14, S-66 AC 5, S-67 AC 1 | **Open (new, v8.1)** |
 
 ---
 
@@ -4392,9 +4404,11 @@ Answered questions stay in the table with their answer, so references to them st
 
 - **The AI stories can't be fully accepted yet.** S-15 to S-22, S-29 (P-04), S-44 (P-06), S-52 (P-08), S-72, S-74,
   S-83 and S-84 depend on a Phase 0 corpus that doesn't exist; their eval tests are placeholders `[H]` by design (AG-1).
-- **Three V1 AI features now send data to a provider** (S-74, S-83, S-84), and none can do so until the AI data review
-  (OQ-23) and the provider choice (OQ-24) are settled. Two decisions pull against each other (CF-12, CF-13); the
-  stories test the stricter reading and say so.
+- **Four V1 AI features send data to a provider** (drafting S-15, S-74, S-83, S-84), and none can do so until the AI
+  data review (OQ-23, now payment data and the provider's terms) and the provider choice (OQ-24) are settled. D-58 lets
+  customer names, addresses and contact details go for Keel; the stories hold the line on payment data (hard gate
+  EV-17) and on the customer being confirmed on the phone (S-16 AC 9, S-24 AC 10). How payment data said into free text
+  is kept out (OQ-37) and how transcription is logged and metered (CF-15) are still open.
 - **D-55's answers are provisional [H].** S-37, S-41, S-42, S-46 and S-72 are written to them; if the eng lead changes
   them, those criteria change.
 - **Many NFRs have no number.** The PRD gives only "progress within 1 s" and a proposed "≤ 15 s" draft; every other
