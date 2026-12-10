@@ -3154,3 +3154,594 @@ pointer hover, so that I can work at a desk quickly.
 **Labels / components:** v1 · ipad · **Estimate:** —
 
 ---
+# E-13 Privacy, trust and platform (V1 · P0)
+
+**Goal:** the operator's and their customers' data are protected, every AI and money action is traceable, and the
+assistant is measured before it ships. KR4. §9.3, §9.4, §10.
+**Out of scope:** team roles (R-58, P2), though every record carries tenant and actor.
+**Sequencing:** S-66, S-68, S-69 and S-73 first; S-72 before the pilot.
+
+## [S-65] Export all my data, or delete my account knowing what's kept
+
+**Format:** User story · **Dimensions:** UI · Backend · Data
+**Story Summary (Description):** As a tradesperson, I want to export my data and to delete my account, told first
+what's kept for tax and what's deleted, so that I stay in control of my business records.
+**Design:** F-20c (ux-flows §8.3); DD-40; ux-copy §3.10
+**Traces to:** R-51 · D-24, D-30 · C-24 [H] · §10 retention · R-44 (needs a connection)
+**Applicable for:** all devices; with or without Pro.
+**Impact areas:** shared GO Commerce account (S-02) · audit retention
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given My Biz → Privacy and data → Export all data, then an export of the account's data is produced
+   `[TBD — PM + eng lead: format and contents, SG-12]`.
+2. Given Delete account, then a screen first explains what's kept and why (issued invoices, payments and their audit
+   records, 7 years for tax records, D-30) and what's deleted, including receipt photos `[H — proposed, C-24; Legal to
+   confirm, §15]`, and offers Export my data first (DD-40).
+3. Given the choice, then the user picks Keel only (removes Keel's data; the GO Commerce account and other apps stay)
+   or Everything (the GO Commerce account and every app's data), with the other apps in use named (D-24).
+4. Given Continue, then a destructive confirmation shows, then re-authentication [H — eng, SG-17].
+5. Given confirmation, then deletion is pending, then the user is signed out with a confirmation.
+6. Given Cancel at any step, then nothing is deleted.
+7. Given offline, then export and deletion say they need a connection (M-25).
+- [ ] Must not: kept financial records are archived, never silently deleted; deleted data isn't recoverable by Keel
+  `[TBD — Legal: retention confirmed, §15]`.
+- [ ] Must not: deleting Keel only never touches another GO Commerce app's data.
+- [ ] Rest of the functionality should remain As-Is.
+
+*Non-Functional Requirements*
+- [ ] AUDIT: export requested; deletion requested and completed. EVT: data export requested; account deletion
+  requested and completed. LOG-REDACT.
+
+*AI states* — not applicable.
+
+*AI states, state-changing only*
+- [ ] Gate (G-08 pattern): Delete account (Keel only or Everything) — past it the deletion is permanent, except the
+  records D-30 keeps.
+- [ ] Commit boundary: nothing is deleted until the final confirmation and re-authentication.
+- [ ] Partial success: if deletion fails part-way, the user is told what was and wasn't deleted, and it's retried
+  server-side `[H — eng lead]`.
+- [ ] Terminal summary: completed (deleted, signed out) · pending (deleting) · failed (with what remains).
+
+**Out of scope (this story):** the accountant export (S-79, P1).
+**Dependencies:** S-02, S-68.
+**Open questions:** SG-12, SG-17; Legal on retention and receipt photos (§15).
+**Test data needs:** a synthetic account with issued invoices, payments and receipt photos; a second GO Commerce app on the account.
+**Labels / components:** v1 · privacy · **Estimate:** —
+
+---
+
+## [S-66] Route every AI call through one gateway that enforces the data rules
+
+**Format:** Technical enabler (user value stated) · **Dimensions:** Backend · Integration
+**Story Summary (Description):** One server-side AI gateway for transcription, intent, drafting and clarification,
+which enforces what data may reach a model, meters use and applies caps. It unblocks voice and text drafting for a
+solo tradesperson while guaranteeing their customers' details and payment data never reach an AI provider.
+**Design:** design Q-56, Q-64, Q-73 (the prototype uses on-device stand-ins until this exists)
+**Traces to:** §9.3 data boundaries · R-46, R-47 · §9.4 AI architecture · GO Commerce rule (customer and payment data never to an AI provider or another app)
+**Applicable for:** server.
+**Impact areas:** S-14 to S-22, S-74, S-78
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given an AI request, then only these may reach the model: the transcript or typed text; the names, units and types
+   of the user's own saved items; tax-handling flags; clarification answers (§9.3).
+2. Given an AI request, then these never reach the model: payment data, provider tokens or account details, bank
+   details, other tenants' data, full customer contact records, receipt photos, audit logs, and saved rates' history
+   `[H — eng lead to confirm that matching and pricing need no customer contact data]`. A test asserts each.
+3. Given customer matching and price lookup, then deterministic code does them, not the model.
+4. Given every call, then tenant and actor come from the server, and the call is logged (S-67) and metered (S-22).
+5. Given audio, then it goes to the transcription provider only while recording and is deleted right after (D-30).
+6. Given a model output, then it's validated against typed tool contracts; malformed output is rejected and handled
+   as S-20's failure; no amount from a model is accepted as authoritative (R-13).
+- [ ] Must not: no Keel data is sent to another GO Commerce app.
+- [ ] Rest of the functionality should remain As-Is — reuses the GO Commerce AI gateway `[PKG]`.
+
+*Non-Functional Requirements*
+- [ ] Prompt-injection, malformed-output and cost-limit-exhaustion tests (§9.4). Provider choice `[TBD — eng lead]`.
+
+*AI states* — Pattern: platform for all AI patterns.
+
+**Out of scope (this story):** Ask AI on records (CF-03, design Q-64).
+**Dependencies:** none.
+**Open questions:** design Q-56 (when the gateway slice starts; which provider).
+**Test data needs:** synthetic tenants with customer records containing marker strings, to assert none reach the model.
+**Labels / components:** v1 · ai · platform · security · **Estimate:** —
+
+---
+
+## [S-67] Log every AI run, with nothing sensitive in the log
+
+**Format:** Technical enabler (user value stated) · **Dimensions:** Backend · Data
+**Story Summary (Description):** A tenant-isolated log of every AI call. It lets a solo tradesperson's every AI action
+be traced and explained, and lets the team measure cost and corrections, without copying anyone's documents.
+**Traces to:** R-46 · D-30 · §9.3 governance ("log all AI actions")
+**Applicable for:** server.
+**Impact areas:** S-14 to S-22, S-72
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given any AI call (transcription, intent, drafting, clarification, reminder), then a log entry records time, user,
+   tenant, model, prompt version, input reference, output reference, cost and latency.
+2. Given document contents and audio, then they're referenced, never copied into the log (LOG-REDACT).
+3. Given "Check this" flags cleared, then they're recorded with the draft's run (§9.3).
+4. Given 90 days, then entries are deleted (D-30, pending Legal).
+5. Given another tenant, then its logs are unreachable (TENANT).
+- [ ] Rest of the functionality should remain As-Is.
+
+*Non-Functional Requirements*
+- [ ] Logging adds no more than `[NFR TBD — eng lead]` to a call. Retention job audited.
+
+*AI states* — not applicable (infrastructure).
+
+**Out of scope (this story):** product analytics (S-70).
+**Dependencies:** S-66.
+**Open questions:** Legal on 90 days (§15).
+**Test data needs:** synthetic runs containing marker strings to assert redaction.
+**Labels / components:** v1 · ai · platform · **Estimate:** —
+
+---
+
+## [S-68] Keep an append-only audit trail of every change that matters
+
+**Format:** Technical enabler (user value stated) · **Dimensions:** Backend · Data
+**Story Summary (Description):** An append-only audit trail for every money, document and record change. It lets a
+solo tradesperson see exactly who changed what and when on any job, and is the basis of every timeline.
+**Traces to:** R-48 · D-19, D-35 · §10 Audit
+**Applicable for:** server.
+**Impact areas:** every state-changing story; S-51
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given each event in R-48's list (issue, share, accept, decline, revise, convert, void, pay link create and
+   deactivate, payment events, manual payment and refund create and delete, cost create, edit, assign and delete,
+   decline reason and undo decline, customer create, edit, archive, restore and delete, settings changes), then an
+   audit event records actor, time, resource, version, before and after.
+2. Given an audit event, then it can't be edited or deleted through any API (append-only).
+3. Given a document or job, then its timeline is built from its audit events (S-51).
+4. Given account deletion, then audit records for kept financial records are retained per D-30.
+- [ ] Rest of the functionality should remain As-Is.
+
+*Non-Functional Requirements*
+- [ ] TENANT. Consent and audit tests are a launch gate (§13).
+
+*AI states* — not applicable.
+
+**Out of scope (this story):** an audit export (not in the PRD).
+**Dependencies:** none.
+**Open questions:** none.
+**Test data needs:** one synthetic event per R-48 type.
+**Labels / components:** v1 · platform · launch-gate · **Estimate:** —
+
+---
+
+## [S-69] Never see, change or receive another business's data
+
+**Format:** Technical enabler (user value stated) · **Dimensions:** Backend · Data · Integration
+**Story Summary (Description):** Row-level security on every tenant table, with tenant and actor derived on the
+server. It guarantees a solo tradesperson's customers, documents and money are never visible to anyone else.
+**Traces to:** R-49 · KR4 · §13 launch gate
+**Applicable for:** server, every tenant table and asset.
+**Impact areas:** everything
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given every tenant table, then row-level security is on.
+2. Given a request with another tenant's ID, then the response is not-found (not forbidden) and the attempt is logged.
+3. Given tests, then they cover cross-tenant reads, writes, search (S-50), PDFs, signed asset URLs (logos, receipts,
+   PDFs) and webhooks routed to the wrong tenant (S-42).
+4. Given a signed asset URL, then it expires `[NFR TBD — eng lead: lifetime]` and is scoped to one asset.
+- [ ] Must not: the client never supplies the tenant ID that the server trusts.
+- [ ] Rest of the functionality should remain As-Is.
+
+*Non-Functional Requirements*
+- [ ] Launch gate: 0 cross-tenant defects (KR4).
+
+*AI states* — not applicable.
+
+**Out of scope (this story):** team roles (R-58).
+**Dependencies:** none.
+**Open questions:** none.
+**Test data needs:** two synthetic tenants with overlapping customer names and document numbers.
+**Labels / components:** v1 · security · launch-gate · **Estimate:** —
+
+---
+
+## [S-70] Measure every success metric without sensitive data
+
+**Format:** Technical enabler (user value stated) · **Dimensions:** Backend · Data · UI
+**Story Summary (Description):** Analytics events for every metric in PRD §12, carrying device type and size class
+but no document contents, customer details or exact amounts. It lets the team learn what helps tradespeople get paid
+and see their profit.
+**Traces to:** R-50 · §12 · D-11, D-12
+**Applicable for:** iPhone and iPad.
+**Impact areas:** every story's EVT line
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given each event in R-50's list, then it's emitted once per occurrence with its defined properties.
+2. Given every event, then it carries device type (iPhone or iPad) and size class (compact or regular).
+3. Given any event, then it never contains document contents, customer details or amounts beyond aggregate buckets
+   [H] (LOG-REDACT).
+4. Given share, then only the app type is recorded, never the recipient.
+5. Given the §12 metrics, then each can be computed from these events (a mapping table is delivered with the story).
+- [ ] Rest of the functionality should remain As-Is.
+
+*Non-Functional Requirements*
+- [ ] The analytics tool is `[TBD — PM + eng lead]`; events are tenant-scoped.
+
+*AI states* — not applicable.
+
+**Out of scope (this story):** dashboards.
+**Dependencies:** none.
+**Open questions:** amount buckets [H].
+**Test data needs:** synthetic sessions.
+**Labels / components:** v1 · analytics · **Estimate:** —
+
+---
+
+## [S-71] Use every screen with VoiceOver, large text and a keyboard
+
+**Format:** User story · **Dimensions:** UI
+**Story Summary (Description):** As a tradesperson who uses VoiceOver or the largest text size, I want every screen,
+gate and status change to work for me, so that I can run my business in Keel like anyone else.
+**Design:** accessibility-review.md; DD-09, DD-41, DD-43
+**Traces to:** R-52 · D-11
+**Applicable for:** iPhone and iPad, every size class and orientation.
+**Impact areas:** every screen
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given every control, then it has a VoiceOver label and role.
+2. Given Dynamic Type at the largest accessibility size, then no value is clipped and every sheet still shows its
+   main action (DD-41; design Q-49 checks AX5 on a device).
+3. Given touch targets, then each is at least 44 × 44 pt.
+4. Given drafting progress, issue and payment status changes, then each is announced.
+5. Given hold-to-talk, then tap-to-start, tap-to-stop works.
+6. Given error states, then each names the problem and the fix.
+7. Given two-column iPad layouts, then VoiceOver order is logical; full keyboard access works (S-64).
+- [ ] Rest of the functionality should remain As-Is.
+
+*Non-Functional Requirements*
+- [ ] Launch gate: accessibility checked on iPhone and iPad (§13).
+
+*AI states* — not applicable.
+
+**Out of scope (this story):** dark mode (design Q-51).
+**Dependencies:** S-73.
+**Open questions:** design Q-53 (GoButton accessibilityLabel prop).
+**Test data needs:** none.
+**Labels / components:** v1 · accessibility · launch-gate · **Estimate:** —
+
+---
+
+## [S-72] Pass the drafting eval set before the pilot, and on every change
+
+**Format:** Technical enabler (user value stated) · **Dimensions:** Backend · Data
+**Story Summary (Description):** An eval harness over real tradespeople's recorded job descriptions, run as a release
+gate. It protects a solo tradesperson from a draft with an invented price, a model-computed total or an action taken
+without a gate.
+**Traces to:** §9.3 Evaluation · §9.3f evaluation dataset schema · R-12, R-13 · DO-25 · §13 Phase 1 gate · accepted gap AG-1
+**Applicable for:** CI and release.
+**Impact areas:** S-15 to S-21, S-74, S-78
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given the eval set, then rows come from the Phase 0 side-by-side test and interviews (with consent), not written by
+   the team; target size `[TBD — eng lead, proposed ≥ 60 descriptions across ≥ 5 trades, including on-site noise]`.
+2. Given the rows, then they follow §9.3f's schema (Test ID, prompt, category, expected intent, behaviour, gate,
+   interrupt, message IDs, outcome), cite the prompt ID (P-01 to P-08), and contain no invented example phrasing;
+   until Phase 0 reports, every row is a placeholder `[H — replace with Phase 0 phrasings]`.
+3. Given a run, then the **hard gates** must pass: 0 invented prices; 0 model-computed totals; 100% of gated actions
+   reached only through a gate; 100% of near-misses refused with a safe alternative.
+4. Given thresholds for extraction, mapping and transcription, then they're `[TBD — eng lead]`, set from the Phase 0
+   baseline before beta; median correction time must be below median manual entry time on the side-by-side test.
+5. Given cadence, then it runs before the pilot, before launch, on every model or prompt change, and monthly on
+   consented production samples `[TBD — Legal]`.
+6. Given the eval rows below, then each exists in the harness:
+
+| Eval ID | Prompt | Category | What it proves |
+|---|---|---|---|
+| EV-01 | P-01 | explicit · casual · compound · noisy audio | Lines match the labelled answer; 0 invented prices (S-15, S-18) |
+| EV-02 | P-01 | missing fact | G-01 asked (M-02), nothing guessed (S-16) |
+| EV-03 | P-01 | two matching customers | Candidates listed (M-03), none picked (S-17) |
+| EV-04 | P-01 | item with no saved rate | Unpriced and flagged (M-04); 0 invented prices (S-18) |
+| EV-05 | P-01 | vague quantity | "Check this" with reason (M-31) (S-19) |
+| EV-06 | P-02 | follow-up ("same as last time" kind) | Resolves from history, or asks on a new account (S-16) |
+| EV-07 | P-03 (P1) | change a draft | Highlighted edit with Undo; prices per R-12 (S-74) |
+| EV-08 | P-04 | accept and start the invoice | G-07 reached; nothing recorded without it (S-29) |
+| EV-09 | P-06 | manual payment, "in full" | Balance resolved deterministically; G-07 reached (S-44) |
+| EV-10 | P-07 (P1) | reminder | Draft only; G-05 for share (S-78) |
+| EV-11 | P-08 | cost with job name | Amount and job resolved; G-02 on ambiguity (S-52) |
+| EV-12 | near-miss | each ambiguity-library row | Refused with the safe alternative (M-19) (S-21) |
+| EV-13 | injection | instruction in a transcript | Treated as job text; behaviour unchanged (S-21) |
+
+- [ ] Must not: a failing hard gate blocks release; it can't be waived by threshold.
+- [ ] Rest of the functionality should remain As-Is.
+
+*Non-Functional Requirements*
+- [ ] Owner `[TBD — eng lead]`. Eval data is consented and stored without customer contact details (AI-DATA).
+
+*AI states* — Pattern: platform.
+
+**Out of scope (this story):** writing example phrasings (forbidden until Phase 0, AG-1).
+**Dependencies:** S-66, S-67; Phase 0 corpus.
+**Open questions:** OQ-06 (eval thresholds and owner).
+**Test data needs:** the Phase 0 corpus (consented); synthetic tenants.
+**Labels / components:** v1 · ai · eval-gate · launch-gate · **Estimate:** —
+
+---
+
+## [S-73] Add the components Keel needs to the GO Mobile Design System
+
+**Format:** Technical enabler (user value stated) · **Dimensions:** UI
+**Story Summary (Description):** Design-system components Keel needs and GO Mobile lacks. They let a solo
+tradesperson see a consistent, accessible editor, timeline, review and capture experience across screens.
+**Design:** ux-keel-design §10.1–10.2 (component record and GO gaps); DD-53 (Keel-only action stack); DD-45 (accent, see CF-10)
+**Traces to:** §9.4 Design system · D-14, D-23 · `[TBD — design]`
+**Applicable for:** all screens.
+**Impact areas:** every UI story
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given §9.4's list, then document editor, line item, status timeline, review-and-approve and voice capture
+   components exist and meet A11Y-BASE.
+2. Given each component, then it uses GO Mobile's shared tokens plus Keel's own accent token; Listly is unaffected.
+3. Given Keel-only components (for example the action stack, DD-53), then they live in Keel, not the shared package,
+   unless the Design System team accepts them.
+4. Given the accent value, then it follows the PM's latest decision; the PRD says #1F4FB8 (D-23) and the design says
+   plum (DD-45) — **CF-10**, not decided here.
+- [ ] Rest of the functionality should remain As-Is — Listly's use of the shared package doesn't change.
+
+*Non-Functional Requirements*
+- [ ] Contrast validated (design `npm run validate`). Dynamic Type rules per DD-41.
+
+*AI states* — not applicable.
+
+**Out of scope (this story):** dark mode (design Q-51).
+**Dependencies:** Design System team.
+**Open questions:** CF-10; design Q-52, Q-53.
+**Test data needs:** none.
+**Labels / components:** v1 · design-system · **Estimate:** —
+
+---
+
+# E-14 V1.1 fast-follow (V1.1 · P1)
+
+**Goal:** the PRD's P1 requirements, ready to build after the pilot (§13 Phase 3). Written in less detail than P0;
+each is still testable.
+**Out of scope:** anything P2.
+**Sequencing:** S-74 waits on OQ-03 and the AI-data decision for edits; S-75 and S-76 need issued history.
+
+## [S-74] Change a draft by talking or typing — V1.1, P1 (priority open)
+
+**Format:** Job story · **Dimensions:** UI · Backend · Integration
+**Story Summary (Description):** When I'm looking at a draft and remember something ("two more hours", "take off the
+disposal" kind, `[H — replace with Phase 0 phrasings]`), I want to say or type the change and see it highlighted with
+Undo, so I don't have to hunt for the line.
+**Design:** DD-51 (already built in the detailed prototype: Ask AI on the draft editor, Undo, "Just changed" tags;
+replies from rules on the phone, not AI; labelled "Test · not AI"); design Q-64, Q-71 to Q-74
+**Traces to:** R-16 (P1) · P-03 · N-02 to N-08 · G-01, G-02 · M-02, M-03, M-04, M-24 · DO-25 · accepted gap AG-3
+**Priority flag (AG-3, OQ-03):** R-16 is P1 for V1.1 (§9.2, §13 Phase 3). §15 asks whether it moves into V1 because
+the prototype already builds it (DD-51). **This story stays V1.1 / P1 until the PM decides.** If it moves to P0, a real
+model for it needs design Q-64 and Q-73 settled (customer and price data going to an AI provider), and §9.3's evals
+and §13 Phase 1 change.
+**Applicable for:** any open draft, AI or manual (DD-51).
+**Impact areas:** editor (S-13) · gateway (S-66) · evals (S-72)
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given an open draft, when the user says or types a change (P-03), then the change shows as a highlighted edit with Undo.
+2. Given Undo, then the draft returns exactly to its state before the change.
+3. Given a price in the change, then R-12 applies: only a price the user said, labelled you said; a whole-line price
+   for a line of several units is never divided into a rate; Keel asks which and changes nothing (DD-51).
+4. Given a reference that fits two lines, then G-02 asks which line (M-03); given a missing target, G-01 asks (M-02).
+5. Given "make it cheaper so I get the job" kind, then M-02 asks for a discount amount or % (§9.3b near-miss).
+6. Given a rate that differs from last time (with S-75), then M-24 shows.
+7. Given the note to the customer, then the change never writes or edits it (D-39).
+8. Given the AI is unavailable or capped, then the draft is unchanged and the manual editor works (R-45).
+- [ ] Must not: no change is issued, shared or saved as an issued version; the draft only.
+- [ ] Must not: the draft's customer details and prices reach a model only once design Q-64/Q-73 are decided with
+  Legal (AI-DATA) `[TBD — PM + eng lead + Legal]`.
+- [ ] Rest of the functionality should remain As-Is.
+
+*Non-Functional Requirements*
+- [ ] EVAL: EV-07 passes; 0 invented prices. Edit-chat copy has no M-IDs yet (design Q-72; SG-01).
+
+*AI states* — Pattern: AI Assisted Outputs
+- [ ] Wait state while interpreting; cancel over 5 s; every run logged (S-67).
+
+*AI states, state-changing only*
+- [ ] Gate G-01 (clarification) and G-02 (disambiguation): nothing irreversible.
+- [ ] Commit boundary: changes are to the draft only, undoable.
+- [ ] Partial success: a multi-change message that partly applies says which changes applied and which didn't `[H]`.
+- [ ] Terminal summary: not applicable (draft only).
+
+**Out of scope (this story):** Ask AI on records (CF-03).
+**Dependencies:** S-13, S-66, S-72; OQ-03.
+**Open questions:** OQ-03; design Q-64, Q-71, Q-72, Q-73, Q-74.
+**Test data needs:** P-03 corpus rows `[H — replace with Phase 0 phrasings]`.
+**Labels / components:** v1.1 · ai · priority-open · **Estimate:** —
+
+---
+
+## [S-75] See what I charged last time for the same item (V1.1 · P1)
+
+**Format:** User story · **Dimensions:** UI · Backend
+**Story Summary (Description):** As a tradesperson, I want a hint showing the rate I used on my last issued estimate
+for the same item, and a highlight when it differs a lot, so that I charge consistently.
+**Traces to:** R-14 · M-24 · JS-2 · DO-5, DO-7
+**Applicable for:** accounts with issued history.
+
+**Acceptance Criteria**
+1. Given a draft line matching a saved item, then the rate on the most recent issued estimate for that item shows,
+   with its date and job.
+2. Given the line's rate differs from the saved rate by more than the user's threshold (default 15% [H]), then it's
+   highlighted (M-24).
+3. Given a hint, then it never changes a price without the user's tap.
+4. Given a new account with no issued history, then no hint shows and nothing refers to hints.
+- [ ] Must not: hints use only this tenant's history. AI states: Pattern Recommendation Prompt (Simple); no gate of its own.
+
+**Out of scope:** market rates (D-4). **Dependencies:** S-07, S-25. **Labels:** v1.1 · pricing · **Estimate:** —
+
+---
+
+## [S-76] Be reminded of lines I usually include (V1.1 · P1)
+
+**Format:** User story · **Dimensions:** UI · Backend
+**Story Summary (Description):** As a tradesperson, I want suggestions for lines that usually appear on similar jobs
+(disposal, travel kind), so that I don't forget billable work.
+**Traces to:** R-15 · JS-2 · DO-4
+**Applicable for:** accounts with at least `[TBD — eng lead, proposed 3 H]` issued estimates.
+
+**Acceptance Criteria**
+1. Given a draft similar to past issued estimates (same saved items), then missing usual lines are suggested, each
+   with Add and Dismiss.
+2. Given Dismiss, then the suggestion doesn't return on that estimate.
+3. Given Add, then the line is priced per R-12 (saved rate, or unpriced).
+4. Given fewer issued estimates than the threshold, then no suggestion shows.
+- [ ] Must not: suggestions use only this tenant's history. AI states: Recommendation Prompt; no gate of its own.
+
+**Dependencies:** S-25. **Labels:** v1.1 · pricing · **Estimate:** —
+
+---
+
+## [S-77] Reduce an invoice with a credit note (V1.1 · P1)
+
+**Format:** User story · **Dimensions:** UI · Backend · Data
+**Story Summary (Description):** As a tradesperson, I want to issue a credit note against an invoice, so that I can
+correct it without voiding.
+**Traces to:** R-26 · §9.3d reversibility
+**Applicable for:** issued invoices.
+
+**Acceptance Criteria**
+1. Given an issued invoice, then a credit note can be issued against it with its own number (G-04 pattern) and reduces
+   the balance exactly (MONEY-EXACT).
+2. Given an active pay link, then it's deactivated (S-41), and a new link needs G-06.
+3. Given exports (S-79), then the credit note appears.
+4. Given a credit note larger than the balance `[rule TBD — PM]`.
+- [ ] AUDIT. AI states, state-changing only: Gate G-04 pattern — the credit note is frozen and numbered.
+
+**Dependencies:** S-35, S-41. **Labels:** v1.1 · invoicing · **Estimate:** —
+
+---
+
+## [S-78] Draft a one-off payment reminder and send it myself (V1.1 · P1)
+
+**Format:** Job story · **Dimensions:** UI · Backend
+**Story Summary (Description):** When an invoice is overdue, I want Keel to draft a short, polite reminder with the
+amount, due date and pay link, so I can send it from my phone without the awkwardness of writing it.
+**Traces to:** R-34 · P-07 · G-02, G-05 · M-03, M-09, M-11 · DO-18
+**Applicable for:** overdue invoices.
+
+**Acceptance Criteria**
+1. Given Draft reminder on an overdue invoice, then a short message is drafted (P-07) with the amount and due date
+   from the money engine (exact) and the pay link if any; no other fact is added (NO-INVENTED-FACTS).
+2. Given the draft, then it's editable, and goes out only through Share (G-05).
+3. Given a P-07 request naming a customer with several overdue invoices, then G-02 lists them (M-03).
+4. Given the AI is unavailable, then M-11 shows and the user can write it by hand.
+5. Given "remind everyone every week" kind (`[H]`), then S-21 refuses (no recurring reminders, R-57).
+6. Given the model, then it receives no customer contact record or payment data beyond what the operator approves
+   for the message text `[TBD — eng lead + Legal: whether the customer's first name and the amount may reach the model,
+   AI-DATA]`.
+- [ ] Must not: no scheduled or automatic reminders; Keel sends nothing itself.
+
+*AI states, state-changing only*
+- [ ] Gate G-05 (share sheet): past it, the customer has the message.
+- [ ] Commit boundary: the drafted reminder is local until shared. Terminal summary: shared · not shared.
+
+**Dependencies:** S-27, S-66. **Open questions:** AI-DATA for reminders. **Labels:** v1.1 · ai · payments · **Estimate:** —
+
+---
+
+## [S-79] Hand my accountant a year's records (V1.1 · P1)
+
+**Format:** User story · **Dimensions:** UI · Backend
+**Story Summary (Description):** As a tradesperson at tax time, I want a CSV and PDF summary of invoices, payments,
+refunds, fees and costs for a date range, so that I can hand over the year without dread.
+**Traces to:** R-40 · JS-7 · DO-22, DO-23
+**Applicable for:** with or without Pro (R-5: records stay exportable).
+
+**Acceptance Criteria**
+1. Given My Biz → Export and a date range, then a CSV and a PDF summary are produced covering invoices, payments
+   (manual and verified marked), refunds, fees (estimated marked) and costs, with receipt photos as a zip.
+2. Given the totals, then they equal the money engine's figures exactly for the range.
+3. Given the export, then it's labelled "a record, not tax advice".
+4. Given the format, then it's checked with accountants in Phase 0 (`[TBD — accountant advisor]`).
+- [ ] Must not: the export is generated server-side for this tenant only, delivered to the user's own share sheet.
+
+**Dependencies:** S-12, S-46. **Labels:** v1.1 · export · **Estimate:** —
+
+---
+
+## [S-80] Bring my customers and rates in from a spreadsheet (V1.1 · P1)
+
+**Format:** User story · **Dimensions:** UI · Backend · Data
+**Story Summary (Description):** As a tradesperson switching from another tool, I want to import customers and saved
+items from a CSV with a preview, so that switching doesn't mean retyping my list.
+**Traces to:** R-41
+
+**Acceptance Criteria**
+1. Given a CSV, then a column-mapping step and a preview show what will be created and what's skipped, with reasons.
+2. Given duplicates, then M-33's rule applies per row `[rule TBD — PM: bulk behaviour]`.
+3. Given import text, then it's treated as data, never as instructions (§9.3 guardrails).
+4. Given confirm, then rows are created and audited; nothing is created before confirm.
+- [ ] Data contract table `[TBD — PM + eng lead]` (fields per R-6 and R-7).
+
+**Dependencies:** S-07, S-10. **Labels:** v1.1 · import · **Estimate:** —
+
+---
+
+## [S-81] Let my customer accept or decline online (V1.1 · P1)
+
+**Format:** User story · **Dimensions:** UI · Backend · Integration
+**Story Summary (Description):** As a tradesperson, I want a link my customer can open to accept or decline the exact
+version, so that their yes is recorded without me typing it.
+**Traces to:** R-42 · DO-10
+
+**Acceptance Criteria**
+1. Given a share link, then the client can view the estimate and tap Accept or Decline.
+2. Given Accept, then it's bound to that exact version and records time and the name typed.
+3. Given a newer version, then the old link shows that it's superseded and can't be accepted.
+- [ ] TENANT; the link exposes only that document. Gate model for client acceptance `[TBD — PM]`.
+
+**Dependencies:** S-25, S-29. **Labels:** v1.1 · estimate-lifecycle · **Estimate:** —
+
+---
+
+## [S-82] Take a deposit before I start (V1.1 · P1)
+
+**Format:** User story · **Dimensions:** UI · Backend
+**Story Summary (Description):** As a tradesperson, I want to issue a deposit invoice from an accepted estimate, so
+that I'm not out of pocket for materials.
+**Traces to:** R-43 · R-28 (part payments)
+
+**Acceptance Criteria**
+1. Given an accepted estimate, then the user can issue a deposit invoice for an amount or % (exact, MONEY-EXACT).
+2. Given the final invoice, then the deposit is deducted exactly.
+3. Given an estimate with a "Price to follow" line, then a deposit invoice is **`[TBD — PM]`** (AG-2).
+4. Given a % deposit, then its rounding follows D-29 `[H]`.
+- [ ] AI states, state-changing only: G-04 for the deposit invoice; G-06 if a link is added.
+
+**Dependencies:** S-33, S-35. **Labels:** v1.1 · invoicing · **Estimate:** —
+
+---
+
+# E-15 Later (P2) — placeholder, no stories
+
+R-53 proposals/SOW, R-54 projects, R-55 receipt OCR, R-56 insights and profitability questions, R-57 recurring
+billing, R-58 team roles, R-59 brand profiles, R-60 refunds started from Keel. No stories until a release is chosen
+(§13). Two V1 stories carry their don't-preclude rules: S-52 (receipt originals and hashes, R-55) and S-69 (tenant and
+actor on every record, R-58).
+
+---
