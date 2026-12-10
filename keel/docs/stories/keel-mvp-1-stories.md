@@ -3745,3 +3745,116 @@ billing, R-58 team roles, R-59 brand profiles, R-60 refunds started from Keel. N
 actor on every record, R-58).
 
 ---
+## Coverage: every requirement and its stories
+
+**Every P0 requirement has at least one story with testable acceptance criteria. No P0 R-n is unmapped.**
+
+| R-n | Priority | Stories | | R-n | Priority | Stories |
+|---|---|---|---|---|---|---|
+| R-1 | P0 | S-01, S-02 | | R-35 | P0 | S-49, S-51 |
+| R-2 | P0 | S-06 | | R-36 | P0 | S-52, S-53 |
+| R-3 | P0 | S-56 | | R-37 | P0 | S-54 |
+| R-4 | P0 | S-57, S-58 | | R-38 | P0 | S-55 |
+| R-5 | P0 | S-59 (and S-02, S-22) | | R-39 | P0 | S-04 |
+| R-6 | P0 | S-09, S-10, S-11 | | R-40 | P1 | S-79 |
+| R-7 | P0 | S-07 | | R-41 | P1 | S-80 |
+| R-8 | P0 | S-08 | | R-42 | P1 | S-81 |
+| R-9 | P0 | S-13 | | R-43 | P1 | S-82 |
+| R-10 | P0 | S-14, S-15 | | R-44 | P0 | S-23 |
+| R-11 | P0 | S-16, S-17 | | R-45 | P0 | S-20 |
+| R-12 | P0 | S-18 | | R-46 | P0 | S-67 |
+| R-13 | P0 | S-12 | | R-47 | P0 | S-22 |
+| R-14 | P1 | S-75 | | R-48 | P0 | S-68 |
+| R-15 | P1 | S-76 | | R-49 | P0 | S-69 |
+| R-16 | P1 (open, §15) | S-74 | | R-50 | P0 | S-70 |
+| R-17 | P0 | S-25 | | R-51 | P0 | S-03, S-65 |
+| R-18 | P0 | S-26 | | R-52 | P0 | S-71 |
+| R-19 | P0 | S-27 | | R-53 to R-60 | P2 | none (E-15) |
+| R-20 | P0 | S-29, S-30, S-31 | | R-61 | P0 | S-60 |
+| R-21 | P0 | S-32 | | R-62 | P0 | S-61, S-62 |
+| R-22 | P0 | S-33 | | R-63 | P0 | S-63 |
+| R-23 | P0 | S-34 | | R-64 | P0 | S-64 |
+| R-24 | P0 | S-35 | | R-65 | P0 | S-50 |
+| R-25 | P0 | S-36 | | R-66 | P0 | S-05 |
+| R-26 | P1 | S-77 | | R-67 | P0 | S-48 |
+| R-27 | P0 | S-37 (and S-38) | | §9.3 data boundaries, evals | — | S-66, S-72 |
+| R-28 | P0 | S-39, S-40, S-41 | | §9.4 design system | — | S-73 |
+| R-29 | P0 | S-42 | | §9.3d N-13 terminal summary | — | S-28 |
+| R-30 | P0 | S-43 | | §9.3d G-03 | — | S-24 |
+| R-31 | P0 | S-44, S-45 | | §9.3b near-misses | — | S-21 |
+| R-32 | P0 | S-46 | | D-28 adapter | — | S-38 |
+| R-33 | P0 | S-47 | | | | |
+| R-34 | P1 | S-78 | | | | |
+
+**Stories not traceable to a single R-n, and why they're kept:** S-12 (R-13 plus the formulas of R-30, R-32, R-37),
+S-21 (§9.3b ambiguity library), S-24 (G-03), S-28 (N-13, M-13), S-38 (D-28, §9.4), S-66 (§9.3 data boundaries), S-72
+(§9.3 evaluation), S-73 (§9.4). Each is a PRD section, not an invention.
+
+**Counts by epic and priority:** E-01 6 · E-02 5 · E-03 1 · E-04 11 · E-05 5 · E-06 4 · E-07 4 · E-08 12 · E-09 7 ·
+E-10 4 · E-11 3 · E-12 2 · E-13 9 (all P0: 73) · E-14 9 (P1) · E-15 0 (P2). Total 82.
+
+---
+
+## Conflicts
+
+Contradictions between the PRD, the design and the decisions, found while writing these stories. **None is decided
+here**; the PRD and JTBD were not edited. Where a story needs a behaviour to be testable, it follows the PRD and says so.
+
+| ID | Conflict | Sources | Stories | Owner |
+|---|---|---|---|---|
+| CF-01 | **A part-paid, partly refunded job leaves the Open filter while it still owes money.** R-35 puts partly refunded jobs under All only; R-30, R-33 and C-20 [H] keep the unpaid part as the balance due and in Owed (MF-11: $529.99 owed). Raised by product-lead in PRD v7 §15; **flagged, not decided** | R-30, R-33, R-35; C-20; DD-32, DD-34; §15 | S-43 AC 8, S-47 AC 5, S-49 AC 6 | PM + eng lead |
+| CF-02 | **"Money" or "Invoices"?** DD-48 and DD-50 (PM, 2026-12-04) rename the Money tab to Invoices, with Unpaid · Paid · All filters. R-39 and R-33 (v7) still say Money → Owed. PRD v7 says it reconciles DD-31 to DD-57 but doesn't carry DD-48 or DD-50. Stories follow the PRD | R-33, R-39; DD-48, DD-50; design Q-66 | S-04, S-47 | PM + `ux-lead` |
+| CF-03 | **Ask AI as help and as a records assistant.** DD-49 replaces Help with an Ask AI chat that also answers record questions ("what invoices are outstanding?" kind). The PRD has "?" help (R-62), no AI reporting in V1 (R-56 is P2; the ambiguity library routes "how much did I make" to the deterministic card), and the data boundary forbids customer and payment data reaching a model (design Q-64 says this blocks a real AI). Stories follow the PRD | R-56, R-62; §9.3 data boundaries; DD-49; design Q-64, Q-65 | S-21, S-62, S-66 | PM + eng lead + Legal |
+| CF-04 | **Manual refund above net received: cap or confirm?** R-25 keeps Record a refund "up to net received" (a cap). F-21 and DD-26 ask for confirmation above net received (allowed after a confirm). S-45 caps [H] | R-25; F-21; DD-26 | S-45 AC 4 | PM |
+| CF-05 | **Who gets the M-30 costs prompt?** §9.3e triggers M-30 for the free job "and any job's first payment in full [H]"; R-4(a) defines it for the free job only (design Q-6). S-57 builds the free-job case only | R-4; M-30; design Q-6 | S-57 AC 5 | PM + `ux-lead` |
+| CF-06 | **Typed capture is a chat in the design.** DD-47 makes "type instead" a chat with the agent (questions in the thread, one-tap answers), while R-10 and R-11 describe typed text and questions asked in turn; design Q-62 also asks whether the agent may save the draft itself. Not contradictory on outcomes; S-14 and S-16 are written to the PRD's outcomes so either interaction passes them. A draft saved by the agent without the operator's save would need a PM decision | R-10, R-11; DD-46, DD-47; design Q-61, Q-62 | S-14, S-16 | PM + `ux-lead` |
+| CF-07 | **The AI notice vs the build.** R-51's notice says speech is processed by a third-party AI provider. The current build uses Apple speech recognition and labelled rule-based stand-ins, not AI (DD-46, DD-49, DD-51; design Q-56, Q-57, Q-65). What ships must match what the notice says | R-51; DD-46; design Q-56, Q-57, Q-65 | S-03, S-14, S-15 | PM + Legal + eng lead |
+| CF-08 | **M-15 after a manual payment?** §9.3f's "Record a manual payment" row lists M-15 (payment confirmed), but R-67 says manual records never notify. If M-15 is meant as the in-app confirmation, the PRD should say so; S-44 asserts no notification | §9.3f; R-67; M-15 | S-44 AC 9, S-48 AC 6 | PM |
+| CF-09 | **Accepting an expired estimate by voice.** §9.3c resolves P-04's estimate "among issued, not-expired estimates"; D-18 lets the user accept an expired version in the UI | §9.3c P-04; D-18; R-20 | S-29 | PM |
+| CF-10 | **Keel's accent colour.** D-23 and §9.4 say #1F4FB8; DD-45 (PM "Plum", 2026-12-02) changes it to #8E2C8A and the shared package carries it. The PRD wasn't updated | D-23; §9.4; DD-18, DD-45 | S-73 | PM + `ux-lead` |
+| CF-11 | **Who writes the note to the customer.** Design Q-69 suggests a scope note could be drafted from the transcript; D-39 (later) says only the operator writes it. Stories follow D-39 | D-39; DD-55; design Q-69 | S-13, S-74 | PM (likely closed by D-39; confirm) |
+
+---
+
+## Open questions
+
+| ID | Question | Owner | Blocks |
+|---|---|---|---|
+| OQ-01 | **Accepted gap AG-2.** Can an invoice be made from an estimate that still has a "Price to follow" line, or must every line be priced first (§15)? | PM | The marked criteria in S-33 AC 6, S-34 AC 5, S-35 AC 8, S-82 AC 3 only |
+| OQ-02 | **CF-01.** Should a part-paid, partly refunded job stay in Open while it still owes money? | PM + eng lead | S-49 AC 6's final expected result |
+| OQ-03 | **Accepted gap AG-3.** Does R-16 (S-74) move from P1 into V1? The prototype already builds it (DD-51) with on-phone rules; a real model needs design Q-64 and Q-73 decided | PM | S-74's release; §9.3 evals and §13 Phase 1 if moved |
+| OQ-04 | Confirm C-20 (refund on a part-paid invoice) and C-21 (Refunded is final; no void after a refund) | PM + eng lead | S-36 AC 5, S-43 AC 6, S-45 AC 10, S-47 AC 5 |
+| OQ-05 | Confirm C-22: drafts made on Pro don't count toward the free 10 after a lapse | PM | S-22 AC 5, S-59 |
+| OQ-06 | Eval set size, extraction/mapping/transcription thresholds and the eval owner | Eng lead | S-72 (pilot gate) |
+| OQ-07 | Fee schedule values per provider, and the fee-estimate rounding rule (SG-02) | Eng lead | S-46, S-37 AC 1, S-39 |
+| OQ-08 | What a manual payment above the balance does to the balance (SG-05) | PM + eng lead | S-44 AC 3 |
+| OQ-09 | Out-of-order payment-event precedence (SG-07); part payments below the link amount per provider; link status after a failed payment (SG-16) | Eng lead | S-41 AC 2, S-42 AC 4 |
+| OQ-10 | Legal: retention defaults (D-30), receipt photos on deletion (C-24), transcript retention (SG-13), lock-screen version B (D-33), consented eval samples, money transmission and provider terms | Legal | Launch (S-65, S-15, S-48, S-72); not design |
+| OQ-11 | **CF-07.** The R-51 notice wording for the build that actually ships (stand-ins vs AI provider), and whether the AI mark may show before the gateway exists | PM + Legal | S-03 before TestFlight |
+| OQ-12 | **CF-02, CF-03, CF-10.** Carry DD-45, DD-48, DD-49 and DD-50 into the PRD, or reverse them in the design? | PM + `ux-lead` + product-lead | S-04, S-47, S-62, S-73 |
+| OQ-13 | Discount allocation across taxable and non-taxable lines; behaviour for zero and negative totals (SG-03, SG-04) | Eng lead + accountant advisor | S-12 fixtures for those cases; S-24 AC 8 |
+| OQ-14 | Can a draft be saved with no customer (R-11 allows skipping; the prototype's table requires one; design Q-58)? | PM | S-13, S-16 AC 5 |
+| OQ-15 | What counts as one AI draft; the Pro fair-use reset period (SG-08) | PM + eng lead | S-22 |
+| OQ-16 | **CF-04.** Manual refund above net received: hard cap or confirm? | PM | S-45 AC 4 |
+| OQ-17 | **CF-05.** M-30 costs prompt for later jobs' first payment in full? | PM + `ux-lead` | S-57 AC 5 |
+| OQ-18 | **CF-09.** Should P-04 (voice) reach expired estimates, matching D-18? | PM | S-29 |
+| OQ-19 | Do open drafts pick up business-profile changes, or only new drafts (R-2)? | PM | S-06 AC 3 |
+| OQ-20 | What happens to a draft that references a customer who's then deleted? | PM | S-11 |
+| OQ-21 | Defaults for expiry and payment terms; numbering prefix format (SG-10); cost categories (SG-11); "export all data" contents (SG-12) | PM | S-06, S-25, S-35, S-52, S-65 |
+| OQ-22 | Index note: `agent_contexts/knowledge/INDEX.md` doesn't exist in this repo (pm-os-init hasn't been run here), so no index row was written | PM | Nothing; run `/pm-os-init` if the index is wanted |
+
+---
+
+## Review notes (Gate B: what's weak in this set)
+
+- **The AI stories can't be fully accepted yet.** S-15 to S-22, S-29 (P-04), S-44 (P-06), S-52 (P-08) and S-72 depend on
+  a Phase 0 corpus that doesn't exist; their eval tests are placeholders `[H]` by design (AG-1).
+- **Many NFRs have no number.** The PRD gives only "progress within 1 s" and a proposed "≤ 15 s" draft; every other
+  performance figure is `[NFR TBD — eng lead]`.
+- **Money edge rules are incomplete.** Overpayment, refund remainders, fee rounding, discount allocation and
+  zero/negative totals are open (SG-02 to SG-06); the fixtures cover only settled rules.
+- **The design has moved past the PRD** in four places (CF-02, CF-03, CF-06, CF-10). Stories follow the PRD; if the PM
+  adopts the design's direction, S-04, S-47, S-62 and S-73 change.
+- **E-14 (P1) stories are thinner** than P0 by intent; they'll need a full pass before V1.1 grooming.
+- **The proposed spine** has no empty Story cells, but its Test column cites story criteria and eval rows that have no
+  corpus yet; treat those as planned tests, not passing ones.
