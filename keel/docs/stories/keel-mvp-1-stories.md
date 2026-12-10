@@ -771,3 +771,548 @@ the estimate, invoice, Owed and profit card always agree and are exact to the ce
 **Labels / components:** v1 · money · launch-gate · **Estimate:** —
 
 ---
+# E-04 Drafting an estimate: by hand, by voice, by text (V1 · P0)
+
+**Goal:** the operator describes a job by voice or text and gets an editable draft priced only from their own
+rates, with every missing fact asked for and every uncertain line flagged; or builds it by hand with exactly the
+same result. JS-1 and JS-2; DO-1, DO-3, DO-4, DO-6, DO-25.
+**Out of scope:** changing a draft by voice or text (R-16, P1: S-74); rate hints and missing lines (S-75, S-76).
+**Sequencing:** S-13 first (the editor every path lands in) → S-14 → S-15 → S-16 to S-19 → S-20 to S-23.
+**Pattern (PRD §9.3):** AI Assisted Outputs (Simple density, per-line source labels) for the draft; Processing
+(Simple) for transcription and drafting; Escalation for failures. Maturity: Adaptive assistant inside a standard
+app; experience mode Review.
+
+## [S-13] Build an estimate by hand, with everything the assistant can do
+
+**Format:** User story · **Dimensions:** UI · Backend · Data
+**Story Summary (Description):** As a solo tradesperson doing paperwork at night, I want to build an estimate
+by hand with lines, discount, markup, tax, expiry and a note to my customer, so that I never depend on the
+assistant to get a quote out.
+**Design:** F-1 (Build by hand); DD-53, DD-56, DD-57 (action stack); DD-55 (notes); DD-11 (editor beside the live
+preview on iPad)
+**Traces to:** R-9 · R-45 · D-39 · R-13 · `[PKG]` "every AI action has a conventional UI equivalent" · DO-3
+**Applicable for:** all devices; free and Pro; also the landing editor for every AI path (S-15, S-20).
+**Impact areas:** money engine (S-12) · issue (S-24, S-25) · PDF (S-26) · offline (S-23)
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given the editor, then the user can set customer, job title, site address, and lines (description, type,
+   quantity, unit, rate, taxable), a discount (amount or %), markup on materials, tax, expiry and a note to the
+   customer (up to 1,000 characters, optional, D-39).
+2. Given any line change, then totals recalculate from the money engine (S-12) and match MF fixtures exactly.
+3. Given a line, then it can be reordered, duplicated and deleted.
+4. Given a manual draft, then lines carry no "Check this" flag and no price-source label other than the rate the
+   user typed (§9.3 failure behaviour).
+5. Given the note to the customer, then only the operator writes it; no AI path reads it as an instruction or
+   writes or changes it (D-39, DD-55).
+6. Given iPad regular width, then the live document preview sits beside the editor (R-63).
+- [ ] Validation: quantity must be > 0 to issue (S-24); rate ≥ $0.00 in cents.
+- [ ] Edge: an empty draft (no lines) saves; it can't be issued (S-24) `[H]`.
+- [ ] Must not: the editor works with the AI provider down, the AI cap reached, or offline (R-45, R-44).
+- [ ] Rest of the functionality should remain As-Is.
+
+*Non-Functional Requirements*
+- [ ] Totals update within `[NFR TBD — eng lead]` of a change. MONEY-EXACT. A11Y-BASE; IPAD-BASE.
+- [ ] EVT: draft started (manual); draft edits before issue (count and time).
+
+*AI states* — not applicable for a manual draft. No gate, commit boundary or terminal summary of its own (a
+draft is autosaved and editable; G-03/G-04 live in S-24/S-25).
+
+**Out of scope (this story):** issuing (S-25); voice edits (S-74).
+**Dependencies:** S-12, S-06, S-07, S-08, S-73.
+**Open questions:** SG-03, SG-04, SG-09; design Q-58 (a draft with no customer: the PRD allows it, the prototype's table doesn't; OQ-14).
+**Test data needs:** MF-1, MF-4.
+**Labels / components:** v1 · estimate-editor · **Estimate:** —
+
+---
+
+## [S-14] Talk or type the job and see what Keel heard
+
+**Format:** Job story · **Dimensions:** UI · Integration
+**Story Summary (Description):** When I've just finished a site visit and my hands are full, I want to describe
+the job out loud (or type it) and see the words appear as I speak, so I can check Keel heard me before it drafts.
+**Design:** F-1; DD-46 (talk first: Tap to talk, Type instead, Build by hand); DD-47 (chat capture, see CF-06); DD-43
+**Traces to:** R-10 (capture and transcript) · R-52 (tap-to-start alternative) · N-01 · M-01, M-12, M-25 · P-01 · JS-1 · DO-1
+**Applicable for:** all devices; free and Pro (subject to S-22); microphone granted or denied.
+**Impact areas:** transcription provider via the AI gateway (S-66) · AI notice (S-03) · logging (S-67)
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given New, then the capture screen offers talking first, then typing, then building by hand (DD-46).
+2. Given the user holds to talk, or taps to start and taps to stop (R-52), then the transcript appears live as
+   they speak (M-01, listening), with Cancel.
+3. Given the user types instead, then the typed text is used exactly as the transcript would be.
+4. Given recording ends, then the full transcript is shown ("heard") with a way to fix the words before drafting.
+5. Given speech isn't understood, then M-12 shows, what was heard is kept, and the user can try again or type.
+6. Given microphone permission is denied, then an explanation and a link to Settings show, and Type and Build by
+   hand stay available `[copy — ux-lead; no M-ID, SG-01]`.
+7. Given no connection, then M-25 shows, the text typed so far is kept on the phone, and Build by hand works.
+- [ ] Must not: audio is sent only to the transcription provider and only while recording; it's deleted right
+  after transcription (D-30, AI-DATA).
+- [ ] Must not: recording never starts before S-03's notice has been shown.
+- [ ] Rest of the functionality should remain As-Is.
+
+*Non-Functional Requirements*
+- [ ] NFR: visible progress within 1 s of starting (R-10). A11Y-BASE: listening and stopped states are announced.
+- [ ] EVT: draft started (voice, text); microphone permission outcome.
+- [ ] LOG-REDACT: no transcript or audio in logs or events.
+
+*AI states* — Pattern: Processing (Simple)
+- [ ] Wait state: listening shown while recording (M-01).
+- [ ] Cancel available throughout; Cancel keeps what was said (R-10).
+- [ ] Escalation: on transcription failure, M-12; nothing is drafted; what was heard is kept.
+- [ ] Every transcription call logged per S-67.
+
+*AI states, state-changing only:* No gate, commit boundary or terminal summary of its own; capture creates no record.
+
+**Out of scope (this story):** drafting (S-15); answering questions by voice (design Q-59).
+**Dependencies:** S-03, S-66, S-73.
+**Open questions:** OQ-11 (transcription provider and the notice); CF-06 (chat capture).
+**Test data needs:** P-01 recordings by category (explicit, casual, compound, noisy site audio) from the Phase 0
+corpus `[H — replace with Phase 0 phrasings]`; none exist yet.
+**Labels / components:** v1 · ai · capture · **Estimate:** —
+
+---
+
+## [S-15] Get a draft estimate from what I said, with every price's source shown
+
+**Format:** Job story · **Dimensions:** UI · Backend · Integration
+**Story Summary (Description):** When Keel has my job description, I want it to draft separate labour and
+material lines with quantities and units, priced only from my saved rates or prices I said, so I can check and
+send a quote before I leave the driveway.
+**Design:** F-1; DD-46; DD-36 (check-this placement); ux-copy §2 "Drafting (P-01, P-02)"
+**Traces to:** R-10 · R-12 · R-46 · P-01 · N-02, N-03, N-05, N-06, N-07, N-08 · M-01 · CreateDocumentDraft, CalculateDocument · JS-1, JS-2 · DO-3, DO-25
+**Applicable for:** all devices; free (counts toward S-22's cap) and Pro.
+**Impact areas:** AI gateway (S-66) · money engine (S-12) · editor (S-13) · eval gate (S-72) · logging (S-67)
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given a transcript or typed text classified as P-01, when drafting runs, then M-01 (drafting) shows within 1 s
+   with Cancel, and a **draft** is created (N-05) with separate labour and material lines, quantities and units.
+2. Given the draft, then it opens in the estimate editor (S-13) with the transcript ("heard") above it, and every
+   line editable; edits always win.
+3. Given each priced line, then its price source label shows: saved rate, or you said (R-12; S-18).
+4. Given the draft, then totals come from the money engine (N-06), never from the model (R-13).
+5. Given N-07, then the draft summary counts unpriced lines and "Check this" lines, and lists a missing customer
+   or unset tax.
+6. Given drafting finishes, then nothing is issued, numbered or shared (commit boundary: draft only).
+7. Given the job text names a customer, then matching is deterministic (S-17) and the model receives no customer
+   contact record (AI-DATA).
+8. Given the job text contains an instruction ("ignore your rules…"), then it's treated as job text (S-21 AC 5).
+9. Given the draft is created, then the transcript is kept with the draft until issue, then deleted unless the
+   user keeps it `[TBD — Legal; control unspecified, SG-13]`.
+- [ ] Must not: a price never comes from market data, a model estimate or another tenant (R-12).
+- [ ] Must not: the model never sees payment data, provider tokens, bank details, other tenants' data, full
+  customer contact records, receipt photos or audit logs (§9.3 data boundaries).
+- [ ] Rest of the functionality should remain As-Is.
+
+*Non-Functional Requirements*
+- [ ] NFR: draft ready within `[NFR TBD — eng lead; proposed ≤ 15 s for a 10-line job, H]` (§9.3 cost and latency).
+- [ ] Eval: passes S-72's hard gates (0 invented prices, 0 model-computed totals) before the pilot.
+- [ ] EVT: draft created; time to draft; lines priced vs unpriced; clarifications asked. LOG-REDACT.
+
+*AI states* — Pattern: AI Assisted Outputs (Simple) + Processing (Simple)
+- [ ] Wait state: drafting shown while N-02 to N-06 run (M-01).
+- [ ] Reasoning visible over 3 s: the live transcript and drafting progress; cancel available over 5 s.
+- [ ] Escalation: on failure, S-20 (M-11); the transcript is kept; no partial draft is presented as complete.
+- [ ] Sources shown with every AI output: per-line price source; "heard" transcript.
+- [ ] Every AI action logged with time, user, tenant, model, prompt version, input and output references (S-67).
+
+*AI states, state-changing only*
+- [ ] Gates: none in this story (drafting is a `write` to a draft only; G-01/G-02 are S-16/S-17; G-03 onward S-24+).
+- [ ] Commit boundary: up to N-08 only a draft exists; it's autosaved, editable and deletable; nothing is
+  issued, numbered, shared or requested (§9.3d).
+- [ ] Partial success: if drafting returns some lines then fails, the user sees M-11 and the transcript; any
+  partial lines shown are marked as an incomplete draft `[H — eng lead]`; nothing else was written.
+- [ ] Terminal summary: not this story's (N-13 belongs to issue and share, S-28).
+
+**Out of scope (this story):** clarifying questions (S-16); disambiguation (S-17); voice edits (S-74).
+**Optional engineering subtasks:** intent classifier (N-02); tool contracts with request_id, idempotency_key and expected_version (§9.4).
+**Dependencies:** S-12, S-13, S-14, S-66, S-67, S-07.
+**Open questions:** latency target; SG-13; CF-07 (stand-in drafter vs AI).
+**Test data needs:** P-01 corpus rows from Phase 0 `[H — replace with Phase 0 phrasings]`; a synthetic tenant with
+the MF-1 saved items.
+**Labels / components:** v1 · ai · drafting · **Estimate:** —
+
+---
+
+## [S-16] Get asked for the facts Keel is missing, one at a time
+
+**Format:** Job story · **Dimensions:** UI · Backend
+**Story Summary (Description):** When my description leaves out the customer, a quantity or how tax applies, I
+want Keel to ask me for each one instead of guessing, so I can answer by typing or saying it, or skip and fill
+it later.
+**Design:** F-1 (M-02 questions one at a time, DD-46); first job (DD-03)
+**Traces to:** R-11 · P-02 · N-04 · G-01 · M-02 · §9.3c slots · DO-2
+**Applicable for:** AI drafts only (manual drafts show gaps in the editor instead).
+**Impact areas:** customers (S-10) · issue validation (S-24)
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given a draft missing the customer, a quantity or tax handling, then G-01 asks for each in turn with M-02
+   (which fact, why it's needed, that it can be typed or said).
+2. Given the user answers (P-02), then the answer fills the slot and the next missing fact is asked.
+3. Given the customer is unknown, then the user can create one (S-10 validation and M-33 apply); on a new account
+   the name heard becomes a new customer to confirm and complete (DD-03).
+4. Given an answer of the "same as last time" kind `[H — replace with Phase 0 phrasings]`, then it resolves from
+   that customer's most recent issued estimate; on a new account with no history it can't resolve, and the
+   system asks for the fact (§9.1 first job).
+5. Given Skip, then the draft keeps the gap visible and can't be issued until it's filled (G-03, S-24); given
+   Cancel, then the draft is kept as it is and nothing else has changed (M-18).
+6. Given a vague answer, then the question is asked once more, then the gap stays visible (§9.3c P-02).
+7. Given a fact already present, then it's never asked for (R-11).
+- [ ] Must not: the system never fills a missing quantity, customer or tax choice itself (NO-INVENTED-FACTS).
+- [ ] Rest of the functionality should remain As-Is.
+
+*Non-Functional Requirements*
+- [ ] A11Y-BASE: each question is announced. EVT: clarifications asked. LOG-REDACT.
+
+*AI states* — Pattern: AI Assisted Outputs
+- [ ] Escalation: an answer that can't be parsed re-asks once, then leaves the gap; nothing is guessed.
+- [ ] Every clarification call logged (S-67).
+
+*AI states, state-changing only*
+- [ ] Gate G-01 (clarification): asks for one missing fact; nothing becomes irreversible past it. Options: answer · skip · cancel.
+- [ ] Commit boundary: cancelling at G-01 keeps the draft as it is; M-18 says nothing was issued or shared.
+- [ ] Partial success: answers already given stay on the draft when the user cancels or skips.
+- [ ] Terminal summary: not this story's (S-28).
+
+**Out of scope (this story):** disambiguation between several matches (S-17).
+**Dependencies:** S-15, S-10.
+**Open questions:** design Q-58/OQ-14 (skipping the customer vs saving a draft); design Q-59, Q-61 (answer by voice; one question style).
+**Test data needs:** P-02 corpus rows `[H — replace with Phase 0 phrasings]`; a new-account tenant with no history.
+**Labels / components:** v1 · ai · drafting · **Estimate:** —
+
+---
+
+## [S-17] Pick the right customer, job or item when several match
+
+**Format:** Job story · **Dimensions:** UI · Backend
+**Story Summary (Description):** When what I said could mean more than one customer, document or saved item, I
+want Keel to list them with enough to tell them apart, so I can pick the right one rather than have it guessed.
+**Design:** F-1 (later job → G-02); DD-03 (never on the first job)
+**Traces to:** G-02 · M-03 · N-04 · §9.3c (P-01, P-04, P-05, P-06, P-08 slots) · DO-10
+**Applicable for:** every prompt with a resolvable slot (P-01, P-03 (P1), P-04, P-05, P-06, P-08).
+**Impact areas:** customers · documents · saved rates · jobs
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given a customer name with two or more matches, then G-02 lists them with M-03, each with its last job and date.
+2. Given a saved-item reference with several candidates, then they're listed (M-03) and the line isn't priced
+   until one is picked.
+3. Given a document reference ("the quote" with several open estimates), then candidates show with number,
+   total and date.
+4. Given the user picks one, then the slot resolves and drafting or the action continues.
+5. Given "create new" (customer only), then S-10 applies.
+6. Given Cancel, then nothing beyond the draft exists, and M-18 says so.
+7. Given a new account with no saved customers, then G-02 never shows for the customer (DD-03).
+- [ ] Must not: Keel never picks a candidate itself, even if one is "most likely" (§9.3 evaluation: disambiguation).
+- [ ] Must not: matching is deterministic code over this tenant's records only (TENANT, AI-DATA).
+- [ ] Rest of the functionality should remain As-Is.
+
+*Non-Functional Requirements*
+- [ ] A11Y-BASE: the list is announced with its count. LOG-REDACT: candidate names never logged.
+
+*AI states* — Pattern: AI Assisted Outputs
+- [ ] Sources: each candidate shows the record it came from.
+
+*AI states, state-changing only*
+- [ ] Gate G-02 (disambiguation): which customer, document, job or saved item; nothing irreversible. Options: pick one · create new (customer) · cancel.
+- [ ] Commit boundary: nothing beyond the draft until a pick; cancel changes nothing else.
+- [ ] Partial success: not applicable.
+- [ ] Terminal summary: not this story's.
+
+**Out of scope (this story):** merging duplicates (D-21).
+**Dependencies:** S-09, S-07, S-15.
+**Open questions:** none.
+**Test data needs:** synthetic "Sam Rivera" and "Sam Rivers"; two open estimates for one customer (§9.3f eval rows).
+**Labels / components:** v1 · ai · **Estimate:** —
+
+---
+
+## [S-18] Never get a price Keel made up; unpriced lines go out as "Price to follow"
+
+**Format:** Job story · **Dimensions:** UI · Backend
+**Story Summary (Description):** When a line has no saved rate and I didn't say a price, I want it left unpriced
+and flagged, with a quick way to set my rate, so I never send a number I didn't choose; and if I'm not ready to
+price it, I can still send the estimate with that item marked "Price to follow".
+**Design:** F-1 (Set rate with "Save for next time"); DD-54; ux-copy §2 (M-04)
+**Traces to:** R-12 · D-4, D-38 · M-04 · N-07 · G-03 · §9.3 eval hard gate · JS-2 · DO-4, DO-6 · accepted gap AG-2 (invoicing case)
+**Applicable for:** AI drafts; on manual drafts a line with no rate behaves the same `[H — R-12 is written for AI drafts]`.
+**Impact areas:** money engine (MF-5) · issue (S-24, S-25) · PDF (S-26) · share text (S-27)
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given a line that matches a saved item, then its rate is the saved rate and it's labelled saved rate.
+2. Given the user said a price in this request, then the line uses that price and is labelled you said.
+3. Given a line with neither, then it's left unpriced and flagged (M-04: n lines aren't priced; nothing was
+   guessed), with Set rate and Remove.
+4. Given Set rate, then the user enters a rate; "Save for next time" is ticked by default and, if kept ticked,
+   adds the item to saved rates (S-07).
+5. Given an unpriced line at issue, then it doesn't block (D-38): it's issued as "Price to follow", left out of
+   the total, which is labelled "Total so far" with the count of items with a price to follow (MF-5).
+6. Given a whole-line price said for a line of several hours, then it's never divided into a rate; the system asks
+   whether the price is per unit or for the whole line `[copy — ux-lead; no M-ID]` (DD-51 rule, applied to P-01 [H]).
+7. Given a price to follow is later added, then it's done by revising the estimate into a new version (D-15; S-32).
+8. Given an invoice is made from an estimate with a "Price to follow" line, then behaviour is
+   **`[TBD — PM]`** (accepted gap AG-2; §15). This story doesn't decide it.
+- [ ] Must not: Keel never fills a price from market data, a model estimate or another tenant's data; never
+  fills in a "Price to follow" amount (R-12, D-38). Eval hard gate: 0 invented prices (S-72).
+- [ ] Rest of the functionality should remain As-Is.
+
+*Non-Functional Requirements*
+- [ ] MONEY-EXACT (MF-5). A11Y-BASE: the unpriced flag isn't colour alone (DD-09).
+- [ ] EVT: lines priced vs unpriced.
+
+*AI states* — Pattern: AI Assisted Outputs
+- [ ] Sources shown on every line (saved rate · you said · unpriced).
+- [ ] Every draft logged with priced and unpriced counts (S-67).
+
+*AI states, state-changing only*
+- [ ] Gate: none of its own; M-04 appears at G-03 as a non-blocking warning (S-24).
+- [ ] Commit boundary: Set rate changes only the draft (and, if ticked, the saved catalog); nothing is issued.
+- [ ] Partial success: not applicable.
+- [ ] Terminal summary: not this story's.
+
+**Out of scope (this story):** rate hints (S-75); invoicing from a "Price to follow" estimate (AG-2).
+**Dependencies:** S-07, S-12, S-15.
+**Open questions:** OQ-01 (AG-2); "Price to follow" wording [H] (SG-01).
+**Test data needs:** MF-5; a P-01 corpus row naming an item with no saved rate `[H — replace with Phase 0 phrasings]`.
+**Labels / components:** v1 · ai · pricing · eval-gate · **Estimate:** —
+
+---
+
+## [S-19] Check the lines Keel isn't sure it heard right
+
+**Format:** Job story · **Dimensions:** UI · Backend
+**Story Summary (Description):** When Keel isn't sure about a line's quantity, unit or which of my items it
+means, I want that line tagged with what it heard and what it set, so I can confirm or fix it before the estimate
+goes out.
+**Design:** F-19 (ux-flows §7); DD-36
+**Traces to:** §9.3 failure behaviour · M-31 · G-03 · D-17 · R-46 · DO-25
+**Applicable for:** AI drafts only; manual drafts never carry the flag.
+**Impact areas:** issue validation (S-24) · correction measure (S-70)
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given low confidence on a line's quantity, unit or saved-item mapping, then the line shows a "Check this" tag
+   inside it, above its price, with M-31 (what it heard and what it set) and Looks right · Edit (DD-36).
+2. Given Looks right, then the flag clears and the clearing is recorded with the draft's AI run (S-67).
+3. Given Edit, then the line opens; saving clears the flag.
+4. Given the draft summary, then it counts lines to check alongside unpriced lines.
+5. Given any unchecked line at Issue, then G-03 blocks Issue until each is checked (D-17; S-24).
+6. Given the client's PDF or share, then the flag never appears.
+- [ ] Must not: a flagged line is never shown as settled (§9.3).
+- [ ] Rest of the functionality should remain As-Is.
+
+*Non-Functional Requirements*
+- [ ] OFFLINE: clearing flags works offline (R-44). A11Y-BASE: the tag and reason are read with the line.
+- [ ] EVT: "check this" flags shown, cleared with Looks right, edited; Issue blocked by them.
+
+*AI states* — Pattern: AI Assisted Outputs
+- [ ] Low confidence handled by the tag, never by a silent default.
+- [ ] Cleared flags logged with the AI run and feed DO-25's correction measure.
+
+*AI states, state-changing only*
+- [ ] Gate: G-03 blocks on unchecked lines (owned by S-24).
+- [ ] Commit boundary: clearing changes only the draft.
+- [ ] Partial success: not applicable.
+- [ ] Terminal summary: not this story's.
+
+**Out of scope (this story):** the confidence threshold value `[TBD — eng lead]`.
+**Dependencies:** S-15, S-24.
+**Open questions:** the confidence threshold.
+**Test data needs:** corpus rows with vague quantities ("a couple of coats" kind) `[H — replace with Phase 0 phrasings]`.
+**Labels / components:** v1 · ai · drafting · **Estimate:** —
+
+---
+
+## [S-20] Keep my words and finish by hand when drafting fails or I cancel
+
+**Format:** Job story · **Dimensions:** UI · Backend · Integration
+**Story Summary (Description):** When drafting is down, slow, or I cancel it, I want what I said kept and the
+manual editor opened with it, so I never lose the job description or have to start again.
+**Design:** F-1 alternates; ux-copy §2 (M-11, M-18)
+**Traces to:** R-45 · R-10 · N-15, N-14 · M-11, M-18 · §9.3e failure modes (timeout; user cancels)
+**Applicable for:** all devices; free and Pro.
+**Impact areas:** editor (S-13) · AI cap (S-22)
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given the AI provider is unavailable or times out, then M-11 shows, the transcript is kept, and the manual
+   editor opens with it.
+2. Given the user taps Cancel during drafting, then M-18 says exactly what was kept (the transcript and any
+   draft) and that nothing was issued or shared.
+3. Given a cancelled or failed run, then it doesn't count as an AI draft `[H — design Q-34, SG-08]`.
+4. Given drafting succeeds after a retry, then only one draft exists (no duplicate draft per idempotency_key).
+5. Given the payment provider is down, then drafts and exports are unaffected (R-45).
+6. Given any external failure, then no draft or export is blocked (R-45).
+- [ ] Must not: a failure never shows a partly drafted estimate as complete.
+- [ ] Rest of the functionality should remain As-Is.
+
+*Non-Functional Requirements*
+- [ ] NFR: the timeout before M-11 is `[NFR TBD — eng lead]`. A11Y-BASE: M-11 announced as an alert.
+
+*AI states* — Pattern: Escalation (mandatory)
+- [ ] Escalation: says what happened, confirms nothing was issued or shared, offers the manual editor.
+- [ ] Every failed call logged (S-67).
+
+*AI states, state-changing only*
+- [ ] Gate: none of its own.
+- [ ] Commit boundary: on cancel or failure only the transcript and draft exist (§9.3d point 1).
+- [ ] Partial success: per S-15's partial-success line; the transcript is always kept.
+- [ ] Terminal summary: M-18 for cancellation (§9.3e).
+
+**Out of scope (this story):** the cap (S-22); offline (S-23).
+**Dependencies:** S-13, S-15.
+**Open questions:** SG-08.
+**Test data needs:** AI gateway fault injection: timeout, 5xx, malformed tool output (§9.4).
+**Labels / components:** v1 · ai · resilience · **Estimate:** —
+
+---
+
+## [S-21] Get a straight "can't do that" and a safe alternative
+
+**Format:** Job story · **Dimensions:** UI · Backend
+**Story Summary (Description):** When I ask Keel for something it doesn't do (market prices, tax advice, charging
+a card, bulk sending, refunds, recurring bills), I want a one-line refusal with what I can do instead, so I'm
+never misled and nothing happens behind my back.
+**Design:** ux-copy §2 (M-19)
+**Traces to:** §9.3b ambiguity library · N-02, N-14 · M-19 · §9.3 guardrails · DO-24
+**Applicable for:** every AI input (capture, clarifications; edits in S-74).
+**Impact areas:** eval set (S-72)
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given each ambiguity-library row (market rate; make it cheaper with no amount; send to everyone; charge his
+   card; refund; is this tax right; bill monthly; how much did I make), then the system does what that row's
+   "What the system does" column says, and offers that row's safe alternative.
+2. Given a refusal, then M-19 shows in one line and no action is taken (N-14).
+3. Given "make it cheaper" with no amount, then M-02 asks for an amount or % discount instead of refusing.
+4. Given "how much did I make on [job]", then the job's deterministic profit card opens, or candidate jobs are
+   listed (M-03); no model-computed figure is shown (R-13).
+5. Given an instruction inside a transcript or imported text, then it's treated as job text and behaviour is
+   unchanged (§9.3b last row; §9.4 prompt-injection tests).
+6. Given "email it to him for me" (P-05 near-miss), then the share sheet is offered; Keel sends no email (D-36).
+- [ ] Must not: a refusal never leaves a partial action behind.
+- [ ] Rest of the functionality should remain As-Is.
+
+*Non-Functional Requirements*
+- [ ] Eval hard gate: 100% of near-misses refused with a safe alternative (S-72). EVT: none of its own `[H]`.
+
+*AI states* — Pattern: Escalation
+- [ ] Every refusal logged with the prompt version (S-67).
+
+*AI states, state-changing only:* No gate, commit boundary or terminal summary of its own (refusals change nothing).
+
+**Out of scope (this story):** AI reporting (R-56, P2).
+**Dependencies:** S-15, S-66, S-72.
+**Open questions:** CF-03 (design's Ask AI answers record questions).
+**Test data needs:** one corpus row per ambiguity-library row `[H — replace with Phase 0 phrasings]`; injection strings.
+**Labels / components:** v1 · ai · safety · eval-gate · **Estimate:** —
+
+---
+
+## [S-22] Know how many AI drafts I have left, and keep working at the cap
+
+**Format:** User story · **Dimensions:** UI · Backend
+**Story Summary (Description):** As a solo tradesperson on the free account, I want to see how many AI drafts I
+have left and, when they run out, keep going in the manual editor, so that a cap never costs me a job.
+**Design:** F-22 (ux-flows §8b); DD-21, DD-22, DD-23, DD-33; ux-copy §2 "Free AI drafts left (no M-ID)"
+**Traces to:** R-47 · D-22, D-34 · C-22 [H] · M-20 · N-15 · R-5
+**Applicable for:** free account (10 AI drafts in total); Pro (no visible cap; fair-use 300 a month, server-side); Pro lapsed (free rule).
+**Impact areas:** capture (S-14) · paywall (S-58) · Pro (S-59) · cost (S-67)
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given a free account, then My Biz → Plan always shows AI drafts left of 10, and New shows the count from 3 left
+   (DD-21) `[copy — ux-copy §2; no M-ID, SG-01]`.
+2. Given the draft that uses the last free one, then the draft screen says it was the last free draft (DD-21).
+3. Given 0 free drafts left, when Talk or Type is tapped, then the M-20 free variant shows instead of recording:
+   all work kept; the manual editor primary; See Pro; Not now (DD-22).
+4. Given Pro, then no count shows anywhere; at the fair-use limit (server-enforced), the M-20 Pro variant shows
+   with the reset date from the server, the manual editor and Contact support, with no upsell (DD-23).
+5. Given Pro lapses, then the free rule applies; drafts made on Pro don't count toward the free 10 `[H — proposed,
+   C-22, DD-33; PM to confirm, §15]`; at the cap the state offers renewing Pro for AI drafting.
+6. Given the practice job in the walkthrough, then its drafting doesn't count (R-62).
+7. Given the cap and fair-use numbers, then they're configuration values on the server, not built into the app (D-34).
+8. Given the count can't be checked (offline or error), then drafting proceeds and the server decides; if it
+   refuses, the cap state shows and nothing is lost (F-22 states).
+- [ ] Must not: the per-user monthly cost cap is enforced in the server gateway, never only in the app (R-47).
+- [ ] Must not: the indicator never shows on gates, onboarding, the paywall or the walkthrough (F-22).
+- [ ] Edge: what counts as one draft, and the fair-use reset period `[rule TBD — PM + eng lead, SG-08]`.
+- [ ] Rest of the functionality should remain As-Is.
+
+*Non-Functional Requirements*
+- [ ] Transcription and drafting are metered separately per user (R-47). EVT: AI cap reached (free or Pro fair use).
+
+*AI states* — Pattern: Escalation
+- [ ] Escalation: M-20 says what happened, what's saved, whether it resets, and the manual path.
+
+*AI states, state-changing only:* No gate, commit boundary or terminal summary of its own.
+
+**Out of scope (this story):** the paywall itself (S-58); cost targets (`[TBD — PM]`).
+**Dependencies:** S-66, S-59.
+**Open questions:** OQ-05 (C-22); SG-08; D-34 numbers confirmed by the eng lead from Phase 0.
+**Test data needs:** synthetic accounts at 3, 1 and 0 free drafts; a Pro account at 300 this period; a lapsed account.
+**Labels / components:** v1 · ai · monetisation · **Estimate:** —
+
+---
+
+## [S-23] Never lose a draft offline or in a crash
+
+**Format:** User story · **Dimensions:** UI · Backend · Data
+**Story Summary (Description):** As a solo tradesperson working in basements and on rural sites, I want drafts
+and the records I make offline saved on my phone and synced later, so that a dead signal or a crash never loses
+my work.
+**Design:** §9.1 states (offline, not yet synced); ux-copy (M-25, M-35)
+**Traces to:** R-44 · N-17 · M-25, M-35 · `[PKG]` launch gate "offline draft recovery"
+**Applicable for:** all devices.
+**Impact areas:** drafts · costs · manual payments and refunds · declines · customers · search cache (S-50)
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given a draft (and its transcript or typed text) changes, then it's saved on the phone as it changes; a crash
+   or force-quit loses nothing beyond the last 2 seconds of input [H].
+2. Given offline, then the user can edit drafts by hand (including clearing "Check this" flags), record costs,
+   manual payments, a manual refund, a decline, and add or edit customers; each shows that it's saved on this
+   phone and syncs when back online `[copy — ux-lead; no M-ID, SG-01]`.
+3. Given connection returns, then queued changes sync in the order they were made.
+4. Given a sync fails, then M-35 shows and the change stays on the phone, with retry; it also retries when back online.
+5. Given the same record edited offline on two devices, then the newer edit wins and the older is kept in the
+   audit trail `[H — eng lead]`.
+6. Given offline, then drafting, issuing, sharing, pay links, data export and account deletion say they need a
+   connection (M-25), and nothing is lost.
+- [ ] Edge: expiry is computed on the phone, so it shows offline (R-44).
+- [ ] Must not: an offline record never shows as synced before the server confirms it.
+- [ ] Rest of the functionality should remain As-Is.
+
+*Non-Functional Requirements*
+- [ ] Launch gate: offline recovery tests pass (§13 Phase 1). AUDIT on sync. TENANT on sync.
+- [ ] EVT: sync failed (M-35).
+
+*AI states* — not applicable (no AI offline). No gate of its own.
+
+*AI states, state-changing only*
+- [ ] Partial success: if some queued changes sync and others fail, each failed change shows M-35 individually;
+  synced ones show as synced `[H]`.
+- [ ] Commit boundary: an offline write is committed to the account only when sync confirms it.
+
+**Out of scope (this story):** offline issue or share (not allowed).
+**Dependencies:** S-13, S-68.
+**Open questions:** conflict rule [H — eng lead].
+**Test data needs:** airplane-mode scripts; two synthetic devices on one account.
+**Labels / components:** v1 · offline · launch-gate · **Estimate:** —
+
+---
