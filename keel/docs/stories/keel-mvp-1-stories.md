@@ -9,9 +9,10 @@ author: product-lead (story-generator)
 created: 2026-12-10
 updated: 2026-12-10
 epics: 15
-stories: 82 # P0 73 (S-01 to S-73) · P1 9 (S-74 to S-82, V1.1) · P2 0 (E-15 placeholder)
+stories: 87 # P0 79 (S-01 to S-74, S-83 to S-87) · P1 8 (S-75 to S-82, V1.1) · P2 0 (E-15 placeholder)
 source:
-  - keel/docs/prd/keel-mvp-1.md (v7, updated 2026-12-10; R-1 to R-67, P-01 to P-08, N-01 to N-17, G-01 to G-09, M-01 to M-35, D-1 to D-39; feature_type agentic, side-effect type publish)
+  - keel/docs/prd/keel-mvp-1.md (v8, updated 2026-12-10; R-1 to R-69, P-01 to P-11, N-01 to N-20, G-01 to G-10, M-01 to M-39, D-1 to D-55; feature_type agentic, side-effect type publish)
+  - keel/docs/prd/keel-mvp-1-pm-decisions-2026-12-10.md (the PM's decision log; recorded in the PRD as D-40 to D-55)
   - keel/docs/jtbd/keel-jtbd.md (2026-11-28; JS-1 to JS-7, DO-1 to DO-25; read only)
   - keel/docs/design/keel-mvp-1/ux-keel-design.md (2026-12-10; F-0 to F-22, DD-01 to DD-57, Q-1 to Q-79; read only)
   - keel/docs/design/keel-mvp-1/ux-flows.md (2026-11-29; F-14 to F-22, C-1 to C-24; read only)
@@ -21,37 +22,39 @@ upstream_checks: # carried from the PRD's own `checks:` entry, as an accepted-ga
   - artifact: keel/docs/prd/keel-mvp-1.md
     target: story-generator
     at: 2026-12-10
-    checked_against: 2026-12-10 # PRD v7
+    checked_against: 2026-12-10 # PRD v7; the gaps below were then answered by PRD v8 (D-40 to D-55)
     blockers: 0
     gaps: 4
     accepted_by: PM
     accepted_gaps:
       - id: AG-1
         gap: "§9.3b example utterances are placeholders [H]"
-        handling: "AI-prompt stories cite P-01 to P-08 by ID; any example phrasing is [H] 'replace with Phase 0 phrasings'; no final wording invented (S-15 to S-22, S-29, S-44, S-52, S-72, S-74, S-78)"
+        handling: "AI-prompt stories cite P-01 to P-11 by ID; any example phrasing is [H] 'replace with Phase 0 phrasings'; no final wording invented (S-15 to S-22, S-29, S-44, S-52, S-72, S-74, S-78, S-83, S-84, S-86). Still open: D-55 [H] sets at least 200 Phase 0 phrasings per prompt type"
       - id: AG-2
         gap: "§15: can an invoice be made from an estimate with a 'Price to follow' line?"
-        handling: "left undecided; every invoicing story carries the case as [TBD — PM] (S-33, S-34, S-35, S-82)"
+        handling: "resolved by D-40 (PRD v8): an invoice can always be made; it can't be issued until every line is priced (S-24 AC 9, S-33 to S-35); the deposit % case is OQ-36 (S-82)"
       - id: AG-3
         gap: "R-16 priority: P1, §15 asks whether it moves into V1"
-        handling: "written as V1.1 / P1 (S-74) with the open question flagged; the prototype already builds it (DD-51)"
+        handling: "resolved by D-42 (PRD v8): R-16 is P0 with real AI; S-74 moved into E-04 as V1 / P0, keeping its number"
       - id: AG-4
         gap: "§9.3f spine Story and Test columns empty"
-        handling: "the PRD is not edited (PM rule); filled entries are proposed in this file's 'Traceability spine (proposed)' section"
-    also_flagged: "v7 contradiction: a part-paid, partly refunded job leaves the Open filter on Jobs while it still owes money (CF-01); not decided"
+        handling: "resolved in PRD v8 (PM approved the PRD edit, 2026-12-10): this file's spine, with the v8 stories, is copied into §9.3f"
+    also_flagged: "v7 contradiction CF-01 closed by D-41. New in v8, not decided: CF-12 (the notice and drafting), CF-13 (the 0-customer-data gate and the drafting transcript), CF-14 (D-41 and declined, expired, void jobs)"
 published: []
 ---
 
 # Keel MVP 1: story set
 
-**Product:** Keel (GO Commerce; not a ZAIDYN product) · **Source:** [PRD v7](../prd/keel-mvp-1.md) ·
+**Product:** Keel (GO Commerce; not a ZAIDYN product) · **Source:** [PRD v8](../prd/keel-mvp-1.md) and the PM's
+[decisions of 2026-12-10](../prd/keel-mvp-1-pm-decisions-2026-12-10.md) (D-40 to D-55) ·
 **Design:** [ux-keel-design.md](../design/keel-mvp-1/ux-keel-design.md), [ux-flows.md](../design/keel-mvp-1/ux-flows.md),
 [ux-copy.md](../design/keel-mvp-1/ux-copy.md) · **Target release:** Phase 1 V1 pilot, then Phase 2 launch (all
 P0); Phase 3 V1.1 fast-follow (P1); Later (P2), per PRD §13. There are no hard dates.
 
 ## How to read this set
 
-- **Epics follow feature areas.** E-01 to E-13 are V1 (P0). E-14 is V1.1 (P1). E-15 is the P2 placeholder.
+- **Epics follow feature areas.** E-01 to E-13 are V1 (P0). E-14 is V1.1 (P1). E-15 is the P2 placeholder. S-74
+  moved from E-14 into E-04 (D-42); new stories S-83 to S-87 sit at the end of the epic they belong to.
 - **Every story traces** to R-n IDs, to JTBD desired outcomes (DO-n) and job stories (JS-n), and, where it
   touches the assistant or a gate, to the PRD's P-nn prompts, N-nn nodes, G-nn gates and M-nn messages (§9.3).
   Design flows (F-n) and design decisions (DD-n) are cited where they settle detail the PRD leaves to design.
@@ -61,19 +64,20 @@ P0); Phase 3 V1.1 fast-follow (P1); Later (P2), per PRD §13. There are no hard 
   fee", "profit before your own time"), it's the PRD's own requirement term, used so the criterion is testable.
   It isn't final wording.
 - **Example phrasings are placeholders.** The PRD's §9.3b utterances are `[H]` (accepted gap AG-1). Tests cite
-  the prompt ID (P-01 to P-08) and the phrasing category from §9.3b (casual, explicit, compound, by customer,
+  the prompt ID (P-01 to P-11) and the phrasing category from §9.3b (casual, explicit, compound, by customer,
   by job title, by document number, follow-up, noisy audio). Any example phrasing in this file is marked
   `[H — replace with Phase 0 phrasings]`.
 - **Side-effect type is `publish`** (PRD §9.3; D-36). So every state-changing story carries the *AI states,
   state-changing only* block: one line per gate, the commit boundary, partial success and the four-state
-  terminal summary. Stories with no gate of their own say so rather than inventing one.
+  terminal summary. Stories with no gate of their own say so rather than inventing one. Ask AI (S-84) is `read`
+  per prompt (P-09, P-10) and has no gate.
 - **`[H]`** is a hypothesis carried from the PRD or design. **`[TBD — owner]`** is unknown. **`[rule TBD —
   owner]`** is a business rule the PRD doesn't settle: build nothing in its place. **`[NFR TBD — owner]`** is a
   performance number the PRD doesn't give. The plugin's system-limits reference covers ZAIDYN products only, so
   every number here comes from the PRD.
 - **Estimates are blank.** GO Commerce has no tracker and no estimation scale yet.
 - **Story IDs are durable.** Keep an ID with its story through splits and merges; a new story gets the next
-  unused ID (S-83 onward). Never renumber.
+  unused ID (S-88 onward). Never renumber.
 
 ### Baseline criteria (referenced by name, not repeated)
 
@@ -88,9 +92,10 @@ P0); Phase 3 V1.1 fast-follow (P1); Later (P2), per PRD §13. There are no hard 
   or left visibly empty; never guessed.
 - **AI-DATA (§9.3 data boundaries, GO Commerce rule):** customer contact records and all payment data (provider
   tokens, account details, bank details, card data, payment amounts tied to a customer) are never sent to an AI
-  provider, and no Keel data is sent to another GO Commerce app. What may reach the model is listed in S-66.
+  provider, and no Keel data is sent to another GO Commerce app. What may reach the model is set per prompt
+  (PRD v8 §9.3) and listed in S-66, with a redaction step before each call (N-18).
 - **LOG-REDACT (R-46, R-50, §9.4):** logs and analytics events never contain document contents, customer
-  names, phone numbers, emails, addresses, receipt images, transcripts or audio; they hold references (IDs) and
+  names, phone numbers, emails, addresses, receipt images, transcripts, Ask AI questions or audio; they hold references (IDs) and
   aggregate buckets only.
 - **AUDIT (R-48):** each state change the story names writes an append-only audit event (actor, time,
   resource, version, before and after), shown on the document or job timeline. S-68 owns the mechanism.
@@ -148,89 +153,90 @@ No fixture asserts them. MF-15 and MF-16 were checked with decimal arithmetic (P
 | E-01 | Onboarding, sign-in, navigation and My Biz | V1 | P0 | S-01 to S-06 |
 | E-02 | Saved rates, tax and customers | V1 | P0 | S-07 to S-11 |
 | E-03 | The money engine | V1 | P0 | S-12 |
-| E-04 | Drafting an estimate (by hand, by voice, by text) | V1 | P0 | S-13 to S-23 |
+| E-04 | Drafting an estimate (by hand, by voice, by text) | V1 | P0 | S-13 to S-23, S-74, S-83 |
 | E-05 | Issue, PDF and share | V1 | P0 | S-24 to S-28 |
 | E-06 | Estimate answers: accept, decline, expire, revise | V1 | P0 | S-29 to S-32 |
 | E-07 | Invoicing | V1 | P0 | S-33 to S-36 |
-| E-08 | Getting paid: provider, pay links, payments, refunds, Owed, notifications | V1 | P0 | S-37 to S-48 |
-| E-09 | Jobs, Home, costs and the job profit card | V1 | P0 | S-49 to S-55 |
+| E-08 | Getting paid: provider, pay links, payments, refunds, Invoices, notifications | V1 | P0 | S-37 to S-48, S-86 |
+| E-09 | Jobs, Home, costs and the job profit card | V1 | P0 | S-49 to S-55, S-85 |
 | E-10 | The free job, the paywall and Pro | V1 | P0 | S-56 to S-59 |
-| E-11 | Learning: tips, the walkthrough and help | V1 | P0 | S-60 to S-62 |
+| E-11 | Learning: tips, the walkthrough, help and Ask AI | V1 | P0 | S-60 to S-62, S-84 |
 | E-12 | iPad | V1 | P0 | S-63 to S-64 |
-| E-13 | Privacy, trust and platform | V1 | P0 | S-65 to S-73 |
-| E-14 | V1.1 fast-follow | V1.1 | P1 | S-74 to S-82 |
+| E-13 | Privacy, trust and platform | V1 | P0 | S-65 to S-73, S-87 |
+| E-14 | V1.1 fast-follow | V1.1 | P1 | S-75 to S-82 |
 | E-15 | Later (R-53 to R-60) | Later | P2 | none (placeholder) |
 
 **Sequencing (the real dependencies):**
-1. **Foundations first:** S-12 (money engine), S-66 (AI gateway and data boundaries), S-68 (audit), S-69
+1. **Foundations first:** S-12 (money engine), S-66 (AI gateway, data boundaries and redaction), S-68 (audit), S-69
    (tenant isolation), S-73 (design-system components), S-02 (account) and S-38 (payments adapter) unblock most
    others.
 2. **The quote chain is sequential:** S-07/S-08/S-09 → S-13 → S-14 → S-15 → S-16/S-17/S-18/S-19 → S-24 → S-25
    → S-26 → S-27 → S-28. S-72 (eval gate) must pass before S-15 can be accepted for the pilot.
-3. **Answers and invoicing:** S-25 → S-29/S-30/S-31/S-32 → S-33 → S-34 → S-35 → S-36. S-33 to S-35 also wait on
-   the PM's answer to AG-2 for the "Price to follow" case only.
-4. **Getting paid:** S-37 and S-38 → S-39 → S-40/S-41 → S-42 → S-43 → S-44/S-45/S-46 → S-47 → S-48.
-5. **Jobs and profit:** S-49 → S-50/S-51; S-52 → S-53; S-46 + S-52 → S-54; S-55 last (it reads all of them).
+3. **Answers and invoicing:** S-25 → S-29/S-30/S-31/S-32 → S-33 → S-34 → S-35 → S-36. The "Price to follow" case
+   is settled by D-40 (an invoice can be made; it can't be issued until every line is priced).
+4. **Getting paid:** S-37 and S-38 → S-39 → S-40/S-41 → S-42 → S-43 → S-44/S-45/S-46 → S-86 → S-47 → S-48.
+5. **Jobs and profit:** S-49 → S-50/S-51; S-52 → S-53; S-46 + S-52 → S-54 → S-85; S-55 last (it reads all of them).
 6. **Free job and Pro:** S-59 (entitlements) → S-56 → S-58; S-54 + S-43 → S-57.
-7. **Learning and iPad** run alongside, once the screens they point at exist.
-8. **Fast-follow:** S-74 waits on the R-16 decision (AG-3, OQ-03) and on the AI-data decision for edits
-   (design Q-64, Q-73).
+7. **Learning and iPad** run alongside, once the screens they point at exist; S-62 → S-84.
+8. **The new AI stories (v8):** S-74 (change a draft, D-42), S-83 (suggested note, D-52) and S-84 (Ask AI, D-46)
+   need S-66, S-67 and S-72, and **the AI data review (OQ-23) before any of them sends data to a provider**; the
+   provider is `[TBD — PM, OQ-24]`. S-87 (the per-build notice) must list exactly what the build sends, and Legal
+   approves its release wording before TestFlight (OQ-25).
 
-### Gate coverage (G-01 to G-09: approve, cancel, what's irreversible)
+### Gate coverage (G-01 to G-10: approve, cancel, what's irreversible)
 
 | Gate | Approve covered in | Cancel covered in | Irreversible past it (stated in) |
 |---|---|---|---|
-| G-01 clarification | S-16 AC 1–3 | S-16 AC 5 | Nothing (S-16) |
-| G-02 disambiguation | S-17 AC 1–4; S-29 AC 7; S-44 AC 6; S-52 AC 4 | S-17 AC 6 | Nothing (S-17) |
-| G-03 validation warning | S-24 AC 1–6 | S-24 AC 7 | Nothing (S-24) |
+| G-01 clarification | S-16 AC 1–3; S-74 AC 3–4 | S-16 AC 5 | Nothing (S-16, S-74) |
+| G-02 disambiguation | S-17 AC 1–4; S-29 AC 7; S-44 AC 6; S-52 AC 4; S-74 AC 4 | S-17 AC 6 | Nothing (S-17) |
+| G-03 validation warning | S-24 AC 1–6, AC 9 (unpriced lines block an invoice, D-40) | S-24 AC 7 | Nothing (S-24) |
 | G-04 issue confirmation | S-25 (estimate); S-31 (extend); S-32 (revision); S-35 (invoice) | S-25 AC 6; S-32 AC 8; S-35 AC 6 | The version is frozen and numbered; the number is never reused (S-25, S-35) |
 | G-05 share sheet | S-27 AC 1–3 | S-27 AC 4 | The client has the document; Keel can't recall it (S-27) |
 | G-06 pay-link approval | S-39 AC 1–4 | S-39 AC 6 | A live link exists at the provider; deactivatable until paid; a payment through it is refundable only at the provider (S-39) |
-| G-07 record confirmation | S-29 (accept); S-30 (decline); S-44 (payment); S-45 (refund) | S-29 AC 8; S-30 AC 7; S-44 AC 8; S-45 AC 8 | Nothing permanent: each is revertible or deletable with an audit entry (S-29, S-30, S-44, S-45) |
+| G-07 record confirmation | S-29 (accept); S-30 (decline); S-44 (payment); S-45 (refund, capped at net received, D-48); S-86 (payment capped at the balance, D-54) | S-29 AC 8; S-30 AC 7; S-44 AC 8; S-45 AC 8; S-86 AC 4 | Nothing permanent: each is revertible or deletable with an audit entry (S-29, S-30, S-44, S-45, S-86); a manual payment also has Undo while its in-app confirmation shows (S-44 AC 9, D-50) |
 | G-08 void (and the G-08 pattern) | S-36 AC 1–3; pattern: S-11 (customer delete), S-45 AC 7 (manual refund delete), S-52 AC 7 (cost delete), S-65 AC 5 (account delete) | S-36 AC 6; S-11 AC 6; S-52 AC 7; S-65 AC 6 | The void is permanent; the number stays on record (S-36). Deletions per each story |
 | G-09 retry-recovery | S-40 AC 3–5 | S-40 AC 6 | Nothing new is created until the check completes (S-40) |
+| G-10 suggested note (new, v8) | S-83 AC 2 (Accept), AC 3 (Edit) | S-83 AC 3 (cancel an edit), AC 4 (Dismiss) | Nothing: an accepted note is still a draft field; it reaches the customer only through G-04 and G-05 (S-83) |
 
 ---
 
-## Traceability spine (proposed)
+## Traceability spine
 
-**This is a proposal, not the authoritative table.** The PRD's §9.3f spine is authoritative and still reads
-"TBD at story stage" in its Story and Test columns. The PM's rule for this run is not to edit the PRD, so the
-filled columns are proposed here for the PM to copy into §9.3f (accepted gap AG-4). Columns 1 to 7 are copied
-from PRD v7 §9.3f unchanged. Test references are `S-nn AC n` (the story's acceptance criterion) or `EV-nn`
-(the eval rows in S-72).
+**The PRD's §9.3f is authoritative.** In v7 its Story and Test columns read "TBD at story stage", so this file
+proposed them (accepted gap AG-4). **PRD v8 copies this spine into §9.3f** (the PM approved the PRD edit,
+2026-12-10), so AG-4 is closed. The table below matches §9.3f v8. Test references are `S-nn AC n` (the story's
+acceptance criterion) or `EV-nn` (the eval rows in S-72).
 
 | Capability | Prompt ID | Slots | Node IDs | Gate IDs | Failure paths | Message IDs | Story | Test |
 |---|---|---|---|---|---|---|---|---|
-| Draft an estimate (R-10 to R-13) | P-01, P-02 | customer, lines, quantity, unit, rate, tax, title, expiry | N-01 to N-08 | G-01, G-02, G-03 | speech not understood; no rate; several matches; check this; AI unavailable; cap; offline; cancel | M-01 to M-05, M-11, M-12, M-18, M-20, M-25, M-31 | S-14, S-15, S-16, S-17, S-18, S-19, S-20, S-22, S-23, S-24 | S-14 AC 1–7; S-15 AC 1–9; S-16 AC 1–7; S-17 AC 1–7; S-18 AC 1–8; S-19 AC 1–6; S-20 AC 1–6; S-22 AC 1–8; S-23 AC 1–6; EV-01 to EV-06 |
-| Change a draft (R-16, P1) | P-03 | target line | N-02 to N-08 | G-01, G-02 | several matches; no rate | M-02 to M-04, M-24 | S-74 (V1.1) | S-74 AC 1–8; EV-07 |
-| Issue (R-17, R-24) | P-05 | document | N-09, N-10 | G-03, G-04 | offline; cancel | M-04 to M-06, M-08, M-18, M-25 | S-24, S-25, S-35 | S-24 AC 1–8; S-25 AC 1–10; S-35 AC 1–8 |
-| Pay link (R-28, R-29) | P-05 | pay link decision | N-11, N-15 | G-06, G-09 | provider unavailable; ambiguous result; partial success | M-07, M-10, M-13, M-17 | S-39, S-40, S-41 | S-39 AC 1–9; S-40 AC 1–8; S-41 AC 1–6 |
+| Draft an estimate (R-10 to R-13) | P-01, P-02 | customer, lines, quantity, unit, rate, tax, title, expiry | N-01 to N-08 | G-01, G-02, G-03 | speech not understood; no rate; several matches; check this; AI unavailable; cap; offline; cancel | M-01 to M-05, M-11, M-12, M-18, M-20, M-25, M-31 | S-14, S-15, S-16, S-17, S-18, S-19, S-20, S-22, S-23, S-24 | S-14 AC 1–8; S-15 AC 1–9; S-16 AC 1–8; S-17 AC 1–7; S-18 AC 1–8; S-19 AC 1–6; S-20 AC 1–6; S-22 AC 1–9; S-23 AC 1–6; EV-01 to EV-06; EV-17 (per CF-13) |
+| Change a draft (R-16, P0, D-42) | P-03 | target line, change, price said | N-02, N-18, N-03 to N-08 | G-01, G-02 | several matches; no rate; whole-line price; change of customer; AI unavailable; cap; offline | M-02 to M-04, M-11, M-24, M-25, M-39 | S-74 | S-74 AC 1–12; EV-07, EV-14, EV-17 |
+| Suggested note to the customer (R-69, D-52) | P-11 | source text | N-18, N-05 | G-10 | no source text; AI unavailable; offline; dismissed | M-36 | S-83 | S-83 AC 1–9; EV-15, EV-17 |
+| Ask AI: how-to (R-68, D-46) | P-09 | help topic | N-01, N-02, N-18, N-20 | — (`read`) | not covered; near-miss; offline | M-37, M-19, M-25 | S-84, S-62 | S-84 AC 1–2, 7–8; S-62 AC 5; EV-18 |
+| Ask AI: record question routed to a screen (R-68, D-46) | P-10 | screen and filter; job or customer named | N-01, N-02, N-18, N-19 | — (`read`) | can't route; several matches; offline | M-37, M-03, M-25 | S-84 | S-84 AC 3–6, 9; EV-16, EV-17 |
+| Issue (R-17, R-24) | P-05 | document | N-09, N-10 | G-03, G-04 | offline; cancel; unpriced lines on an invoice (D-40) | M-04 to M-06, M-08, M-18, M-25 | S-24, S-25, S-35 | S-24 AC 1–9; S-25 AC 1–10; S-35 AC 1–8 |
+| Pay link (R-28, R-29) | P-05 | pay link decision | N-11, N-15 | G-06, G-09 | provider unavailable; ambiguous result; partial success; failed card payment (link stays active, D-55 [H]) | M-07, M-10, M-13, M-17 | S-39, S-40, S-41 | S-39 AC 1–9; S-40 AC 1–8; S-41 AC 1–7 |
 | Share (R-19) | P-05 | recipient and app | N-12, N-13 | G-05 | share cancelled (partial success) | M-09, M-13 | S-27, S-28 | S-27 AC 1–8; S-28 AC 1–5 |
-| Record acceptance and convert (R-20, R-22) | P-04 | estimate | N-03, N-04, N-16, N-08 | G-02, G-07 | several matches; cancel | M-03, M-21, M-18 | S-29, S-33 | S-29 AC 1–9; S-33 AC 1–7; EV-08 |
+| Record acceptance and convert (R-20, R-22) | P-04 | estimate (expired included, D-51) | N-03, N-04, N-16, N-08 | G-02, G-07 | several matches; expired; cancel | M-03, M-21, M-18 | S-29, S-33 | S-29 AC 1–10; S-33 AC 1–8; EV-08 |
 | Record a decline (R-20) | — (UI only in V1) | estimate version, reason | N-16, N-17 | G-07 | offline; sync failed; free job | M-21, M-32, M-35 | S-30 | S-30 AC 1–9 |
-| Record a manual payment (R-31) | P-06 | invoice, amount, method, date | N-03, N-04, N-16, N-13 | G-02, G-07 | several matches; amount above balance | M-03, M-22, M-15 | S-44 | S-44 AC 1–10; EV-09. **Note:** M-15 is listed in §9.3f, but R-67 says manual records never notify; S-44 AC 9 asserts no M-15 notification (see CF-08) |
-| Payment events (R-29, R-30) | — (provider event) | — | N-15 | — | duplicate; out of order; failed; refunded | M-14 to M-16 | S-42, S-43, S-48 | S-42 AC 1–9; S-43 AC 1–8; S-48 AC 3–6 |
+| Record a manual payment (R-31) | P-06 | invoice, amount, method, date | N-03, N-04, N-16, N-13 | G-02, G-07 | several matches; amount above balance (capped, D-54) | M-03, M-22, M-15 (manual variant, in-app, D-50) | S-44, S-86 | S-44 AC 1–10; S-86 AC 1–8; EV-09 |
+| Payment events (R-29, R-30) | — (provider event) | — | N-15 | — | duplicate; out of order (status only moves forward, D-55 [H]); failed; refunded | M-14 to M-16 | S-42, S-43, S-48 | S-42 AC 1–10; S-43 AC 1–9; S-48 AC 3–6 |
 | Void (R-25) | — (UI only in V1) | document | N-16 | G-08 | has confirmed payments | M-23 | S-36 | S-36 AC 1–9 |
 | Payment reminder (R-34, P1) | P-07 | invoice | N-02 to N-08, N-12 | G-02, G-05 | AI unavailable | M-03, M-09, M-11 | S-78 (V1.1) | S-78 AC 1–6; EV-10 |
 | Record a job cost (R-36) | P-08 | amount, job | N-03, N-04, N-16 | G-02 | several matches; unassigned | M-02, M-03 | S-52, S-53 | S-52 AC 1–9; S-53 AC 1–5; EV-11 |
-| Near-miss refusals | all | — | N-02, N-14 | — | refused | M-19 | S-21 | S-21 AC 1–6; EV-12, EV-13 |
+| Near-miss refusals | all | — | N-02, N-14 | — | refused | M-19 | S-21 | S-21 AC 1–8; EV-12, EV-13 |
+| Record a manual refund (R-31, D-35, D-48) | — (UI only; "Refund Dave" is a near-miss) | amount, date, note | N-16, N-17 | G-07; delete uses the G-08 pattern | amount above net received (capped; the rest can be added as a cost); offline; sync failed | M-22, M-35 | S-45 | S-45 AC 1–10 |
+| Revise or extend an estimate (R-20, R-21) | — (UI only in V1) | estimate version | N-08, N-09, N-10 | G-04 | discard draft; previously accepted | M-06, M-18 | S-31, S-32 | S-31 AC 1–8; S-32 AC 1–10 |
+| Undo decline / undo acceptance (R-20, D-19) | — | estimate version | N-16 | G-07 | newer version issued; invoice exists | M-21 | S-29, S-30 | S-29 AC 5–6; S-30 AC 5–6 |
+| AI drafting allowance (R-47, D-34) | P-01 | — | N-15 | — | free cap; Pro fair use; lapsed | M-20 | S-22 | S-22 AC 1–9 |
+| Offline write and sync (R-44) | — | — | N-17 | — | sync failed; two-device conflict | M-25, M-35 | S-23 | S-23 AC 1–6 |
+| Prompt injection in a transcript (§9.3b) | P-01 | — | N-02 | — | instruction inside job text | — | S-21, S-72 | S-21 AC 5; EV-13 |
+| Costs card for any job paid in full (R-4(d), D-49) | — (UI only) | — | — | — | dismissed; 3 dismissals (Stop reminding me) | M-30 | S-85, S-57 | S-85 AC 1–8; S-57 AC 5 |
 
-**Rows the PRD's spine doesn't have, proposed for the PM to add.** Each is a gate or failure path the stories
-cover but §9.3f doesn't list. They're proposals; nothing here changes the PRD.
-
-| Capability (proposed row) | Prompt ID | Node IDs | Gate IDs | Failure paths | Message IDs | Story | Test |
-|---|---|---|---|---|---|---|---|
-| Record a manual refund (R-31, D-35) | — (UI only; "Refund Dave" is a near-miss) | N-16, N-17 | G-07; delete uses the G-08 pattern | amount above net received; offline; sync failed | M-22, M-35 | S-45 | S-45 AC 1–10 |
-| Revise or extend an estimate (R-20, R-21) | — (UI only in V1) | N-08, N-09, N-10 | G-04 | discard draft; previously accepted | M-06, M-18 | S-31, S-32 | S-31 AC 1–8; S-32 AC 1–10 |
-| Undo decline / undo acceptance (R-20, D-19) | — | N-16 | G-07 | newer version issued; invoice exists | M-21 | S-29, S-30 | S-29 AC 5–6; S-30 AC 5–6 |
-| AI drafting allowance (R-47, D-34) | P-01 | N-15 | — | free cap; Pro fair use; lapsed | M-20 | S-22 | S-22 AC 1–8 |
-| Offline write and sync (R-44) | — | N-17 | — | sync failed; two-device conflict | M-25, M-35 | S-23 | S-23 AC 1–6 |
-| Prompt injection in a transcript (§9.3b) | P-01 | N-02 | — | instruction inside job text | — | S-21, S-72 | S-21 AC 5; EV-13 |
-
-**Empty cells reported, not filled:** none in the proposed Story column. In the Test column every row cites
-story criteria; eval rows EV-01 to EV-13 have no corpus yet (Phase 0 provides it), so their pass thresholds
-other than the hard gates are `[TBD — eng lead]` (S-72).
+The last seven rows are the six rows v7 of this file proposed (now in §9.3f) plus the costs card. **Empty cells
+reported, not filled:** none in the Story column. The eval rows EV-01 to EV-18 have no corpus yet (Phase 0 provides
+at least 200 phrasings per prompt type, D-55 [H]); thresholds other than the hard gates and the ≥ 95% field accuracy
+are `[TBD — eng lead]` (S-72).
 
 ---
 ## Scope gaps identified
@@ -241,12 +247,12 @@ listed separately in *Conflicts* at the end of this file (CF-n), and questions i
 | ID | Gap | Affects | Suggested owner |
 |---|---|---|---|
 | SG-01 | **Messages a story needs that have no PRD M-ID.** The copy exists in `ux-copy.md` (cited by section) but §9.3e has no ID for: the free AI drafts-left indicator and "that was your last free draft" (ux-copy §2, "Free AI drafts left, no M-ID"); "Price to follow", "Total so far" and the count of items with a price to follow on screen, PDF and share message (D-38, wording [H]); the paywall, Renew Pro and purchase-failed states (ux-copy §3.5); the Pro-ended Home notice; microphone permission denied; the "saved on this phone" sync status; the lock-screen and unlocked notification strings (ux-copy §3.6, DD-20); the delete-account screens (ux-copy §3.10); customer archive and delete warnings (ux-copy §3.8). Stories cite the section and mark these `[copy — ux-lead; no M-ID]` | S-03, S-18, S-22, S-23, S-26, S-27, S-48, S-58, S-59, S-65, S-11 | PM + `ux-lead` |
-| SG-02 | **No fee schedule values or fee rounding rule.** R-32 needs a configured per-provider schedule with an effective date; no values are given, and D-29 covers lines and tax, not fees. MF-14 uses a synthetic test schedule only | S-46, S-54 | Eng lead |
+| SG-02 | **No fee schedule values.** R-32 needs a configured per-provider schedule with an effective date; no values are given. D-55 [H] settles the source (the provider, cited, never typed in) and the rounding (once, half up); the values are still `[TBD — eng lead]`. MF-14 uses a synthetic test schedule only | S-46, S-54 | Eng lead |
 | SG-03 | **Discount allocation when a document has both taxable and non-taxable lines.** R-13 says discounts apply before tax but not how a document-level discount splits between the taxable and non-taxable parts | S-12, S-13 | Eng lead + accountant advisor |
 | SG-04 | **Zero and negative totals.** R-13 requires fixtures for "zero and negative cases" but not the expected behaviour (for example, a discount larger than the subtotal: blocked, or floored at $0.00?) | S-12, S-13, S-24 | Eng lead + PM |
-| SG-05 | **Overpayment.** R-31 asks for confirmation when a manual payment exceeds the balance (M-22) but doesn't say what the balance becomes (a credit, $0.00 with a recorded overpayment, or something else) | S-44, S-43, S-47 | PM + eng lead |
+| SG-05 | **Overpayment.** **Closed by D-54:** capped at the balance; the extra is noted and not counted; no customer credit (S-86, MF-15) | S-44, S-86 | — |
 | SG-06 | **Pre-tax split of refunds.** R-37 defines the remainder rule for payments ("on the last payment that settles the invoice") but not for refunds | S-43, S-54 | Eng lead + accountant advisor |
-| SG-07 | **Out-of-order event precedence** is `[TBD — eng lead]` in R-29 | S-42 | Eng lead |
+| SG-07 | **Out-of-order event precedence.** Answered provisionally by D-55 [H]: status only moves forward (pending → confirmed → refunded) | S-42 | Eng lead (to confirm) |
 | SG-08 | **What counts as one AI draft, and the fair-use reset** (design Q-34, Q-35) | S-22 | PM + eng lead |
 | SG-09 | **Text field limits** are `[TBD — eng lead]` (§9.3c: 255 default; line descriptions 1,000 [H]; notes 2,000 [H]; D-39 sets the note to the customer at 1,000) | S-06, S-09, S-13, S-52 | Eng lead |
 | SG-10 | **Defaults** for estimate expiry and payment terms (design Q-18), and the numbering prefix format (R-2) | S-06, S-25, S-35 | PM |
@@ -255,9 +261,11 @@ listed separately in *Conflicts* at the end of this file (CF-n), and questions i
 | SG-13 | **Transcript retention after issue** is `[TBD — Legal]` (R-10), and "unless the user keeps it" has no control specified | S-15, S-65 | Legal + PM |
 | SG-14 | **Deleting a manual payment:** R-31 allows it "with an audit entry" but doesn't name the confirmation pattern; the design uses the G-08 pattern for a manual refund (F-21). The stories apply the G-08 pattern to both `[H]` | S-44, S-45 | PM + `ux-lead` |
 | SG-15 | **Licence number, signature line, state notices** (design Q-67, Q-70) aren't in R-2 or R-18. Not added; listed so the PDF stories aren't mistaken for complete in those states | S-06, S-26 | PM + Legal |
-| SG-16 | **Pay-link part payments:** whether Stripe and Square each allow a payment below the link amount is `[TBD — eng lead]` (R-28); and whether a pay link stays active after a failed card payment (design Q-46) | S-41, S-42 | Eng lead |
+| SG-16 | **Pay-link part payments:** whether Stripe and Square each allow a payment below the link amount is `[TBD — eng lead]` (R-28). Whether a link stays active after a failed card payment is answered provisionally by D-55 [H]: it does | S-41, S-42 | Eng lead |
 | SG-17 | **Re-authentication for account deletion** is `[H — eng]` (flow 19c, DD-40) | S-65 | Eng lead |
-| SG-18 | **Processing fees on a refunded payment** (design Q-38): whether the providers return the fee decides whether profit keeps it as a cost. MF-13 assumes it stays (DD-25) | S-46, S-54 | Eng lead |
+| SG-18 | **Processing fees on a refunded payment** (design Q-38): whether the providers return the fee decides whether profit keeps it as a cost. MF-13 and MF-16 assume it stays (DD-25) | S-46, S-54 | Eng lead |
+| SG-19 | **Refunding everything received on a part-paid invoice.** D-48 caps a refund at net received, and C-20 keeps the balance due; the status when net received reaches $0.00 but a balance is still due (Refunded, or Partly refunded with money owed) isn't stated. No fixture asserts it | S-43, S-45 | PM + eng lead |
+| SG-20 | **Messages with no M-ID, new in v8:** the overpayment-cap choice at G-07 (S-86), the refund-cap line and "add the rest as a cost" link (S-45), the costs card's Stop reminding me and its My Biz setting (S-85), the chat capture's Draft saved and Delete draft (S-14). Stories mark them `[copy — ux-lead]` | S-14, S-45, S-85, S-86 | `ux-lead` |
 
 **Foundational concepts check:** not applicable. Keel isn't a ZAIDYN product and has no `product-*.md` in the
 ZAIDYN product-context pack. The equivalent here is PRD §9.2b (business rules, state machines, data model):
@@ -608,7 +616,7 @@ for them.
 **Design:** F-17 (ux-flows §5.1–5.2); DD-28, DD-37
 **Traces to:** R-6 · R-66 · D-37 · JS-5 · DO-2, DO-19
 **Applicable for:** all devices; with or without Pro.
-**Impact areas:** drafting (S-17) · Jobs (S-49) · Owed (S-47)
+**Impact areas:** drafting (S-17) · Jobs (S-49) · Invoices (S-47)
 
 **Acceptance Criteria**
 
@@ -683,7 +691,7 @@ and delete one I added by mistake, so that my list stays short without losing re
 **Design:** F-17 (ux-flows §5.4); DD-37; ux-copy §3.8
 **Traces to:** R-6 · G-08 pattern · R-48
 **Applicable for:** all devices; with or without Pro.
-**Impact areas:** pickers in drafting · Owed · jobs
+**Impact areas:** pickers in drafting · Invoices · jobs
 
 **Acceptance Criteria**
 
@@ -733,11 +741,11 @@ calculation defects) depends on it.
 **Format:** Technical enabler (user value stated) · **Dimensions:** Backend · Data
 **Story Summary (Description):** One deterministic calculation service for line totals, discounts, markup, tax,
 totals, balances, fees, pre-tax splits and profit. It unblocks every amount a solo tradesperson sees, so that
-the estimate, invoice, Owed and profit card always agree and are exact to the cent.
+the estimate, invoice, the Invoices tab and profit card always agree and are exact to the cent.
 **Design:** DD-10 ("How this is calculated" on every total)
 **Traces to:** R-13 · D-29 · R-30, R-32, R-37 (formulas) · §9.2b Money and tax · KR4 · CalculateDocument (§9.4)
 **Applicable for:** server and phone (the phone computes for offline drafts; both must give identical results).
-**Impact areas:** every document, Owed, Home, Jobs, profit card, exports
+**Impact areas:** every document, Invoices, Home, Jobs, profit card, exports
 
 **Acceptance Criteria**
 
@@ -779,9 +787,11 @@ the estimate, invoice, Owed and profit card always agree and are exact to the ce
 
 **Goal:** the operator describes a job by voice or text and gets an editable draft priced only from their own
 rates, with every missing fact asked for and every uncertain line flagged; or builds it by hand with exactly the
-same result. JS-1 and JS-2; DO-1, DO-3, DO-4, DO-6, DO-25.
-**Out of scope:** changing a draft by voice or text (R-16, P1: S-74); rate hints and missing lines (S-75, S-76).
-**Sequencing:** S-13 first (the editor every path lands in) → S-14 → S-15 → S-16 to S-19 → S-20 to S-23.
+same result; then change it by talking or typing (S-74, D-42) and accept or edit a suggested note to the customer
+(S-83, D-52). JS-1 and JS-2; DO-1, DO-3, DO-4, DO-6, DO-25.
+**Out of scope:** rate hints and missing lines (S-75, S-76); Ask AI's how-to and record questions (S-84).
+**Sequencing:** S-13 first (the editor every path lands in) → S-14 → S-15 → S-16 to S-19 → S-20 to S-23 → S-74 and
+S-83 (both also need S-66, S-67 and S-72, and the AI data review, OQ-23, before they send data to a provider).
 **Pattern (PRD §9.3):** AI Assisted Outputs (Simple density, per-line source labels) for the draft; Processing
 (Simple) for transcription and drafting; Escalation for failures. Maturity: Adaptive assistant inside a standard
 app; experience mode Review.
@@ -1341,6 +1351,133 @@ my work.
 **Labels / components:** v1 · offline · launch-gate · **Estimate:** —
 
 ---
+
+## [S-74] Change a draft by talking or typing (V1 · P0)
+
+**Format:** Job story · **Dimensions:** UI · Backend · Integration
+**Story Summary (Description):** When I'm looking at a draft and remember something ("two more hours", "take off the
+disposal" kind, `[H — replace with Phase 0 phrasings]`), I want to say or type the change and see it highlighted with
+Undo, so I don't have to hunt for the line.
+**Design:** DD-51 (built in the detailed prototype: Ask AI on the draft editor, Undo, "Just changed" tags; replies
+there come from rules on the phone and are labelled "Test · not AI"; the release build uses a real model, D-42);
+design Q-64, Q-71 to Q-74
+**Traces to:** R-16 (P0) · D-42 · P-03 · N-02, N-05 to N-08, N-18 · G-01, G-02 · M-02, M-03, M-04, M-24, M-39 · R-12, R-13 · DO-25 · AG-3 (resolved)
+**Priority:** moved from V1.1 / P1 into V1 / P0 by D-42 (closes AG-3 and OQ-03). It keeps its number.
+**Applicable for:** any open draft, AI or manual (DD-51); needs a connection (R-44).
+**Impact areas:** editor (S-13) · gateway (S-66) · logging (S-67) · evals (S-72) · Ask AI on a draft (S-84) · allowance (S-22, OQ-33)
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given an open draft, when the user says or types a change through Ask AI on the draft (P-03), then it applies to the
+   draft at once as a highlighted edit, with what changed and Undo (M-39).
+2. Given Undo, then the draft returns exactly to its state before the change: every line, quantity, rate, total and
+   flag.
+3. Given a price in the change, then R-12 applies: only a price the user said in that change, labelled "you said", or a
+   saved rate; a whole-line price for a line of several units is never divided into a rate; Keel asks which (G-01)
+   and changes nothing until answered (DD-51).
+4. Given a reference that fits two lines, then G-02 asks which line (M-03); given a missing target, G-01 asks (M-02).
+5. Given "make it cheaper so I get the job" kind, then M-02 asks for a discount amount or % (§9.3b near-miss).
+6. Given a rate that differs from last time (with S-75), then M-24 shows.
+7. Given the note to the customer, then the change never writes or edits it; a suggested note is S-83's (D-52).
+8. Given the AI is unavailable, capped or offline, then the draft is unchanged and the manual editor works (R-45, M-11, M-25).
+9. Given a request with several changes (add, remove or rename a line, change a quantity, add hours, set a price the
+   user said, set tax, set the job name), then each applies and is marked; any it can't apply is named and nothing is
+   guessed for it `[H]`.
+10. Given a change that names no price (for example "add a line for disposal" with no saved rate), then the new line is
+   unpriced and flagged (M-04); the model never sets or changes a price the user didn't ask to change (D-42, EV-14).
+11. Given totals after a change, then they come from the money engine (S-12), never from the model (R-13).
+12. Given a request to change the customer, then it isn't sent to the model: `[TBD — data review, OQ-28]` decides
+   whether it's supported; until then Keel says to change the customer in the editor.
+- [ ] Must not: no change is issued, shared, requested or recorded; the draft only.
+- [ ] Must not: the model receives only the draft's lines, quantities, units and saved rates, and the change request;
+  never the customer's name or contact details, or any payment data (D-42 [H — data review, OQ-23]; S-66 AC 7).
+- [ ] Rest of the functionality should remain As-Is.
+
+*Non-Functional Requirements*
+- [ ] EVAL hard gate: 0 invented or unrequested price changes (EV-07, EV-14); 0 customer or payment data sent (EV-17).
+  Field accuracy ≥ 95% (D-55 [H]). AI-DATA. LOG-REDACT. A11Y-BASE: changed lines are marked with words, not colour
+  alone; Undo is reachable by VoiceOver. EVT: change applied; change undone; change refused.
+
+*AI states* — Pattern: Actionable Chat (on the draft) with AI Assisted Outputs for the marked lines
+- [ ] Wait state while interpreting; cancel over 5 s; every run logged (S-67); the AI mark shows only in builds where
+  this calls a model (D-47, S-87).
+
+*AI states, state-changing only*
+- [ ] Gate G-01 (clarification) and G-02 (disambiguation): nothing irreversible.
+- [ ] Commit boundary: changes are to the draft only and undoable; nothing leaves the phone except the request (S-66).
+- [ ] Partial success: a multi-change request that partly applies says which changes applied and which didn't (AC 9).
+- [ ] Terminal summary: M-39 (completed: what changed · failed: nothing changed, why).
+
+**Out of scope (this story):** Ask AI's how-to and record questions (S-84); rate hints (S-75).
+**Dependencies:** S-13, S-66, S-67, S-72; the AI data review (OQ-23) before it sends data to a provider; provider (OQ-24).
+**Open questions:** OQ-23, OQ-24, OQ-28; OQ-33 (whether a change counts toward the AI allowance); design Q-64, Q-71, Q-72, Q-73, Q-74.
+**Test data needs:** P-03 corpus rows `[H — replace with Phase 0 phrasings]`; a synthetic customer record with marker strings (S-66).
+**Labels / components:** v1 · ai · drafting · **Estimate:** —
+
+---
+
+## [S-83] Get a suggested note to the customer that I accept or edit (V1 · P0)
+
+**Format:** Job story · **Dimensions:** UI · Backend · Integration
+**Story Summary (Description):** When I've described a job by talking or typing, I want Keel to suggest a short note to
+the customer from what I said, which I can accept, edit or dismiss, so I don't have to write it from scratch, and
+nothing goes to my customer that I haven't agreed to.
+**Design:** DD-55 (adopted with changes by D-52); ux-copy (M-36) `[copy — ux-lead]`
+**Traces to:** R-69 · D-52 (supersedes D-39 in part), D-39 · P-11 · N-18 · G-10 · M-36 · R-17, R-18 · §9.3 evals and data boundaries
+**Applicable for:** drafts made by talking or typing (they have a transcript or chat text); not manual drafts; needs a connection (R-44).
+**Impact areas:** editor (S-13) · chat capture (S-14) · preview, PDF and share (S-24 to S-27) · gateway (S-66) · evals (S-72)
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given a talk or chat draft with no note yet, then Keel may offer a suggested note (P-11), labelled as a suggestion
+   (M-36) with **Accept · Edit · Dismiss** (G-10). When it's offered (during drafting or on request) is
+   `[TBD — ux-lead, OQ-35]`.
+2. Given Accept, then the text becomes the draft's note to the customer, under D-39's rules (optional, up to 1,000
+   characters, printed as written), editable until Issue.
+3. Given Edit, then the operator edits the text and saving makes it the note; cancelling leaves the suggestion a
+   suggestion.
+4. Given Dismiss, then the suggestion is removed and the note stays empty.
+5. Given an unaccepted suggestion, then it isn't the draft's note and isn't on the preview, the PDF, the share text or
+   the issued snapshot (D-52); a test issues and shares a draft with a pending suggestion and asserts the note is empty
+   everywhere.
+6. Given a note the operator wrote or accepted, then the assistant never changes it, and no new suggestion replaces it.
+7. Given the suggestion, then every statement in it comes from what the operator said or typed for this job; it never
+   adds a fact (for example a guarantee, a date or a price the operator didn't state) (EV-15, hard gate: 0 invented
+   facts in notes).
+8. Given the transcript or chat text, then the redaction step (N-18) removes the customer's name and contact details
+   before the call, and no payment data is sent (D-52 [H — data review, OQ-23]; S-66 AC 8).
+9. Given a manual draft, an AI failure, the cap or offline, then no suggestion is offered and the note stays as it is;
+   nothing else in the draft changes.
+- [ ] Must not: nothing reaches the customer unaccepted (D-52).
+- [ ] Rest of the functionality should remain As-Is.
+
+*Non-Functional Requirements*
+- [ ] EVAL hard gates: 0 invented facts in notes (EV-15); 0 customer or payment data sent (EV-17). AI-DATA. LOG-REDACT:
+  the text sent is referenced, never copied into the log (S-67). A11Y-BASE: "suggestion" is said by VoiceOver, not
+  shown by style alone. EVT: note suggested; accepted; edited; dismissed.
+
+*AI states* — Pattern: AI Assisted Outputs (a suggestion, labelled until accepted)
+- [ ] Wait state while generating; the draft stays usable; every run logged (S-67); the AI mark per build (S-87).
+
+*AI states, state-changing only*
+- [ ] Gate G-10 (approval decision): Accept · Edit · Dismiss. Nothing irreversible: an accepted note is still a draft
+  field; it reaches the customer only through G-04 and G-05.
+- [ ] Commit boundary: the suggestion is stored as unaccepted; only Accept or a saved Edit makes it the note. Cancelling
+  at G-10 changes nothing.
+- [ ] Partial success: not applicable (one suggestion).
+- [ ] Terminal summary: not applicable (draft only).
+
+**Out of scope (this story):** suggesting other fields; translating the note.
+**Dependencies:** S-13, S-14, S-15, S-66, S-67, S-72; the AI data review (OQ-23).
+**Open questions:** OQ-23, OQ-24, OQ-35; OQ-33 (whether a suggestion counts toward the AI allowance).
+**Test data needs:** synthetic transcripts with the fixture customer "Sam Rivera" and a synthetic phone and email in
+the text; transcripts with and without facts a note could use `[H — replace with Phase 0 phrasings]`.
+**Labels / components:** v1 · ai · drafting · **Estimate:** —
+
+---
+
 # E-05 Issue, PDF and share (V1 · P0)
 
 **Goal:** a draft becomes a fixed, numbered, branded estimate the operator chooses to send, with every
@@ -2006,14 +2143,14 @@ corrected one, so that my records stay honest and the old number stays on file.
 
 ---
 
-# E-08 Getting paid: provider, pay links, payments, refunds, Owed, notifications (V1 · P0)
+# E-08 Getting paid: provider, pay links, payments, refunds, Invoices, notifications (V1 · P0)
 
 **Goal:** the client can pay from a link on the invoice; only verified payments or labelled manual records count
 as cash; and the operator always knows who owes what, exactly. JS-5; DO-16, DO-17, DO-19. D-3, D-28, D-35.
 **Out of scope:** refunds started from Keel (R-60, P2); recurring billing (R-57, P2); reminders (S-78, P1).
 **GO Commerce rule, applied to every story here:** Keel never sees, stores or sends card data, bank details or
 identity documents; payment data never goes to an AI provider or another GO Commerce app (AI-DATA).
-**Sequencing:** S-38 (adapter) → S-37 → S-39 → S-40, S-41 → S-42 → S-43 → S-44, S-45, S-46 → S-47 → S-48.
+**Sequencing:** S-38 (adapter) → S-37 → S-39 → S-40, S-41 → S-42 → S-43 → S-44, S-45, S-46 → S-86 → S-47 → S-48.
 **Open with Legal (not blocking these stories, blocking launch):** money transmission and provider terms (§15).
 
 ## [S-37] Choose Stripe or Square and connect my account
@@ -2107,7 +2244,7 @@ card before anything is created.
 **Design:** F-4; DD-02 (separate screen after Issue); ux-copy §2 (M-07)
 **Traces to:** R-28 · G-06 · N-11 · M-07, M-13 · CreatePaymentLink · D-3, D-28 · P-05 · DO-16, DO-17
 **Applicable for:** issued invoices with a connected provider; not offered otherwise.
-**Impact areas:** PDF (S-26) · share text (S-27) · Owed
+**Impact areas:** PDF (S-26) · share text (S-27) · Invoices
 
 **Acceptance Criteria**
 
@@ -2255,7 +2392,7 @@ confirms it, and never twice, so that what Keel says I've received is true.
 **Design:** F-4 (pending → verified); ux-copy §2 (M-14, M-15, M-16)
 **Traces to:** R-29 · ProcessPaymentEvent · N-15 · M-14, M-15, M-16 · D-28 · KR4
 **Applicable for:** all invoices with pay links; both providers.
-**Impact areas:** balance · Owed · Home · profit · notifications (S-48)
+**Impact areas:** balance · Invoices · Home · profit · notifications (S-48)
 
 **Acceptance Criteria**
 
@@ -2582,12 +2719,65 @@ without exposing my customer's business.
 **Labels / components:** v1 · notifications · **Estimate:** —
 
 ---
+
+## [S-86] Record a cash payment that's more than the balance, without inventing a credit (V1 · P0)
+
+**Format:** User story · **Dimensions:** UI · Backend · Data
+**Story Summary (Description):** As a solo tradesperson who's handed more cash than the bill, I want Keel to record the
+balance and note the extra as change given or a tip, so that what I'm owed and what I earned stay exact.
+**Design:** F-5; ux-copy §2 (M-22) `[copy — ux-lead: the cap wording has no M-ID variant yet]`
+**Traces to:** R-31 · D-54 · G-07 · M-22, M-15 (manual variant) · R-38 · §9.2b payment · SG-05 (closed)
+**Applicable for:** manual payments on issued, part-paid or overdue invoices; with or without Pro.
+**Impact areas:** balance · status (S-43) · Invoices (S-47) · Home this month (S-55) · profit (S-54)
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given Record a payment with an amount above the balance, then G-07 (M-22) says the amount is more than the balance
+   and offers two choices: **record the balance** and note the extra, or **fix the amount** (D-54).
+2. Given record the balance on MF-6 with $600.00 entered (MF-15), then exactly $529.99 is recorded, the balance is
+   $0.00, the invoice is paid, and the extra **$70.01** is noted on the payment as change given or a tip.
+3. Given the noted extra, then it isn't counted as revenue or cash collected: cash collected on the invoice is exactly
+   $1,029.99, and received before tax on this payment is $520.19 (MF-15); Home, Jobs and Invoices match (R-38).
+4. Given fix the amount, then the amount field returns for editing and nothing is recorded.
+5. Given a capped payment, then no customer credit is created; nothing carries to another invoice (no credit in V1, D-54).
+6. Given P-06 by voice or text with an amount above the balance (`[H — replace with Phase 0 phrasings]`), then the same
+   choice shows at G-07; the amount is resolved by deterministic code, never by the model.
+7. Given Delete or Undo on a capped payment (S-44 AC 5, AC 9), then the payment and its noted extra are removed
+   together and the earlier balance and status return exactly.
+8. Given an offline capped payment, then the cap is applied on the phone and checked again on sync against the server
+   balance; if the balance changed meanwhile, the record is held and the user is told (M-35) `[H — eng lead]`.
+- [ ] Must not: the server never records a manual payment above the balance, whatever the client sends (D-54).
+- [ ] Must not: card pay links are for the exact balance; a client can't overpay through one (S-39 AC 8).
+- [ ] Rest of the functionality should remain As-Is.
+
+*Non-Functional Requirements*
+- [ ] MONEY-EXACT (MF-15). AUDIT: manual payment create with the noted extra. EVT: manual payment capped; amount fixed.
+  LOG-REDACT. A11Y-BASE.
+
+*AI states* — Pattern: Approval Request (voice path, as S-44)
+
+*AI states, state-changing only*
+- [ ] Gate G-07 (confirmation): record $balance as a manual payment and note $extra as change given or tip; or fix the
+  amount. Nothing permanent: deletable with an audit entry.
+- [ ] Commit boundary: nothing is recorded until Confirm; fix the amount and Cancel change nothing.
+- [ ] Partial success: offline hold (AC 8).
+- [ ] Terminal summary: M-15 manual variant (completed: $529.99 recorded, $0.00 still due).
+
+**Out of scope (this story):** customer credits; overpayment through a card link (not possible).
+**Dependencies:** S-44, S-43, S-12.
+**Open questions:** where the noted extra shows on the invoice PDF, if at all `[TBD — PM + ux-lead]`.
+**Test data needs:** MF-6, MF-15.
+**Labels / components:** v1 · payments · **Estimate:** —
+
+---
+
 # E-09 Jobs, Home, costs and the job profit card (V1 · P0)
 
 **Goal:** a quote is the job: one place for its versions, invoices, payments, costs and an honest profit figure;
 and Home shows what needs doing. JS-5, JS-6; DO-12, DO-13, DO-19, DO-20. KR6.
 **Out of scope:** the full insights view and AI profitability questions (R-56, P2); OCR (R-55, P2).
-**Sequencing:** S-49 → S-50, S-51; S-52 → S-53; S-46 + S-52 → S-54; S-55 last.
+**Sequencing:** S-49 → S-50, S-51; S-52 → S-53; S-46 + S-52 → S-54 → S-85; S-55 last.
 
 ## [S-49] See every job and filter to the ones still open
 
@@ -2880,6 +3070,54 @@ in this month and my recent jobs, so that I know what to do next without digging
 
 ---
 
+## [S-85] Get a quiet nudge to add costs when a job is paid in full (V1 · P0)
+
+**Format:** User story · **Dimensions:** UI · Backend
+**Story Summary (Description):** As a solo tradesperson, I want a quiet card asking what a job cost when it's paid in
+full with no costs recorded, which I can act on, skip for that job, or turn off, so that my profit figures are real
+without being nagged.
+**Design:** flows 6, 7 and 10 (PRD §9.1); ux-copy (M-30, later-jobs variant) `[copy — ux-lead]`
+**Traces to:** R-4(d) · D-49 · M-30 · R-36, R-37, R-38 · CF-05 (closed)
+**Applicable for:** every job except the free job's first-paid flow (S-57), once it's paid in full with no costs recorded; with or without Pro.
+**Impact areas:** job detail (S-51) · profit card (S-54) · Home Needs action (S-55) · costs (S-52) · My Biz
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given a job (not the free job's first-paid flow) reaches paid in full, verified or manual, with no costs recorded,
+   then a quiet costs card shows on the job (M-30, later-jobs variant) with **Add cost** and **Not for this job**.
+   Where else it shows (Home) is `[TBD — PM + ux-lead, OQ-30]`.
+2. Given Add cost, then the cost sheet opens for this job (S-52); once a cost is saved, the card goes and profit
+   recalculates (S-54).
+3. Given Not for this job, then the card goes for that job and doesn't come back for it.
+4. Given the user has dismissed the card 3 times, then the card also offers **Stop reminding me**, and says it can be
+   turned back on in My Biz [H] (D-49).
+5. Given Stop reminding me, then no costs card shows on any later job until the user turns it back on in My Biz
+   `[setting location — ux-lead]` [H].
+6. Given a job with no costs, then its profit reads "Costs not added" until costs are added (D-49; S-54 AC 3), whether
+   or not the card was dismissed; it never shows 100% profit.
+7. Given the card, then it never blocks anything (issuing, sharing, recording) and sends no notification.
+8. Given a job that's refunded after it was paid in full, then `[TBD — PM, OQ-30]` whether the card stays; until
+   decided, the test asserts only that the card never blocks and that profit still reads "Costs not added".
+- [ ] Must not: the card never appears before the job is paid in full, and never on a job with a cost recorded.
+- [ ] Rest of the functionality should remain As-Is — the free job keeps S-57's costs-first summary.
+
+*Non-Functional Requirements*
+- [ ] EVT: costs card shown; Add cost; Not for this job; Stop reminding me; turned back on. A11Y-BASE: the card is
+  reachable and dismissable by VoiceOver; the dismissal count isn't shown as colour or badge alone.
+
+*AI states* — not applicable (deterministic).
+
+**Out of scope (this story):** the free job's summary and Pro offer (S-57); receipt OCR (R-55, P2).
+**Dependencies:** S-43, S-52, S-54, S-57.
+**Open questions:** OQ-30 (where else the card shows, how dismissals affect Home's "finished jobs with no costs", whether
+skipping the free job's M-30 counts toward the 3, and refunded jobs); the "turn back on" setting `[ux-lead]`.
+**Test data needs:** synthetic jobs paid in full by manual payment (MF-7 by hand) and by verified event, one with MF-12's
+costs, one with none; a tenant that has dismissed the card 3 times.
+**Labels / components:** v1 · jobs · costs · **Estimate:** —
+
+---
+
 # E-10 The free job, the paywall and Pro (V1 · P0)
 
 **Goal:** the first job is free end to end; the operator sees what it made before being asked to pay; Pro is
@@ -3037,12 +3275,12 @@ on reinstall, and keep every record if it ends, so that paying never puts my bus
 
 ---
 
-# E-11 Learning: tips, the walkthrough and help (V1 · P0)
+# E-11 Learning: tips, the walkthrough, help and Ask AI (V1 · P0)
 
 **Goal:** users who aren't confident with technology (D-10) learn the loop on their first job without being
 blocked or patronised.
-**Out of scope:** Ask AI itself (S-84, D-46); whether it replaces the "?" is OQ-29.
-**Sequencing:** after the screens they point at exist.
+**Out of scope:** AI reporting with figures (R-56, P2); whether Ask AI replaces the "?" is OQ-29.
+**Sequencing:** after the screens they point at exist; S-62 → S-84 (Ask AI answers from S-62's written steps, D-46).
 
 ## [S-60] Get one tip at a time the first time I see a key screen
 
@@ -3052,7 +3290,7 @@ at a time the first time I see a key screen, so that I learn what matters withou
 **Design:** DD-06, DD-07, DD-08; ux-copy §4
 **Traces to:** R-61 · D-10
 **Applicable for:** first visit per user (saved to the account); both iPad size classes.
-**Impact areas:** Home, New, draft, review, invoice, profit card, Owed
+**Impact areas:** Home, New, draft, review, invoice, profit card, Invoices
 
 **Acceptance Criteria**
 
@@ -3163,6 +3401,67 @@ work offline, and a "?" on every main screen, so that help is always one tap awa
 
 ---
 
+## [S-84] Ask AI how to do something, or where to find my numbers (V1 · P0)
+
+**Format:** Job story · **Dimensions:** UI · Backend · Integration
+**Story Summary (Description):** When I can't remember how to do something in Keel, or want to know what's
+outstanding, I want to ask in my own words and be shown how, or taken to the right screen with the exact figures,
+so I don't have to hunt through menus, and my records never go to an AI provider.
+**Design:** DD-49 (adopted by D-46; one Ask AI entry, placement `[ux-lead]`); F-11 (written steps); ux-copy (M-37) `[copy — ux-lead]`
+**Traces to:** R-68 · D-46 · P-09, P-10 · N-02, N-18, N-19, N-20 · M-37, M-19, M-03, M-25 · R-62 · R-13 · R-56 (P2, stays out)
+**Applicable for:** every main screen where the Ask AI entry is placed; needs a connection for the model (the written
+steps still work offline, R-62).
+**Impact areas:** help (S-62) · Invoices (S-47) · Jobs (S-49) · profit card (S-54) · change a draft (S-74) · gateway (S-66)
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given Ask AI, when the user types or says a how-to question (P-09), then the answer comes from Keel's own help
+   content (S-62's written steps), with a link to open those steps (N-20, M-37).
+2. Given a how-to question the help content doesn't cover, then Ask AI says it isn't covered and offers the written
+   steps and contact support (M-37); it never makes up an answer (EV-18).
+3. Given a record question (P-10; "what's still outstanding?" kind `[H — replace with Phase 0 phrasings]`), then the
+   model classifies the intent only, and Keel opens the matching screen with the matching filter (N-19): outstanding
+   → Invoices → Unpaid; what a job made → that job's profit card.
+4. Given a record question answered by opening a screen, then the figures shown come from the records and the money
+   engine on the phone (R-13), exactly as on that screen; the reply (M-37) says which screen it's opening and states
+   **no figure, customer or document detail** (EV-16).
+5. Given a job or customer named in the question, then it's resolved on the phone by deterministic search (R-6,
+   R-65), never by the model; several matches list them (M-03); none opens the list unfiltered. Whether the name is
+   removed before the question goes to the model is `[TBD — data review, OQ-28]`.
+6. Given a change request asked on an open draft, then it goes to S-74 (P-03), not here.
+7. Given a question it can't answer or route, or a near-miss ("do my taxes" kind), then it says so, following the
+   ambiguity library (M-19), and offers the written steps and contact support.
+8. Given offline, then Ask AI says it needs a connection (M-25) and offers the written steps, which work offline.
+9. Given any question, then Ask AI takes no action: it answers or opens a screen; it never records, issues, shares,
+   sends or changes anything.
+- [ ] Must not: no record reaches the model: no customer, document, line, amount, payment, cost or receipt; only the
+  question and Keel's help content (D-46; S-66 AC 9; EV-17).
+- [ ] Must not: no AI reporting with figures (R-56 stays P2).
+- [ ] Rest of the functionality should remain As-Is — the "?" stays on each screen until OQ-29 is decided (S-62).
+
+*Non-Functional Requirements*
+- [ ] EVAL: EV-16 (no figure in replies; hard gate or not is OQ-34), EV-17 (hard gate), EV-18; routing accuracy
+  threshold `[TBD — eng lead]`. AI-DATA. LOG-REDACT: questions are referenced, never copied into the log (S-67).
+  A11Y-BASE: the reply is announced; the screen it opens takes focus. EVT: Ask AI asked (how-to or record);
+  routed (screen); not covered.
+
+*AI states* — Pattern: Q&A Chat (how-to answers); routing to a screen for record questions
+- [ ] Wait state while answering; cancel; every run logged (S-67); the AI mark per build (S-87).
+
+*AI states, state-changing only:* not applicable — side-effect type `read` (PRD §9.3): it answers or opens a screen
+and commits nothing, so there's no gate.
+
+**Out of scope (this story):** AI reporting and profitability questions with figures (R-56, P2); changing a draft (S-74).
+**Dependencies:** S-62, S-47, S-49, S-54, S-66, S-67, S-72; the AI data review (OQ-23).
+**Open questions:** OQ-23, OQ-24, OQ-28, OQ-29 (Ask AI and the "?"), OQ-34; Ask AI placement `[ux-lead]`; OQ-33
+(whether a question counts toward the AI allowance).
+**Test data needs:** P-09 and P-10 corpus rows `[H — replace with Phase 0 phrasings]`; a synthetic tenant with marker
+strings in customer, invoice and payment records; jobs for "Sam Rivera" and "Sam Rivers" (several matches).
+**Labels / components:** v1 · ai · help · **Estimate:** —
+
+---
+
 # E-12 iPad (V1 · P0)
 
 **Goal:** one universal app that works well on iPad at every size (D-11).
@@ -3243,7 +3542,7 @@ pointer hover, so that I can work at a desk quickly.
 **Goal:** the operator's and their customers' data are protected, every AI and money action is traceable, and the
 assistant is measured before it ships. KR4. §9.3, §9.4, §10.
 **Out of scope:** team roles (R-58, P2), though every record carries tenant and actor.
-**Sequencing:** S-66, S-68, S-69 and S-73 first; S-72 before the pilot.
+**Sequencing:** S-66, S-68, S-69 and S-73 first; S-87 before TestFlight (Legal, OQ-25); S-72 before the pilot.
 
 ## [S-65] Export all my data, or delete my account knowing what's kept
 
@@ -3632,65 +3931,62 @@ tradesperson see a consistent, accessible editor, timeline, review and capture e
 
 ---
 
+## [S-87] See exactly what this version of Keel sends to AI, before I first record (V1 · P0)
+
+**Format:** User story · **Dimensions:** UI · Backend
+**Story Summary (Description):** As a solo tradesperson, I want one plain notice that says what this version of Keel
+turns into text, what it sends to an AI provider and what it never sends, so that I can trust it with my customers'
+jobs.
+**Design:** DD-46, DD-51 ("Test · not AI" in test builds); ux-copy (M-38) `[copy — ux-lead; release wording by Legal]`
+**Traces to:** R-51 · D-47 · M-38 · R-1 step 6 · D-30 · R-16, R-68, R-69 · §10 AI processing · CF-12
+**Applicable for:** every build; shown before the first recording; re-readable from My Biz → Privacy and data.
+**Impact areas:** onboarding (S-03) · My Biz → Privacy and data (S-65) · every AI feature's AI mark (S-14, S-74, S-83, S-84) · gateway (S-66)
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given a build, then its notice (M-38) is generated from that build's configuration and lists every feature that
+   sends data to a model in that build, what it sends and where; nothing is listed that the build doesn't do.
+2. Given a release build, then the notice says: Apple turns speech into text, on the phone where possible; draft
+   changes (S-74), note suggestions (S-83) and Ask AI questions (S-84) go to an AI provider `[provider TBD — PM, OQ-24]`;
+   customer and payment details never do; Keel keeps no audio after transcription (D-30) (D-47).
+3. Given a test build that uses on-phone stand-ins, then the notice and those features say "Test · not AI" (DD-46,
+   DD-51).
+4. Given any build, then the AI mark appears only on features that call a model in that build; a test asserts the
+   marks match the notice's list.
+5. Given estimate drafting (P-01, P-02), then whether the release notice lists it is open (**CF-12**): the PM's log
+   names Apple for speech and three features for the provider, but drafting also calls a model (§9.3). The build
+   doesn't ship a notice that omits a feature that sends data (AC 1); until CF-12 is decided, drafting is listed if
+   the build sends its text to a model.
+6. Given the release build, then the notice wording is approved by Legal before TestFlight (OQ-25); a release check
+   fails if the approved-wording record is missing `[H — eng lead]`.
+7. Given My Biz → Privacy and data, then the same notice shows (S-03 AC 1).
+8. Given a later build that changes what's sent, then the notice is shown again before the next AI use `[H]`.
+- [ ] Must not: the notice never says data stays on the phone for a feature that sends it.
+- [ ] Rest of the functionality should remain As-Is.
+
+*Non-Functional Requirements*
+- [ ] A11Y-BASE: the notice is readable at the largest Dynamic Type size and by VoiceOver. EVT: notice shown; notice
+  re-read. The build-to-notice check runs in CI.
+
+*AI states* — Pattern: platform transparency (disclosure before first use)
+
+*AI states, state-changing only:* not applicable (disclosure only).
+
+**Out of scope (this story):** the notification-content choice (S-48); export and delete (S-65).
+**Dependencies:** S-03, S-65, S-66; Legal (OQ-25).
+**Open questions:** CF-12 (drafting and gateway logging); OQ-24 (provider); OQ-25 (Legal approval).
+**Test data needs:** a release-configured build and a test build; no customer data needed.
+**Labels / components:** v1 · privacy · ai · **Estimate:** —
+
+---
+
 # E-14 V1.1 fast-follow (V1.1 · P1)
 
 **Goal:** the PRD's P1 requirements, ready to build after the pilot (§13 Phase 3). Written in less detail than P0;
 each is still testable.
 **Out of scope:** anything P2.
-**Sequencing:** S-74 waits on OQ-03 and the AI-data decision for edits; S-75 and S-76 need issued history.
-
-## [S-74] Change a draft by talking or typing — V1.1, P1 (priority open)
-
-**Format:** Job story · **Dimensions:** UI · Backend · Integration
-**Story Summary (Description):** When I'm looking at a draft and remember something ("two more hours", "take off the
-disposal" kind, `[H — replace with Phase 0 phrasings]`), I want to say or type the change and see it highlighted with
-Undo, so I don't have to hunt for the line.
-**Design:** DD-51 (already built in the detailed prototype: Ask AI on the draft editor, Undo, "Just changed" tags;
-replies from rules on the phone, not AI; labelled "Test · not AI"); design Q-64, Q-71 to Q-74
-**Traces to:** R-16 (P1) · P-03 · N-02 to N-08 · G-01, G-02 · M-02, M-03, M-04, M-24 · DO-25 · accepted gap AG-3
-**Priority flag (AG-3, OQ-03):** R-16 is P1 for V1.1 (§9.2, §13 Phase 3). §15 asks whether it moves into V1 because
-the prototype already builds it (DD-51). **This story stays V1.1 / P1 until the PM decides.** If it moves to P0, a real
-model for it needs design Q-64 and Q-73 settled (customer and price data going to an AI provider), and §9.3's evals
-and §13 Phase 1 change.
-**Applicable for:** any open draft, AI or manual (DD-51).
-**Impact areas:** editor (S-13) · gateway (S-66) · evals (S-72)
-
-**Acceptance Criteria**
-
-*Functional Requirements*
-1. Given an open draft, when the user says or types a change (P-03), then the change shows as a highlighted edit with Undo.
-2. Given Undo, then the draft returns exactly to its state before the change.
-3. Given a price in the change, then R-12 applies: only a price the user said, labelled you said; a whole-line price
-   for a line of several units is never divided into a rate; Keel asks which and changes nothing (DD-51).
-4. Given a reference that fits two lines, then G-02 asks which line (M-03); given a missing target, G-01 asks (M-02).
-5. Given "make it cheaper so I get the job" kind, then M-02 asks for a discount amount or % (§9.3b near-miss).
-6. Given a rate that differs from last time (with S-75), then M-24 shows.
-7. Given the note to the customer, then the change never writes or edits it (D-39).
-8. Given the AI is unavailable or capped, then the draft is unchanged and the manual editor works (R-45).
-- [ ] Must not: no change is issued, shared or saved as an issued version; the draft only.
-- [ ] Must not: the draft's customer details and prices reach a model only once design Q-64/Q-73 are decided with
-  Legal (AI-DATA) `[TBD — PM + eng lead + Legal]`.
-- [ ] Rest of the functionality should remain As-Is.
-
-*Non-Functional Requirements*
-- [ ] EVAL: EV-07 passes; 0 invented prices. Edit-chat copy has no M-IDs yet (design Q-72; SG-01).
-
-*AI states* — Pattern: AI Assisted Outputs
-- [ ] Wait state while interpreting; cancel over 5 s; every run logged (S-67).
-
-*AI states, state-changing only*
-- [ ] Gate G-01 (clarification) and G-02 (disambiguation): nothing irreversible.
-- [ ] Commit boundary: changes are to the draft only, undoable.
-- [ ] Partial success: a multi-change message that partly applies says which changes applied and which didn't `[H]`.
-- [ ] Terminal summary: not applicable (draft only).
-
-**Out of scope (this story):** Ask AI on records (CF-03).
-**Dependencies:** S-13, S-66, S-72; OQ-03.
-**Open questions:** OQ-03; design Q-64, Q-71, Q-72, Q-73, Q-74.
-**Test data needs:** P-03 corpus rows `[H — replace with Phase 0 phrasings]`.
-**Labels / components:** v1.1 · ai · priority-open · **Estimate:** —
-
----
+**Sequencing:** S-75 and S-76 need issued history. S-74 moved into V1 as P0 (D-42) and now sits in E-04.
 
 ## [S-75] See what I charged last time for the same item (V1.1 · P1)
 
@@ -3846,11 +4142,13 @@ that I'm not out of pocket for materials.
 **Acceptance Criteria**
 1. Given an accepted estimate, then the user can issue a deposit invoice for an amount or % (exact, MONEY-EXACT).
 2. Given the final invoice, then the deposit is deducted exactly.
-3. Given an estimate with a "Price to follow" line, then a deposit invoice is **`[TBD — PM]`** (AG-2).
+3. Given an estimate with a "Price to follow" line, then a deposit invoice can be made from it and can't be issued
+   until every line is priced (D-40, as S-33 to S-35). A deposit % of a total that isn't final yet is
+   `[TBD — PM, OQ-36]`.
 4. Given a % deposit, then its rounding follows D-29 `[H]`.
 - [ ] AI states, state-changing only: G-04 for the deposit invoice; G-06 if a link is added.
 
-**Dependencies:** S-33, S-35. **Labels:** v1.1 · invoicing · **Estimate:** —
+**Dependencies:** S-33, S-35. **Open questions:** OQ-36. **Labels:** v1.1 · invoicing · **Estimate:** —
 
 ---
 
@@ -3871,7 +4169,7 @@ actor on every record, R-58).
 | R-1 | P0 | S-01, S-02 | | R-35 | P0 | S-49, S-51 |
 | R-2 | P0 | S-06 | | R-36 | P0 | S-52, S-53 |
 | R-3 | P0 | S-56 | | R-37 | P0 | S-54 |
-| R-4 | P0 | S-57, S-58 | | R-38 | P0 | S-55 |
+| R-4 | P0 | S-57, S-58, S-85 (R-4(d), D-49) | | R-38 | P0 | S-55 |
 | R-5 | P0 | S-59 (and S-02, S-22) | | R-39 | P0 | S-04 |
 | R-6 | P0 | S-09, S-10, S-11 | | R-40 | P1 | S-79 |
 | R-7 | P0 | S-07 | | R-41 | P1 | S-80 |
@@ -3883,8 +4181,8 @@ actor on every record, R-58).
 | R-13 | P0 | S-12 | | R-47 | P0 | S-22 |
 | R-14 | P1 | S-75 | | R-48 | P0 | S-68 |
 | R-15 | P1 | S-76 | | R-49 | P0 | S-69 |
-| R-16 | P1 (open, §15) | S-74 | | R-50 | P0 | S-70 |
-| R-17 | P0 | S-25 | | R-51 | P0 | S-03, S-65 |
+| R-16 | P0 (D-42) | S-74 | | R-50 | P0 | S-70 |
+| R-17 | P0 | S-25 | | R-51 | P0 | S-87 (notice, D-47), S-03, S-65 |
 | R-18 | P0 | S-26 | | R-52 | P0 | S-71 |
 | R-19 | P0 | S-27 | | R-53 to R-60 | P2 | none (E-15) |
 | R-20 | P0 | S-29, S-30, S-31 | | R-61 | P0 | S-60 |
@@ -3894,84 +4192,117 @@ actor on every record, R-58).
 | R-24 | P0 | S-35 | | R-65 | P0 | S-50 |
 | R-25 | P0 | S-36 | | R-66 | P0 | S-05 |
 | R-26 | P1 | S-77 | | R-67 | P0 | S-48 |
-| R-27 | P0 | S-37 (and S-38) | | §9.3 data boundaries, evals | — | S-66, S-72 |
-| R-28 | P0 | S-39, S-40, S-41 | | §9.4 design system | — | S-73 |
-| R-29 | P0 | S-42 | | §9.3d N-13 terminal summary | — | S-28 |
-| R-30 | P0 | S-43 | | §9.3d G-03 | — | S-24 |
-| R-31 | P0 | S-44, S-45 | | §9.3b near-misses | — | S-21 |
-| R-32 | P0 | S-46 | | D-28 adapter | — | S-38 |
-| R-33 | P0 | S-47 | | | | |
-| R-34 | P1 | S-78 | | | | |
+| R-27 | P0 | S-37 (and S-38) | | R-68 (new, v8) | P0 | S-84 |
+| R-28 | P0 | S-39, S-40, S-41 | | R-69 (new, v8) | P0 | S-83 |
+| R-29 | P0 | S-42 | | §9.3 data boundaries, evals | — | S-66, S-72 |
+| R-30 | P0 | S-43 | | §9.4 design system | — | S-73 |
+| R-31 | P0 | S-44, S-45, S-86 (cap, D-54) | | §9.3d N-13 terminal summary | — | S-28 |
+| R-32 | P0 | S-46 | | §9.3d G-03 | — | S-24 |
+| R-33 | P0 | S-47 | | §9.3b near-misses | — | S-21 |
+| R-34 | P1 | S-78 | | D-28 adapter | — | S-38 |
 
 **Stories not traceable to a single R-n, and why they're kept:** S-12 (R-13 plus the formulas of R-30, R-32, R-37),
 S-21 (§9.3b ambiguity library), S-24 (G-03), S-28 (N-13, M-13), S-38 (D-28, §9.4), S-66 (§9.3 data boundaries), S-72
 (§9.3 evaluation), S-73 (§9.4). Each is a PRD section, not an invention.
 
-**Counts by epic and priority:** E-01 6 · E-02 5 · E-03 1 · E-04 11 · E-05 5 · E-06 4 · E-07 4 · E-08 12 · E-09 7 ·
-E-10 4 · E-11 3 · E-12 2 · E-13 9 (all P0: 73) · E-14 9 (P1) · E-15 0 (P2). Total 82.
+**Counts by epic and priority:** E-01 6 · E-02 5 · E-03 1 · E-04 13 · E-05 5 · E-06 4 · E-07 4 · E-08 13 · E-09 8 ·
+E-10 4 · E-11 4 · E-12 2 · E-13 10 (all P0: 79) · E-14 8 (P1) · E-15 0 (P2). Total 87.
+
+**Changed by the PM's decisions of 2026-12-10 (PRD v8, D-40 to D-55):** S-74 moved from E-14 (V1.1 · P1) into E-04
+(V1 · P0), keeping its number (D-42). New: S-83 (R-69, D-52), S-84 (R-68, D-46), S-85 (R-4(d), D-49), S-86 (R-31 cap,
+D-54), S-87 (R-51 notice, D-47). Stories whose criteria changed: S-03, S-04, S-13, S-14, S-15, S-16, S-18, S-21, S-22,
+S-24, S-29, S-33, S-34, S-35, S-36, S-37, S-39, S-41, S-42, S-43, S-44, S-45, S-46, S-47, S-48, S-49, S-54, S-55, S-57,
+S-59, S-62, S-63, S-66, S-67, S-72, S-73, S-82.
 
 ---
 
 ## Conflicts
 
-Contradictions between the PRD, the design and the decisions, found while writing these stories. **None is decided
-here**; the PRD and JTBD were not edited. Where a story needs a behaviour to be testable, it follows the PRD and says so.
+Contradictions between the PRD, the design and the decisions, found while writing these stories. CF-01 to CF-11 were
+**closed by the PM's decisions of 2026-12-10** (PRD v8, D-40 to D-55). CF-12 to CF-14 are **new and not decided
+here**; each is also listed in PRD v8 §15.
 
-| ID | Conflict | Sources | Stories | Owner |
-|---|---|---|---|---|
-| CF-01 | **A part-paid, partly refunded job leaves the Open filter while it still owes money.** R-35 puts partly refunded jobs under All only; R-30, R-33 and C-20 [H] keep the unpaid part as the balance due and in Owed (MF-11: $529.99 owed). Raised by product-lead in PRD v7 §15; **flagged, not decided** | R-30, R-33, R-35; C-20; DD-32, DD-34; §15 | S-43 AC 8, S-47 AC 5, S-49 AC 6 | PM + eng lead |
-| CF-02 | **"Money" or "Invoices"?** DD-48 and DD-50 (PM, 2026-12-04) rename the Money tab to Invoices, with Unpaid · Paid · All filters. R-39 and R-33 (v7) still say Money → Owed. PRD v7 says it reconciles DD-31 to DD-57 but doesn't carry DD-48 or DD-50. Stories follow the PRD | R-33, R-39; DD-48, DD-50; design Q-66 | S-04, S-47 | PM + `ux-lead` |
-| CF-03 | **Ask AI as help and as a records assistant.** DD-49 replaces Help with an Ask AI chat that also answers record questions ("what invoices are outstanding?" kind). The PRD has "?" help (R-62), no AI reporting in V1 (R-56 is P2; the ambiguity library routes "how much did I make" to the deterministic card), and the data boundary forbids customer and payment data reaching a model (design Q-64 says this blocks a real AI). Stories follow the PRD | R-56, R-62; §9.3 data boundaries; DD-49; design Q-64, Q-65 | S-21, S-62, S-66 | PM + eng lead + Legal |
-| CF-04 | **Manual refund above net received: cap or confirm?** R-25 keeps Record a refund "up to net received" (a cap). F-21 and DD-26 ask for confirmation above net received (allowed after a confirm). S-45 caps [H] | R-25; F-21; DD-26 | S-45 AC 4 | PM |
-| CF-05 | **Who gets the M-30 costs prompt?** §9.3e triggers M-30 for the free job "and any job's first payment in full [H]"; R-4(a) defines it for the free job only (design Q-6). S-57 builds the free-job case only | R-4; M-30; design Q-6 | S-57 AC 5 | PM + `ux-lead` |
-| CF-06 | **Typed capture is a chat in the design.** DD-47 makes "type instead" a chat with the agent (questions in the thread, one-tap answers), while R-10 and R-11 describe typed text and questions asked in turn; design Q-62 also asks whether the agent may save the draft itself. Not contradictory on outcomes; S-14 and S-16 are written to the PRD's outcomes so either interaction passes them. A draft saved by the agent without the operator's save would need a PM decision | R-10, R-11; DD-46, DD-47; design Q-61, Q-62 | S-14, S-16 | PM + `ux-lead` |
-| CF-07 | **The AI notice vs the build.** R-51's notice says speech is processed by a third-party AI provider. The current build uses Apple speech recognition and labelled rule-based stand-ins, not AI (DD-46, DD-49, DD-51; design Q-56, Q-57, Q-65). What ships must match what the notice says | R-51; DD-46; design Q-56, Q-57, Q-65 | S-03, S-14, S-15 | PM + Legal + eng lead |
-| CF-08 | **M-15 after a manual payment?** §9.3f's "Record a manual payment" row lists M-15 (payment confirmed), but R-67 says manual records never notify. If M-15 is meant as the in-app confirmation, the PRD should say so; S-44 asserts no notification | §9.3f; R-67; M-15 | S-44 AC 9, S-48 AC 6 | PM |
-| CF-09 | **Accepting an expired estimate by voice.** §9.3c resolves P-04's estimate "among issued, not-expired estimates"; D-18 lets the user accept an expired version in the UI | §9.3c P-04; D-18; R-20 | S-29 | PM |
-| CF-10 | **Keel's accent colour.** D-23 and §9.4 say #1F4FB8; DD-45 (PM "Plum", 2026-12-02) changes it to #8E2C8A and the shared package carries it. The PRD wasn't updated | D-23; §9.4; DD-18, DD-45 | S-73 | PM + `ux-lead` |
-| CF-11 | **Who writes the note to the customer.** Design Q-69 suggests a scope note could be drafted from the transcript; D-39 (later) says only the operator writes it. Stories follow D-39 | D-39; DD-55; design Q-69 | S-13, S-74 | PM (likely closed by D-39; confirm) |
+| ID | Conflict | Sources | Stories | Owner | Status |
+|---|---|---|---|---|---|
+| CF-01 | A part-paid, partly refunded job left the Open filter while it still owed money | R-30, R-33, R-35; C-20 | S-43 AC 8, S-47 AC 5, S-49 AC 6 | PM | **Closed by D-41:** Open and Paid follow the balance due; Refunded is a tag |
+| CF-02 | "Money" or "Invoices"? | R-33, R-39; DD-48, DD-50 | S-04, S-47 | PM | **Closed by D-44:** the Invoices tab, Unpaid · Paid · All |
+| CF-03 | Ask AI as help and as a records assistant | R-56, R-62; DD-49 | S-21, S-62, S-66, S-84 | PM | **Closed by D-46:** one Ask AI; the AI never sees records; record questions open a screen (S-84) |
+| CF-04 | Manual refund above net received: cap or confirm? | R-25; F-21; DD-26 | S-45 AC 4 | PM | **Closed by D-48:** capped at net received; the rest can be added as a cost (MF-16) |
+| CF-05 | Who gets the M-30 costs prompt? | R-4; M-30 | S-57 AC 5, S-85 | PM | **Closed by D-49:** every job paid in full with no costs gets a quiet card (S-85) |
+| CF-06 | Typed capture is a chat in the design | R-10, R-11; DD-47 | S-14, S-16 | PM | **Closed by D-53:** a chat that saves the draft as it's built; issuing still needs the operator |
+| CF-07 | The AI notice vs the build | R-51; DD-46 | S-03, S-87 | PM | **Closed by D-47:** one notice per build, stating exactly what's sent (S-87); see CF-12 |
+| CF-08 | M-15 after a manual payment? | §9.3f; R-67; M-15 | S-44 AC 9, S-48 AC 6 | PM | **Closed by D-50:** in-app confirmation with Undo, no push |
+| CF-09 | Accepting an expired estimate by voice | §9.3c P-04; D-18 | S-29 | PM | **Closed by D-51:** P-04 reaches expired estimates, unexpired first |
+| CF-10 | Keel's accent colour | D-23; DD-45 | S-73 | PM | **Closed by D-45:** plum #8E2C8A; the dark shade #F09AE9 stays [H] until its contrast is checked |
+| CF-11 | Who writes the note to the customer | D-39; DD-55 | S-13, S-74, S-83 | PM | **Closed by D-52:** the AI suggests; the operator accepts or edits; nothing reaches the customer unaccepted |
+| CF-12 | **The D-47 notice omits estimate drafting.** D-47's release notice names Apple for speech and three features (draft changes, note suggestions, Ask AI) for the AI provider; drafting from a transcript (P-01, P-02) also calls a model (§9.3). Also, Apple transcription runs outside the AI gateway, so it isn't logged or metered there (S-66, S-67) | D-47; R-10, R-51; §9.3; S-66 AC 5 | S-03, S-66, S-87 AC 5 | PM + Legal + eng lead | **Open** (PRD v8 §15). S-87 lists drafting if the build sends it (no feature that sends data is left off) |
+| CF-13 | **D-55's hard gate vs the drafting transcript.** D-55 (provisional) sets 0 customer or payment data sent to the AI. The drafting transcript can name the customer; D-52 removes the name only before a note suggestion | D-52, D-55; §9.3 data boundaries | S-15, S-66 AC 1, S-72 EV-17 | PM + eng lead (data review) | **Open** (PRD v8 §15): extend the redaction (N-18) to drafting, or scope the gate |
+| CF-14 | **D-41 vs declined, expired and void jobs.** D-41 says Open holds jobs with money due and Paid holds jobs with $0.00 owed; a declined or expired estimate owes nothing, and R-35 keeps them under Not won and All; a void invoice owes nothing either | D-41; R-35; C-23 | S-49 AC 3, S-47 AC 8 | PM | **Open** (OQ-31, OQ-32) |
 
 ---
 
 ## Open questions
 
-| ID | Question | Owner | Blocks |
-|---|---|---|---|
-| OQ-01 | **Accepted gap AG-2.** Can an invoice be made from an estimate that still has a "Price to follow" line, or must every line be priced first (§15)? | PM | The marked criteria in S-33 AC 6, S-34 AC 5, S-35 AC 8, S-82 AC 3 only |
-| OQ-02 | **CF-01.** Should a part-paid, partly refunded job stay in Open while it still owes money? | PM + eng lead | S-49 AC 6's final expected result |
-| OQ-03 | **Accepted gap AG-3.** Does R-16 (S-74) move from P1 into V1? The prototype already builds it (DD-51) with on-phone rules; a real model needs design Q-64 and Q-73 decided | PM | S-74's release; §9.3 evals and §13 Phase 1 if moved |
-| OQ-04 | Confirm C-20 (refund on a part-paid invoice) and C-21 (Refunded is final; no void after a refund) | PM + eng lead | S-36 AC 5, S-43 AC 6, S-45 AC 10, S-47 AC 5 |
-| OQ-05 | Confirm C-22: drafts made on Pro don't count toward the free 10 after a lapse | PM | S-22 AC 5, S-59 |
-| OQ-06 | Eval set size, extraction/mapping/transcription thresholds and the eval owner | Eng lead | S-72 (pilot gate) |
-| OQ-07 | Fee schedule values per provider, and the fee-estimate rounding rule (SG-02) | Eng lead | S-46, S-37 AC 1, S-39 |
-| OQ-08 | What a manual payment above the balance does to the balance (SG-05) | PM + eng lead | S-44 AC 3 |
-| OQ-09 | Out-of-order payment-event precedence (SG-07); part payments below the link amount per provider; link status after a failed payment (SG-16) | Eng lead | S-41 AC 2, S-42 AC 4 |
-| OQ-10 | Legal: retention defaults (D-30), receipt photos on deletion (C-24), transcript retention (SG-13), lock-screen version B (D-33), consented eval samples, money transmission and provider terms | Legal | Launch (S-65, S-15, S-48, S-72); not design |
-| OQ-11 | **CF-07.** The R-51 notice wording for the build that actually ships (stand-ins vs AI provider), and whether the AI mark may show before the gateway exists | PM + Legal | S-03 before TestFlight |
-| OQ-12 | **CF-02, CF-03, CF-10.** Carry DD-45, DD-48, DD-49 and DD-50 into the PRD, or reverse them in the design? | PM + `ux-lead` + product-lead | S-04, S-47, S-62, S-73 |
-| OQ-13 | Discount allocation across taxable and non-taxable lines; behaviour for zero and negative totals (SG-03, SG-04) | Eng lead + accountant advisor | S-12 fixtures for those cases; S-24 AC 8 |
-| OQ-14 | Can a draft be saved with no customer (R-11 allows skipping; the prototype's table requires one; design Q-58)? | PM | S-13, S-16 AC 5 |
-| OQ-15 | What counts as one AI draft; the Pro fair-use reset period (SG-08) | PM + eng lead | S-22 |
-| OQ-16 | **CF-04.** Manual refund above net received: hard cap or confirm? | PM | S-45 AC 4 |
-| OQ-17 | **CF-05.** M-30 costs prompt for later jobs' first payment in full? | PM + `ux-lead` | S-57 AC 5 |
-| OQ-18 | **CF-09.** Should P-04 (voice) reach expired estimates, matching D-18? | PM | S-29 |
-| OQ-19 | Do open drafts pick up business-profile changes, or only new drafts (R-2)? | PM | S-06 AC 3 |
-| OQ-20 | What happens to a draft that references a customer who's then deleted? | PM | S-11 |
-| OQ-21 | Defaults for expiry and payment terms; numbering prefix format (SG-10); cost categories (SG-11); "export all data" contents (SG-12) | PM | S-06, S-25, S-35, S-52, S-65 |
-| OQ-22 | Index note: `agent_contexts/knowledge/INDEX.md` doesn't exist in this repo (pm-os-init hasn't been run here), so no index row was written | PM | Nothing; run `/pm-os-init` if the index is wanted |
+Answered questions stay in the table with their answer, so references to them still resolve.
+
+| ID | Question | Owner | Blocks | Status |
+|---|---|---|---|---|
+| OQ-01 | AG-2: an invoice from an estimate with a "Price to follow" line? | PM | — | **Answered by D-40** (S-33 to S-35, S-24 AC 9, S-82 AC 3) |
+| OQ-02 | CF-01: a part-paid, partly refunded job in Open? | PM | — | **Answered by D-41** (S-49 AC 6) |
+| OQ-03 | AG-3: does R-16 move into V1? | PM | — | **Answered by D-42:** P0 with real AI (S-74) |
+| OQ-04 | Confirm C-20 and C-21 | PM | — | **Answered by D-43** |
+| OQ-05 | Confirm C-22 | PM | — | **Answered by D-43** |
+| OQ-06 | Eval set size, thresholds and owner | Eng lead | — | **Answered provisionally by D-55 [H]:** ≥ 200 phrasings per prompt type; ≥ 95% field accuracy; the eng lead owns it. Transcription and Ask AI routing thresholds remain `[TBD — eng lead]` |
+| OQ-07 | Fee schedule values and the fee-estimate rounding rule | Eng lead | S-37 AC 1, S-46 | **Partly answered by D-55 [H]:** values come from the provider, cited, never typed in; rounded once, half up. The values themselves remain `[TBD — eng lead]` (SG-02) |
+| OQ-08 | A manual payment above the balance | PM | — | **Answered by D-54** (S-86, MF-15) |
+| OQ-09 | Event precedence; link after a failed payment; part payments below the link amount | Eng lead | S-41 AC 2 | **Partly answered by D-55 [H]:** status only moves forward; events processed once; a failed payment leaves the link active. Part payments below the link amount per provider remain `[TBD — eng lead]` (SG-16) |
+| OQ-10 | Legal: retention defaults (D-30), receipt photos on deletion (C-24), transcript retention (SG-13), lock-screen version B (D-33), consented eval samples, money transmission and provider terms | Legal | Launch (S-65, S-15, S-48, S-72); not design | **Open** |
+| OQ-11 | CF-07: the notice wording for the build that ships | PM + Legal | — | **Answered by D-47** (S-87); Legal's approval is OQ-25; drafting's place in it is CF-12 |
+| OQ-12 | Carry DD-45, DD-48, DD-49 and DD-50 into the PRD? | PM | — | **Answered by D-44, D-45, D-46** |
+| OQ-13 | Discount allocation; zero and negative totals (SG-03, SG-04) | Eng lead + accountant advisor | S-12 fixtures for those cases; S-24 AC 8 | **Open** |
+| OQ-14 | Can a draft be saved with no customer (design Q-58)? | PM | S-13, S-16 AC 5 | **Open** (D-53's autosave makes a draft exist before a customer is known; see S-14 AC 8) |
+| OQ-15 | What counts as one AI draft; the Pro fair-use reset (SG-08) | PM + eng lead | S-22 | **Open**; see also OQ-33 |
+| OQ-16 | CF-04: refund above net received | PM | — | **Answered by D-48** |
+| OQ-17 | CF-05: costs prompt for later jobs | PM | — | **Answered by D-49** |
+| OQ-18 | CF-09: P-04 and expired estimates | PM | — | **Answered by D-51** |
+| OQ-19 | Do open drafts pick up business-profile changes? | PM | S-06 AC 3 | **Open** |
+| OQ-20 | A draft that references a customer who's then deleted | PM | S-11 | **Open** |
+| OQ-21 | Defaults for expiry and terms; numbering prefix (SG-10); cost categories (SG-11); "export all data" contents (SG-12) | PM | S-06, S-25, S-35, S-52, S-65 | **Open** |
+| OQ-22 | `agent_contexts/knowledge/INDEX.md` doesn't exist in this repo, so no index row was written | PM | Nothing | **Open** |
+| OQ-23 | **The AI data review** for R-16, R-68 and R-69: what each prompt may send; that N-18 removes the customer's name and contact details before P-11; that nothing from the records reaches P-09 and P-10. Owner of the review `[TBD — PM]` | Eng lead + Legal | S-74, S-83, S-84 sending data to a provider [H — proposed blocking]; not design or build | **Open (new, v8)** |
+| OQ-24 | Which AI provider (D-47) | PM | S-66, S-87 AC 2 | **Open (new, v8)** |
+| OQ-25 | Legal approves the release wording of the AI notice before TestFlight (D-47) | Legal | S-87 AC 6; TestFlight | **Open (new, v8)** |
+| OQ-26 | = CF-12 (drafting and the notice; Apple transcription outside the gateway) | PM + Legal + eng lead | S-87 AC 5, S-66 AC 5 | **Open (new, v8)** |
+| OQ-27 | = CF-13 (the drafting transcript and the 0-customer-data gate) | PM + eng lead | S-66 AC 1, S-72 EV-17 | **Open (new, v8)** |
+| OQ-28 | Names in AI requests: a customer change by voice (R-16) and a name in an Ask AI question (R-68) put a name in the request. Remove it first, or not support it? | PM + eng lead (data review) | S-74 AC 12, S-84 AC 5 | **Open (new, v8)** |
+| OQ-29 | Does Ask AI replace the "?" on each screen (DD-49), or sit beside it (R-62)? | PM + `ux-lead` | S-62 AC 3, S-84 | **Open (new, v8)** |
+| OQ-30 | The costs card: where it shows besides the job (Home?); how "Not for this job" and "Stop reminding me" affect Home's "finished jobs with no costs"; whether skipping the free job's M-30 counts toward the 3; refunded jobs | PM + `ux-lead` | S-85 AC 1, AC 8; S-55 AC 2; S-57 | **Open (new, v8)** |
+| OQ-31 | Which Invoices filter shows draft and void invoices (D-44 names Unpaid · Paid · All only) | PM | S-47 AC 8 | **Open (new, v8)** |
+| OQ-32 | = CF-14 (D-41 vs declined, expired and void jobs) | PM | S-49 AC 3 | **Open (new, v8)** |
+| OQ-33 | Do draft changes (P-03), note suggestions (P-11) and Ask AI questions (P-09, P-10) count toward the free AI allowance and Pro fair use (R-47)? Also D-53's chat drafting count | PM + eng lead | S-22 AC 9, S-74, S-83, S-84 | **Open (new, v8)** |
+| OQ-34 | Is "no record figure in an Ask AI reply" (EV-16) a hard gate? | Eng lead | S-72 AC 4, S-84 | **Open (new, v8)** |
+| OQ-35 | When the note suggestion is offered: during drafting, or on request | `ux-lead` | S-83 AC 1 | **Open (new, v8)** |
+| OQ-36 | A deposit % of a total that isn't final (a "Price to follow" line, D-40) | PM | S-82 AC 3 (V1.1) | **Open (new, v8)** |
 
 ---
 
 ## Review notes (Gate B: what's weak in this set)
 
-- **The AI stories can't be fully accepted yet.** S-15 to S-22, S-29 (P-04), S-44 (P-06), S-52 (P-08) and S-72 depend on
-  a Phase 0 corpus that doesn't exist; their eval tests are placeholders `[H]` by design (AG-1).
+- **The AI stories can't be fully accepted yet.** S-15 to S-22, S-29 (P-04), S-44 (P-06), S-52 (P-08), S-72, S-74,
+  S-83 and S-84 depend on a Phase 0 corpus that doesn't exist; their eval tests are placeholders `[H]` by design (AG-1).
+- **Three V1 AI features now send data to a provider** (S-74, S-83, S-84), and none can do so until the AI data review
+  (OQ-23) and the provider choice (OQ-24) are settled. Two decisions pull against each other (CF-12, CF-13); the
+  stories test the stricter reading and say so.
+- **D-55's answers are provisional [H].** S-37, S-41, S-42, S-46 and S-72 are written to them; if the eng lead changes
+  them, those criteria change.
 - **Many NFRs have no number.** The PRD gives only "progress within 1 s" and a proposed "≤ 15 s" draft; every other
   performance figure is `[NFR TBD — eng lead]`.
-- **Money edge rules are incomplete.** Overpayment, refund remainders, fee rounding, discount allocation and
-  zero/negative totals are open (SG-02 to SG-06); the fixtures cover only settled rules.
-- **The design has moved past the PRD** in four places (CF-02, CF-03, CF-06, CF-10). Stories follow the PRD; if the PM
-  adopts the design's direction, S-04, S-47, S-62 and S-73 change.
+- **Money edge rules are mostly settled now.** Overpayment (D-54, MF-15), the refund cap (D-48, MF-16) and fee
+  rounding (D-55 [H]) are decided. Discount allocation, zero and negative totals, refund remainders and refunding
+  everything received on a part-paid invoice are still open (SG-03, SG-04, SG-06, SG-19).
+- **Design docs lag the PRD** (ux-lead to update; not edited here): the design §11 row 41 ("Sent" vs "Shared"), ux-flows
+  §9 not marking C-20 to C-24 as applied, DD-18 superseded by D-45, and DD-47, DD-48, DD-49, DD-51 and DD-55 now
+  carried with PRD decisions.
 - **E-14 (P1) stories are thinner** than P0 by intent; they'll need a full pass before V1.1 grooming.
-- **The proposed spine** has no empty Story cells, but its Test column cites story criteria and eval rows that have no
-  corpus yet; treat those as planned tests, not passing ones.
+- **The spine's Test column** cites story criteria and eval rows that have no corpus yet; treat those as planned
+  tests, not passing ones.
