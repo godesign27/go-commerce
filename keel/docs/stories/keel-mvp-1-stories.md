@@ -2509,3 +2509,648 @@ without exposing my customer's business.
 **Labels / components:** v1 · notifications · **Estimate:** —
 
 ---
+# E-09 Jobs, Home, costs and the job profit card (V1 · P0)
+
+**Goal:** a quote is the job: one place for its versions, invoices, payments, costs and an honest profit figure;
+and Home shows what needs doing. JS-5, JS-6; DO-12, DO-13, DO-19, DO-20. KR6.
+**Out of scope:** the full insights view and AI profitability questions (R-56, P2); OCR (R-55, P2).
+**Sequencing:** S-49 → S-50, S-51; S-52 → S-53; S-46 + S-52 → S-54; S-55 last.
+
+## [S-49] See every job and filter to the ones still open
+
+**Format:** User story · **Dimensions:** UI · Backend
+**Story Summary (Description):** As a solo tradesperson, I want one row per job with its status and amount, and
+filters for open, paid, not won and all, so that I can see what's live at a glance.
+**Design:** DD-34 (filters); DD-27 (Shared); DD-24, DD-42 (refund statuses); DD-11 (iPad two columns)
+**Traces to:** R-35 · C-23 [H] · D-6, D-35, D-36 · JS-5
+**Applicable for:** all devices; with or without Pro.
+**Impact areas:** search (S-50) · job detail (S-51) · customer detail
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given Jobs, then each estimate lineage (versions, invoices, payments, costs) is one row with customer, title, the
+   current version's status (draft, shared, accepted, invoiced, part-paid, paid, refunded, partly refunded,
+   declined, expired) and amount.
+2. Given the filter, then Open is the default (draft to part-paid), with Paid, Not won [H] (declined and expired)
+   and All (C-23, DD-34).
+3. Given declined, expired, refunded, partly refunded and void jobs, then they show under All only (and Not won for
+   declined and expired); a refund doesn't reopen a job (D-35).
+4. Given Open is empty but All isn't, then the empty state says where paid, refunded and closed jobs are, with Show
+   all jobs (DD-34) `[copy — ux-copy §3.1]`.
+5. Given no jobs at all, then the empty state offers one action: describe your first job.
+6. Given a part-paid job that's then partly refunded (MF-11), then by R-35 it shows under All only, **while it still
+   owes $529.99 and is in Owed** (S-47). This is **CF-01**, raised in PRD v7 §15; **flagged, not decided.** The test
+   asserts the PRD's current rule and is marked "pending PM decision".
+- [ ] Must not: the word "Sent" never appears; the status is Shared (DD-27).
+- [ ] Must not: there's no separate project object (D-6).
+- [ ] Rest of the functionality should remain As-Is.
+
+*Non-Functional Requirements*
+- [ ] List of 500 jobs scrolls and filters within `[NFR TBD — eng lead]`. A11Y-BASE: status as words, not colour
+  (DD-09). IPAD-BASE: list with job detail at regular width.
+
+*AI states* — not applicable.
+
+**Out of scope (this story):** search (S-50).
+**Dependencies:** S-25, S-35, S-43.
+**Open questions:** OQ-02 (CF-01); "Not won" name (§15); Open as default (design Q-42).
+**Test data needs:** one synthetic job per status, plus MF-11's job.
+**Labels / components:** v1 · jobs · **Estimate:** —
+
+---
+
+## [S-50] Search my jobs once I have ten or more
+
+**Format:** User story · **Dimensions:** UI · Backend
+**Story Summary (Description):** As a solo tradesperson with a growing list, I want to search jobs by customer,
+title, address or number, so that I can find one in seconds.
+**Design:** F-12; DD-14; ux-copy §3.2
+**Traces to:** R-65 · D-12 · R-64 (shortcut)
+**Applicable for:** accounts with 10 or more jobs [H] (the practice job doesn't count).
+**Impact areas:** Jobs filters (S-49) · offline cache (S-23)
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given 9 jobs, then no search field shows; given 10, it shows.
+2. Given typing, then results match customer name, job title or description, site address, and estimate and
+   invoice numbers, case-insensitive, any part of a word [H], updating as the user types, with the first match in
+   each field highlighted (DD-14).
+3. Given a status filter is on, then both apply.
+4. Given no results, then "No jobs match" with Clear search shows, with a note when a filter is also narrowing it.
+5. Given offline, then search runs on jobs cached on the device and says so.
+6. Given the field is cleared, then the full list returns and the filter is kept.
+- [ ] Must not: search never returns another tenant's jobs (TENANT; S-69 tests search).
+- [ ] Rest of the functionality should remain As-Is.
+
+*Non-Functional Requirements*
+- [ ] Results update within `[NFR TBD — eng lead]` per keystroke for 500 jobs. EVT: search used, with result count
+  and whether a filter was on. A11Y-BASE: result count announced.
+
+*AI states* — not applicable.
+
+**Out of scope (this story):** customer search (S-09).
+**Dependencies:** S-49.
+**Open questions:** do drafts count toward 10 (§15).
+**Test data needs:** 9 and 10 synthetic jobs; one with an address match.
+**Labels / components:** v1 · jobs · **Estimate:** —
+
+---
+
+## [S-51] Open a job and see its whole story
+
+**Format:** User story · **Dimensions:** UI · Backend
+**Story Summary (Description):** As a solo tradesperson, I want a job's detail to show its timeline, documents,
+payments, costs and profit card in one place, so that I can answer any question about it.
+**Design:** DD-38 (Versions card); F-21 (timeline rows)
+**Traces to:** R-35 · R-48 (timeline shows the audit trail) · JS-5, JS-6
+**Applicable for:** all jobs.
+**Impact areas:** S-54 · S-68
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given a job, then detail shows the timeline (issue, share, accept or decline, revise, convert, invoice issue, pay
+   link created and deactivated, payments, refunds, costs, void), the documents and versions, payments (manual vs
+   verified), costs and the profit card.
+2. Given each timeline entry, then it shows actor, time and what changed, from the audit trail (S-68).
+3. Given the job's current state, then the actions it allows are the ones its stories define, and no others.
+4. Given a manual entry, then it's labelled manual; a refund row shows its source (provider or manual).
+- [ ] Must not: the timeline is read-only; nothing in it can be edited.
+- [ ] Rest of the functionality should remain As-Is.
+
+*Non-Functional Requirements*
+- [ ] A11Y-BASE: the timeline reads in time order. IPAD-BASE.
+
+*AI states* — not applicable.
+
+**Out of scope (this story):** the profit card's figures (S-54).
+**Dependencies:** S-68, S-49.
+**Open questions:** none.
+**Test data needs:** one synthetic job through the full loop.
+**Labels / components:** v1 · jobs · **Estimate:** —
+
+---
+
+## [S-52] Record what a job cost me in a few taps
+
+**Format:** User story · **Dimensions:** UI · Backend · Data
+**Story Summary (Description):** As a solo tradesperson at the supply house, I want to record a cost with its amount
+and a receipt photo against the job, so that I know what the job really made.
+**Design:** F-6; DD-39 ("Record a cost instead" on New)
+**Traces to:** R-36 · P-08 · N-03, N-04, N-16 · M-02, M-03 · G-02 · JS-6 · DO-12, DO-13 · KR6
+**Applicable for:** all devices; with or without Pro (records stay usable, R-4).
+**Impact areas:** profit (S-54) · Home (S-55) · export (S-79)
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given Add a cost from a job (or New → Record a cost instead), then the user records amount (required), date
+   (default today), optional supplier and note, optional category from a short fixed list [H] (SG-11), and an
+   optional receipt photo (camera or library).
+2. Given a photo, then the original is kept and location metadata is stripped before it's stored.
+3. Given save, then the cost appears on the job and reduces its profit exactly (S-54).
+4. Given P-08 by voice or text (`[H — replace with Phase 0 phrasings]`), then the amount is resolved from what was
+   said (M-02 if missing); the job resolves among open jobs; several matches show G-02 (M-03).
+5. Given no job named or "not sure yet", then the cost is saved unassigned (S-53).
+6. Given an edit, then the change is audited.
+7. Given Delete, then a destructive confirmation (the G-08 pattern) removes it and writes an audit entry; Cancel
+   changes nothing.
+8. Given offline, then recording works and syncs (OFFLINE).
+9. Given "read this receipt" (`[H]`), then S-21 refuses (no OCR in V1) and offers attaching the photo and entering
+   the amount.
+- [ ] Must not: receipt photos are never sent to an AI provider (no OCR in V1; AI-DATA).
+- [ ] Must not: a receipt hash is stored for later duplicate detection (R-55 don't-preclude) `[H — eng lead]`.
+- [ ] Rest of the functionality should remain As-Is.
+
+*Non-Functional Requirements*
+- [ ] NFR: recording a cost takes no more than `[TBD — target from the prototype test]` seconds (R-36).
+- [ ] MONEY-EXACT. AUDIT: cost create, edit, assign, delete. EVT: cost recorded (with or without photo).
+- [ ] TENANT: receipt images behind signed URLs.
+
+*AI states* — Pattern: AI Assisted Outputs (P-08 path only)
+- [ ] Every P-08 run logged (S-67); amount and job resolved deterministically.
+
+*AI states, state-changing only*
+- [ ] Gate G-02 (disambiguation, voice path): which job; nothing irreversible.
+- [ ] Gate (G-08 pattern) for Delete: the cost is permanently removed (the audit entry remains).
+- [ ] Commit boundary: nothing is saved until Save; P-08 shows the cost for the user to save (no autonomous save) `[H]`.
+- [ ] Partial success: photo upload fails while the cost saves → the cost is saved and the photo retries, and the
+  user is told `[H — eng lead]`.
+- [ ] Terminal summary: not applicable (single record).
+
+**Out of scope (this story):** OCR and expense categories (R-55).
+**Dependencies:** S-12, S-49.
+**Open questions:** SG-11; target time.
+**Test data needs:** MF-12's costs; a synthetic receipt photo with location metadata to assert stripping.
+**Labels / components:** v1 · costs · **Estimate:** —
+
+---
+
+## [S-53] Park a cost now and link it to a job later
+
+**Format:** User story · **Dimensions:** UI · Backend
+**Story Summary (Description):** As a solo tradesperson buying for several jobs at once, I want to save a cost
+without choosing the job, then assign it later, so that no receipt is lost.
+**Design:** F-20a (ux-flows §8.1); DD-39; ux-copy §3.9
+**Traces to:** R-36 · R-38 · DO-12
+**Applicable for:** all devices.
+**Impact areas:** Home (S-55) · profit
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given Job: "Not sure yet" (the default on New → cost), then the cost is saved unassigned.
+2. Given unassigned costs, then Home shows "n costs not linked to a job" in Needs action, and a list offers Link to a
+   job and Delete.
+3. Given Link to a job, then the cost moves to that job and its profit changes exactly.
+4. Given an unassigned cost, then it counts toward no job's profit card.
+5. Given the assignment, then it's audited.
+- [ ] Rest of the functionality should remain As-Is.
+
+*Non-Functional Requirements*
+- [ ] AUDIT: cost assign. EVT: unassigned cost recorded and assigned. OFFLINE.
+
+*AI states* — not applicable.
+
+**Out of scope (this story):** splitting one cost across jobs (not in the PRD).
+**Dependencies:** S-52.
+**Open questions:** none.
+**Test data needs:** two synthetic unassigned costs.
+**Labels / components:** v1 · costs · **Estimate:** —
+
+---
+
+## [S-54] Know what a job actually made, and what's missing
+
+**Format:** User story · **Dimensions:** UI · Backend
+**Story Summary (Description):** As a solo tradesperson, I want each job to show billed, received, costs, fees and
+profit before my own time, with anything missing named, so that I know what I really made and never see a
+flattering number.
+**Design:** F-6; DD-10, DD-25
+**Traces to:** R-37 · R-13, R-32 · D-35 · JS-6 · DO-20 · KR6 · §7 positioning
+**Applicable for:** all jobs; with or without Pro.
+**Impact areas:** first job summary (S-57) · Home
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given MF-12, then the card shows billed $1,010.94 (before tax), received $1,010.94, costs $314.00, fees $30.12,
+   profit before your own time exactly $666.82, and the cash view $666.82, each with its basis.
+2. Given MF-13 (after a $200.00 refund), then the card shows refunded $200.00 and net received (before tax) $814.64,
+   and profit before your own time exactly $470.52 (net received replaces billed, D-35).
+3. Given no costs, then the card says "no costs recorded" and never shows 100% profit.
+4. Given an unpaid invoice, an estimated fee, or a job only quoted, then "invoice unpaid", "estimated fee" or
+   "quoted, not billed" shows; an estimate is never counted as revenue.
+5. Given MF-6, then received before tax is $490.75 (R-37 split), and the cash view uses it.
+6. Given markup or margin is shown, then it follows R-13's definitions with the definition visible (DD-10).
+7. Given every figure, then it comes from the money engine only.
+- [ ] Must not: the card never implies completeness ("a figure, not a margin", DD-10).
+- [ ] Rest of the functionality should remain As-Is.
+
+*Non-Functional Requirements*
+- [ ] MONEY-EXACT (MF-6, MF-12, MF-13). EVT: profit card viewed. A11Y-BASE: a loss is stated in words.
+
+*AI states* — not applicable (deterministic). "How much did I make on X" routes here (S-21 AC 4).
+
+**Out of scope (this story):** the insights view (R-56).
+**Dependencies:** S-12, S-46, S-52, S-43.
+**Open questions:** pre-tax split acceptable to accountants (§15); SG-06; SG-18.
+**Test data needs:** MF-6, MF-12, MF-13.
+**Labels / components:** v1 · profit · **Estimate:** —
+
+---
+
+## [S-55] Open Keel to what needs doing today
+
+**Format:** User story · **Dimensions:** UI · Backend
+**Story Summary (Description):** As a solo tradesperson opening the app, I want to see what needs action, what came
+in this month and my recent jobs, so that I know what to do next without digging.
+**Design:** F-8; DD-50 (tab bar on Home)
+**Traces to:** R-38 · R-5 (Pro-ended notice) · R-62 (How-to card) · JS-5, JS-6
+**Applicable for:** returning users; new users see the first-job card.
+**Impact areas:** every needs-action source
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given Home, then Needs action lists, in this order: overdue invoices; accepted estimates not invoiced; estimates
+   awaiting an answer for more than 7 days [H]; estimates expiring within 3 days [H]; estimates expired with no
+   answer [H]; finished jobs with no costs; costs not linked to a job; and, when Pro has lapsed, the Pro-ended
+   notice first (DD-33).
+2. Given This month, then cash collected (confirmed plus manual, labelled) and outstanding show, exactly equal to
+   Money and Jobs (R-38).
+3. Given Recent jobs, then they show below; New estimate is always visible.
+4. Given an empty section, then it's hidden; declined jobs never appear.
+5. Given a new user, then one card shows: describe your first job, with the first-job-free note and Watch how Keel
+   works (S-62); the How-to card shows until dismissed.
+6. Given a refund, then it never appears in Needs action; this month's received figures use net received [H] (F-21).
+- [ ] Rest of the functionality should remain As-Is.
+
+*Non-Functional Requirements*
+- [ ] Home loads within `[NFR TBD — eng lead]`. MONEY-EXACT. A11Y-BASE: the Keel wordmark reads "Keel, Home" (D-23).
+- [ ] EVT: Pro-ended notice shown; How-to card shown or dismissed.
+
+*AI states* — not applicable.
+
+**Out of scope (this story):** the "?" help (S-62).
+**Dependencies:** S-47, S-49, S-53, S-59.
+**Open questions:** the 7-day and 3-day thresholds [H].
+**Test data needs:** one synthetic account per Needs-action item; a new account.
+**Labels / components:** v1 · home · **Estimate:** —
+
+---
+
+# E-10 The free job, the paywall and Pro (V1 · P0)
+
+**Goal:** the first job is free end to end; the operator sees what it made before being asked to pay; Pro is
+bought, restored and lapses without losing a record. D-2, D-8, D-16, D-22, D-26, D-34. KR5.
+**Out of scope:** annual pricing; a Business tier (D-2).
+**Sequencing:** S-59 → S-56 → S-58; S-57 needs S-54 and S-43.
+
+## [S-56] Use my first job free, from quote to paid
+
+**Format:** User story · **Dimensions:** Backend · UI · Data
+**Story Summary (Description):** As a new tradesperson, I want my first job to work fully without paying, and to
+keep it free if that quote falls through, so that I can see what Keel does before deciding.
+**Design:** F-7; F-14, F-15 (M-32)
+**Traces to:** R-3 · D-2, D-8, D-16 · M-32 · R-66 (Plan counter)
+**Applicable for:** accounts with no Pro entitlement.
+**Impact areas:** issue (S-25, S-35) · paywall (S-58) · walkthrough practice job (S-61)
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given a new account, then the free job is the first estimate the user issues, plus every invoice converted from it.
+2. Given the free job, then drafting, issue, share, pay link, payments, costs and the profit card all work.
+3. Given other estimates, then drafts can be created and saved without limit (subject to S-22's AI cap).
+4. Given the free job's estimate is declined or expires without converting, then the next issued estimate for a
+   **different** job becomes the free job, once only (D-8, D-16); M-32 says so.
+5. Given the free job's own estimate is revised or extended, then it stays the free job (D-16).
+6. Given My Biz → Plan, then a counter shows the free job's status.
+- [ ] Must not: the practice job (S-61) is never counted as the free job.
+- [ ] Must not: entitlement is checked on the server (R-5).
+- [ ] Rest of the functionality should remain As-Is.
+
+*Non-Functional Requirements*
+- [ ] AUDIT: free-job assignment and replacement. EVT: paywall shown (trigger); free job completed.
+
+*AI states* — not applicable.
+
+**Out of scope (this story):** the paywall (S-58).
+**Dependencies:** S-59.
+**Open questions:** none.
+**Test data needs:** synthetic new accounts: free job declined; free job expired; free job revised.
+**Labels / components:** v1 · monetisation · **Estimate:** —
+
+---
+
+## [S-57] When my first job is paid, add its costs, then see what it made
+
+**Format:** User story · **Dimensions:** UI
+**Story Summary (Description):** As a new tradesperson whose first job just got paid, I want to be asked for what it
+cost and then shown what it made, before any offer to buy, so that the moment of value is real.
+**Design:** F-7; DD-04
+**Traces to:** R-4(a) · M-30 · D-2 · R-37 · design Q-6
+**Applicable for:** the free job, when its invoice reaches paid (verified or manual).
+**Impact areas:** S-52 · S-54 · S-58 · S-48
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given the free job's invoice reaches paid, then M-30 asks the user to add what the job cost: Add costs (S-52) or Skip.
+2. Given Add costs then done, or Skip, then the first job summary shows quoted, billed, received, recorded costs,
+   fees and profit, with missing data named (S-54), then the Pro offer.
+3. Given Skip, then the summary says no costs recorded yet and doesn't show 100% profit; the job keeps a
+   Needs-action item, and the summary can be reopened from the job [H].
+4. Given the free job paid notification (S-48), then it opens the job where M-30 shows.
+5. Given M-30 for later jobs' first payment in full [H] (§9.3e), then it's **not** built until CF-05 is decided.
+- [ ] Must not: the Pro offer never appears before the summary.
+- [ ] Rest of the functionality should remain As-Is.
+
+*Non-Functional Requirements*
+- [ ] EVT: costs prompt answered or skipped; first job completed with or without help opened. A11Y-BASE.
+
+*AI states* — not applicable.
+
+**Out of scope (this story):** the purchase (S-59).
+**Dependencies:** S-54, S-43, S-58.
+**Open questions:** CF-05; first-job summary timing (§15).
+**Test data needs:** synthetic free job reaching paid by manual payment and by verified event.
+**Labels / components:** v1 · monetisation · **Estimate:** —
+
+---
+
+## [S-58] See Pro's price when I issue a second job, or renew to issue
+
+**Format:** User story · **Dimensions:** UI · Backend
+**Story Summary (Description):** As a tradesperson past my free job, I want the paywall to show Pro's price, period
+and renewal terms when I issue, and keep my draft if I say not now, so that I can decide without losing work.
+**Design:** F-7; F-20b; DD-33; ux-copy §3.5
+**Traces to:** R-4(b), R-4(c) · R-5 · D-2, D-26
+**Applicable for:** free accounts after the free job; Pro lapsed.
+**Impact areas:** issue (S-25, S-35)
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given Issue on an estimate that isn't the free job, without Pro, then the paywall shows Pro's price, period and
+   renewal terms `[copy — ux-copy §3.5; no M-ID, SG-01]`, before G-04.
+2. Given Not now, then the user returns to the draft, which stays saved.
+3. Given Pro has lapsed, then the same paywall shows as "Renew Pro to issue", with Restore purchases.
+4. Given the paywall, then it never blocks viewing, sharing again, recording payments on, or exporting anything
+   already issued (R-4).
+5. Given the price shown, then it comes from the App Store product configuration (the pre-sale tests $14.99 vs
+   $19.99 a month, D-26); the app never hard-codes a price.
+- [ ] Must not: no tips on the paywall (R-61).
+- [ ] Rest of the functionality should remain As-Is.
+
+*Non-Functional Requirements*
+- [ ] EVT: paywall shown (which trigger); renew paywall shown. A11Y-BASE.
+
+*AI states* — not applicable.
+
+**Out of scope (this story):** the purchase itself (S-59).
+**Dependencies:** S-59, S-56.
+**Open questions:** none.
+**Test data needs:** sandbox App Store accounts; a lapsed synthetic account.
+**Labels / components:** v1 · monetisation · **Estimate:** —
+
+---
+
+## [S-59] Buy, restore and keep Pro, and keep my records if it lapses
+
+**Format:** User story · **Dimensions:** UI · Backend · Integration
+**Story Summary (Description):** As a tradesperson on Pro, I want to buy it once for my iPhone and iPad, restore it
+on reinstall, and keep every record if it ends, so that paying never puts my business records at risk.
+**Design:** F-20b (ux-flows §8.2); DD-33
+**Traces to:** R-5 · D-2, D-11, D-22, D-24, D-26 · C-22 [H]
+**Applicable for:** all devices on one account.
+**Impact areas:** entitlements · AI caps (S-22) · Home notice (S-55)
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given purchase, then Pro is an auto-renewing App Store subscription (base $14.99/month, tested against
+   $19.99/month in the pre-sale, D-26), separate from any other GO Commerce app's plan (D-24).
+2. Given a purchase, then entitlement is checked on the server and covers every iPhone and iPad on the account (D-11).
+3. Given reinstall, then Restore purchases restores Pro.
+4. Given a failed purchase, then the user is told they weren't charged and offered Try again `[copy — ux-copy §3.5]`.
+5. Given Pro lapses, then Home shows the Pro-ended notice; every record stays readable and exportable; sharing
+   again, recording payments and costs keep working; issuing needs Pro (S-58); AI drafting follows S-22.
+6. Given offline, then the last checked entitlement applies until the next check [H — eng lead].
+- [ ] Must not: no Business tier (D-2).
+- [ ] Rest of the functionality should remain As-Is.
+
+*Non-Functional Requirements*
+- [ ] EVT: purchase outcome. AUDIT: entitlement changes `[H]`.
+
+*AI states* — not applicable.
+
+**Out of scope (this story):** annual pricing.
+**Dependencies:** App Store sandbox.
+**Open questions:** OQ-05 (C-22).
+**Test data needs:** sandbox subscriptions: active, failed, lapsed, restored.
+**Labels / components:** v1 · monetisation · **Estimate:** —
+
+---
+
+# E-11 Learning: tips, the walkthrough and help (V1 · P0)
+
+**Goal:** users who aren't confident with technology (D-10) learn the loop on their first job without being
+blocked or patronised.
+**Out of scope:** Ask AI as help (DD-49; CF-03).
+**Sequencing:** after the screens they point at exist.
+
+## [S-60] Get one tip at a time the first time I see a key screen
+
+**Format:** User story · **Dimensions:** UI · Backend
+**Story Summary (Description):** As a tradesperson new to apps like this, I want short tips pointing at one control
+at a time the first time I see a key screen, so that I learn what matters without a manual.
+**Design:** DD-06, DD-07, DD-08; ux-copy §4
+**Traces to:** R-61 · D-10
+**Applicable for:** first visit per user (saved to the account); both iPad size classes.
+**Impact areas:** Home, New, draft, review, invoice, profit card, Owed
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given a first visit to a key screen in R-61's list, then a tip appears next to one control, with "Tip n of N",
+   Next (Got it on the last) and Skip tips; at most 3 per screen.
+2. Given the tip set has been seen, then it doesn't show again, including on a new phone (seen state saved to the account).
+3. Given Skip tips, then all remaining tips are turned off; My Biz → Help → Show tips again resets them.
+4. Given a tip, then it never covers its control, never blocks the screen, closes with a tap outside, is announced
+   to screen readers, and respects reduced motion.
+5. Given a gate (G-01 to G-09), the paywall, onboarding or the walkthrough, then no tip shows; the review screen's
+   tip shows on the preview, before Issue.
+6. Given iPad, then tips re-anchor to their control on resize or rotation.
+- [ ] Rest of the functionality should remain As-Is.
+
+*Non-Functional Requirements*
+- [ ] A11Y-BASE. EVT: tip shown, advanced or skipped (per screen and tip); Show tips again used.
+
+*AI states* — not applicable.
+
+**Out of scope (this story):** which controls get tips [H] (Phase 0).
+**Dependencies:** S-73.
+**Open questions:** design Q-7 (tips after the walkthrough).
+**Test data needs:** a fresh account; a second device.
+**Labels / components:** v1 · learning · **Estimate:** —
+
+---
+
+## [S-61] Be walked through my first job, step by step, and leave any time
+
+**Format:** User story · **Dimensions:** UI · Backend
+**Story Summary (Description):** As a new tradesperson, I want an optional walkthrough of the whole loop on my first
+job, so that I see how quote to paid works without fear of sending something by mistake.
+**Design:** F-11; DD-05 (real first job prototyped; practice job only as intro)
+**Traces to:** R-62(1) · M-26, M-27, M-28, M-29 · R-3, R-47 · D-10
+**Applicable for:** offered at the end of onboarding and from My Biz → Help; both iPad sizes.
+**Impact areas:** S-56 · S-22
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given Show me, then the walkthrough runs 6 steps (describe the job → check the draft → send it → turn the yes into
+   an invoice → get paid → see what you made), each with M-26 ("step n of 6") and Leave.
+2. Given a practice job variant [H], then M-27 labels it practice on every screen; it's never numbered, shared, sent
+   to a payment provider, counted as the free job or toward the AI cap, and it's deleted when the walkthrough ends.
+3. Given a real first job, then the walkthrough guides it, and every gate still applies; nothing is issued, shared or
+   requested without the user's own confirmation.
+4. Given Leave, then M-28 says what was kept (a real job's draft or documents) or deleted (a practice job), and where
+   to find the walkthrough and help again.
+5. Given the last step, then M-29 shows.
+- [ ] Edge: a real job's steps 4–6 wait days for the client; how the walkthrough resumes across sessions is
+  `[TBD — ux-lead, design Q-1]`.
+- [ ] Must not: no tips during the walkthrough.
+- [ ] Rest of the functionality should remain As-Is.
+
+*Non-Functional Requirements*
+- [ ] EVT: walkthrough offered, started, each step completed, left (which step) or completed; sample or real job used [H].
+
+*AI states* — Pattern: AI Assisted Outputs (via the real drafting flow); no extra AI.
+
+*AI states, state-changing only:* No gate of its own; the real gates in S-25, S-27, S-39 apply unchanged.
+
+**Out of scope (this story):** the practice-job build, which happens only if Round 1 triggers it (D-R4).
+**Dependencies:** S-15, S-25, S-27, S-33, S-42, S-54.
+**Open questions:** walkthrough shape (§15).
+**Test data needs:** a fresh account.
+**Labels / components:** v1 · learning · **Estimate:** —
+
+---
+
+## [S-62] Watch a short how-to, read the steps, or tap "?" on any screen
+
+**Format:** User story · **Dimensions:** UI
+**Story Summary (Description):** As a tradesperson who gets stuck, I want a short captioned video, written steps that
+work offline, and a "?" on every main screen, so that help is always one tap away.
+**Design:** F-11; DD-43 ("?" name); ux-copy §5. **Not** DD-49's Ask AI (CF-03)
+**Traces to:** R-62(2), R-62(3) · D-10, D-27 · C-13
+**Applicable for:** all devices.
+**Impact areas:** Home (How-to card) · My Biz → Help
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given the How-to card on Home (new users, until dismissed; dismissing says where to find it), Watch how Keel works
+   on the empty Home, or My Biz → Help, then the video (about 2 minutes [H]) plays in the app, captions on by default,
+   with a full transcript; it can be paused and closed and doesn't autoplay.
+2. Given written steps, then they mirror the 6 steps and work offline, with sections for decline, expiry and Extend,
+   Revise, customers, notifications, "check this" lines and unlinked costs (C-13).
+3. Given each main screen (Home, Jobs, New, Money, My Biz, the draft editor, job detail, profit card), then a visible
+   "?" opens that screen's written steps, plus contact support.
+4. Given a flow changes, then the written steps are updated first, then the video (D-27).
+- [ ] Rest of the functionality should remain As-Is.
+
+*Non-Functional Requirements*
+- [ ] A11Y-BASE: captions; transcript; "?" named "Help: steps for this screen" (DD-43). EVT: video played (% watched);
+  written steps opened (section); "?" opened (per screen).
+
+*AI states* — not applicable.
+
+**Out of scope (this story):** Ask AI (CF-03).
+**Dependencies:** the video (PM/founder, D-27).
+**Open questions:** CF-03.
+**Test data needs:** none.
+**Labels / components:** v1 · learning · **Estimate:** —
+
+---
+
+# E-12 iPad (V1 · P0)
+
+**Goal:** one universal app that works well on iPad at every size (D-11).
+**Sequencing:** proven early in the Phase 0 platform review (D-25).
+
+## [S-63] Work in two columns on iPad, and keep my place when I resize
+
+**Format:** User story · **Dimensions:** UI
+**Story Summary (Description):** As a tradesperson who does paperwork on an iPad in the van, I want two-column
+layouts on the big screen and the phone layout when the app is narrow, so that I can use whatever size I have.
+**Design:** DD-11, DD-12; F-13
+**Traces to:** R-63 · D-11, D-25
+**Applicable for:** iPad full screen, Split View, Slide Over, Stage Manager; portrait and landscape.
+**Impact areas:** Jobs, Owed, the editor, Customers
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given regular width, then Jobs shows list with job detail; Money → Owed with the selected invoice; the estimate
+   editor with the live preview; Customers list with detail [H] (C-8); Home a single wider column.
+2. Given compact width (Slide Over, narrow Split View), then every screen uses the phone layout.
+3. Given a size or orientation change, then the selected job, the open draft and any unsaved input are kept.
+4. Given gates (G-01 to G-09) and the paywall, then they work at both sizes as one centred column (DD-11).
+5. Given voice capture, receipt photos, PDF preview and the share sheet, then each works on iPad.
+- [ ] Must not: no clipped, overlapping or unreachable control at any size.
+- [ ] Rest of the functionality should remain As-Is.
+
+*Non-Functional Requirements*
+- [ ] Launch gate: iPad QA matrix (§13 Phase 1). A11Y-BASE including VoiceOver order in two columns.
+- [ ] EVT: device type and size class on every event (S-70).
+
+*AI states* — not applicable.
+
+**Out of scope (this story):** a separate iPad app.
+**Dependencies:** S-73.
+**Open questions:** design Q-3 (top bar vs sidebar).
+**Test data needs:** iPad simulators and one physical iPad.
+**Labels / components:** v1 · ipad · **Estimate:** —
+
+---
+
+## [S-64] Use a keyboard and trackpad on iPad
+
+**Format:** User story · **Dimensions:** UI
+**Story Summary (Description):** As a tradesperson with a keyboard case, I want shortcuts, a sensible tab order and
+pointer hover, so that I can work at a desk quickly.
+**Design:** DD-13 (⌘N, ⌘F, ⌘S, Esc [H])
+**Traces to:** R-64 · D-11
+**Applicable for:** iPad with a hardware keyboard, trackpad or mouse.
+**Impact areas:** every screen
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given a hardware keyboard, then every screen has a logical tab order, Return submits the focused form, and Escape
+   closes sheets and tips.
+2. Given shortcuts, then at least New job, Search (focuses S-50's field) and Save exist, listed in the system shortcut
+   overlay; the exact keys are [H — `ux-lead`] (DD-13).
+3. Given a pointer, then every tappable control has a hover state, and right-click works where the phone offers a long press.
+4. Given the share sheet and permission prompts, then they appear as popovers anchored to the control that opened them.
+- [ ] Must not: a shortcut never confirms a gate (G-04 to G-08 need an explicit activation of the confirm control) `[H]`.
+- [ ] Rest of the functionality should remain As-Is.
+
+*Non-Functional Requirements*
+- [ ] Full keyboard access (R-52).
+
+*AI states* — not applicable.
+
+**Out of scope (this story):** shortcuts beyond the minimum.
+**Dependencies:** S-63.
+**Open questions:** design Q-4.
+**Test data needs:** iPad with a keyboard and trackpad.
+**Labels / components:** v1 · ipad · **Estimate:** —
+
+---
