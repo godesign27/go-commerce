@@ -1,0 +1,35 @@
+---
+type: decision-log
+product: go-commerce-keel
+feature: keel
+created: 2026-12-10
+status: decided by the PM, not yet applied to the PRD
+answers: keel/docs/stories/keel-mvp-1-stories.md OQ-01 to OQ-09, CF-01 to CF-11; PRD §15
+---
+
+# PM decisions, 2026-12-10
+
+Each was answered by the PM in chat, from a recommendation made as PM and UX designer. These aren't in the PRD yet:
+product-lead assigns decision numbers (D-40 onward) and applies them in PRD v8. Anything marked [H] is still a proposal.
+
+| # | Question | Decision | Affects |
+|---|---|---|---|
+| 1 | Invoice from an estimate with a "Price to follow" line (OQ-01, AG-2) | **Make invoice always works.** The invoice draft opens with the unpriced lines at the top, flagged, each with Set price (saved rate or typed) and Remove. The invoice **can't be issued or get a pay link until every line has a price**; the Issue button says how many lines need one. The accepted estimate is unchanged. Keel never fills in a price | R-12, R-21-ish invoicing, G-05/G-06; S-33 AC 6, S-34 AC 5, S-35 AC 8, S-82 AC 3 |
+| 2 | Part-paid, partly refunded job and the Open filter (OQ-02, CF-01) | **A job is Open while any invoice on it has money due, or it isn't invoiced yet. Paid = $0 owed.** Refunded is a tag on the job, not a status or filter ("Partly refunded", "Refunded"). A fully refunded job with $0 owed sits under Paid with a Refunded tag. Jobs and Invoices use the same rule | R-30, R-33, R-35; S-43, S-47, S-49 |
+| 3 | R-16 change a draft by talking or typing (OQ-03, AG-3) | **Moves into V1 (P0), using real AI.** The AI may receive the draft's lines, quantities, units and saved rates; never the customer's name or contact details, or any payment data [H — data review to confirm]. Needs evals: no invented or unrequested price change | R-16, §9.3, §9.3b evals, §13; S-74 |
+| 4 | C-20, C-21, C-22 (OQ-04, OQ-05) | **All three confirmed.** C-20: refund on a part-paid invoice, up to the amount received. C-21: Refunded is final; correct with a new invoice, never void. C-22: drafts made on Pro don't count toward the free 10 after a lapse | R-5, R-25, R-30, R-33, R-47; §9.1, §9.2b; M-16 |
+| 5a | Money or Invoices (CF-02) | **Invoices tab, filters Unpaid · Paid · All** (DD-48, DD-50). Part-paid invoices sit in Unpaid with the balance due | R-33, R-39; S-04, S-47 |
+| 5b | Accent colour (CF-10) | **Plum #8E2C8A** (DD-45) replaces #1F4FB8 in D-23 and §9.4. Dark-mode shade to be checked for contrast [H] | D-23, §9.4; S-73 |
+| 5c | Ask AI (CF-03) | **One Ask AI entry; the AI never sees records.** How-to questions: answered from Keel's help content. Draft changes: R-16. Record questions ("what's outstanding?"): the AI only identifies the intent and opens the right screen (e.g. Invoices → Unpaid); the phone shows the exact numbers. AI reporting (R-56) stays P2 | R-56, R-62, §9.3 data boundaries; DD-49; S-21, S-62, S-66 |
+| 5d | AI notice (CF-07) | **One notice per build, stating exactly what's sent.** Release: Apple turns speech into text (on the phone where possible); draft edits, note suggestions and Ask AI questions go to an AI provider [TBD — provider]; customer and payment details never do. Test builds keep "Test · not AI". The AI mark only on features that call a model. Legal approves the release wording before TestFlight | R-51; S-03, S-14, S-15 |
+| 5e | Manual refund above received (CF-04) | **Capped at net received.** The field shows "Up to $x"; anything more is added as a cost on the job (linked from the refund sheet). Net received never goes negative | R-25; F-21, DD-26; S-45 AC 4 |
+| 5f | Costs prompt M-30 (CF-05) | **Any job paid in full with no costs** gets a quiet card (Add cost · Not for this job). After 3 dismissals it offers "Stop reminding me", which can be turned back on in My Biz [H]. Until costs are added, profit reads "Costs not added" | R-4, M-30; S-57 |
+| 5g | M-15 after a manual payment (CF-08) | **In-app confirmation only, no push**: amount recorded, balance still due, Undo while shown. Push stays for provider payments | §9.3f, R-67, M-15; S-44, S-48 |
+| 5h | Accept an expired estimate by voice (CF-09) | **Same rule as the app (D-18).** P-04 searches expired estimates too; the confirmation shows "Expired n days ago" above Accept; unexpired matches listed first | §9.3c P-04, D-18, R-20; S-29 |
+| 5i | Note to the customer (CF-11) | **Changes D-39: the AI may suggest a note; the operator accepts or edits it.** Labelled as a suggestion until accepted; nothing goes to the customer unaccepted. New eval hard gate: 0 invented facts in notes. Customer name and contact details are removed before the transcript goes to the AI [H — data review] | D-39, DD-55, R-17, R-18, §9.3 evals; S-13, S-74 |
+| 5j | Typed capture as chat; may the assistant save (CF-06) | **Chat stays; the draft saves automatically as it's built** ("Draft saved"), with a clear Delete draft. Issue, share and pay links keep their gates. A draft counts toward the free 10 only once it has a customer and at least one line [H] | R-5, R-10, R-11; DD-47; S-14, S-16 |
+| 6 | Manual payment above the balance (OQ-08) | **Capped at the balance.** Record up to the balance and mark paid; the extra is noted on the payment ("change given or tip"), not counted as revenue; or fix the amount. No customer credit in V1. Card pay links are for the exact balance | R-25-ish manual payment; S-44 AC 3 |
+| 7 | Engineering-lead questions (OQ-06, OQ-07, OQ-09) | **Provisional [H], owner eng lead:** fees come from the provider (per transaction or published schedule, cited), never typed in; rounded once, half up to the cent (D-29), labelled "estimated" until the provider reports it. AI evals: ≥200 phrasings per prompt type (Phase 0 phrasings replace placeholders); hard gates 0 invented prices, 0 invented facts in notes, 0 customer or payment data to the AI; ≥95% field accuracy. Payment status only moves forward (pending → paid → refunded; a late "failed" can't undo "paid"); each provider event processed once; the pay link stays open after a failed payment | §9.3 evals, NFRs; S-37, S-39, S-41, S-42, S-46, S-72 |
+
+Still open, not the PM's: Legal items (OQ-10: retention, receipt photos, transcript retention, lock-screen version B,
+consented eval samples, money transmission). The AI data review for decisions 3, 5c and 5i.
