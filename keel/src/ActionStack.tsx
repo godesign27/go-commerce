@@ -3,11 +3,13 @@
 // Each button has a spoken name; holding one shows its name beside it, because icons alone can be misread [H] (Q-76).
 // The expand button at the top opens the stack across the screen with every action's name (DD-56). Every screen with
 // screen-level actions uses this stack, so the actions are always in the same place.
+// Names are shown until the operator hides them; that choice is saved on this iPhone (DD-57).
 import { useEffect, useRef, useState } from 'react'
 import { AccessibilityInfo, ActivityIndicator, LayoutAnimation, Platform, Pressable, Text as RNText, View, useWindowDimensions } from 'react-native'
 import { GlassView, isLiquidGlassAvailable } from 'expo-glass-effect'
 import { useTheme } from 'tamagui'
 import { SymbolView, type SFSymbol } from 'expo-symbols'
+import { readFlag, writeFlag } from './drafts'
 import { useColors } from './ui'
 
 export type StackAction = {
@@ -30,8 +32,10 @@ const SIZE = 52
 const LABEL_MS = 2500
 const PAD = 10
 const GLASS = Platform.OS === 'ios' && isLiquidGlassAvailable()
-/** Open or closed is kept while the app runs, so the names stay shown from screen to screen once opened [H] (Q-79). */
-let rememberedExpanded = false
+/** Saved on this iPhone when the operator hides the names. Until then a new operator sees them (DD-57). */
+const HIDDEN_FLAG = 'action-names-hidden'
+/** Read once per launch, then kept here so every screen opens the same way without waiting. */
+let rememberedExpanded: boolean | null = null
 
 /** Liquid Glass unless it's unavailable or Reduce Transparency is on, the same rule as the GO glass footer. */
 function useGlass() {
@@ -47,11 +51,20 @@ function useGlass() {
 
 export function ActionStack({ actions }: { actions: StackAction[] }) {
   const [named, setNamed] = useState<string | null>(null)
-  const [expanded, setExpanded] = useState(rememberedExpanded)
+  const [expanded, setExpanded] = useState(rememberedExpanded ?? true)
   const [reduceMotion, setReduceMotion] = useState(false)
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
   const window = useWindowDimensions()
   useEffect(() => () => clearTimeout(timer.current), [])
+  useEffect(() => {
+    if (rememberedExpanded !== null) return
+    let live = true
+    void readFlag(HIDDEN_FLAG).catch(() => false).then((hidden) => {
+      if (rememberedExpanded === null) rememberedExpanded = !hidden
+      if (live) setExpanded(rememberedExpanded)
+    })
+    return () => { live = false }
+  }, [])
   useEffect(() => {
     void AccessibilityInfo.isReduceMotionEnabled().then(setReduceMotion)
     const sub = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduceMotion)
@@ -64,6 +77,7 @@ export function ActionStack({ actions }: { actions: StackAction[] }) {
     setNamed(null)
     rememberedExpanded = !expanded
     setExpanded(!expanded)
+    void writeFlag(HIDDEN_FLAG, expanded).catch(() => undefined) // was open, so now hidden
   }
 
   function showName(key: string) {

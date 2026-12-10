@@ -171,6 +171,12 @@ export async function setFlag(name: string): Promise<void> {
   await db.runAsync('INSERT OR REPLACE INTO keel_flags (name, value) VALUES (?, 1)', name)
 }
 
+/** Sets a flag on or off, for a choice the operator can change back, such as hiding the action names. */
+export async function writeFlag(name: string, on: boolean): Promise<void> {
+  const db = await getDatabase()
+  await db.runAsync('INSERT OR REPLACE INTO keel_flags (name, value) VALUES (?, ?)', name, on ? 1 : 0)
+}
+
 /** The business profile on this device, or null before it's set up. */
 export async function loadProfile(): Promise<BusinessProfile | null> {
   const db = await getDatabase()
