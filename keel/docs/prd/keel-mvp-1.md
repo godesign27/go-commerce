@@ -22,6 +22,13 @@ source:
   - keel/docs/design/keel-mvp-1/ux-flows.md (2026-11-29; §9 PRD changes C-1 to C-24)
 supersedes: V1 scope in keel/docs/source/Bizly_PRD.md v0.1 (its business rules, data model, state machines and quality gates still apply and are carried over below)
 published: []
+checks:
+  - target: story-generator
+    at: 2026-12-10
+    checked_against: 2026-12-10 # the PRD's `updated` date at check time (v7)
+    blockers: 0
+    gaps: 4 # §9.3b placeholder utterances [H]; §15 invoicing from an estimate with "Price to follow" (blocks those stories); R-16 priority; §9.3f Story/Test columns empty (expected)
+    accepted_by: PM
 ---
 
 # PRD: Keel MVP 1 — quote to paid, and what you made
