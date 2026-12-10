@@ -1316,3 +1316,459 @@ my work.
 **Labels / components:** v1 · offline · launch-gate · **Estimate:** —
 
 ---
+# E-05 Issue, PDF and share (V1 · P0)
+
+**Goal:** a draft becomes a fixed, numbered, branded estimate the operator chooses to send, with every
+irreversible step behind its own gate and a clear summary of what happened. JS-3; DO-8, DO-9, DO-10, DO-24.
+**Out of scope:** Keel-sent email or delivery status (D-36); client online acceptance (S-81, P1).
+**Sequencing:** S-24 → S-25 → S-26 → S-27 → S-28. Invoices reuse S-24 to S-28 via S-35 and S-39.
+**Pattern (PRD §9.3):** Approval Request for issue and share (density per DD-01: Rich, as a bottom sheet [H];
+§15 leaves it to `ux-lead`).
+
+## [S-24] See what still needs fixing before I can issue
+
+**Format:** User story · **Dimensions:** UI · Backend
+**Story Summary (Description):** As a solo tradesperson, I want Keel to tell me exactly what blocks issuing and
+what doesn't, so that I fix only what matters and nothing incomplete goes out by accident.
+**Design:** F-1 (G-03 block); DD-36 ("Go to the line to check"); DD-54
+**Traces to:** G-03 · N-07, N-09 · M-04, M-05, M-31 · R-11, R-12, R-17 · D-17, D-38
+**Applicable for:** estimates and invoices; AI and manual drafts.
+**Impact areas:** issue (S-25, S-35)
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given Issue is tapped on a draft with no customer, then G-03 blocks issue and names the missing customer.
+2. Given a line with no quantity, then G-03 blocks issue and names the line.
+3. Given no tax applied, then M-05 requires a rate or an explicit "no tax" choice before issue.
+4. Given an unchecked "Check this" line, then M-31 blocks issue with "go to the line", Looks right and Edit (D-17).
+5. Given unpriced lines, then M-04 lists them without blocking; the options are Set rate, Remove line, or leave
+   them as "Price to follow" (D-38).
+6. Given every blocker resolved, then the flow continues to G-04 (S-25).
+7. Given "back to edit" or Cancel at G-03, then the draft is kept exactly as it is, and nothing else has changed.
+8. Given a draft with no lines `[H]` or a total failing SG-04's rule, then issue is blocked `[rule TBD — PM + eng lead]`.
+- [ ] Must not: G-03 never fixes anything itself (no auto-filled tax, quantity or price).
+- [ ] Rest of the functionality should remain As-Is.
+
+*Non-Functional Requirements*
+- [ ] A11Y-BASE: the blocker list is announced with its count; focus moves to the first blocker.
+- [ ] EVT: Issue blocked by "check this" lines.
+
+*AI states* — Pattern: AI Assisted Outputs (validation of the AI draft)
+- [ ] Sources: each blocker points at its line.
+
+*AI states, state-changing only*
+- [ ] Gate G-03 (validation warning): lists blockers and non-blocking warnings; nothing irreversible past it.
+  Options: Set rate · Looks right · edit line · remove line · choose "no tax" · back to edit.
+- [ ] Commit boundary: nothing is issued or numbered at G-03.
+- [ ] Partial success: not applicable.
+- [ ] Terminal summary: not this story's.
+
+**Out of scope (this story):** the issue confirmation (S-25).
+**Dependencies:** S-13, S-18, S-19, S-08.
+**Open questions:** SG-04.
+**Test data needs:** one synthetic draft per blocker, plus MF-5 (unpriced, not blocking).
+**Labels / components:** v1 · issue · **Estimate:** —
+
+---
+
+## [S-25] Issue an estimate as a fixed, numbered version
+
+**Format:** User story · **Dimensions:** UI · Backend · Data
+**Story Summary (Description):** As a solo tradesperson, I want to confirm exactly what I'm fixing (number,
+customer, total, expiry) before an estimate is issued, so that I know what my customer will get and that it
+can't change behind my back.
+**Design:** F-1 (Issue, G-04, M-06); DD-01, DD-02; DD-08 (what "issue" means in plain words)
+**Traces to:** R-17 · G-04 · N-09, N-10 · M-06, M-08, M-18, M-25 · D-15, D-38, D-39 · IssueDocument · DO-10, DO-24
+**Applicable for:** estimates (invoices: S-35); Pro, or the free job (S-56); otherwise S-58's paywall shows first.
+**Impact areas:** numbering · snapshot · PDF (S-26) · free job (S-56) · audit (S-68) · Jobs status (S-49)
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given G-03 passed, when Issue is tapped, then G-04 shows M-06: number (and version), customer, total (or
+   "Total so far" with the count of items with a price to follow), expiry, and that later changes need a new
+   version.
+2. Given Issue is confirmed, then an immutable issued version is created with a unique tenant-scoped number,
+   format per D-15 (one number per estimate with a version suffix, for example E-0001 v1), and M-08 says it's
+   issued and not yet shared.
+3. Given the issued version, then it snapshots customer, business details, logo, terms, rates, lines, the note to
+   the customer (D-39) and "Price to follow" lines; later edits to any of those sources don't change it.
+4. Given two issue requests at the same moment (two devices, or a retry), then no number is duplicated and no gap
+   is created by a failed request (gap-safe, concurrency-safe).
+5. Given a retry of the same issue request, then exactly one version is issued (idempotency_key).
+6. Given Edit or Cancel at G-04, then the draft stays a draft with no number, and M-18 says nothing was issued.
+7. Given issue completes, then it isn't shared; the user goes on to share (S-27) or leaves (S-28 summary).
+8. Given offline, then Issue shows M-25 and the draft is kept.
+9. Given the free job, then issuing marks it as the free job (S-56); given a non-free job without Pro, then the
+   paywall (S-58) shows before G-04.
+10. Given the issued estimate, then its state is issued; the job shows it per S-49.
+- [ ] Must not: an issued version can never be edited; the number is never reused (G-04).
+- [ ] Must not: issue is never triggered by the assistant; only by the user's confirmation at G-04 (§9.3 autonomy).
+- [ ] Rest of the functionality should remain As-Is.
+
+*Non-Functional Requirements*
+- [ ] Launch gate: numbering concurrency tests pass (§13). MONEY-EXACT on the displayed total. AUDIT: issue.
+- [ ] Approval token binds actor, tenant, action, exact draft version and expiry; any edit after G-04 opens
+  invalidates it (§9.3 guardrails). A stale token is rejected with an error and the user returns to the draft.
+- [ ] A11Y-BASE: "issued" is announced. EVT: issue.
+
+*AI states* — Pattern: Approval Request
+- [ ] Sources: "where the prices came from" reachable from G-04 (DD-01).
+
+*AI states, state-changing only*
+- [ ] Gate G-04 (confirmation): Issue estimate #n for $total to [customer] — past it the version is frozen and
+  numbered; it can only be revised, never edited; the number is never reused.
+- [ ] Commit boundary: up to G-04 only a draft exists; cancelling at G-04 leaves a draft with no number.
+- [ ] Partial success: issue is all-or-nothing; if the server fails after numbering, the request is reconciled
+  and retried with the same idempotency_key so no second number is taken `[H — eng lead]`.
+- [ ] Terminal summary: handled by S-28 (issued #n · not shared).
+
+**Out of scope (this story):** share (S-27); invoice issue (S-35).
+**Dependencies:** S-24, S-12, S-68, S-69.
+**Open questions:** SG-10 (prefix format).
+**Test data needs:** MF-1, MF-5; concurrent-issue harness.
+**Labels / components:** v1 · issue · launch-gate · **Estimate:** —
+
+---
+
+## [S-26] Send a PDF that looks like a real business
+
+**Format:** User story · **Dimensions:** UI · Backend
+**Story Summary (Description):** As a solo tradesperson, I want every issued estimate and invoice to render as a
+branded PDF that matches exactly what I issued, so that my customer sees a professional document.
+**Design:** F-2; DD-29 (name rendered as text); DD-55 (notes); DD-54 ("Price to follow")
+**Traces to:** R-18 · D-23, D-38, D-39 · JS-3 · DO-9
+**Applicable for:** issued estimates and invoices; draft previews (watermarked).
+**Impact areas:** share (S-27) · pay link on invoices (S-39)
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given an issued document, then the PDF shows business name, logo if any, contact details, customer, number,
+   date, lines, totals, tax with its basis, notes to the customer if any, terms, and the expiry (estimate) or due
+   date (invoice).
+2. Given an unpriced line, then it reads "Price to follow", the total is labelled "Total so far", and the count of
+   items with a price to follow is printed (D-38) `[copy — wording H, SG-01]`.
+3. Given an invoice with a pay link, then how to pay, including the link, is printed; without one, the user's own
+   payment instructions are printed (R-27).
+4. Given a revised estimate, then the header names the version it replaces [H] (R-21).
+5. Given a draft preview, then it's watermarked "Draft".
+6. Given the PDF, then every amount equals the issued snapshot exactly (MONEY-EXACT).
+- [ ] Must not: no "Sent with Keel" on client PDFs in V1 (D-23).
+- [ ] Must not: "Check this" flags, price-source labels and internal notes never appear on the PDF.
+- [ ] Rest of the functionality should remain As-Is.
+
+*Non-Functional Requirements*
+- [ ] Snapshot tests cover each layout (R-18; launch gate "PDF rendering"). PDF generation time `[NFR TBD — eng lead]`.
+- [ ] TENANT: signed asset URLs for logos and PDFs (R-49).
+
+*AI states* — not applicable. No gate of its own.
+
+**Out of scope (this story):** licence number, signature line, state notices (SG-15).
+**Dependencies:** S-25, S-06.
+**Open questions:** SG-15; design Q-68 (job-site address on the PDF; R-9 has a site address field).
+**Test data needs:** MF-1, MF-5 rendered; a long-notes synthetic estimate (1,000 characters).
+**Labels / components:** v1 · documents · **Estimate:** —
+
+---
+
+## [S-27] Share an estimate or invoice through my phone, to whoever I choose
+
+**Format:** User story · **Dimensions:** UI · Backend
+**Story Summary (Description):** As a solo tradesperson, I want to send the document through my phone's share
+sheet to the app and person I pick, so that I control who gets it and Keel never sends anything on its own.
+**Design:** F-2; DD-27 ("Shared", never "Sent"); DD-11 (popover on iPad)
+**Traces to:** R-19 · G-05 · N-12 · M-09, M-13 · D-36 · P-05 · DO-8, DO-24
+**Applicable for:** issued estimates and invoices; with or without Pro (sharing again is never paywalled, R-4).
+**Impact areas:** job status (S-49) · notification pre-permission (S-48) · audit
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given an issued document, when Share is tapped, then the iOS share sheet opens with the PDF (and, for an
+   invoice with a pay link, the link in the message text) (R-19).
+2. Given the user picks the app and recipient and the share sheet reports completion, then Keel records "shared via
+   [app] at [time]" and M-09 says "shared", not "delivered".
+3. Given the document is shared, then the job's status shows Shared (DD-27).
+4. Given the share sheet is cancelled or fails, then the document stays issued and "not shared", and M-13's
+   skipped state says so (S-28).
+5. Given a shared document, then it can be shared again at any time, including after Pro lapses.
+6. Given an estimate with "Price to follow" lines, then the share message text states how many items have a price
+   to follow (D-38) `[copy — ux-lead; no M-ID, SG-01]`.
+7. Given a P-05 request ("send Dave the quote" kind, `[H — replace with Phase 0 phrasings]`), then it routes to the
+   review screen and the user's own tap opens the share sheet; nothing is shared without that tap.
+8. Given the first invoice is shared, then S-48's pre-permission card is triggered.
+- [ ] Must not: Keel sends no email, SMS or message itself and shows no delivered, opened or read state (D-36).
+- [ ] Must not: share is never triggered without the user's tap (R-19).
+- [ ] Rest of the functionality should remain As-Is.
+
+*Non-Functional Requirements*
+- [ ] EVT: share (app type only, never the recipient). LOG-REDACT. AUDIT: share. A11Y-BASE; IPAD-BASE (popover anchored to Share).
+
+*AI states* — Pattern: Approval Request
+- [ ] Every assistant-routed share request logged (S-67); the share itself is the user's action.
+
+*AI states, state-changing only*
+- [ ] Gate G-05 (the share sheet): which app and recipient — past it, once the share completes the client has the
+  document and Keel can't recall it.
+- [ ] Commit boundary: cancelling the share sheet leaves the document issued and "not shared"; M-13 says exactly that.
+- [ ] Partial success: issued yes, shared no (§9.3e) → M-13 skipped, with Share from the job any time.
+- [ ] Terminal summary: S-28.
+
+**Out of scope (this story):** email from Keel (D-36); reminders (S-78).
+**Dependencies:** S-25, S-26.
+**Open questions:** none.
+**Test data needs:** an issued synthetic estimate; share-sheet completion and cancellation in UI tests.
+**Labels / components:** v1 · share · **Estimate:** —
+
+---
+
+## [S-28] See exactly what happened after issue, link and share
+
+**Format:** User story · **Dimensions:** UI
+**Story Summary (Description):** As a solo tradesperson, I want one summary at the end of issuing that says
+what's done, pending, skipped or failed, so that I never wonder whether my customer has the document or the link.
+**Design:** ux-copy §2 (M-13)
+**Traces to:** N-13 · M-13 · §9.3e terminal summary states · R-17, R-19, R-28
+**Applicable for:** estimates (issue, share) and invoices (issue, pay link, share).
+**Impact areas:** job detail
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given the flow ends, then M-13 shows each outcome in one of four states: completed (issued #n; link active),
+   pending (payment pending), skipped (not shared; no link), failed (link failed), each with what to do next.
+2. Given an estimate issued and shared, then completed: issued #n, shared via [app] at [time].
+3. Given an invoice issued, link failed and not shared, then completed (issued), failed (link, with Retry), and
+   skipped (not shared, with Share).
+4. Given a cancellation at a gate, then M-18 states exactly what was and wasn't saved, issued or shared (N-14).
+5. Given the summary is closed, then the same state is visible on the job timeline.
+- [ ] Must not: the summary never says "sent" or "delivered".
+- [ ] Rest of the functionality should remain As-Is.
+
+*Non-Functional Requirements*
+- [ ] A11Y-BASE: the summary is announced as one region with its states.
+
+*AI states* — Pattern: Approval Request (closing summary)
+
+*AI states, state-changing only*
+- [ ] Terminal summary covers all four states: completed, pending, skipped, failed (§9.3e).
+- [ ] No gate or commit boundary of its own.
+
+**Out of scope (this story):** the gates themselves.
+**Dependencies:** S-25, S-27, S-39, S-40.
+**Open questions:** none.
+**Test data needs:** one scenario per state combination.
+**Labels / components:** v1 · issue · **Estimate:** —
+
+---
+
+# E-06 Estimate answers: accept, decline, expire, revise (V1 · P0)
+
+**Goal:** the operator records what the customer said against an exact version, and corrects or extends an
+estimate by issuing a new version, never by editing. JS-3, JS-4; DO-10, DO-11.
+**Out of scope:** online acceptance by the client (S-81, P1).
+**Sequencing:** all need S-25; S-32 is reused by S-31's Extend.
+
+## [S-29] Record that my customer said yes, on the exact version
+
+**Format:** User story · **Dimensions:** UI · Backend · Data
+**Story Summary (Description):** As a solo tradesperson, I want to record that my customer accepted a specific
+version, and how, so that the invoice is built from exactly what they agreed to.
+**Design:** F-3; ux-copy §2 (M-21)
+**Traces to:** R-20 · G-07, G-02 · N-16 · M-21, M-03, M-18 · D-18 · P-04 · DO-10
+**Applicable for:** the current issued version of an estimate; with or without Pro.
+**Impact areas:** convert (S-33) · Home needs action (S-55) · audit
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given the current issued version, when Mark accepted is tapped, then G-07 shows M-21: which version, the date,
+   how (verbal, text, email, signed), and that only Keel's records change and the customer isn't told.
+2. Given Confirm, then the version is accepted, Convert to invoice becomes available (S-33), and an audit entry is written.
+3. Given an expired version, then Mark accepted stays available with M-21's warning that the user is honouring
+   that version's price, recorded against that exact version (D-18).
+4. Given a superseded version, then Mark accepted isn't offered on it; only the current version can be accepted.
+5. Given an accepted version with no invoice issued from it, then the acceptance can be reverted (G-07), audited.
+6. Given an invoice has been issued from it, then revert isn't offered.
+7. Given P-04 by voice or text (`[H — replace with Phase 0 phrasings]`), then the estimate resolves among issued
+   estimates; several matches show G-02 (M-03, with number, total and date); the user still confirms at G-07.
+8. Given Edit or Cancel at G-07, then nothing changes and M-18 says so.
+9. Given acceptance, then the customer isn't contacted in any way.
+- [ ] Must not: acceptance never carries over to a newer version (R-21).
+- [ ] Rest of the functionality should remain As-Is.
+
+*Non-Functional Requirements*
+- [ ] AUDIT: accept, revert. A11Y-BASE. EVT: accept.
+- [ ] Edge: P-04's slot resolves "among issued, not-expired estimates" (§9.3c) while the UI allows accepting an
+  expired version (D-18). See CF-09; until resolved, the voice path lists expired estimates too `[H]`.
+
+*AI states* — Pattern: Approval Request
+- [ ] Every P-04 run logged (S-67).
+
+*AI states, state-changing only*
+- [ ] Gate G-02 (disambiguation, voice path only): which estimate; nothing irreversible.
+- [ ] Gate G-07 (confirmation): record accepted on #n version n — nothing permanent past it; acceptance can be
+  reverted until an invoice is issued.
+- [ ] Commit boundary: nothing changes until Confirm; cancelling at G-02 or G-07 changes nothing.
+- [ ] Partial success: P-04 "record acceptance and start the invoice": if acceptance is recorded but the invoice
+  draft fails to be created, M-13/M-18 say acceptance was recorded and the invoice wasn't started, with Convert to
+  retry `[H]`.
+- [ ] Terminal summary: completed (accepted) · skipped (invoice not started) · failed (invoice draft failed).
+
+**Out of scope (this story):** conversion (S-33).
+**Dependencies:** S-25, S-68.
+**Open questions:** CF-09.
+**Test data needs:** synthetic estimates: current, expired, superseded; one already invoiced.
+**Labels / components:** v1 · estimate-lifecycle · **Estimate:** —
+
+---
+
+## [S-30] Record a "no", and undo it if I was wrong
+
+**Format:** User story · **Dimensions:** UI · Backend · Data
+**Story Summary (Description):** As a solo tradesperson, I want to mark an estimate declined, with an optional
+reason, and undo it if the customer changes their mind, so that my open jobs stay accurate.
+**Design:** F-14 (ux-flows §2); ux-copy §3.7
+**Traces to:** R-20 · G-07 · N-16, N-17 · M-21, M-32, M-35 · D-16, D-19 · R-3 · R-35
+**Applicable for:** the current issued version; not on an accepted estimate; not once an invoice exists.
+**Impact areas:** Jobs filters (S-49) · Home (declined never in needs action) · free job (S-56) · offline (S-23)
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given the current issued version, when Mark declined is tapped, then G-07 shows M-21's decline variant: date,
+   an optional reason (price, timing, went with someone else, no answer, other [H]), and that only Keel's records
+   change and the customer isn't told.
+2. Given Confirm, then the estimate is Declined, with a card offering Revise and send a new version, Undo decline,
+   or leaving it; the job moves to All only (R-35).
+3. Given an accepted estimate, then Mark declined isn't offered (undo the acceptance first); given an invoice
+   exists, it isn't offered.
+4. Given the declined estimate was the free job and nothing was invoiced, then M-32 says the free job is still
+   available and which estimate will use it next (D-16; S-56).
+5. Given Undo decline, before a newer version is issued, then the estimate returns to its previous state, audited (D-19).
+6. Given a newer version has been issued, then Undo decline isn't offered.
+7. Given Edit or Cancel at G-07, then nothing changes.
+8. Given offline, then the decline is saved on the phone and synced (OFFLINE); a failed sync shows M-35.
+9. Given Home, then declined jobs never appear in Needs action (R-38).
+- [ ] Must not: the customer is never contacted.
+- [ ] Rest of the functionality should remain As-Is.
+
+*Non-Functional Requirements*
+- [ ] AUDIT: decline, decline reason, undo decline. EVT: decline recorded (with reason or none) and undone. A11Y-BASE.
+
+*AI states* — not applicable (UI only in V1, §9.3f).
+
+*AI states, state-changing only*
+- [ ] Gate G-07 (confirmation): record declined (optional reason) on #n version n — nothing permanent; undo allowed
+  until a newer version is issued.
+- [ ] Commit boundary: nothing changes until Confirm; offline, the change commits to the account on sync.
+- [ ] Partial success: an offline decline that fails to sync stays on the phone (M-35).
+- [ ] Terminal summary: not applicable (single record).
+
+**Out of scope (this story):** revise (S-32).
+**Dependencies:** S-25, S-23, S-56.
+**Open questions:** reason list [H].
+**Test data needs:** synthetic free-job estimate; an accepted estimate; an invoiced estimate.
+**Labels / components:** v1 · estimate-lifecycle · **Estimate:** —
+
+---
+
+## [S-31] See when an estimate is about to expire, and extend it
+
+**Format:** User story · **Dimensions:** UI · Backend
+**Story Summary (Description):** As a solo tradesperson, I want to see estimates that are about to expire or
+have expired, and extend one with a new date, so that I can follow up before a quote goes stale.
+**Design:** F-15 (ux-flows §3); DD-38 (Revise and Extend share one screen)
+**Traces to:** R-20 · R-21 · G-04, G-05 · M-06, M-32 · D-16, D-18 · R-38
+**Applicable for:** issued, unanswered estimates.
+**Impact areas:** Home (S-55) · Jobs (S-49) · free job (S-56)
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given an estimate 3 days or fewer from its valid-until date [H], then job detail and Home show "expires in n days".
+2. Given the date passes, then the status is Expired (derived, computed on the phone too); nothing is sent and no
+   notification fires.
+3. Given an expired estimate, then a card offers Extend with a new date, Revise, or leave it; Mark accepted stays
+   available with a warning (S-29 AC 3).
+4. Given Extend, then a new draft version is created with only the expiry date changed; the user goes through
+   G-04 (S-32 rules, M-06) and then may share (G-05).
+5. Given the free job's own estimate is extended, then it stays the free job (D-16).
+6. Given the free job expires without converting, then M-32 shows (S-56).
+7. Given Jobs, then expired jobs show under All (and Not won [H]), not Open (R-35).
+8. Given Home, then estimates expired with no answer appear in Needs action as "extend or revise?" [H] (R-38).
+- [ ] Must not: expiry never changes an issued version; extending always issues a new version.
+- [ ] Rest of the functionality should remain As-Is.
+
+*Non-Functional Requirements*
+- [ ] Expiry uses the business timezone (S-01) `[H — eng lead]`. EVT: expiry reached; extend used. A11Y-BASE.
+
+*AI states* — not applicable (UI only).
+
+*AI states, state-changing only*
+- [ ] Gate G-04 (confirmation): issue version n with the new date — past it, the new version is frozen and numbered.
+- [ ] Gate G-05 (share sheet), if the user shares: past it, the client has the document.
+- [ ] Commit boundary: until G-04, only the draft version exists; cancelling leaves the expired version current.
+- [ ] Partial success: issued not shared → S-28 skipped.
+- [ ] Terminal summary: S-28.
+
+**Out of scope (this story):** automatic reminders (none in V1).
+**Dependencies:** S-32, S-25.
+**Open questions:** "expires in n days" threshold [H].
+**Test data needs:** synthetic estimates expiring in 4, 3 and 0 days, and one expired 10 days ago.
+**Labels / components:** v1 · estimate-lifecycle · **Estimate:** —
+
+---
+
+## [S-32] Change a quote by issuing a new version
+
+**Format:** User story · **Dimensions:** UI · Backend · Data
+**Story Summary (Description):** As a solo tradesperson, I want to revise an issued estimate into a new version
+that shows what changed, so that my customer gets the right quote and I keep a record of the old one.
+**Design:** F-16 (ux-flows §4); DD-38 (Versions card)
+**Traces to:** R-21 · G-04 · M-06, M-18 · D-15, D-16 · R-18 (header) · DO-10, DO-11
+**Applicable for:** estimates that are Shared, Issued not shared, Declined, Expired, or Accepted not invoiced; not once an invoice exists.
+**Impact areas:** numbering · acceptance · Jobs (one row per job) · PDF header
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given Revise, then a draft is created labelled version n (draft), from version n−1, with every line copied
+   and editable.
+2. Given changes, then changed lines are tagged and a Changes list sits above the totals with both versions' totals.
+3. Given a draft version already exists, then Revise reopens it; only one draft version exists at a time.
+4. Given Review and issue, then G-04 shows M-06's version wording, and if version n−1 was accepted, that the
+   customer's answer must be recorded again for this one.
+5. Given Issue confirmed, then version n is issued under the same number with the next version suffix (D-15), and
+   version n−1 is Superseded, kept on record, readable, with its number and date.
+6. Given job detail, then a Versions card lists the versions (current first, then superseded) (DD-38).
+7. Given the new version's PDF, then its header names the version it replaces [H].
+8. Given Cancel, then the draft version is kept and version n−1 stays current; given Discard draft, then the draft
+   version is deleted, never numbered, and M-18 says so.
+9. Given an invoice exists for this estimate, then Revise isn't offered (void and reissue the invoice instead, S-36).
+10. Given the free job's estimate is revised, then it stays the free job (D-16).
+- [ ] Must not: acceptance never carries over to the new version (R-21).
+- [ ] Must not: a superseded version is never deleted or edited.
+- [ ] Rest of the functionality should remain As-Is.
+
+*Non-Functional Requirements*
+- [ ] AUDIT: revise, version issued, draft version discarded. EVT: revise started; version issued; draft version discarded. A11Y-BASE.
+
+*AI states* — not applicable in V1 (voice edits to the revision are S-74, P1).
+
+*AI states, state-changing only*
+- [ ] Gate G-04 (confirmation): issue version n — past it, version n is frozen and numbered and version n−1 is superseded.
+- [ ] Commit boundary: until G-04 only the draft version exists; Cancel keeps it; Discard deletes it; version n−1
+  is untouched either way.
+- [ ] Partial success: not applicable (issue is atomic: S-25).
+- [ ] Terminal summary: S-28.
+
+**Out of scope (this story):** invoice changes (S-36).
+**Dependencies:** S-25, S-26.
+**Open questions:** design Q-43 ("Superseded" wording).
+**Test data needs:** synthetic estimate at v1 accepted; one at v2 with v1 superseded.
+**Labels / components:** v1 · estimate-lifecycle · **Estimate:** —
+
+---
