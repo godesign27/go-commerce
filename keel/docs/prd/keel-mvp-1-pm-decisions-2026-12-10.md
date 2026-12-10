@@ -33,3 +33,13 @@ product-lead assigns decision numbers (D-40 onward) and applies them in PRD v8. 
 
 Still open, not the PM's: Legal items (OQ-10: retention, receipt photos, transcript retention, lock-screen version B,
 consented eval samples, money transmission). The AI data review for decisions 3, 5c and 5i.
+
+## Follow-up decisions, 2026-12-10 (on PRD v8's CF-12 to CF-14)
+
+Answered by the PM in chat after PRD v8 (D-40 to D-55). Not yet applied to the PRD or stories.
+
+| # | Question | Decision | Affects |
+|---|---|---|---|
+| 8 | CF-12 / OQ-26: the release AI notice leaves out estimate drafting | **The notice names every feature that sends text to the AI** (estimate drafting P-01/P-02, draft changes, note suggestions, Ask AI), built from **one registered list in the code**; a test fails if any feature calls the AI without being on the list. Apple speech is described as Apple's service, on the phone where the device supports it, otherwise Apple's servers; Keel never receives the audio. First use: one short line plus "What Keel sends" with the full list | D-47, R-51, M-38; S-87, S-03 |
+| 9 | CF-13 / OQ-27, OQ-28: customer details in drafting and other AI requests | **One on-phone redaction step before every AI call**: customer names (from the customer list, plus Apple on-device name detection [H]), phone numbers, emails and street addresses are replaced with placeholders, and restored on the phone after the reply. **The customer is always chosen on the phone**, never by the AI ("Is this Pat Henley?" / "New customer" when unsure). A leftover placeholder is highlighted for the operator before issue [H]. Eval hard gate: any customer detail from the eval fixtures in an outgoing request fails the build | D-52/N-18 (generalised to all AI calls), D-55, §9.3 data boundaries, R-10, R-11, R-16, R-68, R-69; S-13, S-14, S-16, S-74, S-83, S-84, S-72 |
+| 10 | CF-14 / OQ-32: where declined, expired and voided jobs sit | **Ordered rule:** 1) any balance due → Open; 2) paid in full, $0 due → Paid (refund tags per D-41); 3) estimate declined or expired, with no active invoice → Not won; 4) everything else (draft, shared, accepted not yet invoiced) → Open. **Voided invoices are ignored**; the job falls back to the rule. In Not won, expired jobs show an Expired tag and keep Accept anyway (D-18), which moves them back to Open; declined jobs show Declined. All shows everything | D-41, R-35, C-23; S-49 |
