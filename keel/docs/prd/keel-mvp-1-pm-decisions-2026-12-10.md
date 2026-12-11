@@ -111,3 +111,15 @@ Answered by the PM in chat on 2026-12-11, from questions raised by product-lead 
 | 34 | D-71 edge case: a draft deleted after AI drafted or changed something in it | **Still counts** toward that month's limit; deleting doesn't give it back [H] | D-71, D-53; OQ-47 |
 | 35 | D-71 edge case: a drafting run cancelled or failed before anything was drafted | **Doesn't count.** Confirms product-lead's reading [H] | D-71; OQ-47 |
 | 36 | Empty-state wording: the app's titles differ from the copy deck (ux-copy §3.1), and filtered lists have no how-to line | **The deck follows the app.** Keep the app's titles ("No saved drafts yet", "No jobs in this view", "No unpaid invoices" and the rest). ux-lead adds them to the copy deck and writes a short how-to line for each filtered list [H]; the app then uses those lines. Design copy and app only; no PRD change | `ux-copy.md` §3.1; DD-67; `App.tsx`, `src/DraftWorkspace.tsx` |
+
+## Follow-up decisions, 2026-12-11 (on PRD v8.8)
+
+Answered by the PM in chat on 2026-12-11, from OQ-48 (product-lead, v8.8) and ux-lead's open items on the copy deck (90d8cdf). Not yet applied to the PRD, stories, design docs or app.
+
+| # | Question | Decision | Affects |
+|---|---|---|---|
+| 37 | OQ-48 (1): on Free, a draft built entirely by hand uses one of the 10 (D-72) | **No: only AI work counts on Free too.** A free draft counts only once AI has drafted or changed something in it; hand-built drafts, including with "A new line", never use one of the 10. The free 10 stay a lifetime total (D-34). Reverses D-72's keeping of D-53's rule on Free; D-71 now applies to both plans. Settles OQ-48 (4): the "AI drafts left" counter and "last free draft" message stay accurate, since only AI work uses a draft | D-71, D-72, D-53, D-34, D-66; R-47; S-22, S-88; `ux-copy.md` §2 |
+| 38 | OQ-48 (2): do D-73 to D-75 and D-71's failed-run rule apply on Free? | **Same as Pro.** Once AI has drafted or changed something, the draft has used one of the 10 even if the change is undone or the draft is deleted; it is never given back. A cancelled or failed run doesn't count [H] | D-71, D-73, D-74, D-75; S-22 |
+| 39 | OQ-48 (3): a note suggestion that's edited before saving, or dismissed | **Edited counts; dismissed doesn't.** If any of the AI's text goes into the draft, even edited, it counts as AI changing the draft. A dismissed suggestion leaves the draft unchanged and doesn't count [H] | D-74, R-69; S-83 |
+| 40 | ux-lead: the real app's empty Invoices tab describes converting an estimate, which this build can't do | **Say it's coming.** "Invoices aren't in this version yet. Your estimate drafts are on Home." [H, ux-lead wording]. The sample records keep their own line. App and design copy only; no PRD change | `src/DraftWorkspace.tsx`; `ux-copy.md` §3.1; DD-67 |
+| 41 | ux-lead: "How Keel works" in the real app shows steps that aren't built yet (invoice, get paid, see what you made) | **Show all six, and mark the ones not in this version "Coming soon"** [H]. The sample records show the six steps unmarked. App and design copy only; no PRD change | `src/HowItWorks.tsx`; `ux-copy.md` §5.1; DD-68 |
