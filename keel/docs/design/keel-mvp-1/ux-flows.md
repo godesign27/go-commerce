@@ -6,7 +6,7 @@ aliases: [Keel MVP 1, Keel V1, keel-mvp-1]
 status: draft
 author: ux-lead (ux-design)
 created: 2026-11-28
-updated: 2026-12-11 # PM follow-up decisions (decision log rows 20 to 24): F-25 gains "A new line" (Q-80 closed) and the quiet rule for a hand-typed number (Q-81 closed); Ask AI replaces the "?" on each screen (decided by the PM 2026-12-11; PRD R-62 not yet changed): conventions and F-24 noted, Q-85 closed, new Q-89 to Q-91; Q-83 closed; Q-84 narrowed. Earlier, 2026-12-10: aligned with PRD v8.4 (D-40 to D-65): §9 marks C-1 to C-24 against the PRD decisions; F-14, F-15, F-16, F-17, F-19, F-20, F-21 fixed where the PRD changed them (Not won, Invoices, refund and payment caps, R-16 in P0); new F-23 to F-26 (change a draft by talking or typing, Ask AI, a payment number left out with Add to which line?, the suggested note); §10 adds Q-80 to Q-88. Earlier: 2026-11-29 (detailed design: C-20 to C-24 proposed; F-14 to F-22 prototyped in detailed-prototype.html)
+updated: 2026-12-11 # PM decisions on PRD v8.6 (log rows 27 to 30): My Biz → Help stays and opens the written steps (conventions, F-24); the PRD-conflict notes on the "?" cleared (R-62 rewritten in v8.6, D-69); Q-84 closed (rows 28, 29); Q-89, Q-91 narrowed; §8b and F-25 note that only AI work uses up the AI limit (row 30 [H]). Earlier the same day: PM follow-up decisions (decision log rows 20 to 24): F-25 gains "A new line" (Q-80 closed) and the quiet rule for a hand-typed number (Q-81 closed); Ask AI replaces the "?" on each screen (decided by the PM 2026-12-11; PRD R-62 not yet changed): conventions and F-24 noted, Q-85 closed, new Q-89 to Q-91; Q-83 closed; Q-84 narrowed. Earlier, 2026-12-10: aligned with PRD v8.4 (D-40 to D-65): §9 marks C-1 to C-24 against the PRD decisions; F-14, F-15, F-16, F-17, F-19, F-20, F-21 fixed where the PRD changed them (Not won, Invoices, refund and payment caps, R-16 in P0); new F-23 to F-26 (change a draft by talking or typing, Ask AI, a payment number left out with Add to which line?, the suggested note); §10 adds Q-80 to Q-88. Earlier: 2026-11-29 (detailed design: C-20 to C-24 proposed; F-14 to F-22 prototyped in detailed-prototype.html)
 source:
   - keel/docs/prd/keel-mvp-1.md v8.4 (2026-12-10; D-38 to D-65; R-11, R-16, R-20, R-30, R-31, R-33, R-35, R-51, R-68, R-69; M-36 to M-40; §15)
   - keel/docs/prd/keel-mvp-1-pm-decisions-2026-12-10.md (rows 1 to 19; and "Follow-up decisions, 2026-12-11", rows 20 to 26)
@@ -38,7 +38,7 @@ in **§9 PRD changes needed**. Message IDs proposed here (**M-31 to M-35**) are 
 **Conventions used in every flow:**
 - **Gates (G-n):** confirmation steps from PRD §9.3d. Messages (M-n): PRD §9.3e. Copy is draft and `ux-lead`'s; stories cite IDs.
 - **iPad (R-63):** at regular width, two columns where the PRD names them (Jobs, Invoices, the editor; D-44). Gates and sheets are form sheets; the share sheet is a popover. Compact width uses the phone layout.
-- **First-run tips (R-61) and "?" help (R-62):** tips appear only on the screens R-61 lists, never on gates. "?" help opens that screen's written steps. **R-62 requires the written steps to be updated whenever a flow changes**, so each flow lists the steps it adds. *2026-12-11: **Ask AI replaces the "?" on each screen** (decided by the PM 2026-12-11, decision log row 24; PRD R-62 not yet changed, so the PRD still says "?").* The '"?" gains' lines in each flow below are still the written steps for that screen: R-62 keeps them, and Ask AI answers how-to questions from them (D-46). How they're reached now that the "?" goes (offline, on opening, and for D-10 users) is open: design Q-89 to Q-91.
+- **First-run tips (R-61) and "?" help (R-62):** tips appear only on the screens R-61 lists, never on gates. "?" help opens that screen's written steps. **R-62 requires the written steps to be updated whenever a flow changes**, so each flow lists the steps it adds. *2026-12-11: **Ask AI replaces the "?" on each screen** (decided by the PM 2026-12-11, decision log row 24; in PRD R-62 since v8.6, D-69).* *2026-12-11 (log row 27): **My Biz → Help stays** and opens the written how-to steps, online or offline; only the "?" on each screen becomes Ask AI.* The '"?" gains' lines in each flow below are still the written steps for that screen: R-62 keeps them, and Ask AI answers how-to questions from them (D-46). They're always reachable from My Biz → Help (and the How-to card while it shows). What Ask AI itself shows offline, whether it opens with the screen's steps, and whether D-10 users find help this way are still open: design Q-89 to Q-91.
 - **Accessibility (R-52):** VoiceOver labels; status announced; 44 × 44 pt targets; status never shown by colour alone (DD-09).
 
 ## 1. Already designed (index only — not redone here)
@@ -504,7 +504,7 @@ visible cap**, with a fair-use limit of **300 a month** handled server-side. The
 
 **Steps: Pro lapsed** (F-20.2): the free rule applies. If the 10 are used, the cap-reached state shows with "Renew Pro for AI drafting". Drafts made on Pro don't count (D-43).
 
-**What counts** (proposed, Q-34): a drafting run that returns a draft counts, including Draft again. Cancelled (M-18), failed (M-11, M-12) and manual drafts don't. **D-53 [H]:** a draft counts only once it has a customer and at least one line. Whether changes (R-16), note suggestions (R-69) and Ask AI count is open (PRD §15).
+**What counts** (proposed, Q-34): a drafting run that returns a draft counts, including Draft again. Cancelled (M-18), failed (M-11, M-12) and manual drafts don't. **D-53 [H]:** a draft counts only once it has a customer and at least one line. Whether changes (R-16), note suggestions (R-69) and Ask AI count is open (PRD §15). **Log row 30 (2026-12-11) [H — eng lead to confirm it can be tracked]:** only AI work counts. A draft counts toward the AI limit only once AI has drafted or changed something in it; lines added or typed by hand, including "A new line" (F-25), never use up the limit. So a draft built entirely by hand never counts, and the drafts-left indicator doesn't move for it. *How this sits with D-53's "customer and a line" rule, and whether one draft can count more than once, is for product-lead to write into R-47 [TBD — PM + eng lead].*
 
 **Screen states**
 
@@ -572,7 +572,8 @@ design doc DD-49 · copy `ux-copy.md` §2a.1, §2a.2
 
 **Steps**
 1. **Ask AI** (one entry, D-46; DD-49 places it in the header and in My Biz, and on each screen in place of the
-   "?": decided by the PM 2026-12-11; PRD R-62 not yet changed) → a full-screen chat with suggested questions.
+   "?": decided by the PM 2026-12-11; in PRD R-62 since v8.6, D-69) → a full-screen chat with suggested questions.
+   **My Biz keeps Help beside it** (log row 27): Help opens the written how-to steps, not Ask AI.
    Whether it opens with the current screen's how-to steps is open (Q-90).
 2. The operator types or says a question. Any card, bank account or routing number is removed first → **M-40, Ask
    AI form**: "your question was asked without it", **no "Add it yourself"** (D-65).
@@ -586,13 +587,14 @@ design doc DD-49 · copy `ux-copy.md` §2a.1, §2a.2
 **What the AI receives (D-46, D-58):** the question and Keel's help content. Never records. A name in the
 question may go with it.
 
-**Screen states.** Offline: M-25, with the written steps still available (R-62). *With the "?" gone, what Ask AI itself shows offline is open (Q-89); not designed here.* AI unavailable: the written steps
+**Screen states.** Offline: M-25, with the written steps still available (R-62). **The offline way to the steps is My Biz → Help** (log row 27), which doesn't depend on AI or a connection. *What a tap on Ask AI itself shows offline is still open (Q-89); not designed here.* AI unavailable: the written steps
 and contact support. Test build: "Test · not AI" (DD-49).
 
 **Decided 2026-12-11 (log row 24; Q-85 closed):** Ask AI replaces the "?" on each screen. Decided by the PM
-2026-12-11; PRD R-62 not yet changed, so this conflicts with R-62 (3) and (4) until product-lead updates it.
-**Open (§10):** what Ask AI shows offline (Q-89); whether it opens with the current screen's how-to (Q-90); how less
-confident users (D-10) find help (Q-91). Each has a recommendation in the design doc §11; none is designed here.
+2026-12-11; PRD v8.6 rewrote R-62 (3) and (4) as D-69, so the earlier conflict with the PRD is gone. **Log row 27:**
+My Biz → Help stays and opens the written steps; it's the path for offline and less confident users.
+**Open (§10):** what Ask AI itself shows offline (Q-89, narrowed); whether it opens with the current screen's how-to
+(Q-90); whether less confident users (D-10) find help through My Biz → Help and Ask AI (Q-91, narrowed). Each has a recommendation in the design doc §11; none is designed here.
 
 ---
 
@@ -612,7 +614,7 @@ confident users (D-10) find help (Q-91). Each has a recommendation in the design
    disabled until one is picked.
 6. The chosen line or the note opens for typing. **"A new line"** adds an empty, unpriced line and opens it the
    same way; it goes out as "Price to follow" on an estimate (D-38) and blocks invoice issue until it's priced (D-40).
-   Keel never fills in a price. The opened field shows the hint "It's saved on your draft and printed on the
+   Keel never fills in a price. Adding "A new line" by hand never uses up the AI limit (log row 30 [H — eng lead]). The opened field shows the hint "It's saved on your draft and printed on the
    estimate, and it's never sent to the AI". **There's no "send it anyway"** (D-64).
 7. What's typed by hand is **saved, synced (R-44) and printed** on the issued estimate or invoice like any field, and
    is **never in any AI request, now or later** (D-64, log row 18). **M-40 doesn't show again for it** (D-65).
@@ -712,14 +714,14 @@ recommendation in the design doc, marked as a recommendation only:
 - **Q-81** D-65's [H]: a number typed straight into a line or the note, without M-40, is left out of AI requests quietly — PM. **Closed 2026-12-11** (log row 21): confirmed as written.
 - **Q-82** A later AI change and a hand-typed field it couldn't see (PRD §15) — eng lead.
 - **Q-83** Which Invoices filter holds draft invoices; does a void invoice also show under Paid (PRD §15) — PM + design. **Closed 2026-12-11** (log row 22): both under All only.
-- **Q-84** The costs card: where it sits, its effect on Home's item, and whether skipping the free job's M-30 counts as a dismissal (PRD §15) — PM + design. **Narrowed 2026-12-11** (log row 23): on the job and on Home; either dismissal clears both and Home's item for that job (not ux-lead's recommendation, job only). Still open: whether skipping the free job's first-job M-30 counts toward the 3 dismissals [TBD — PM].
-- **Q-85** Ask AI and the "?" help: replace or sit beside (PRD §15) — PM + design. **Closed 2026-12-11** (log row 24): Ask AI replaces the "?" on each screen; PRD R-62 not yet changed.
+- **Q-84** The costs card: where it sits, its effect on Home's item, and whether skipping the free job's M-30 counts as a dismissal (PRD §15) — PM + design. **Narrowed 2026-12-11** (log row 23): on the job and on Home; either dismissal clears both and Home's item for that job (not ux-lead's recommendation, job only). **Closed 2026-12-11** (log rows 28 and 29): skipping the free first job's M-30 doesn't count toward the 3 dismissals; only dismissals on paid jobs count [H]. One tap is one dismissal, wherever it happens: a dismissal on Home clears the card in both places and counts once.
+- **Q-85** Ask AI and the "?" help: replace or sit beside (PRD §15) — PM + design. **Closed 2026-12-11** (log row 24): Ask AI replaces the "?" on each screen; in PRD R-62 since v8.6, D-69. My Biz → Help stays (log row 27).
 - **Q-86** When a note is suggested (PRD §15) — `ux-lead`, proposed in DD-63, confirmed by Phase 0.
 - **Q-87** M-38's release wording (PRD §15, OQ-25) — Legal.
 - **Q-88** How a single customer match is confirmed on screen (R-11) — `ux-lead`, proposed in DD-64.
 
 Added 2026-12-11 (design doc §11; consequences of log row 24, Ask AI in place of the "?"). **Not decided or designed
 here;** each carries a recommendation in the design doc, marked as one:
-- **Q-89** What Ask AI shows offline, now that the "?" whose written steps worked offline is gone (F-24) — PM + `ux-lead`.
+- **Q-89** What Ask AI shows offline, now that the "?" whose written steps worked offline is gone (F-24) — PM + `ux-lead`. **Narrowed 2026-12-11** (log row 27): My Biz → Help opens the written steps offline, so help is always reachable. Still open: what a tap on Ask AI itself shows with no connection.
 - **Q-90** Whether Ask AI opens with the current screen's how-to steps (F-24) — PM + `ux-lead`.
-- **Q-91** How less confident users (D-10) find help without a "?" (F-11) — PM + `ux-lead`.
+- **Q-91** How less confident users (D-10) find help without a "?" (F-11) — PM + `ux-lead`. **Narrowed 2026-12-11** (log row 27): My Biz → Help (written steps, no AI) is their way in, with the walkthrough and the How-to card. Still open: whether they find it, and whether first-run tips point to it or to Ask AI; the Phase 0 test decides.

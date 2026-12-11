@@ -6,7 +6,7 @@ aliases: [Keel MVP 1, Keel V1, keel-mvp-1]
 status: draft
 author: ux-lead (ux-copy)
 created: 2026-11-29
-updated: 2026-12-11 # PM follow-up decisions (decision log rows 20 to 24, 26): example card fees labelled as examples, formula and provider name removed from fee copy (M-07, M-15, §3.4); "Add to which line?" gains "A new line" (§2a.3); M-30 on the job and on Home; draft and void invoices under All only (§3.3); Ask AI replaces the "?" (decided by the PM 2026-12-11; PRD R-62 not yet changed): §5 and the Shared row noted. Earlier, 2026-12-10: aligned with PRD v8.4: stale rows fixed (M-04, M-15, M-19, M-21, M-22, M-30, M-33, status words, empty states, notice, tips); new §2a drafts M-36 to M-40, "Add to which line?", the "New customer" marking, M-33 at confirmation, the job tags and the release AI notice (draft for Legal). All new copy [H]
+updated: 2026-12-11 # PM decisions on PRD v8.6 (log rows 27 to 30): My Biz → Help stays (top note, §5 note); M-28 and M-29 no longer point to a "?" [H]; the PRD-conflict notes on the "?" cleared (R-62 rewritten in v8.6, D-69); the drafts-left note on what uses up the AI limit (row 30 [H]); §3.1 notes the empty-state drawings (DD-67) and the build's titles that differ from this deck. Earlier the same day: PM follow-up decisions (decision log rows 20 to 24, 26): example card fees labelled as examples, formula and provider name removed from fee copy (M-07, M-15, §3.4); "Add to which line?" gains "A new line" (§2a.3); M-30 on the job and on Home; draft and void invoices under All only (§3.3); Ask AI replaces the "?" (decided by the PM 2026-12-11; PRD R-62 not yet changed): §5 and the Shared row noted. Earlier, 2026-12-10: aligned with PRD v8.4: stale rows fixed (M-04, M-15, M-19, M-21, M-22, M-30, M-33, status words, empty states, notice, tips); new §2a drafts M-36 to M-40, "Add to which line?", the "New customer" marking, M-33 at confirmation, the job tags and the release AI notice (draft for Legal). All new copy [H]
 source:
   - keel/docs/prd/keel-mvp-1.md v8.4 (2026-12-10; §9.3e M-01 to M-40 intents; §9.3 data boundaries; R-11, R-16, R-31, R-33, R-35, R-51, R-68, R-69; D-38, D-40 to D-65)
   - keel/docs/prd/keel-mvp-1-pm-decisions-2026-12-10.md (draft lines for M-40, row 15, and M-33 at confirmation, row 16; both [H])
@@ -38,8 +38,10 @@ published: []
 > (R-32). The derived "You'd receive about $1,134.68" stays, labelled as an example. **Row 20:** "Add to which
 > line?" gains "A new line" (§2a.3, wording [H]). **Row 22:** draft and void invoices under All only (§3.3).
 > **Row 23:** the M-30 costs card shows on the job and on Home. **Row 24:** Ask AI replaces the "?" on each screen
-> (decided by the PM 2026-12-11; PRD R-62 not yet changed); the §5 steps stay as the written steps Ask AI answers
-> from, and how they're reached is open (design Q-89 to Q-91).
+> (decided by the PM 2026-12-11; in PRD R-62 since v8.6, D-69); the §5 steps stay as the written steps Ask AI answers
+> from. **Log row 27 (on PRD v8.6):** My Biz → Help stays and opens these steps, online or offline; only the "?"
+> on each screen became Ask AI. What Ask AI itself shows offline and whether it opens with the steps are still open
+> (design Q-89, Q-90). **Row 30 [H — eng lead]:** only AI work uses up the AI limit ("Free AI drafts left" below).
 
 This is the copy deck for every message in PRD §9.3e (M-01 to M-40) and every state the flows define. The
 PRD sets each message's **intent**; this deck sets the **words**. Stories cite the **M-ID**, never the
@@ -83,7 +85,7 @@ own message.
 |---|---|---|
 | Issue | "Issuing makes it final and gives it a number. It doesn't send it." | Review tip; M-06 |
 | Share | "Share sends it from your own phone: by text, email or another app." | Invoice tip; share screen |
-| Shared | "You sent it from your phone. Keel can't tell whether your customer opened it." | "?" help on the job (*Ask AI in its place: decided by the PM 2026-12-11; PRD R-62 not yet changed*) |
+| Shared | "You sent it from your phone. Keel can't tell whether your customer opened it." | "?" help on the job (*Ask AI in its place: decided by the PM 2026-12-11; in PRD R-62 since v8.6, D-69*) |
 | Pay link | "A web link your customer taps to pay you by card." | M-07; invoice tip |
 | Processing fee | "What the card company keeps." | M-07; profit card |
 | Void | "Voiding cancels the invoice but keeps it on record." | M-23 |
@@ -122,6 +124,10 @@ announcement.
 |---|---|---|
 | My Biz → Plan (free) | "AI drafts: 7 of 10 left · The manual editor is always free" | Always on a free account; never on Pro |
 | New, under Talk and Type | "3 free AI drafts left" · "1 free AI draft left" | From 3 left. Never during the walkthrough, onboarding, a gate or the paywall |
+
+*2026-12-11, log row 30 [H — eng lead to confirm it can be tracked]:* only AI work uses up the limit. A draft counts
+once AI has drafted or changed something in it; lines added or typed by hand, including "A new line" (§2a.3), never
+do. No copy changes: the counts above move only for AI work, and no message says a hand-typed line was free.
 | Draft, after the last one | "That was your last free AI draft." | Once, on the draft that used it |
 | Pro | No count anywhere | D-34 |
 
@@ -160,8 +166,8 @@ announcement.
 |---|---|---|---|---|---|
 | **M-26** | walkthrough bar (`capture` to `profit`) | progress | **"Walkthrough · Step 1 of 6"** then one sentence: 1 "Describe the job: tap the microphone and say what the work is." 2 "Check the draft: each line shows where its price came from. Add a price to any blank line." 3 "Send it: check the preview, tap Issue to make it final, then share it with your customer." 4 "When your customer says yes, mark it accepted and turn it into an invoice — no retyping." 5 "Get paid: add a pay link so your customer can pay by card, then send the invoice." 6 "See what you made: add what the job cost you, and Keel shows your profit." Hidden on questions, gates and approvals | **Leave** | "Walkthrough, step 1 of 6. Describe the job…" |
 | **M-27** | `wtPractice` | acknowledgement | **"This is practice"** "Nothing will be sent, numbered or charged, and it doesn't use your free job. It's deleted when you finish." | **Use my real first job instead** · **Back** | — |
-| **M-28** | `wtLeft` | cancellation | **"You left the walkthrough"** "Everything on your job is kept: your draft. Nothing was deleted. Start it again from My Biz → Help, and tap ? on any screen for its steps." Practice variant [H]: "The practice job is deleted. Nothing was sent or charged." | **Carry on** | "Walkthrough stopped. Your work is kept." |
-| **M-29** | `profit` (walkthrough done) | final summary | **"Walkthrough done: you've taken a job from quote to paid."** "You can now quote a job by talking, send it, invoice it, get paid and see what you made — on your own." · "Stuck? Tap ? on any screen for the steps, or go to My Biz → Help for the video." | **Finish** | The title |
+| **M-28** | `wtLeft` | cancellation | **"You left the walkthrough"** "Everything on your job is kept: your draft. Nothing was deleted. Start it again from My Biz → Help, where the steps for each screen are too." *(2026-12-11: "tap ? on any screen" removed, D-69; wording [H])* Practice variant [H]: "The practice job is deleted. Nothing was sent or charged." | **Carry on** | "Walkthrough stopped. Your work is kept." |
+| **M-29** | `profit` (walkthrough done) | final summary | **"Walkthrough done: you've taken a job from quote to paid."** "You can now quote a job by talking, send it, invoice it, get paid and see what you made — on your own." · "Stuck? Go to My Biz → Help for the steps and the video, or tap Ask AI on any screen." *(2026-12-11: the "?" removed, D-69; My Biz → Help kept, log row 27; wording [H])* | **Finish** | The title |
 
 ### Moments and records (M-30 to M-35)
 
@@ -328,6 +334,16 @@ stays. The AI mark shows only on features that call a model in that build (D-47)
 | Customer, no contact (`customerNoContact`) | **"Add a phone or email to send them estimates"** "Keel needs one before you issue an estimate to Pat Henley." | **Add one** |
 | Costs not linked, none | **"Every cost is linked to a job"** | — |
 
+*2026-12-11, empty-state drawings (design doc DD-67 [H], `src/EmptyState.tsx`, commit 0ed240f):* the estimate drafts,
+Jobs and Invoices empty states show a small decorative drawing of what there are none of, above the title and the
+how-to-get-one line. No wording changed. **Differences between the build and this deck, not resolved here
+[TBD — ux-lead + PM]:** the build's titles are "No saved drafts yet" with "Tap New to talk or type a job." (estimate
+drafts, not in this deck); "No jobs match", "No open jobs" and "No jobs in this view" on Jobs, and "No unpaid
+invoices", "No paid invoices yet" and "No invoices yet" on Invoices, with **no detail line** on those filtered
+lists (this deck has "No jobs yet", "Nothing unpaid" and a detail line for each); and "No invoices yet" with "When a
+customer says yes to an estimate, convert it to an invoice. It shows here as Unpaid until it’s paid." on the draft
+workspace's Invoices tab.
+
 ### 3.2 Search (R-65)
 
 | State | Copy |
@@ -467,10 +483,11 @@ No new tips for D-33 to D-37 or F-14 to F-22: those screens aren't on R-61's lis
 
 ## 5. "?" help steps added in detailed design (C-13, R-62)
 
-> *2026-12-11: Ask AI replaces the "?" on each screen (decided by the PM 2026-12-11; PRD R-62 not yet changed).* These
+> *2026-12-11: Ask AI replaces the "?" on each screen (decided by the PM 2026-12-11; in PRD R-62 since v8.6, D-69).* These
 > steps stay: they're the written steps R-62 requires and the help content Ask AI answers how-to questions from
-> (D-46). How they're reached offline, whether Ask AI opens with them, and how D-10 users find them are open
-> (design Q-89 to Q-91).
+> (D-46). **My Biz → Help opens them, online or offline** (log row 27, 2026-12-11). Still open: what Ask AI itself
+> shows offline, whether it opens with them, and whether D-10 users find them (design Q-89 to Q-91, Q-89 and Q-91
+> narrowed).
 
 R-62 says the written steps change whenever a flow changes. These are the sections added:
 
@@ -521,4 +538,5 @@ These are in the design doc §11 as Q-43 to Q-45.
   with no lines lists "Note to the customer" and "A new line" (Q-80; §2a.3, wording [H]); a number typed straight
   into a field is left out quietly, confirmed as written (Q-81).
 - **New, 2026-12-11 (design doc §11 Q-89 to Q-91):** with Ask AI in place of the "?", any wording for what Ask AI
-  shows offline and how it points to a screen's steps waits for those questions.
+  shows offline and how it points to a screen's steps waits for those questions. *Narrowed the same day (log row
+  27): My Biz → Help keeps the written steps reachable offline; M-28 and M-29 now point there [H].*
