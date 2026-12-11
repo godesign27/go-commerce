@@ -6,7 +6,7 @@ aliases: [Keel MVP 1, Keel V1, keel-mvp-1]
 status: draft
 author: ux-lead (ux-design)
 created: 2026-11-28
-updated: 2026-12-11 # PM decisions on PRD v8.8 (log rows 37 to 39): §8b's "What counts" now applies only-AI-work-counts to both plans, with the undo, delete, failed-run and note-suggestion cases [H]. Earlier the same day: PM decisions on PRD v8.6 (log rows 27 to 30): My Biz → Help stays and opens the written steps (conventions, F-24); the PRD-conflict notes on the "?" cleared (R-62 rewritten in v8.6, D-69); Q-84 closed (rows 28, 29); Q-89, Q-91 narrowed; §8b and F-25 note that only AI work uses up the AI limit (row 30 [H]). Earlier the same day: PM follow-up decisions (decision log rows 20 to 24): F-25 gains "A new line" (Q-80 closed) and the quiet rule for a hand-typed number (Q-81 closed); Ask AI replaces the "?" on each screen (decided by the PM 2026-12-11; PRD R-62 not yet changed): conventions and F-24 noted, Q-85 closed, new Q-89 to Q-91; Q-83 closed; Q-84 narrowed. Earlier, 2026-12-10: aligned with PRD v8.4 (D-40 to D-65): §9 marks C-1 to C-24 against the PRD decisions; F-14, F-15, F-16, F-17, F-19, F-20, F-21 fixed where the PRD changed them (Not won, Invoices, refund and payment caps, R-16 in P0); new F-23 to F-26 (change a draft by talking or typing, Ask AI, a payment number left out with Add to which line?, the suggested note); §10 adds Q-80 to Q-88. Earlier: 2026-11-29 (detailed design: C-20 to C-24 proposed; F-14 to F-22 prototyped in detailed-prototype.html)
+updated: 2026-12-11 # Free plan tightened (log rows 42 to 45): new §8g F-27, the Pro upgrade and the view-only Free state, with this test build's steps (DD-69 to DD-71) [H]; §8b moved to 3 free AI drafts, the cap now opens the upgrade; §8.2 step 4; §10 Q-92 to Q-98. Earlier the same day: PM decisions on PRD v8.8 (log rows 37 to 39): §8b's "What counts" now applies only-AI-work-counts to both plans, with the undo, delete, failed-run and note-suggestion cases [H]. Earlier the same day: PM decisions on PRD v8.6 (log rows 27 to 30): My Biz → Help stays and opens the written steps (conventions, F-24); the PRD-conflict notes on the "?" cleared (R-62 rewritten in v8.6, D-69); Q-84 closed (rows 28, 29); Q-89, Q-91 narrowed; §8b and F-25 note that only AI work uses up the AI limit (row 30 [H]). Earlier the same day: PM follow-up decisions (decision log rows 20 to 24): F-25 gains "A new line" (Q-80 closed) and the quiet rule for a hand-typed number (Q-81 closed); Ask AI replaces the "?" on each screen (decided by the PM 2026-12-11; PRD R-62 not yet changed): conventions and F-24 noted, Q-85 closed, new Q-89 to Q-91; Q-83 closed; Q-84 narrowed. Earlier, 2026-12-10: aligned with PRD v8.4 (D-40 to D-65): §9 marks C-1 to C-24 against the PRD decisions; F-14, F-15, F-16, F-17, F-19, F-20, F-21 fixed where the PRD changed them (Not won, Invoices, refund and payment caps, R-16 in P0); new F-23 to F-26 (change a draft by talking or typing, Ask AI, a payment number left out with Add to which line?, the suggested note); §10 adds Q-80 to Q-88. Earlier: 2026-11-29 (detailed design: C-20 to C-24 proposed; F-14 to F-22 prototyped in detailed-prototype.html)
 source:
   - keel/docs/prd/keel-mvp-1.md v8.4 (2026-12-10; D-38 to D-65; R-11, R-16, R-20, R-30, R-31, R-33, R-35, R-51, R-68, R-69; M-36 to M-40; §15)
   - keel/docs/prd/keel-mvp-1-pm-decisions-2026-12-10.md (rows 1 to 19; and "Follow-up decisions, 2026-12-11", rows 20 to 26)
@@ -399,7 +399,7 @@ These are short specs. Each is P0 in the PRD but absent from the prototype and f
 1. When Pro ends (cancelled or payment failed in the App Store), Home shows a notice: "Pro has ended. Your jobs and records are all still here. To issue new estimates or invoices, renew Pro."
 2. **Viewing, sharing again, recording payments, recording costs and export** keep working (R-4, R-5).
 3. **Issue** on an estimate or invoice → the **paywall** (R-4b variant: "Renew Pro to issue"). "Not now" returns to the saved draft.
-4. **AI drafting** follows the free account's cap: 10 AI drafts in total (R-47, D-34 [H]). If they're used, the F-22 cap-reached state shows, with the Pro wording "Renew Pro for AI drafting". **Drafts made on Pro don't count toward the 10 (D-43, C-22).**
+4. **AI drafting** follows the free account's cap: ~~10~~ **3** AI drafts in total (R-47, D-34 [H]; log row 42). *Whether lapsed Pro is also view only (§8g) is open, Q-98.* If they're used, the F-22 cap-reached state shows, with the Pro wording "Renew Pro for AI drafting". **Drafts made on Pro don't count toward the 10 (D-43, C-22).**
 5. Restore purchases (R-5) is on the paywall and in My Biz → Plan.
 
 **Screen states**
@@ -482,17 +482,15 @@ Keel is R-60, P2). Keel **records** a refund in one of two ways, and **a refund 
 
 **Traces to:** R-47, R-5, R-9, R-45, M-11, M-18, M-20 · **D-34 [H]** · design doc DD-21 to DD-23
 
-**The rule (D-34, provisional).** The free account gets **10 AI drafts in total** (not per month). Pro has **no
+**The rule (D-34, provisional; log row 42, 2026-12-11).** The free account gets ~~10~~ **3 AI drafts in total** (not per month). Once they're used, Free is **view only** (row 44; §8g), except that the free job can still be finished by hand (row 45). Pro has **no
 visible cap**, with a fair-use limit of **300 a month** handled server-side. The manual editor is always available.
 
 **Steps: free account**
 1. **Drafts left** shows in:
-   - **My Biz → Plan**, always: "AI drafts: 7 of 10 left · The manual editor is always free";
-   - **New**, under Talk and Type, from **3 left**: "3 free AI drafts left".
+   - **My Biz → Plan**, always: "AI drafts: 2 of 3 left" (row "Free · 2 AI drafts left"); *the manual-editor clause is dropped (row 44)*;
+   - **New**, under Talk and Type, **always** on Free: "3 free AI drafts left".
 2. After the draft that uses the last one, the draft screen shows one line: "That was your last free AI draft."
-3. **Cap reached** (0 left): tapping Talk or Type shows the M-20 free variant instead of recording:
-   - "Your 10 free AI drafts are used. Everything you've made is still here. Write this estimate in the manual editor; it does everything except the drafting. Pro includes AI drafting."
-   - **Write it in the manual editor** (primary) · **See Pro** (the paywall, with the reason line "AI drafting is part of Pro", and Restore purchases) · Not now.
+3. **Cap reached** (0 left): tapping Talk, Type, or Ask AI on a draft opens the **Pro upgrade screen** (DD-69) with the reason line **"Your 3 free AI drafts are used"** "Everything you've made is still here." (+ "You can still finish “Fence stain” by hand." while the free job is open). **Upgrade to Pro** · **Not now**. *(Was: M-20 with Write it in the manual editor as the main action; that no longer applies to a new estimate, row 44.)*
 4. **Buys Pro** → back to New with drafting on, and the indicator gone.
 5. **Never shown:** on gates, onboarding, the paywall itself, or during the walkthrough.
 
@@ -513,11 +511,11 @@ visible cap**, with a fair-use limit of **300 a month** handled server-side. The
 | Offline | Drafting needs a connection anyway (M-25). The cached count shows in My Biz → Plan |
 | Error | The count can't be checked → drafting proceeds and the server decides; if it refuses, the cap or fair-use state shows. Work is never lost |
 | Cross-device | A run started before the cap was hit on another device finishes [H — eng] |
-| Entitlement | Free: 10 in total. Pro: fair use only. Lapsed: free |
+| Entitlement | Free: 3 in total (row 42), then view only (§8g). Pro: fair use only. Lapsed: free (Q-98) |
 
 **iPad.** The cap and fair-use states are form sheets; the paywall is a centred column (DD-11).
 
-**Tips and help.** No tip. "?" (New) gains: *"A free account includes 10 AI drafts. After that, write estimates in the manual editor, or get Pro for AI drafting."*
+**Tips and help.** No tip. The written steps (New) gain: *"A free account includes one job, estimate to paid, and 3 AI drafts. After that, you can open and read everything you've made; Pro starts new estimates."* (`ux-copy.md` §5, rows 42 to 44 [H])
 
 ---
 
@@ -651,6 +649,70 @@ A payment number in the source text → removed first (F-25); M-40 shows in the 
 
 ---
 
+## 8g. F-27 Pro upgrade and the view-only Free state (added 2026-12-11)
+
+**Traces to:** D-2, D-34, R-3, R-4, R-5, R-47 · **PM decision log rows 42 to 45** · design doc DD-69, DD-70, DD-71 ·
+copy `ux-copy.md` §3.5a. All [H] until Phase 0. **No price anywhere; [Price TBD — PM].**
+
+**When Free becomes view only.** On a free account, once **the free job is done** (paid in full, D-2) **or the 3 AI
+drafts are used** (row 44), whichever comes first.
+
+**Steps: full product**
+1. The trigger happens (the free job's last payment is recorded, or the draft that uses the third AI draft).
+   - Free job done: after the first job summary (F-7), Home shows the plan card "Your free job is done".
+   - AI drafts used: the draft shows "That was your last free AI draft."; Home shows the plan card "Your 3 free AI
+     drafts are used" with **Open your free job**.
+2. **Everywhere afterwards** (DD-70): Home's plan card; a one-line banner on Jobs and Invoices; the free job's row
+   tagged **Free job**; My Biz → Plan reads "Free · view only". Locked actions keep their labels, show `lock.fill` and
+   "Needs Pro", and stay enabled.
+3. **What still works:** open and read every record; the business profile; Help (My Biz → Help); Ask AI's questions
+   (Q-94); the free job, finished by hand: edit lines, issue, share, convert to invoice, record payments and costs
+   (row 45); sharing again what the free job issued (Q-95).
+4. **Tap a locked action** → the **Pro upgrade screen** opens as a full-screen sheet, with that action's reason line
+   (DD-69): New / New estimate / Start an estimate → "Starting another estimate needs Pro"; Issue → "Issuing another
+   estimate needs Pro"; Share → "Sharing this needs Pro"; Convert to invoice → "Invoicing another job needs Pro";
+   Talk, Type, Ask AI on a draft → "Your 3 free AI drafts are used".
+5. **Not now** (or close, or swipe down) → back to the exact place, nothing changed, focus on the control tapped.
+6. **Upgrade to Pro** → Apple's purchase sheet. **Bought** → the sheet closes and the tapped action carries on (New
+   opens the capture screen; Issue opens the issue gate); the plan card, banner and locks go. **Cancelled** → back to
+   the upgrade screen. **Failed** → "The purchase didn't go through" "You weren't charged…" (§3.5).
+
+**Steps: this test build** (DD-71 [H]; Q-97 for the PM; only local estimate drafts, no issuing or invoicing)
+1. **No saved draft yet:** New opens the capture screen as today. New shows "3 free AI drafts left" under Talk and Type.
+2. A talk or chat run that returns a draft uses one AI draft (saved or not; a cancelled or failed run doesn't).
+3. **The first saved draft is the free job.** It stays fully editable by hand; Share draft PDF stays on it; Ask AI on it
+   uses an AI draft only if it hasn't used one yet.
+4. **Once a draft is saved:** New (the pill) and Ask AI's Start an estimate show `lock.fill` and open the upgrade with
+   "Starting another estimate needs Pro" "Your free job is “Fence stain”. Everything you've made is still here."
+   Home shows the plan card "“Fence stain” is your free job"; Jobs shows the banner "Free: one estimate."
+5. **At 0 AI drafts:** Talk and Type (if no draft is saved yet) and Ask AI on a draft that hasn't used one open the
+   upgrade with "Your 3 free AI drafts are used". The free job stays editable by hand.
+6. **Upgrade to Pro** shows the alert "Buying Pro isn't in this test build" "Nothing was charged and nothing
+   changed. Your drafts are all still here." OK leaves the upgrade screen open; Not now returns.
+7. **Drafts saved before this rule:** the oldest is the free job; the others open read-only, with Ask AI and Share
+   draft PDF locked.
+8. **My Biz** gains a **Plan** row: "Free · 2 AI drafts left", opening the plan card.
+9. **Sample records (practice):** unlimited. No locks, no plan card, no upgrade, no count; practice never uses a free
+   AI draft. My Biz → Plan reads "Practice: no limits here. Nothing you do here uses your free AI drafts."
+
+**Screen states**
+
+| State | What shows |
+|---|---|
+| Offline | Locks and the plan card come from the cached plan; the upgrade screen opens; Upgrade to Pro needs a connection (M-25 wording, "Buying Pro needs a connection") [H] |
+| Error | The plan can't be checked → the cached plan applies; the server's answer wins [H — eng] |
+| Entitlement | Free before a trigger: no locks. Free view only: DD-70. Pro: no locks, no count. Lapsed: Q-98 |
+| Test build | No price, no purchase; the alert says so (DD-71) |
+
+**iPad.** The upgrade screen is a centred column, max 640 pt (DD-11); the plan card sits at the top of Home's column.
+
+**Tips and help.** No tip on the upgrade screen (DD-06). The written steps for New say what Free includes (`ux-copy.md` §5).
+
+**Accessibility.** `accessibility-review.md` §2.4: locked controls named "…, needs Pro", never disabled; the sheet's
+first focus is the reason line; Not now returns focus.
+
+---
+
 ## 9. PRD changes needed
 
 Proposals for `product-lead`. The PRD isn't edited here. **Status, 2026-12-10 (PRD v8.4):** every change below
@@ -680,7 +742,7 @@ eng lead, not proposals to `product-lead`.
 | C-18 | **[Closed: PRD v6 R-47 carries D-34; indicator placement is DD-21]** **Split M-20 into its two variants:** free cap reached (with the Pro path) and Pro fair use reached (no upsell, a reset date); add the drafts-left indicator and its rules to R-47 | D-34; F-22 | R-47, M-20 | **Closed (v6)** |
 | C-20 | **A refund on a part-paid invoice** (Q-36): adopt DD-32 into R-30: Partly refunded takes precedence over Part-paid; the part never paid stays as the balance due and stays in Owed (now Invoices → Unpaid, D-44); the refund adds nothing to Owed | DD-32; user chose the proposed answer for design (2026-11-29) | R-30, R-33, §9.2b invoice states | **Confirmed: D-43** (2026-12-10); R-30, R-33 |
 | C-21 | **Refunded is final** (Q-37): adopt DD-31 into R-25: a fully Refunded invoice can't be voided; Partly refunded follows R-25's existing rule (confirmed payments block void) | DD-31 | R-25, §9.2b | **Confirmed: D-43** (2026-12-10); R-25 |
-| C-22 | **Lapsed Pro and the free drafts** (Q-40): drafts made on Pro don't count toward the free 10 (R-47) | DD-33 | R-47, R-5, D-22 | **Confirmed: D-43** (2026-12-10); R-47 |
+| C-22 | **Lapsed Pro and the free drafts** (Q-40): drafts made on Pro don't count toward the free 10 (*3 since log row 42*) (R-47) | DD-33 | R-47, R-5, D-22 | **Confirmed: D-43** (2026-12-10); R-47 |
 | C-23 | **Jobs filters:** add a **Paid** chip to R-35's Open and All, and confirm the proposed "Not won" [H]. With Open as the default, a paid job leaves the default view; the empty state points to All (Q-42) | DD-34 | R-35, R-65 | **Confirmed: D-41, ordered by D-57** (2026-12-10); R-35. Filter label and tag wording are ux-lead's (Q-44; `ux-copy.md` §2a.5) |
 | C-24 | **Receipt photos on account deletion** (Q-48): R-51 and D-30 name invoices, payments and audit records as kept 7 years; say whether receipt photos on costs are kept or deleted. Design assumes deleted [H] | DD-40; to Legal | R-51, D-30 | **Open, with Legal** (PRD §15). R-51 says deleted [H] |
 | C-19 | **[Open: PRD §15]** **Refund edge cases:** a refund on a part-paid invoice, and void after a refund (PRD §15) | D-35; F-21 | R-30, R-25 | **Closed: D-43, D-41** |
@@ -725,3 +787,13 @@ here;** each carries a recommendation in the design doc, marked as one:
 - **Q-89** What Ask AI shows offline, now that the "?" whose written steps worked offline is gone (F-24) — PM + `ux-lead`. **Narrowed 2026-12-11** (log row 27): My Biz → Help opens the written steps offline, so help is always reachable. Still open: what a tap on Ask AI itself shows with no connection.
 - **Q-90** Whether Ask AI opens with the current screen's how-to steps (F-24) — PM + `ux-lead`.
 - **Q-91** How less confident users (D-10) find help without a "?" (F-11) — PM + `ux-lead`. **Narrowed 2026-12-11** (log row 27): My Biz → Help (written steps, no AI) is their way in, with the walkthrough and the How-to card. Still open: whether they find it, and whether first-run tips point to it or to Ask AI; the Phase 0 test decides.
+
+Added 2026-12-11 (design doc §11 Q-92 to Q-98; Free plan tightened, log rows 42 to 45). **Not decided here;** each
+carries a recommendation in the design doc, marked as one:
+- **Q-92** Which draft is the free job when the 3 AI drafts run out before anything is issued (F-27) — PM.
+- **Q-93** Editing or deleting drafts other than the free job in view-only Free (F-27) — PM.
+- **Q-94** Whether Ask AI's questions stay on Free in view-only (F-24, F-27) — PM.
+- **Q-95** Sharing again what the finished free job issued (F-27) — PM.
+- **Q-96** Pro's price, shown nowhere: [Price TBD — PM]; conflicts with PRD R-5 and D-26 — PM, product-lead.
+- **Q-97** This test build's free-job rule (first saved draft; a second New opens the upgrade), stricter than R-3 and row 44 — PM.
+- **Q-98** Whether lapsed Pro is view only like Free (F-20.2, F-27) — PM.

@@ -33,7 +33,7 @@ You're the detailed-design agent for **Keel** (formerly Bizly), a GO Commerce iP
 - **Every outside-world action is approval-gated.** Issue, share and pay link each go through their G-gate. V1 shares only through the iOS share sheet, and the status is **"Shared"**, with no delivered or opened states (D-36, DD-27).
 - **The lock screen** shows only "Payment received", with the details after unlock. Keep a version B, with the amount and invoice number, behind one copy switch (D-33, DD-20).
 - **AI drafts:**
-  - the free account gets 10 in total, with drafts-left shown in My Biz → Plan and on New from 3 left;
+  - the free account gets 10 in total, with drafts-left shown in My Biz → Plan and on New from 3 left; *(superseded 2026-12-11, PM decision log row 42: 3 in total, then view only; design doc DD-69 to DD-71)*
   - the free cap-reached state keeps the manual editor as the main action;
   - Pro has no visible count, and reaching the fair-use limit pauses drafting.
 

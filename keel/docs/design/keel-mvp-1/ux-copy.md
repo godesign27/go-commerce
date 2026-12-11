@@ -6,7 +6,7 @@ aliases: [Keel MVP 1, Keel V1, keel-mvp-1]
 status: draft
 author: ux-lead (ux-copy)
 created: 2026-11-29
-updated: 2026-12-11 # PM decisions on PRD v8.8 (log rows 37 to 41): §3.1 the real app's empty Invoices tab now reads "Invoices aren't in this version yet. Your estimate drafts are on Home." [H] (row 40; open item closed; the sample records keep their line); §5.1 the How Keel works card marks steps 3 to 6 "Coming soon" in the real app, all six unmarked in the sample records, VoiceOver label ends ", coming soon" [H] (row 41; open item closed); §2 "Free AI drafts left" note: only AI work uses up a free AI draft on both plans, so the counter and "last free draft" wording stay accurate (rows 37 to 39, settles OQ-48 (4)); the note no longer splits the table; top note and §7 updated. Earlier the same day: PM decision log row 36: §3.1 empty states now use the app's titles exactly (App.tsx, src/DraftWorkspace.tsx), with a new how-to line for each list that had none [H]; the app-vs-deck note resolved; "No jobs yet", "Nothing unpaid" and their actions retired; the real Invoices tab line and the Not won filter flagged [TBD — PM / eng]. New §5.1: the "How Keel works" card's step details reviewed (step 3 "Send" → "Share" recommended) [H] (commit de209a4, DD-68). Earlier the same day: PM decisions on PRD v8.6 (log rows 27 to 30): My Biz → Help stays (top note, §5 note); M-28 and M-29 no longer point to a "?" [H]; the PRD-conflict notes on the "?" cleared (R-62 rewritten in v8.6, D-69); the drafts-left note on what uses up the AI limit (row 30 [H]); §3.1 notes the empty-state drawings (DD-67) and the build's titles that differ from this deck. Earlier the same day: PM follow-up decisions (decision log rows 20 to 24, 26): example card fees labelled as examples, formula and provider name removed from fee copy (M-07, M-15, §3.4); "Add to which line?" gains "A new line" (§2a.3); M-30 on the job and on Home; draft and void invoices under All only (§3.3); Ask AI replaces the "?" (decided by the PM 2026-12-11; PRD R-62 not yet changed): §5 and the Shared row noted. Earlier, 2026-12-10: aligned with PRD v8.4: stale rows fixed (M-04, M-15, M-19, M-21, M-22, M-30, M-33, status words, empty states, notice, tips); new §2a drafts M-36 to M-40, "Add to which line?", the "New customer" marking, M-33 at confirmation, the job tags and the release AI notice (draft for Legal). All new copy [H]
+updated: 2026-12-11 # Free plan tightened (log rows 42 to 45): new §3.5a, the Pro upgrade screen, the view-only Free plan card and banner, locked-action labels, the counter out of 3 and this test build's strings (DD-69 to DD-71) [H]; M-20's free variant, §2 "Free AI drafts left", §3.5 and §5's New row moved from 10 to 3; every Pro price removed ([Price TBD — PM]); §7. Earlier the same day: PM decisions on PRD v8.8 (log rows 37 to 41): §3.1 the real app's empty Invoices tab now reads "Invoices aren't in this version yet. Your estimate drafts are on Home." [H] (row 40; open item closed; the sample records keep their line); §5.1 the How Keel works card marks steps 3 to 6 "Coming soon" in the real app, all six unmarked in the sample records, VoiceOver label ends ", coming soon" [H] (row 41; open item closed); §2 "Free AI drafts left" note: only AI work uses up a free AI draft on both plans, so the counter and "last free draft" wording stay accurate (rows 37 to 39, settles OQ-48 (4)); the note no longer splits the table; top note and §7 updated. Earlier the same day: PM decision log row 36: §3.1 empty states now use the app's titles exactly (App.tsx, src/DraftWorkspace.tsx), with a new how-to line for each list that had none [H]; the app-vs-deck note resolved; "No jobs yet", "Nothing unpaid" and their actions retired; the real Invoices tab line and the Not won filter flagged [TBD — PM / eng]. New §5.1: the "How Keel works" card's step details reviewed (step 3 "Send" → "Share" recommended) [H] (commit de209a4, DD-68). Earlier the same day: PM decisions on PRD v8.6 (log rows 27 to 30): My Biz → Help stays (top note, §5 note); M-28 and M-29 no longer point to a "?" [H]; the PRD-conflict notes on the "?" cleared (R-62 rewritten in v8.6, D-69); the drafts-left note on what uses up the AI limit (row 30 [H]); §3.1 notes the empty-state drawings (DD-67) and the build's titles that differ from this deck. Earlier the same day: PM follow-up decisions (decision log rows 20 to 24, 26): example card fees labelled as examples, formula and provider name removed from fee copy (M-07, M-15, §3.4); "Add to which line?" gains "A new line" (§2a.3); M-30 on the job and on Home; draft and void invoices under All only (§3.3); Ask AI replaces the "?" (decided by the PM 2026-12-11; PRD R-62 not yet changed): §5 and the Shared row noted. Earlier, 2026-12-10: aligned with PRD v8.4: stale rows fixed (M-04, M-15, M-19, M-21, M-22, M-30, M-33, status words, empty states, notice, tips); new §2a drafts M-36 to M-40, "Add to which line?", the "New customer" marking, M-33 at confirmation, the job tags and the release AI notice (draft for Legal). All new copy [H]
 source:
   - keel/docs/prd/keel-mvp-1.md v8.4 (2026-12-10; §9.3e M-01 to M-40 intents; §9.3 data boundaries; R-11, R-16, R-31, R-33, R-35, R-51, R-68, R-69; D-38, D-40 to D-65)
   - keel/docs/prd/keel-mvp-1-pm-decisions-2026-12-10.md (draft lines for M-40, row 15, and M-33 at confirmation, row 16; both [H])
@@ -16,6 +16,7 @@ source:
   - keel/docs/design/keel-mvp-1/ux-flows.md (F-14 to F-22)
   - keel/docs/prd/keel-mvp-1-pm-decisions-2026-12-10.md, "Follow-up decisions, 2026-12-11" (rows 20 to 26; design copy only, no PRD change for rows 20 to 24 and 26 yet)
   - keel/docs/prd/keel-mvp-1-pm-decisions-2026-12-10.md, "Follow-up decisions, 2026-12-11 (on PRD v8.8)" (rows 37 to 41; rows 40 and 41 design copy and app only, no PRD change)
+  - keel/docs/prd/keel-mvp-1-pm-decisions-2026-12-10.md, "Free plan tightened, 2026-12-11" (rows 42 to 45; design copy here, PRD and stories by product-lead in parallel)
   - zaidyn-pm-os shared/design-context/voice-and-tone.md (§1 to §3 for all copy; §8 errors; §11 checklist)
 published: []
 ---
@@ -48,6 +49,14 @@ published: []
 > counter and "last free draft" wording stay accurate (rows 37 to 39; §2). The real app's empty Invoices tab says
 > invoices aren't in this version yet (row 40; §3.1). The How Keel works card marks the steps this build doesn't
 > have "Coming soon" (row 41; §5.1). All [H].
+
+> **Change note, 2026-12-11 (Free plan tightened, decision log rows 42 to 45).** Free has **3 AI drafts in total**
+> (was 10), one free job estimate to paid, and then it's **view only**: a new estimate, issuing, sharing or
+> invoicing opens the **Pro upgrade screen**. The free job can always be finished by hand. New **§3.5a** holds every
+> new string: the upgrade screen, its reason lines, the plan card and banner, the locked-action labels and names, the
+> counter and this test build's lines (design doc DD-69 to DD-71). M-20's free variant, §2's counter, §3.5 and §5's
+> New row are rewritten. **"The manual editor is always free" is gone:** it's no longer true once Free is view only.
+> **No Pro price appears anywhere;** where one is needed the spec reads **[Price TBD — PM]** (design Q-96). All [H].
 
 This is the copy deck for every message in PRD §9.3e (M-01 to M-40) and every state the flows define. The
 PRD sets each message's **intent**; this deck sets the **words**. Stories cite the **M-ID**, never the
@@ -120,7 +129,7 @@ announcement.
 | **M-12** | `voiceFail` | failure · yes | **"That didn't come through clearly"** "Part of it was caught: “…paint… hall… gallons…”. Try again somewhere quieter, or type it. Nothing was drafted." | **Try again** · **Type instead** | "That didn't come through clearly." |
 | **M-18** | `draftCancelled`, `reviseDiscarded` | cancellation · no | Drafting: **"Drafting cancelled"** "What you said is kept. No draft was created, and nothing was issued or shared." · Revision: **"Version 2 discarded"** "Version 1 is still current. Nothing was issued or shared." · At a gate: toast "Cancelled. Your draft is kept as it is." | **Draft it again** · **Build by hand** | "Drafting cancelled. What you said is kept." |
 | **M-19** | refusal (not prototyped; voice only) | refusal · yes | One line, then the safe alternative. "Keel doesn't look up prices. Set your own rate; it's saved for next time." · "Keel can't take card payments directly. Add a pay link to the invoice instead." · "Refunds happen in Stripe or Square. Keel shows the refund once they report it, or you can record it here." · "Keel doesn't give tax advice. Check with your accountant." · "Keel sends one thing at a time. Open Invoices to share each invoice." (D-44) · "Keel doesn't bill on a schedule. Issue an invoice now." | The safe alternative as a button | The same sentence |
-| **M-20** | `aiCap`, `aiCapLapsed`, `aiFairUse` | failure · yes | **Free cap (DD-22):** **"Your 10 free AI drafts are used"** "Everything you've made is still here. Write this estimate in the manual editor; it does everything except the drafting. Pro includes AI drafting." · "The manual editor is always free." **Lapsed Pro:** **"Your free AI drafts are used"** "Pro has ended, so your account has the free 10 AI drafts, and they're used. Everything you've made is still here. Write this estimate in the manual editor, or renew Pro for AI drafting." **Pro fair use (DD-23):** **"AI drafting is paused until Dec 29"** "You've drafted a lot this month. Everything else works, including the manual editor." (The date comes from the server. No number and no upsell.) | **Write it in the manual editor** (always the main action) · **See Pro** / **Renew Pro for AI drafting** / **Contact support** · **Not now** | "Your free AI drafts are used. The manual editor still works." / "AI drafting is paused. The manual editor still works." |
+| **M-20** | `aiCap`, `aiCapLapsed`, `aiFairUse` | failure · yes | **Free cap (DD-22, amended 2026-12-11):** ~~"Your 10 free AI drafts are used" … "The manual editor is always free."~~ *Now the Pro upgrade screen with the AI reason line (§3.5a):* **"Your 3 free AI drafts are used"** "Everything you've made is still here." + on the free job, while it isn't finished: "You can still finish “Fence stain” by hand." **Lapsed Pro:** **"Your free AI drafts are used"** "Pro has ended, so your account has the free 3 AI drafts, and they're used. Everything you've made is still here. Write this estimate in the manual editor, or renew Pro for AI drafting." **Pro fair use (DD-23):** **"AI drafting is paused until Dec 29"** "You've drafted a lot this month. Everything else works, including the manual editor." (The date comes from the server. No number and no upsell.) | Free cap: **Upgrade to Pro** · **Not now** (§3.5a; *was: Write it in the manual editor · See Pro*). Lapsed and fair use unchanged: **Write it in the manual editor** · **Renew Pro for AI drafting** / **Contact support** · **Not now** | Free cap: "Your 3 free AI drafts are used. Everything you've made is still here." / Lapsed: "Your free AI drafts are used. The manual editor still works." / "AI drafting is paused. The manual editor still works." |
 | **M-25** | `offline` | failure · yes | **"You're offline. Your draft is saved on this phone."** "[Drafting / Issuing / Sharing / Creating a pay link] needs a connection. Keel picks up where you left off when you're back online. You can edit drafts by hand, record costs and record payments offline." | **Try again** · **Build it by hand now** / **Back to the draft** | "You're offline. Your draft is saved on this phone." |
 | **M-31** | `checkThis`, `checkBlock` | validation · blocks Issue (D-17) | On the line: tag **Check this** · "Heard “a couple of coats”, set as 2 coats. Keel wasn't sure it heard this right." Draft summary: **"1 line to check · 1 line with no price"** At G-03: **"1 line to check"** "Heard “a couple of coats”, set as 2 coats. Tap Looks right, or fix the line." Never on the PDF. | **Looks right** · **Edit** · at G-03: **Go to the line to check** | — |
 
@@ -128,8 +137,8 @@ announcement.
 
 | Where | Copy | Rule |
 |---|---|---|
-| My Biz → Plan (free) | "AI drafts: 7 of 10 left · The manual editor is always free" | Always on a free account; never on Pro |
-| New, under Talk and Type | "3 free AI drafts left" · "1 free AI draft left" | From 3 left. Never during the walkthrough, onboarding, a gate or the paywall |
+| My Biz → Plan (free) | ~~"AI drafts: 7 of 10 left · The manual editor is always free"~~ **"AI drafts: 2 of 3 left"** (row 42; the manual-editor clause dropped, row 44). The My Biz row's detail: **"Free · 2 AI drafts left"** (§3.5a) | Always on a free account; never on Pro |
+| New, under Talk and Type | "3 free AI drafts left" · "2 free AI drafts left" · "1 free AI draft left" | ~~From 3 left~~ **Always on a free account** (the total is 3, row 42). Never during the walkthrough, onboarding, a gate or the upgrade screen. At 0, Talk and Type open the upgrade screen (§3.5a) |
 | Draft, after the last one | "That was your last free AI draft." | Once, on the draft that used it |
 | Pro | No count anywhere | D-34 |
 
@@ -138,7 +147,7 @@ once AI has drafted or changed something in it; lines added or typed by hand, in
 do. No copy changes: the counts above move only for AI work, and no message says a hand-typed line was free.
 
 *2026-12-11, log rows 37 to 39 (on PRD v8.8; settles OQ-48 (4), the counter's wording conflict):* **the same rule
-holds on Free.** A free draft uses one of the 10 only once AI has drafted or changed something in it; a draft built
+holds on Free.** *(Since row 42 the free total is 3; read "10" below as 3 and "7 of 10" as "2 of 3".)* A free draft uses one of the 10 only once AI has drafted or changed something in it; a draft built
 entirely by hand, including with "A new line", never does. The 10 stay a lifetime total (D-34). So "AI drafts: 7 of
 10 left", "3 free AI drafts left" and "That was your last free AI draft." stay accurate as written: each counts AI
 drafts, and only AI work moves them. **No wording change.** What uses one up, on both plans [H]:
@@ -428,15 +437,67 @@ header, VoiceOver and notifications.
 
 ### 3.5 Plan, paywall and Pro (R-4, R-5, DD-21 to DD-23)
 
+> **Superseded in part, 2026-12-11 (log rows 42 to 45).** The Free rows below are replaced by **§3.5a**: the reason
+> lines and buttons now belong to the Pro upgrade screen (DD-69), and Free is view only after the free job or the
+> 3 AI drafts (DD-70). **Every price is removed** ([Price TBD — PM], design Q-96; PRD D-26 still names one, a
+> conflict for product-lead). "The manual editor is always free" / "stays free" is struck: it isn't true once Free
+> is view only. The lapsed-Pro, purchase-failed and restore rows still stand (lapsed view-only is design Q-98).
+
 | Place | Copy |
 |---|---|
-| Paywall reason lines | **"Issuing a second job needs Pro"** "Your draft “Fence stain” for Pat Ruiz is saved. Nothing was issued." · **"AI drafting is part of Pro"** "Your 10 free AI drafts are used. Everything you've made is still here, and the manual editor stays free." · **"Renew Pro to issue"** "Pro has ended. Your draft “Fence stain” is saved and nothing was issued. Everything you've already issued still works: view it, share it again, and record payments and costs." · **"Renew Pro for AI drafting"** "Pro has ended, so your account has the free 10 AI drafts, and they're used. The manual editor stays free." |
-| Paywall body | **"Every job, quote to paid — and what each one made"** · "$14.99 a month" · "Unlimited estimates, invoices and pay links" · "AI drafting on every job" · "Costs and the profit card on every job" · "Auto-renews monthly through the App Store until you cancel. Cancel any time in Settings." · "Without Pro, everything you've issued stays readable, shareable and exportable, and you can still record payments on it. Issuing new estimates or invoices needs Pro. The manual editor is always free." |
-| Paywall buttons | **Start Pro — $14.99/month** / **Renew Pro — $14.99/month** · **Restore purchases** · **Not now** |
+| Paywall reason lines | **"Issuing a second job needs Pro"** "Your draft “Fence stain” for Pat Ruiz is saved. Nothing was issued." · ~~"AI drafting is part of Pro" "Your 10 free AI drafts are used… the manual editor stays free."~~ *(now §3.5a, AI reason line)* · **"Renew Pro to issue"** "Pro has ended. Your draft “Fence stain” is saved and nothing was issued. Everything you've already issued still works: view it, share it again, and record payments and costs." · **"Renew Pro for AI drafting"** "Pro has ended, so your account has the free 3 AI drafts, and they're used." ~~The manual editor stays free.~~ |
+| Paywall body | **"Every job, quote to paid — and what each one made"** · ~~a price~~ **[Price TBD — PM]** · "Unlimited estimates, invoices and pay links" · "AI drafting on every job" · "Costs and the profit card on every job" · "Auto-renews monthly through the App Store until you cancel. Cancel any time in Settings." · "Without Pro, everything you've issued stays readable, shareable and exportable, and you can still record payments on it. Issuing new estimates or invoices needs Pro." ~~The manual editor is always free.~~ *(Free: use §3.5a's "What you keep")* |
+| Paywall buttons | ~~Start Pro — (price)~~ **Upgrade to Pro** / **Renew Pro** (no price on the button) · **Restore purchases** · **Not now** |
 | Purchase failed | **"The purchase didn't go through"** "You weren't charged. Check your App Store payment method, then try again." |
 | Restore, nothing found | "No previous purchase found for this Apple ID." |
 | Home, Pro ended | Needs action: **"Pro has ended — your records are all here"** "To issue new estimates or invoices, renew Pro". Header tag "Pro ended" |
-| My Biz → Plan | Free: "Free job: in use · Estimate E-0001 · AI drafts: 7 of 10 left · The manual editor is always free" · Pro: "Keel Pro · $14.99/month · one subscription covers your iPhone and iPad" · Lapsed: "Keel Pro ended · records kept · Renew Pro to issue · AI drafts: 0 of 10 left…" |
+| My Biz → Plan | Free: *see §3.5a* (was "Free job: in use · Estimate E-0001 · AI drafts: 7 of 10 left · The manual editor is always free") · Pro: "Keel Pro · [Price TBD — PM] · one subscription covers your iPhone and iPad" (the price is a spec placeholder, never shown until set) · Lapsed: "Keel Pro ended · records kept · Renew Pro to issue · AI drafts: 0 of 3 left…" |
+
+### 3.5a Pro upgrade and the view-only Free plan (log rows 42 to 45; design doc DD-69 to DD-71) [H]
+
+All new, all [H] until Phase 0. "Keel" comes from the one app-name constant (DD-29). Icons are SF Symbols beside the
+words, hidden from VoiceOver (DD-68). “Fence stain” stands for the record's own title. **No price is ever shown;
+[Price TBD — PM] marks where one would go.**
+
+**The Pro upgrade screen (DD-69)**
+
+| Part | Copy | Icon | Notes |
+|---|---|---|---|
+| Reason line: new estimate | **"Starting another estimate needs Pro"** "Your free job is “Fence stain”. Everything you've made is still here." · free job done: "Your free job is done. Everything you've made is still here." | — | From the New pill, any New estimate button, Ask AI's Start an estimate |
+| Reason line: issue | **"Issuing another estimate needs Pro"** (or "…another invoice…") "Your draft “Fence stain” is saved. Nothing was issued." | — | Not in this test build (no issuing) |
+| Reason line: share | **"Sharing this needs Pro"** "Your draft “Fence stain” is saved. Nothing was shared." | — | Not on the free job, and not when sharing again what the free job issued (Q-95) |
+| Reason line: convert | **"Invoicing another job needs Pro"** "The estimate “Fence stain” is saved. No invoice was made." | — | Not in this test build |
+| Reason line: AI drafting | **"Your 3 free AI drafts are used"** "Everything you've made is still here." + while the free job isn't finished: "You can still finish “Fence stain” by hand." | — | Talk, Type, Ask AI on a draft, Draft it again, Suggest a note, at 0 left. Replaces M-20's free variant |
+| Reason line: opened from the plan card or My Biz → Plan | none | — | |
+| Title | **"Keel Pro"** · "Every job, quote to paid, and what each one made." | Badge `star.circle.fill` | Heading |
+| What Pro adds (overline) | **"What Pro adds"** · "New estimates and invoices for every job" · "AI drafting: talk or type the job, and it's drafted" · "Pay links, costs and what each job made" | `doc.badge.plus` · `sparkles` · `chart.bar.fill` | |
+| What you keep (overline) | **"What you keep on Free"** · "Everything you've made, to open and read" · "Your free job: finish it by hand, share it and get paid" · "Your business profile and Help" | `tray.full` · `checkmark.circle` · `building.2` | The free-job row only while it isn't finished. **Test build:** "Your free job: keep working on it by hand" |
+| Price (full product only) | **[Price TBD — PM]** · "Auto-renews through the App Store until you cancel. Cancel any time in Settings." | — | Spec placeholder: **never shown in a build** until the PM sets the price |
+| Test-build line (this build only) | "Test build: Upgrade to Pro doesn't buy anything yet." | `info.circle` | Under the buttons, in place of the price |
+| Primary button | **Upgrade to Pro** (lapsed: **Renew Pro**) | `star.circle.fill` | |
+| Secondary button | **Not now** | `xmark` | Ghost. Back to the same place, nothing changed |
+| Restore (full product only) | **Restore purchases** | `arrow.clockwise` | Quiet ghost link |
+| Test-build alert on Upgrade to Pro | **"Buying Pro isn't in this test build"** "Nothing was charged and nothing changed. Your drafts are all still here." · **OK** | — | System alert; OK leaves the upgrade screen open |
+| Purchase failed (full product) | unchanged from §3.5: **"The purchase didn't go through"** "You weren't charged. Check your App Store payment method, then try again." | — | |
+
+**The view-only Free state (DD-70)**
+
+| Place | Copy | Icon | Notes |
+|---|---|---|---|
+| Home plan card, free job done | **"Your free job is done"** "You can open and read everything you've made, change your business profile and use Help. To start a new estimate, upgrade to Pro." · **See what Pro adds** | Badge `eye` · button `star.circle.fill` | Top of Home; See what Pro adds is Home's one primary |
+| Home plan card, AI drafts used, free job open | **"Your 3 free AI drafts are used"** "Finish your free job, “Fence stain”, by hand. To start a new estimate or draft with AI, upgrade to Pro." · **Open your free job** (secondary) · **See what Pro adds** | Badge `eye` · `doc.text` · `star.circle.fill` | |
+| Home plan card, **test build** (once the free job exists) | **"“Fence stain” is your free job"** "Keep working on it by hand. To start another estimate, upgrade to Pro." · **See what Pro adds** | Badge `eye` · `star.circle.fill` | DD-71 |
+| Jobs and Invoices banner | **"Free: view only."** "Upgrade to Pro to start a new estimate." · **See what Pro adds** (ghost) | `eye` | One line above the list. Test build: "Free: one estimate." "Upgrade to Pro to start another." |
+| Free job's row | Tag **"Free job"** | — | Jobs, Home lists; test build on the draft row |
+| Locked button helper (visible) | **"Needs Pro"** | — | One line under a group of locked buttons, or the row's detail. Words, so the lock isn't the only sign |
+| Locked action, visible label | **unchanged:** "New" · "New estimate" · "Issue estimate" · "Issue invoice" · "Share estimate PDF" · "Share draft PDF" · "Share invoice" · "Convert to invoice" · "Ask AI" (on a draft) · "Start an estimate" (Ask AI) · "Draft it again" · "Suggest a note" | `lock.fill` replaces the leading icon (the New pill's sparkle too) | Never disabled |
+| Locked action, VoiceOver name | label + **", needs Pro"**: "New estimate, needs Pro" · "Issue estimate, needs Pro" · "Share draft PDF, needs Pro" … | — | Hint: **"Opens what Pro adds."** |
+| My Biz → Plan row | Title **"Plan"** · detail **"Free · 3 AI drafts left"** · "Free · 2 AI drafts left" · "Free · 1 AI draft left" · "Free · No AI drafts left" · view only: **"Free · view only"** | `creditcard` | New row in the real app (DD-71) |
+| My Biz → Plan card | **"Free"** · "AI drafts: 2 of 3 left" (0: "AI drafts: none left of 3") · "Free job: “Fence stain”" / "Free job: not started yet" / "Free job: done" · "An AI draft is used when AI drafts or changes an estimate. Anything you type yourself doesn't use one." · **See what Pro adds** · **Back to My Biz** | `creditcard` · `star.circle.fill` · `chevron.left` | |
+| New, under Talk and Type | "3 free AI drafts left" · "2 free AI drafts left" · "1 free AI draft left" | — | Always on Free (§2) |
+| After the last AI draft | "That was your last free AI draft." | — | Unchanged (§2) |
+| Sample records, My Biz → Plan | **"Practice: no limits here. Nothing you do here uses your free AI drafts."** | — | Replaces the app's "Free · 10 AI drafts left in this sample account." No locks or upgrade in practice (DD-71) |
+| Announcement when a locked action is tapped | the reason line's title, e.g. "Starting another estimate needs Pro." | — | The sheet's first focus |
 
 ### 3.6 Notifications (F-18, R-67, D-33)
 
@@ -536,7 +597,7 @@ R-62 says the written steps change whenever a flow changes. These are the sectio
 | Job (estimate) | "If the customer says no, tap Mark declined. Only your records change. You can revise it and send a new version." · "An estimate stops being valid after its date. To keep the price open, tap Extend; it makes a new version with a new date." · "To change an estimate you've shared, tap Revise. You share a new version; the old one is kept and marked as replaced." · "Turn on notifications in My Biz to hear when a customer pays. Keel can't tell whether your customer opened what you shared." |
 | Invoice | "If you give money back, refund it in Stripe or Square, or record it here if you paid it back yourself." · "The invoice then shows Refunded or Partly refunded. It doesn't go back to owed." |
 | Draft | "A line marked “Check this” is one Keel wasn't sure it heard right. Tap Looks right, or fix it, before you issue." |
-| New | "A free account includes 10 AI drafts. After that, write estimates in the manual editor, or get Pro for AI drafting." |
+| New | ~~"A free account includes 10 AI drafts…"~~ **"A free account includes one job, estimate to paid, and 3 AI drafts. After that, you can open and read everything you've made; Pro starts new estimates."** (log rows 42 to 44 [H]) |
 | Home | "A cost you haven't linked to a job shows here. Tap it to link it, so the job's profit is right." |
 | Customers (new) | "Customers are added when you quote a job. You can also add one here." · "Edit details here. Anything already issued keeps the details it was issued with." · "Archive hides a customer without losing their jobs. Restore brings them back." |
 
@@ -614,3 +675,8 @@ These are in the design doc §11 as Q-43 to Q-45.
 - **New, 2026-12-11 (design doc §11 Q-89 to Q-91):** with Ask AI in place of the "?", any wording for what Ask AI
   shows offline and how it points to a screen's steps waits for those questions. *Narrowed the same day (log row
   27): My Biz → Help keeps the written steps reachable offline; M-28 and M-29 now point there [H].*
+- **New, 2026-12-11 (log rows 42 to 45; design doc Q-92 to Q-98):** §3.5a's upgrade screen, plan card, banner,
+  locked labels and counter are all [H]. Open for the PM: which draft is the free job when nothing is issued (Q-92);
+  whether view-only drafts can be edited or deleted (Q-93); whether Ask AI's questions stay on Free (Q-94); sharing
+  again what the free job issued (Q-95); **the Pro price, shown nowhere: [Price TBD — PM]** (Q-96); this test build's
+  free-job rule (Q-97); whether lapsed Pro is view only (Q-98).

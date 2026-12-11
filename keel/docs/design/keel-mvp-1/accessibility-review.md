@@ -6,11 +6,11 @@ aliases: [Keel MVP 1, Keel V1, keel-mvp-1]
 status: draft
 author: ux-lead (accessibility-review)
 created: 2026-11-29
-updated: 2026-12-11 # notes only: icons are decorative and every control keeps a text label (DD-68, commit de209a4; §2.1, §6). Earlier the same day, notes only: PM decisions on PRD v8.6 (log row 27): My Biz → Help stays and opens the written steps offline (§2.1, §5); the PRD-conflict notes cleared (R-62 rewritten in v8.6, D-69); empty-state drawings (DD-67) added to §2.1 and §6. Earlier the same day, notes only: the "?" is replaced by Ask AI on each screen (PM decision log row 24; decided by the PM 2026-12-11, PRD R-62 not yet changed); the dark accent's [H] is cleared (log row 25, PRD v8.5), still not checked as rendered. Earlier, 2026-12-10, note only: the accent is now plum #8E2C8A (PRD D-45, design DD-45); the #1F4FB8 rows below are history, recomputed plum figures are in ux-keel-design.md DD-45. The review itself wasn't re-run
+updated: 2026-12-11 # Free plan tightened (log rows 42 to 45): new §2.4, locked actions and the Pro upgrade screen (DD-69 to DD-71) [H]; §8 build notes. Earlier the same day, notes only: icons are decorative and every control keeps a text label (DD-68, commit de209a4; §2.1, §6). Earlier the same day, notes only: PM decisions on PRD v8.6 (log row 27): My Biz → Help stays and opens the written steps offline (§2.1, §5); the PRD-conflict notes cleared (R-62 rewritten in v8.6, D-69); empty-state drawings (DD-67) added to §2.1 and §6. Earlier the same day, notes only: the "?" is replaced by Ask AI on each screen (PM decision log row 24; decided by the PM 2026-12-11, PRD R-62 not yet changed); the dark accent's [H] is cleared (log row 25, PRD v8.5), still not checked as rendered. Earlier, 2026-12-10, note only: the accent is now plum #8E2C8A (PRD D-45, design DD-45); the #1F4FB8 rows below are history, recomputed plum figures are in ux-keel-design.md DD-45. The review itself wasn't re-run
 source:
   - keel/docs/prd/keel-mvp-1.md v6 (R-52, R-61, R-63, R-64, R-67; D-10, D-11, D-33)
   - keel/docs/design/keel-mvp-1/detailed-prototype.html (2026-11-29)
-  - keel/docs/design/keel-mvp-1/ux-keel-design.md (DD-09, DD-18, DD-20)
+  - keel/docs/design/keel-mvp-1/ux-keel-design.md (DD-09, DD-18, DD-20; DD-69 to DD-71, 2026-12-11)
   - docs/design/go-commerce-app-identity.md (§7 accent contrast; read from the main checkout, not on this branch)
 published: []
 ---
@@ -110,6 +110,33 @@ reliance on colour help Jess as much as they help anyone using assistive technol
 - The expanded notification after unlock shows the details and has one action, "Open job". The action
   names what it does, not the app (identity row 11).
 
+### 2.4 Locked actions and the Pro upgrade screen (DD-69, DD-70; added 2026-12-11) [H]
+
+Free becomes view only after the free job or the 3 AI drafts (log rows 42 to 45). Locked actions stay on screen.
+Not yet run on a device or in the built app (§6).
+
+- **The locked state is said in words, never by the icon alone** (WCAG 1.1.1, 1.3.3). The `lock.fill` symbol is
+  decorative and hidden from VoiceOver (DD-68). The accessible name is the visible label plus **", needs Pro"**:
+  "New estimate, needs Pro", "Share draft PDF, needs Pro" (the label comes first, WCAG 2.5.3). The hint is
+  **"Opens what Pro adds."** On screen, the words **"Needs Pro"** show beside or under the locked control, so sighted
+  users don't depend on the lock either.
+- **Never disabled.** A locked control keeps the button role and stays focusable for VoiceOver, Switch Control and
+  Full Keyboard Access; a tap or double tap opens the upgrade screen. Don't set `accessibilityState.disabled`, and
+  don't dim it below 4.5:1 text contrast (locked buttons move from primary to secondary, they don't fade).
+- **The New pill:** name **"New estimate, needs Pro"**, hint "Opens what Pro adds." (instead of "Talk or type the
+  job, and it's drafted for you."); role stays tab, as today.
+- **List rows** (a read-only draft, My Biz → Plan): the row's name includes its status, e.g. "Fence stain, Pat Ruiz,
+  free job" and "Plan, Free, 2 AI drafts left".
+- **The upgrade screen** is a modal (`accessibilityViewIsModal`); on open, focus goes to the reason line's title
+  (announced, e.g. "Starting another estimate needs Pro."), then the "Keel Pro" heading. "What Pro adds" and "What you
+  keep on Free" are headings with list items; icons hidden. **Not now** and the close return focus to the control that
+  opened it. Escape (the two-finger Z) closes it like Not now.
+- **The test-build alert** is a system alert, announced as written; nothing changes after it.
+- **The plan card's title is a heading**; its See what Pro adds button is the screen's one primary action.
+- **Dynamic Type:** the upgrade screen scrolls; "Upgrade to Pro" and "Not now" stack at accessibility sizes (DD-41);
+  "Needs Pro" wraps, never truncates.
+- **Counts are read in full:** "2 free AI drafts left", not "2/3".
+
 ## 3. Contrast
 
 GO Mobile light roles plus Keel's accent (DD-18). Ratios computed with the WCAG formula.
@@ -205,3 +232,6 @@ its main action without scrolling at AX5 (§6).
 - Keep focus where the user was after a toast; move focus into a sheet when it opens and back to the
   control that opened it when it closes.
 - Respect Reduce Motion for the walkthrough highlight and progress animations.
+- **Locked actions (§2.4, DD-70):** add a `locked` prop to the GoButton call site, the ActionStack item and the New
+  pill that swaps the leading symbol for `lock.fill`, appends ", needs Pro" to `accessibilityLabel`, sets the hint
+  "Opens what Pro adds." and routes the press to the upgrade screen. Never pass `disabled` for a lock.
