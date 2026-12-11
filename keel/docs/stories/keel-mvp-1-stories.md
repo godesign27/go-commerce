@@ -7,12 +7,12 @@ aliases: [Keel MVP 1 stories, Keel V1 stories, keel-mvp-1 stories]
 status: draft
 author: product-lead (story-generator)
 created: 2026-12-10
-updated: 2026-12-11 # PRD v8.8 applied: D-72 (D-71 applies to Pro's monthly limit only; the free 10 keep D-53's rule, a customer and a line); D-73 to D-75 (an undone AI change, an accepted note suggestion and a deleted draft still count on Pro); log row 35 in D-71 (a cancelled or failed run doesn't count). Earlier: PRD v8.7 applied: log row 27 (My Biz → Help stays, in D-69); row 29 (one dismissal counts once, in D-68); D-70 (the free job's skip doesn't count toward the 3); D-71 (only AI work counts toward the AI drafting limit). Earlier: PRD v8.6 applied: D-65's reading confirmed (log row 21); D-66 ("A new line"); D-67 (draft and void invoices under All only); D-68 (costs card on the job and on Home); D-69 (Ask AI in place of the "?"). Earlier: PRD v8.4 applied: log row 18 (D-64's reading confirmed) and D-65 ("Add to which line?"; M-40 in Ask AI; no repeats)
+updated: 2026-12-11 # PRD v8.9 applied: D-76 (only AI work counts on the free account too; the free 10 stay a total); D-77 (D-71's edges apply on the free account: an undone change, an accepted note suggestion and a deleted draft still count and are never given back; a cancelled or failed run doesn't); D-78 (an edited note suggestion counts, a dismissed one doesn't). Earlier: PRD v8.8 applied: D-72 (D-71 applies to Pro's monthly limit only; the free 10 keep D-53's rule, a customer and a line); D-73 to D-75 (an undone AI change, an accepted note suggestion and a deleted draft still count on Pro); log row 35 in D-71 (a cancelled or failed run doesn't count). Earlier: PRD v8.7 applied: log row 27 (My Biz → Help stays, in D-69); row 29 (one dismissal counts once, in D-68); D-70 (the free job's skip doesn't count toward the 3); D-71 (only AI work counts toward the AI drafting limit). Earlier: PRD v8.6 applied: D-65's reading confirmed (log row 21); D-66 ("A new line"); D-67 (draft and void invoices under All only); D-68 (costs card on the job and on Home); D-69 (Ask AI in place of the "?"). Earlier: PRD v8.4 applied: log row 18 (D-64's reading confirmed) and D-65 ("Add to which line?"; M-40 in Ask AI; no repeats)
 epics: 15
 stories: 88 # P0 80 (S-01 to S-74, S-83 to S-88) · P1 8 (S-75 to S-82, V1.1) · P2 0 (E-15 placeholder)
 source:
-  - keel/docs/prd/keel-mvp-1.md (v8.8, updated 2026-12-11; R-1 to R-69, P-01 to P-11, N-01 to N-20, G-01 to G-10, M-01 to M-40, D-1 to D-75; feature_type agentic, side-effect type publish)
-  - keel/docs/prd/keel-mvp-1-pm-decisions-2026-12-10.md (the PM's decision log; rows 1 to 7 recorded in the PRD as D-40 to D-55; "Follow-up decisions" rows 8 to 11 as D-56 to D-58, PRD v8.1; "Follow-up decisions, 2026-12-10 (on PRD v8.1)" rows 12 to 15 as D-59 to D-62, PRD v8.2; "Follow-up decisions, 2026-12-10 (on PRD v8.2's OQ-39, OQ-40)" rows 16 and 17 as D-63 and D-64, PRD v8.3; "Follow-up decisions, 2026-12-10 (on PRD v8.3)" row 18 in D-64 and row 19 as D-65, PRD v8.4; "Follow-up decisions, 2026-12-11 (on PRD v8.4)" row 21 in D-65 and rows 20, 22, 23, 24 as D-66 to D-69, PRD v8.6; "Follow-up decisions, 2026-12-11 (on PRD v8.6)" row 27 in D-69, row 29 in D-68, and rows 28 and 30 as D-70 and D-71, PRD v8.7; "Follow-up decisions, 2026-12-11 (on PRD v8.7)" row 35 in D-71 and rows 31 to 34 as D-72 to D-75, PRD v8.8; row 36 is design copy and app only)
+  - keel/docs/prd/keel-mvp-1.md (v8.9, updated 2026-12-11; R-1 to R-69, P-01 to P-11, N-01 to N-20, G-01 to G-10, M-01 to M-40, D-1 to D-78; feature_type agentic, side-effect type publish)
+  - keel/docs/prd/keel-mvp-1-pm-decisions-2026-12-10.md (the PM's decision log; rows 1 to 7 recorded in the PRD as D-40 to D-55; "Follow-up decisions" rows 8 to 11 as D-56 to D-58, PRD v8.1; "Follow-up decisions, 2026-12-10 (on PRD v8.1)" rows 12 to 15 as D-59 to D-62, PRD v8.2; "Follow-up decisions, 2026-12-10 (on PRD v8.2's OQ-39, OQ-40)" rows 16 and 17 as D-63 and D-64, PRD v8.3; "Follow-up decisions, 2026-12-10 (on PRD v8.3)" row 18 in D-64 and row 19 as D-65, PRD v8.4; "Follow-up decisions, 2026-12-11 (on PRD v8.4)" row 21 in D-65 and rows 20, 22, 23, 24 as D-66 to D-69, PRD v8.6; "Follow-up decisions, 2026-12-11 (on PRD v8.6)" row 27 in D-69, row 29 in D-68, and rows 28 and 30 as D-70 and D-71, PRD v8.7; "Follow-up decisions, 2026-12-11 (on PRD v8.7)" row 35 in D-71 and rows 31 to 34 as D-72 to D-75, PRD v8.8; row 36 is design copy and app only; "Follow-up decisions, 2026-12-11 (on PRD v8.8)" rows 37 to 39 as D-76 to D-78, PRD v8.9; rows 40 and 41 are app and design copy only)
   - keel/docs/jtbd/keel-jtbd.md (2026-11-28; JS-1 to JS-7, DO-1 to DO-25; read only)
   - keel/docs/design/keel-mvp-1/ux-keel-design.md (2026-12-10; F-0 to F-22, DD-01 to DD-57, Q-1 to Q-79; read only. 2026-12-11: Q-84, Q-89 to Q-91 cited for v8.6's open items)
   - keel/docs/design/keel-mvp-1/ux-flows.md (2026-11-29; F-14 to F-22, C-1 to C-24; read only)
@@ -54,8 +54,8 @@ checks:
 
 # Keel MVP 1: story set
 
-**Product:** Keel (GO Commerce; not a ZAIDYN product) · **Source:** [PRD v8.8](../prd/keel-mvp-1.md) and the PM's
-[decisions of 2026-12-10](../prd/keel-mvp-1-pm-decisions-2026-12-10.md) (D-40 to D-55; follow-ups D-56 to D-75) ·
+**Product:** Keel (GO Commerce; not a ZAIDYN product) · **Source:** [PRD v8.9](../prd/keel-mvp-1.md) and the PM's
+[decisions of 2026-12-10](../prd/keel-mvp-1-pm-decisions-2026-12-10.md) (D-40 to D-55; follow-ups D-56 to D-78) ·
 **Design:** [ux-keel-design.md](../design/keel-mvp-1/ux-keel-design.md), [ux-flows.md](../design/keel-mvp-1/ux-flows.md),
 [ux-copy.md](../design/keel-mvp-1/ux-copy.md) · **Target release:** Phase 1 V1 pilot, then Phase 2 launch (all
 P0); Phase 3 V1.1 fast-follow (P1); Later (P2), per PRD §13. There are no hard dates.
@@ -243,7 +243,7 @@ confirmation, D-63) and S-74 AC 15–16 (D-63, D-64); the payment-numbers row ga
 (D-64); EV-17 also covers a number typed by hand after M-40 (D-64). **v8.4:** the change-a-draft row notes that M-40
 isn't shown again for a hand-typed number (D-65); both Ask AI rows gain M-40 without "Add it yourself" and S-84 AC 10
 (D-65); the payment-numbers row gains "Add to which line?", Ask AI and no repeats, with S-88 AC 12–13, S-74 AC 14 and
-S-84 AC 10 (D-65). **v8.6:** the payment-numbers row gains "A new line" (D-66) and a number typed straight into a field (D-65, log row 21); the costs-card row shows the card on the job and on Home (D-68), with S-85 AC 9 and S-55 AC 7. **v8.7:** the AI drafting allowance row gains D-71 (only AI work counts) and S-22 AC 10–11; the costs-card row gains the count (one dismissal counts once, log row 29; the free job's skip doesn't count, D-70), with S-85 AC 10–11 and S-57 AC 6. **v8.8:** the AI drafting allowance row splits the count by plan: free, D-53's rule kept by D-72 (a customer and a line, so a hand-built draft can count); Pro, D-71 with its edges (D-73 to D-75, log row 35); S-22 AC 9–14 and S-21 AC 3. Test references are `S-nn AC n` (the story's
+S-84 AC 10 (D-65). **v8.6:** the payment-numbers row gains "A new line" (D-66) and a number typed straight into a field (D-65, log row 21); the costs-card row shows the card on the job and on Home (D-68), with S-85 AC 9 and S-55 AC 7. **v8.7:** the AI drafting allowance row gains D-71 (only AI work counts) and S-22 AC 10–11; the costs-card row gains the count (one dismissal counts once, log row 29; the free job's skip doesn't count, D-70), with S-85 AC 10–11 and S-57 AC 6. **v8.8:** the AI drafting allowance row splits the count by plan: free, D-53's rule kept by D-72 (a customer and a line, so a hand-built draft can count); Pro, D-71 with its edges (D-73 to D-75, log row 35); S-22 AC 9–14 and S-21 AC 3. **v8.9:** the AI drafting allowance row is one rule again: only AI work counts on both plans (D-71, D-76), with the edges on both (D-73 to D-75, D-77, log row 35) and an edited or dismissed note suggestion (D-78); S-22 AC 9–14, S-20 AC 3 and S-83 AC 10. The earlier "S-21 AC 3" was a mislabel for S-20 AC 3, which holds the cancelled-or-failed-run criterion. Test references are `S-nn AC n` (the story's
 acceptance criterion) or `EV-nn` (the eval rows in S-72).
 
 | Capability | Prompt ID | Slots | Node IDs | Gate IDs | Failure paths | Message IDs | Story | Test |
@@ -267,7 +267,7 @@ acceptance criterion) or `EV-nn` (the eval rows in S-72).
 | Record a manual refund (R-31, D-35, D-48) | — (UI only; "Refund Dave" is a near-miss) | amount, date, note | N-16, N-17 | G-07; delete uses the G-08 pattern | amount above net received (capped; the rest can be added as a cost); offline; sync failed | M-22, M-35 | S-45 | S-45 AC 1–10 |
 | Revise or extend an estimate (R-20, R-21) | — (UI only in V1) | estimate version | N-08, N-09, N-10 | G-04 | discard draft; previously accepted | M-06, M-18 | S-31, S-32 | S-31 AC 1–8; S-32 AC 1–10 |
 | Undo decline / undo acceptance (R-20, D-19) | — | estimate version | N-16 | G-07 | newer version issued; invoice exists | M-21 | S-29, S-30 | S-29 AC 5–6; S-30 AC 5–6 |
-| AI drafting allowance (R-47, D-34; what counts: free D-53 and D-72, Pro D-71 and D-73 to D-75) | P-01 | — | N-15 | — | free cap (a draft counts once it has a customer and a line, so a hand-built draft can count, D-72); Pro fair use (a draft built only by hand never counts, D-71; undone change, accepted note suggestion and deleted draft still count, D-73 to D-75; a cancelled or failed run doesn't, D-71); lapsed | M-20 | S-22, S-21 | S-22 AC 1–14; S-21 AC 3 |
+| AI drafting allowance (R-47, D-34; what counts: D-71 on both plans by D-76, with D-73 to D-75, D-77 and D-78) | P-01 | — | N-15 | — | free cap (10 in total) and Pro fair use, one rule: a draft built only by hand never counts (D-71, D-76); undone change, accepted or edited note suggestion and deleted draft still count and are never given back (D-73 to D-75, D-77, D-78); a dismissed suggestion, or a cancelled or failed run, doesn't (D-78, D-71, D-77); lapsed | M-20 | S-22, S-20, S-83 | S-22 AC 1–14; S-20 AC 3; S-83 AC 10 |
 | Offline write and sync (R-44) | — | — | N-17 | — | sync failed; two-device conflict | M-25, M-35 | S-23 | S-23 AC 1–6 |
 | Prompt injection in a transcript (§9.3b) | P-01 | — | N-02 | — | instruction inside job text | — | S-21, S-72 | S-21 AC 5; EV-13 |
 | Costs card for any job paid in full (R-4(d), D-49), on the job and on Home (D-68) | — (UI only) | — | — | — | dismissed in either place, which clears both and Home's item (D-68) and counts once (log row 29); 3 dismissals on jobs other than the free job (Stop reminding me; the free job's skip doesn't count, D-70) | M-30 | S-85, S-55, S-57 | S-85 AC 1–11; S-55 AC 7; S-57 AC 5–6 |
@@ -294,7 +294,7 @@ listed separately in *Conflicts* at the end of this file (CF-n), and questions i
 | SG-05 | **Overpayment.** **Closed by D-54:** capped at the balance; the extra is noted and not counted; no customer credit (S-86, MF-15) | S-44, S-86 | — |
 | SG-06 | **Pre-tax split of refunds.** R-37 defines the remainder rule for payments ("on the last payment that settles the invoice") but not for refunds | S-43, S-54 | Eng lead + accountant advisor |
 | SG-07 | **Out-of-order event precedence.** Answered provisionally by D-55 [H]: status only moves forward (pending → confirmed → refunded) | S-42 | Eng lead (to confirm) |
-| SG-08 | **What counts as one AI draft, and the fair-use reset** (design Q-34, Q-35). **Narrowed by D-71 (PRD v8.7) and D-72 to D-75 (PRD v8.8):** on Pro, a draft counts only once AI has drafted or changed something in it, hand-added lines never count, and the edges are settled (S-22 AC 9–11, 13, 14); on the free account, D-53's rule stays (D-72; S-22 AC 12). Still open: the reset; the free account's consequences (OQ-48) | S-22 | PM + eng lead |
+| SG-08 | **What counts as one AI draft, and the fair-use reset** (design Q-34, Q-35). **Narrowed by D-71 (PRD v8.7), D-72 to D-75 (PRD v8.8) and D-76 to D-78 (PRD v8.9):** on both plans, a draft counts only once AI has drafted or changed something in it, hand-added lines never count, and the edges are settled (S-22 AC 9–14); the free 10 stay a total (S-22 AC 12). Still open: the reset; an AI change or suggestion on an uncounted draft at the cap, and a suggestion edited to nothing (OQ-49) | S-22 | PM + eng lead |
 | SG-09 | **Text field limits** are `[TBD — eng lead]` (§9.3c: 255 default; line descriptions 1,000 [H]; notes 2,000 [H]; D-39 sets the note to the customer at 1,000) | S-06, S-09, S-13, S-52 | Eng lead |
 | SG-10 | **Defaults** for estimate expiry and payment terms (design Q-18), and the numbering prefix format (R-2) | S-06, S-25, S-35 | PM |
 | SG-11 | **Cost categories:** the "short fixed list" (R-36) isn't defined (design Q-19) | S-52 | PM |
@@ -958,7 +958,7 @@ material lines with quantities and units, priced only from my saved rates or pri
 send a quote before I leave the driveway.
 **Design:** F-1; DD-46; DD-36 (check-this placement); ux-copy §2 "Drafting (P-01, P-02)"
 **Traces to:** R-10 · R-11 · R-12 · R-46 · P-01 · N-02, N-03, N-05, N-06, N-07, N-08, N-18 · M-01 · D-56, D-58 · CreateDocumentDraft, CalculateDocument · JS-1, JS-2 · DO-3, DO-25
-**Applicable for:** all devices; free (counts toward S-22's free 10 once the draft has a customer and at least one line, D-53 kept by D-72 `[H]`; S-22 AC 12) and Pro (counts toward the fair-use limit once AI has drafted something in the draft, D-71 `[H — eng lead to confirm it can be tracked]`; S-22 AC 9).
+**Applicable for:** all devices; free and Pro (counts toward S-22's free 10 or the fair-use limit once AI has drafted something in the draft, D-71, on both plans by D-76 `[H — eng lead to confirm it can be tracked]`; S-22 AC 9, 12).
 **Impact areas:** AI gateway (S-66) · money engine (S-12) · editor (S-13) · eval gate (S-72) · logging (S-67)
 
 **Acceptance Criteria**
@@ -1246,9 +1246,9 @@ manual editor opened with it, so I never lose the job description or have to sta
 2. Given the user taps Cancel during drafting, then M-18 says exactly what was kept (the transcript and any
    draft) and that nothing was issued or shared.
 3. Given a drafting run cancelled or failed before anything was drafted, then on Pro it doesn't count toward the
-   fair-use limit (D-71; the reading confirmed by the PM, log row 35) `[H]`. On the free account the run itself uses
-   nothing; the draft counts by D-53's rule (a customer and at least one line, D-72), however it's then built
-   (S-22 AC 12, 14).
+   fair-use limit (D-71; the reading confirmed by the PM, log row 35) `[H]`, and on the free account it doesn't use
+   one of the 10 (D-77) `[H]`. If the operator then finishes the draft by hand, it still doesn't count on either plan;
+   it counts only once AI drafts or changes something in it (D-71, D-76; S-22 AC 9, 10, 14).
 4. Given drafting succeeds after a retry, then only one draft exists (no duplicate draft per idempotency_key).
 5. Given the payment provider is down, then drafts and exports are unaffected (R-45).
 6. Given any external failure, then no draft or export is blocked (R-45).
@@ -1329,8 +1329,8 @@ never misled and nothing happens behind my back.
 **Story Summary (Description):** As a solo tradesperson on the free account, I want to see how many AI drafts I
 have left and, when they run out, keep going in the manual editor, so that a cap never costs me a job.
 **Design:** F-22 (ux-flows §8b); DD-21, DD-22, DD-23, DD-33; ux-copy §2 "Free AI drafts left (no M-ID)"
-**Traces to:** R-47 · D-22, D-34 · C-22 (confirmed, D-43) · D-53 (the free 10, kept by D-72) · D-71 (Pro), D-72 to D-75 · D-66 · D-61 · R-69 · M-20 · N-15 · R-5
-**Applicable for:** free account (10 AI drafts in total; a draft counts once it has a customer and a line, D-53, D-72); Pro (no visible cap; fair-use 300 a month, server-side; only AI work counts, D-71); Pro lapsed (free rule).
+**Traces to:** R-47 · D-22, D-34 · C-22 (confirmed, D-43) · D-53 (its count replaced by D-71, D-76) · D-71 (both plans, D-76), D-72 to D-78 · D-66 · D-61 · R-69 · M-20 · N-15 · R-5
+**Applicable for:** free account (10 AI drafts in total; only AI work counts, D-71, D-76); Pro (no visible cap; fair-use 300 a month, server-side; only AI work counts, D-71); Pro lapsed (free rule).
 **Impact areas:** capture (S-14) · paywall (S-58) · Pro (S-59) · cost (S-67)
 
 **Acceptance Criteria**
@@ -1338,7 +1338,9 @@ have left and, when they run out, keep going in the manual editor, so that a cap
 *Functional Requirements*
 1. Given a free account, then My Biz → Plan always shows AI drafts left of 10, and New shows the count from 3 left
    (DD-21) `[copy — ux-copy §2; no M-ID, SG-01]`.
-2. Given the draft that uses the last free one, then the draft screen says it was the last free draft (DD-21).
+2. Given the draft that uses the last free one, then the draft screen says it was the last free draft (DD-21). The
+   draft that uses one is the one in which AI first drafts or changes something (AC 9; D-76), so the indicator (AC 1)
+   and this message speak only of AI work (OQ-48 (4), settled by D-76).
 3. Given 0 free drafts left, when Talk or Type is tapped, then the M-20 free variant shows instead of recording:
    all work kept; the manual editor primary; See Pro; Not now (DD-22).
 4. Given Pro, then no count shows anywhere; at the fair-use limit (server-enforced), the M-20 Pro variant shows
@@ -1349,44 +1351,44 @@ have left and, when they run out, keep going in the manual editor, so that a cap
 7. Given the cap and fair-use numbers, then they're configuration values on the server, not built into the app (D-34).
 8. Given the count can't be checked (offline or error), then drafting proceeds and the server decides; if it
    refuses, the cap state shows and nothing is lost (F-22 states).
-9. Given Pro, then a draft counts toward the fair-use limit **only once AI has drafted or changed something in it**
-   (D-71, scoped to Pro's monthly limit by D-72) `[H — eng lead to confirm it can be tracked]`. A test drafts by
-   talk and by chat on Pro, and asserts the count moves by one when the first AI-drafted line appears, not before,
-   and not again for later AI work on the same draft.
-10. Given Pro and lines added or typed by hand, including "A new line" from "Add to which line?" (D-66; S-88 AC 8),
-   then they **never use up the fair-use limit**: a draft built only by hand never counts, whatever it holds (D-71).
-   A test on Pro builds a draft by hand with a customer and three lines, and adds "A new line", and asserts the
-   count doesn't move.
-11. Given Pro and a draft built by hand that a change by talking or typing (S-74) then alters, then the draft counts,
-   as one draft (D-71). Whether each change also counts separately, or has its own cap, stays `[rule TBD — PM + eng
-   lead, OQ-33]`.
-12. Given a free account, then a draft counts toward the free 10, a total and not monthly (D-34), **once it has a
-   customer and at least one line**, however it was built (D-53, kept for the free account by D-72) `[H]`. So a
-   draft built entirely by hand, including with "A new line" (D-66), uses up one of the 10 `[TBD — PM, if that's
-   unwanted; OQ-48]`. It counts once, not again for later work on the same draft. At 0 free drafts left, the cap
-   blocks only AI drafting: the manual editor and adding lines by hand still work (AC 3; R-47). A test on a free
-   account builds a draft by hand, asserts the count doesn't move with only a customer or only a line, and moves by
-   one when it has both.
-13. Given Pro and a draft AI has drafted or changed, then it **still counts** if the operator undoes the AI change
-   (D-73 `[H]`: the AI work ran; Undo only changes the draft) or deletes the draft (D-75 `[H]`: deleting doesn't
-   give it back for that month); and **accepting an AI note suggestion (S-83) counts as AI changing the draft**
-   (D-74 `[H]`). Tests on Pro: a hand-built draft that an AI change alters and the operator undoes still counts; an
-   AI-drafted draft deleted the same month still counts and the remaining allowance doesn't go back up; a
-   hand-built draft whose suggested note is accepted counts, as one draft.
-14. Given a drafting run cancelled or failed before anything was drafted (S-21), then on Pro it **doesn't count**
-   (D-71, its reading confirmed by the PM, log row 35) `[H]`. A test cancels a run before the first line and fails
-   another with a provider timeout, and asserts Pro's count doesn't move.
+9. Given either plan, then a draft counts toward the free 10 or the fair-use limit **only once AI has drafted or
+   changed something in it** (D-71; applied to the free account by D-76) `[H — eng lead to confirm it can be
+   tracked]`. A test drafts by talk and by chat on a free account and on Pro, and asserts the count moves by one when
+   the first AI-drafted line appears, not before, and not again for later AI work on the same draft.
+10. Given either plan and lines added or typed by hand, including "A new line" from "Add to which line?" (D-66;
+   S-88 AC 8), then they **never use up the free 10 or the fair-use limit**: a draft built only by hand never counts,
+   whatever it holds (D-71, D-76). A test on each plan builds a draft by hand with a customer and three lines, and
+   adds "A new line", and asserts the count doesn't move.
+11. Given either plan and a draft built by hand that a change by talking or typing (S-74) then alters, then the draft
+   counts, as one draft (D-71, D-76). Whether each change also counts separately, or has its own cap, stays `[rule TBD
+   — PM + eng lead, OQ-33]`.
+12. Given a free account, then the free 10 are **a total, not monthly** (D-34; the part of D-72 that stands), and a
+   draft counts toward them by AC 9 to 11. D-53's "a customer and at least one line" no longer applies on either plan
+   (D-76 reverses D-72's keeping of it). A draft counts once, not again for later work on the same draft. At 0 free
+   drafts left, the cap blocks AI drafting: the manual editor and adding lines by hand still work (AC 3; R-47). A test
+   on a free account builds a draft by hand, gives it a customer and two lines, and asserts the count doesn't move;
+   then lets AI draft a line in a second draft and asserts the count moves by one.
+13. Given either plan and a draft AI has drafted or changed, then it **still counts** if the operator undoes the AI
+   change (D-73: the AI work ran; Undo only changes the draft) or deletes the draft (D-75), and it's **never given
+   back**: on Pro, for that month; on the free account, the count of drafts left doesn't go back up (D-77) `[H]`.
+   **Accepting an AI note suggestion (S-83) counts as AI changing the draft** (D-74), and so does **one edited before
+   saving, if any of the AI's text goes into the draft**; **a dismissed suggestion doesn't count** (D-78; D-77 on the
+   free account) `[H]`. Tests on each plan: a hand-built draft that an AI change alters and the operator undoes still
+   counts; an AI-drafted draft deleted still counts and the remaining allowance doesn't go back up; a hand-built
+   draft whose suggested note is accepted, or edited and saved, counts, as one draft; one whose suggestion is
+   dismissed doesn't.
+14. Given a drafting run cancelled or failed before anything was drafted (S-20), then on either plan it **doesn't
+   count** (D-71, its reading confirmed by the PM, log row 35; on the free account, D-77) `[H]`. A test on each plan
+   cancels a run before the first line and fails another with a provider timeout, and asserts the count doesn't move.
 - [ ] Must not: the per-user monthly cost cap is enforced in the server gateway, never only in the app (R-47).
 - [ ] Must not: the indicator never shows on gates, onboarding, the paywall or the walkthrough (F-22).
 - [ ] Edge: the fair-use reset period `[rule TBD — PM + eng lead, SG-08]`; whether each change to a draft (S-74), note
   suggestions (S-83) and Ask AI (S-84) also count separately toward the free 10 or the fair-use limit `[rule TBD — PM
   + eng lead, OQ-33]`.
-- [ ] Edge (free account, D-72): whether a free draft, once it has counted, is given back if it's deleted or loses its
-  customer or every line (D-75 covers Pro only) `[rule TBD — PM, OQ-48]`; whether the free indicator and "that was
-  your last free draft" (AC 1, 2) should show for a draft built by hand, since they speak of AI drafts
-  `[TBD — PM + ux-lead, OQ-48]`. Until decided, tests cover AC 12 as written and nothing more.
-- [ ] Edge (Pro, D-74): whether a suggested note that's edited and then saved, or dismissed, counts (D-74 covers an
-  accepted one) `[rule TBD — PM, OQ-48]`.
+- [ ] Edge (D-76 to D-78): when no free drafts are left, or at Pro's fair-use limit, whether a change by talking or
+  typing (S-74) or a note suggestion (S-83) can be made on a draft that hasn't counted yet `[rule TBD — PM + ux-lead,
+  OQ-49]` (S-83 AC 9 already offers no suggestion at the cap); whether a suggestion edited until none of the AI's
+  text is left counts `[rule TBD — PM, OQ-49]`. Until decided, tests cover AC 9 to 14 as written and nothing more.
 - [ ] Rest of the functionality should remain As-Is.
 
 *Non-Functional Requirements*
@@ -1400,8 +1402,8 @@ have left and, when they run out, keep going in the manual editor, so that a cap
 
 **Out of scope (this story):** the paywall itself (S-58); cost targets (`[TBD — PM]`).
 **Dependencies:** S-66, S-59.
-**Open questions:** OQ-05 closed by D-43; SG-08 and OQ-15 narrowed by D-71 to D-75 (AC 9–14); OQ-33 (narrowed by D-71 and D-74); OQ-47 answered by D-72 to D-75 and log row 35 (AC 9–14); OQ-48 (the free account's consequences; an edited or dismissed suggestion); D-34 numbers confirmed by the eng lead from Phase 0.
-**Test data needs:** synthetic accounts at 3, 1 and 0 free drafts; a Pro account at 300 this period; a lapsed account; a hand-built draft with a customer and lines, before and after a change by talking (AC 10, 11), on Pro and on a free account (AC 12); a Pro draft with an undone AI change, an accepted suggested note, and one deleted after drafting (AC 13); a cancelled run and a timed-out run (AC 14).
+**Open questions:** OQ-05 closed by D-43; SG-08 and OQ-15 narrowed by D-71 to D-78 (AC 9–14); OQ-33 (narrowed by D-71, D-74 and D-78); OQ-47 answered by D-72 to D-75 and log row 35; OQ-48 answered by D-76 to D-78 (AC 2, 9–14); OQ-49 (an AI change or suggestion on an uncounted draft at the cap; a suggestion edited to nothing); D-34 numbers confirmed by the eng lead from Phase 0.
+**Test data needs:** synthetic accounts at 3, 1 and 0 free drafts; a Pro account at 300 this period; a lapsed account; a hand-built draft with a customer and lines, before and after a change by talking, on Pro and on a free account (AC 10 to 12); on each plan, a draft with an undone AI change, one with an accepted, one with an edited and one with a dismissed suggested note, and one deleted after drafting (AC 13); a cancelled run and a timed-out run on each plan (AC 14).
 **Labels / components:** v1 · ai · monetisation · **Estimate:** —
 
 ---
@@ -1465,7 +1467,7 @@ there come from rules on the phone and are labelled "Test · not AI"; the releas
 design Q-64, Q-71 to Q-74
 **Traces to:** R-16 (P0) · D-42 (data part amended by D-58) · D-58 · P-03 · N-02, N-05 to N-08, N-18 · G-01, G-02, G-03 · M-02, M-03, M-04, M-24, M-33, M-39, M-40 · R-6, R-11, R-12, R-13 · D-60, D-62, D-63, D-64, D-65 · DO-25 · AG-3 (resolved)
 **Priority:** moved from V1.1 / P1 into V1 / P0 by D-42 (closes AG-3 and OQ-03). It keeps its number.
-**Applicable for:** any open draft, AI or manual (DD-51); needs a connection (R-44). On Pro, a manual draft this alters then counts toward the fair-use limit, as one draft, and still counts if the change is undone (D-71, D-73 `[H — eng lead]`; S-22 AC 11, 13). On the free account, the draft counts by D-53's rule, a customer and a line, whether or not this alters it (D-72; S-22 AC 12).
+**Applicable for:** any open draft, AI or manual (DD-51); needs a connection (R-44). On either plan, a manual draft this alters then counts toward the free 10 or the fair-use limit, as one draft, and still counts if the change is undone (D-71, D-73, D-76, D-77 `[H — eng lead]`; S-22 AC 11, 13). Whether this can alter a draft that hasn't counted yet when no free drafts are left, or at the fair-use limit, is `[rule TBD — PM + ux-lead, OQ-49]`.
 **Impact areas:** editor (S-13) · gateway (S-66) · logging (S-67) · evals (S-72) · Ask AI on a draft (S-84) · allowance (S-22, OQ-33)
 
 **Acceptance Criteria**
@@ -1592,10 +1594,11 @@ nothing goes to my customer that I haven't agreed to.
    still states only what the operator said or typed (AC 7); a customer detail in the text never becomes a new fact.
 9. Given a manual draft, an AI failure, the cap or offline, then no suggestion is offered and the note stays as it is;
    nothing else in the draft changes.
-10. Given Accept on Pro, then the accepted suggestion counts as AI changing the draft, so the draft counts toward
-   the fair-use limit, as one draft (D-74 `[H]`; S-22 AC 13). Whether Edit then save, or Dismiss, counts is
-   `[rule TBD — PM, OQ-48]`; whether a suggestion also counts separately is OQ-33. On the free account the draft
-   counts by D-53's rule (D-72; S-22 AC 12).
+10. Given Accept, or Edit then save with any of the AI's text going into the draft, on either plan, then it counts
+   as AI changing the draft, so the draft counts toward the free 10 or the fair-use limit, as one draft (D-74, D-78;
+   D-77 on the free account; S-22 AC 13) `[H]`. Given Dismiss, then the draft is unchanged and it doesn't count
+   (D-78 `[H]`). Whether a suggestion edited until none of the AI's text is left counts is `[rule TBD — PM, OQ-49]`;
+   whether a suggestion also counts separately is OQ-33.
 - [ ] Must not: nothing reaches the customer unaccepted (D-52).
 - [ ] Rest of the functionality should remain As-Is.
 
@@ -1617,7 +1620,7 @@ nothing goes to my customer that I haven't agreed to.
 
 **Out of scope (this story):** suggesting other fields; translating the note.
 **Dependencies:** S-13, S-14, S-15, S-66, S-67, S-72; the AI data review (OQ-23: payment data and the provider's terms).
-**Open questions:** OQ-23, OQ-24, OQ-35; OQ-33 (whether a suggestion also counts separately; narrowed by D-74, AC 10); OQ-48 (Edit then save, or Dismiss); OQ-37 answered by
+**Open questions:** OQ-23, OQ-24, OQ-35; OQ-33 (whether a suggestion also counts separately; narrowed by D-74 and D-78, AC 10); OQ-48 answered by D-78 (Edit then save counts, Dismiss doesn't, AC 10); OQ-49 (a suggestion edited to nothing); OQ-37 answered by
 D-62 (S-88).
 **Test data needs:** synthetic transcripts with the fixture customer "Sam Rivera" and a synthetic phone and email in
 the text (these may now be sent, D-58; the test asserts the note still invents nothing); transcripts with a planted
@@ -4302,9 +4305,8 @@ gateway (S-66) · logging (S-67) · evals (S-72) · notice (S-87)
    tap "Add it yourself", and assert every line, the note and "A new line" are listed, in that order, and none is
    selected; on a draft with no lines, assert only the note and "A new line" are listed; pick "A new line" and assert
    one empty line is added with no price, shown as "Price to follow" on the estimate preview, and that an invoice with
-   it can't be issued until it's priced. The new line, and the number typed into it, are added by hand, so on Pro they
-   never use up the fair-use limit (D-71; S-22 AC 10); on the free account, a draft counts once it has a customer and
-   a line, however the line was added (D-72; S-22 AC 12) `[TBD — PM, if that's unwanted; OQ-48]`.
+   it can't be issued until it's priced. The new line, and the number typed into it, are added by hand, so they
+   never use up the free 10 or the fair-use limit, on either plan (D-71, D-76; S-22 AC 10).
 9. Given a number the operator typed by hand, then **it's never in any AI request, now or later** (D-64, its reading
    confirmed by the PM, log row 18): a later change (S-74) or note suggestion (S-83) has it removed from the outgoing
    request. Otherwise it's like any field the operator types: **saved, synced (R-44) and printed on the issued
@@ -4554,7 +4556,7 @@ actor on every record, R-58).
 | R-10 | P0 | S-14, S-15 | | R-44 | P0 | S-23 |
 | R-11 | P0 | S-16, S-17, S-24 AC 10 (customer confirmed, D-58) | | R-45 | P0 | S-20 |
 | R-12 | P0 | S-18 | | R-46 | P0 | S-67 (D-61: AC 1, 6; D-62: AC 7) |
-| R-13 | P0 | S-12 | | R-47 | P0 | S-22 (D-61; D-71: AC 9–11; D-72: AC 12; D-73 to D-75: AC 13; log row 35: AC 14); S-21 AC 3; S-83 AC 10 |
+| R-13 | P0 | S-12 | | R-47 | P0 | S-22 (D-61; D-71 and D-76: AC 2, 9–12; D-73 to D-75, D-77, D-78: AC 13; log row 35 and D-77: AC 14); S-20 AC 3; S-83 AC 10 |
 | R-14 | P1 | S-75 | | R-48 | P0 | S-68 |
 | R-15 | P1 | S-76 | | R-49 | P0 | S-69 |
 | R-16 | P0 (D-42) | S-74 (D-60: AC 12–13; D-62: AC 14; D-63: AC 13, 15; D-64: AC 14, 16; D-65: AC 14, 16) | | R-50 | P0 | S-70 |
@@ -4678,6 +4680,24 @@ OQ-48 (the free account's consequences, and an edited or dismissed suggestion). 
 readiness clearance, is stale:** it was run against PRD v8.4's set and covers none of v8.6's, v8.7's or v8.8's
 changes; it's left unchanged here, for a fresh check before the P0 stories are groomed as cleared.
 
+**Changed by the PM's follow-up decisions on PRD v8.8 (PRD v8.9, log rows 37 to 39 as D-76 to D-78), 2026-12-11:** no
+story added, removed or renumbered; still 88. **D-76 (row 37):** only AI work counts on the free account too; D-71
+applies to both plans, so a draft built by hand, including with "A new line", never uses one of the 10, and the free 10
+stay a total; D-72's keeping of D-53's rule is reversed (S-22 AC 9 to 12 rewritten for both plans, AC 2 notes that only
+AI work uses a draft; S-15, S-74 Applicable for; S-88 AC 8). **D-77 (row 38):** D-71's edges apply on the free account
+the same as on Pro: an undone change, an accepted note suggestion and a deleted draft still count and are never given
+back; a cancelled or failed run doesn't `[H]` (S-22 AC 13, 14; S-20 AC 3). **D-78 (row 39):** an edited note suggestion
+counts if any of the AI's text goes into the draft; a dismissed one doesn't `[H]` (S-22 AC 13; S-83 AC 10). New
+criteria: none. Rewritten: S-20 AC 3; S-22 AC 2, 9 to 14; S-83 AC 10; S-88 AC 8. Stories whose criteria or citations
+changed (6): S-15, S-20, S-22, S-74, S-83, S-88, plus the spine, coverage, scope-gaps (SG-08) and open-questions
+tables. **Correction:** the v8.8 entry above, the spine and the coverage table cited "S-21 AC 3" for the
+cancelled-or-failed-run rule; that criterion is S-20 AC 3 (S-21 AC 3 is "make it cheaper"). The spine and coverage now
+cite S-20 AC 3; the v8.8 entry and OQ-47's answer are left as written, as history. Answered: OQ-48 (D-76 to D-78).
+Narrowed: OQ-15, OQ-33 (D-78). New: OQ-49 (an AI change or suggestion on an uncounted draft at the cap; a suggestion
+edited to nothing). The tracking question stays D-71's `[H — eng lead]` and now covers the free account too. **The
+`checks:` entry, and so the P0 readiness clearance, is stale:** it was run against PRD v8.4's set and covers none of
+v8.6's to v8.9's changes; it's left unchanged here, for a fresh check before the P0 stories are groomed as cleared.
+
 ---
 
 ## Conflicts
@@ -4727,7 +4747,7 @@ Answered questions stay in the table with their answer, so references to them st
 | OQ-12 | Carry DD-45, DD-48, DD-49 and DD-50 into the PRD? | PM | — | **Answered by D-44, D-45, D-46** |
 | OQ-13 | Discount allocation; zero and negative totals (SG-03, SG-04) | Eng lead + accountant advisor | S-12 fixtures for those cases; S-24 AC 8 | **Open** |
 | OQ-14 | Can a draft be saved with no customer (design Q-58)? | PM | S-13, S-16 AC 5 | **Open** (D-53's autosave makes a draft exist before a customer is known; see S-14 AC 8) |
-| OQ-15 | What counts as one AI draft; the Pro fair-use reset (SG-08) | PM + eng lead | S-22 | **Narrowed by D-71 (PRD v8.7) and D-72 to D-75 (PRD v8.8):** on Pro, a draft counts only once AI has drafted or changed something in it, hand-added lines never count, and its edges are settled (S-22 AC 9–11, 13, 14); on the free account, a draft counts once it has a customer and a line (D-53, D-72; S-22 AC 12). Still open: the fair-use reset; the free account's consequences are OQ-48; see also OQ-33 |
+| OQ-15 | What counts as one AI draft; the Pro fair-use reset (SG-08) | PM + eng lead | S-22 | **Narrowed by D-71 (PRD v8.7), D-72 to D-75 (PRD v8.8) and D-76 to D-78 (PRD v8.9):** on both plans, a draft counts only once AI has drafted or changed something in it, hand-added lines never count, and its edges are settled (S-22 AC 9–14); the free 10 stay a total (S-22 AC 12). Still open: the fair-use reset; OQ-49; see also OQ-33 |
 | OQ-16 | CF-04: refund above net received | PM | — | **Answered by D-48** |
 | OQ-17 | CF-05: costs prompt for later jobs | PM | — | **Answered by D-49** |
 | OQ-18 | CF-09: P-04 and expired estimates | PM | — | **Answered by D-51** |
@@ -4745,7 +4765,7 @@ Answered questions stay in the table with their answer, so references to them st
 | OQ-30 | The costs card: where it shows besides the job (Home?); how "Not for this job" and "Stop reminding me" affect Home's "finished jobs with no costs"; whether skipping the free job's M-30 counts toward the 3; refunded jobs | PM | S-85 AC 8; S-57 | **Narrowed by D-68 (v8.6):** the card shows on the job and on Home; either dismissal, in either place, clears both and Home's item for that job (S-85 AC 1, 3, 5, 9; S-55 AC 7). Still open: whether skipping the free job's first-job M-30 counts toward the 3 `[TBD — PM]` (design Q-84), and refunded jobs (S-85 AC 8). **v8.7:** log row 29 confirms one dismissal counts once (S-85 AC 10), and **D-70 answers the free job's skip: it doesn't count toward the 3** [H] (S-85 AC 11, S-57 AC 6). Still open: refunded jobs (S-85 AC 8) |
 | OQ-31 | Which Invoices filter shows draft and void invoices (D-44 names Unpaid · Paid · All only) | PM | — | **Answered by D-67 (v8.6):** draft and void invoices are under All only; a draft never in Unpaid or its amount-owed total; a void invoice never under Paid (S-47 AC 7, 8; S-36 AC 9). *Narrowed earlier by D-59 (v8.2)* |
 | OQ-32 | = CF-14 (D-41 vs declined, expired and void jobs) | PM | — | **Answered by D-57** (S-49 AC 2, 7–10) |
-| OQ-33 | Do draft changes (P-03), note suggestions (P-11) and Ask AI questions (P-09, P-10) count toward the free AI allowance and Pro fair use (R-47)? Also D-53's chat drafting count | PM + eng lead | S-22 AC 11, S-74, S-83, S-84 | **Narrowed by D-71 (PRD v8.7):** D-53's chat drafting count is replaced (a draft counts once AI has drafted or changed something in it, S-22 AC 9); a draft an R-16 change alters counts, as a draft (S-22 AC 11). **Still open:** whether each change (P-03) also counts separately, and whether note suggestions (P-11) and Ask AI questions (P-09, P-10) count. **Narrowed again by D-74 (PRD v8.8):** an accepted note suggestion makes a draft count on Pro, as a draft (S-83 AC 10; S-22 AC 13). **Still open:** whether each change or suggestion also counts separately, and whether Ask AI questions count |
+| OQ-33 | Do draft changes (P-03), note suggestions (P-11) and Ask AI questions (P-09, P-10) count toward the free AI allowance and Pro fair use (R-47)? Also D-53's chat drafting count | PM + eng lead | S-22 AC 11, S-74, S-83, S-84 | **Narrowed by D-71 (PRD v8.7):** D-53's chat drafting count is replaced (a draft counts once AI has drafted or changed something in it, S-22 AC 9); a draft an R-16 change alters counts, as a draft (S-22 AC 11). **Still open:** whether each change (P-03) also counts separately, and whether note suggestions (P-11) and Ask AI questions (P-09, P-10) count. **Narrowed again by D-74 (PRD v8.8):** an accepted note suggestion makes a draft count on Pro, as a draft (S-83 AC 10; S-22 AC 13). **Still open:** whether each change or suggestion also counts separately, and whether Ask AI questions count. **Narrowed again by D-78 (PRD v8.9):** an edited suggestion makes a draft count if any of the AI's text goes into it; a dismissed one doesn't (S-83 AC 10; S-22 AC 13); D-77 applies this on the free account. **Still open:** as above |
 | OQ-34 | Is "no record figure in an Ask AI reply" (EV-16) a hard gate? | Eng lead | S-72 AC 4, S-84 | **Open (new, v8)** |
 | OQ-35 | When the note suggestion is offered: during drafting, or on request | `ux-lead` | S-83 AC 1 | **Open (new, v8)** |
 | OQ-36 | A deposit % of a total that isn't final (a "Price to follow" line, D-40) | PM | S-82 AC 3 (V1.1) | **Open (new, v8)** |
@@ -4760,7 +4780,8 @@ Answered questions stay in the table with their answer, so references to them st
 | OQ-45 | **Does Ask AI open with the current screen's how-to steps? (new, v8.6, D-69).** The "?" opened that screen's written steps in one tap; Ask AI opens a chat (DD-49). Recorded, not decided here (design Q-90; PRD §15) | PM + `ux-lead` | S-84 AC 11, S-62 AC 3 | **Open (new, v8.6);** not answered by log row 27 |
 | OQ-46 | **How less confident users (D-10) find help without a "?" (new, v8.6, D-69).** They may not think to ask a chat, or read "Ask AI" as help. Recorded, not decided here (design Q-91, a Phase 0 test; PRD §15) | PM + `ux-lead` | S-84 AC 11 | **Narrowed by log row 27 (PRD v8.7):** My Biz → Help stays as a way in that doesn't depend on AI (S-62 AC 6). **Still open:** whether these users find help, from Ask AI or My Biz → Help (a Phase 0 test) |
 | OQ-47 | **What counts toward the AI drafting limit, at the edges (new, v8.7, D-71).** (1) The log says "the monthly AI limit", but D-53, which D-71 amends, governed the free 10, which is in total; the PRD reads D-71 as the rule for both caps `[H — PM to confirm]`. (2) Does an AI change the operator undoes still make the draft count? (3) Does an accepted note suggestion (P-11) count as AI changing the draft? (4) Does a draft deleted after AI drafted something in it still count? (5) A drafting run cancelled or failed before anything was drafted is read as not counting `[H]`. (6) The eng lead confirms the count can be tracked. Recorded, not decided here (PRD §15) | PM + eng lead | S-22's D-71 edge | **Answered by D-72 to D-75 and log row 35 (PRD v8.8):** (1) D-71 is Pro's monthly limit only; the free 10 keep D-53's rule (D-72; S-22 AC 12); (2) an undone AI change still counts (D-73); (3) an accepted note suggestion counts as AI changing the draft (D-74); (4) a deleted draft still counts that month (D-75; S-22 AC 13); (5) a cancelled or failed run doesn't count (log row 35, in D-71; S-22 AC 14, S-21 AC 3); all `[H]`. (6) stays D-71's `[H — eng lead]`. What these leave open is OQ-48 |
-| OQ-48 | **The free account's count, and what log rows 31 to 35 don't cover (new, v8.8, D-72, D-74, D-75).** (1) On the free account, a draft built entirely by hand, including with "A new line", can use up one of the 10, because D-72 keeps D-53's rule `[TBD — PM, if that's unwanted]`. (2) Is a free draft, once counted, given back if it's deleted or loses its customer or every line? D-75 covers Pro only `[TBD — PM]`. (3) Does a suggested note that's edited and then saved, or dismissed, count? D-74 covers an accepted one `[TBD — PM]`. (4) The free indicator and "that was your last free draft" speak of AI drafts, but a hand-built draft can now use one `[TBD — PM + ux-lead]`. Recorded, not decided here (PRD §15) | PM (+ ux-lead for (4)) | S-22 AC 1, 2, 12; S-83 AC 10; S-88 AC 8; S-05 AC 2 | **Open (new, v8.8)** |
+| OQ-48 | **The free account's count, and what log rows 31 to 35 don't cover (new, v8.8, D-72, D-74, D-75).** (1) On the free account, a draft built entirely by hand, including with "A new line", can use up one of the 10, because D-72 keeps D-53's rule `[TBD — PM, if that's unwanted]`. (2) Is a free draft, once counted, given back if it's deleted or loses its customer or every line? D-75 covers Pro only `[TBD — PM]`. (3) Does a suggested note that's edited and then saved, or dismissed, count? D-74 covers an accepted one `[TBD — PM]`. (4) The free indicator and "that was your last free draft" speak of AI drafts, but a hand-built draft can now use one `[TBD — PM + ux-lead]`. Recorded, not decided here (PRD §15) | PM (+ ux-lead for (4)) | S-22 AC 1, 2, 12; S-83 AC 10; S-88 AC 8; S-05 AC 2 | **Answered by D-76 to D-78 (PRD v8.9):** (1) only AI work counts on the free account too; a draft built by hand, including with "A new line", never uses one of the 10, and the 10 stay a total (D-76; S-22 AC 9 to 12, S-88 AC 8); (2) once AI has drafted or changed something in a free draft, it counts even if the change is undone or the draft is deleted, and is never given back; a cancelled or failed run doesn't (D-77 `[H]`; S-22 AC 13, 14; S-20 AC 3); the customer and lines no longer decide the count; (3) an edited suggestion counts if any of the AI's text goes into the draft; a dismissed one doesn't (D-78 `[H]`; S-83 AC 10); (4) the indicator and "last free draft" stay accurate, since only AI work uses a draft (D-76; S-22 AC 2; S-05 AC 2 needs no change). What these leave open is OQ-49 |
+| OQ-49 | **What log rows 37 to 39 don't cover (new, v8.9, D-76 to D-78).** (1) When no free drafts are left, or at Pro's fair-use limit, can a change by talking or typing (S-74) or a note suggestion (S-83) be made on a draft that hasn't counted yet? It would use a draft that isn't there. S-83 AC 9 offers no suggestion at the cap; S-74 and R-16 don't say. Under D-72 this rarely arose on the free account, because a draft with a customer and a line had already counted; under D-76 every hand-built draft is in this position `[TBD — PM + ux-lead]`. (2) Does a suggestion edited before saving until none of the AI's text is left count? D-78 counts one where any of the AI's text goes in `[TBD — PM]`. Telling whether any of the AI's text went into the note is part of D-71's `[H — eng lead to confirm it can be tracked]`. Recorded, not decided here (PRD §15) | PM (+ ux-lead for (1); eng lead for tracking) | S-22's edge at the cap; S-74; S-83 AC 10 | **Open (new, v8.9)** |
 
 ---
 
