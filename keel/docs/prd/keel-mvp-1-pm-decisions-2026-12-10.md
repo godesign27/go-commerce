@@ -87,3 +87,14 @@ Answered by the PM in chat on 2026-12-11, from recommendations made as PM and UX
 | 24 | Design Q-85: Ask AI and the "?" help | **Ask AI replaces the "?" on each screen.** This changes R-62 (P0 "?" help). **Consequences to resolve [TBD — PM + ux-lead]:** the written how-to steps worked offline and Ask AI needs a connection, so what Ask AI shows offline; whether Ask AI opens with the current screen's how-to steps; and how less confident users (D-10) find help | R-62; D-46; DD-49; help stories |
 | 25 | Dark-mode accent (D-45's [H]) | **Cleared.** The design team's accessibility review found #F09AE9 passes against the dark backgrounds at 7.11 to 10.01:1 (WCAG AA needs 4.5:1). PM approved applying this to the PRD | D-45; §9.4; §15 row |
 | 26 | Example card fees in the design copy ($34.20, $14.80) | **Marked as made-up.** Keep the figures, label each "example fee, not a real rate [H]", remove the 2.9% + $0.30 formula and the provider's name, and say the real fee comes from the provider. Design copy only; no PRD change | `ux-copy.md` M-07, M-15 |
+
+## Follow-up decisions, 2026-12-11 (on PRD v8.6)
+
+Answered by the PM in chat on 2026-12-11, from questions product-lead raised while applying v8.6. Not yet applied to the PRD or stories.
+
+| # | Question | Decision | Affects |
+|---|---|---|---|
+| 27 | My Biz → Help after D-69 (PRD keeps it; design DD-49 replaced it with Ask AI) | **Keep it.** My Biz → Help still opens the written how-to steps, giving offline users and less confident users (D-10) a way in that doesn't depend on AI. Only the "?" on each screen becomes Ask AI. The design follows the PRD: ux-lead updates DD-49 | R-62, D-69; DD-49; design Q-89, Q-91 |
+| 28 | Row 23's open part: does skipping the free first job's costs prompt (M-30) count toward the 3 dismissals? | **No.** Only dismissals on paid jobs count toward the 3 [H]. Closes row 23's [TBD — PM] | D-68; M-30; costs-card stories |
+| 29 | D-68: a dismissal made on Home clears the card in both places. How many times does it count? | **Once.** One tap is one dismissal, wherever it happens. Confirms product-lead's assumption; to be written into the costs-card stories' acceptance criteria | D-68; M-30; costs-card stories |
+| 30 | "A new line" (D-66) vs D-53 [H]: a draft counts toward the AI limit once it has a customer and a line | **Only AI work counts.** A draft counts toward the monthly AI limit only once AI has drafted or changed something in it. Lines added or typed by hand, including "A new line", never use up the limit [H — eng lead to confirm it can be tracked] | D-53, D-66; AI-limit stories |
