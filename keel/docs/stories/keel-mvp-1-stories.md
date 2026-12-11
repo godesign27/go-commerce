@@ -41,6 +41,15 @@ upstream_checks: # carried from the PRD's own `checks:` entry, as an accepted-ga
         handling: "resolved in PRD v8 (PM approved the PRD edit, 2026-12-10): this file's spine, with the v8 stories, is copied into §9.3f"
     also_flagged: "v7 contradiction CF-01 closed by D-41. v8 conflicts CF-12 (the notice and drafting), CF-13 (the 0-customer-data gate and the drafting transcript) and CF-14 (D-41 and declined, expired, void jobs) closed in PRD v8.1 by D-56, D-58 and D-57. CF-15 (new in v8.1: transcription logging and metering vs D-56) closed in PRD v8.2 by D-61"
 published: []
+checks:
+  - target: story-generator
+    at: 2026-12-10
+    checked_against: 2026-12-10 # the story set's `updated` at check time (PRD v8.4); independent check, not by the author
+    scope: P0, E-01 to E-13 (80 stories) # PM chose to groom P0 now
+    blockers: 0 # after S-52's NFR target was given an owner (PM); before scoping, 2 (S-52 owner; S-75 to S-82)
+    gaps: 1 # accepted: S-75 to S-82 (E-14, V1.1, P1) lack Functional / Non-Functional AC subsections; full pass before V1.1 grooming
+    score: 328 of 328 for P0 scope (4 elements x 80 stories + 8 cross-artifact checks); whole set 352 of 360 before the S-52 fix
+    accepted_by: PM
 ---
 
 # Keel MVP 1: story set
@@ -3068,7 +3077,7 @@ and a receipt photo against the job, so that I know what the job really made.
 - [ ] Rest of the functionality should remain As-Is.
 
 *Non-Functional Requirements*
-- [ ] NFR: recording a cost takes no more than `[TBD — target from the prototype test]` seconds (R-36).
+- [ ] NFR: recording a cost takes no more than `[NFR TBD — PM, from the Phase 0 prototype test]` seconds (R-36).
 - [ ] MONEY-EXACT. AUDIT: cost create, edit, assign, delete. EVT: cost recorded (with or without photo).
 - [ ] TENANT: receipt images behind signed URLs.
 
