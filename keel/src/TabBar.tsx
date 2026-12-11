@@ -3,9 +3,18 @@ import { Pressable } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Text, XStack, YStack, useTheme } from 'tamagui'
 import { SparkleIcon } from './AskAI'
+import { Icon, type SFSymbol } from './icons'
 
 export const tabs = ['Home', 'Jobs', 'New', 'Invoices', 'My Biz'] as const
 export type Tab = typeof tabs[number]
+
+/** Each tab's symbol, outlined when not selected and filled when selected. */
+const symbols: Record<Exclude<Tab, 'New'>, [SFSymbol, SFSymbol]> = {
+  Home: ['house', 'house.fill'],
+  Jobs: ['hammer', 'hammer.fill'],
+  Invoices: ['doc.text', 'doc.text.fill'],
+  'My Biz': ['briefcase', 'briefcase.fill'],
+}
 
 /**
  * The tab bar, on Home and the practice app. Still drawn in JavaScript: the system tab bar (Expo Router native tabs) is the next
@@ -13,6 +22,7 @@ export type Tab = typeof tabs[number]
  */
 export function TabBar({ tab, navigate }: { tab: Tab; navigate: (tab: Tab) => void }) {
   const insets = useSafeAreaInsets()
+  const theme = useTheme()
   return (
     <XStack backgroundColor="$surface" borderTopWidth={1} borderColor="$borderColor" paddingBottom={insets.bottom} alignItems="center">
       {tabs.map((name) => {
@@ -22,9 +32,11 @@ export function TabBar({ tab, navigate }: { tab: Tab; navigate: (tab: Tab) => vo
           <Pressable key={name} accessibilityRole="tab" accessibilityState={{ selected }} style={{ flex: 1 }}
             accessibilityLabel={name === 'My Biz' ? 'My Biz: business profile and settings' : name} onPress={() => navigate(name)}>
             {({ pressed }) => (
-              <YStack minHeight={52} minWidth={44} alignItems="center" justifyContent="center" padding="$1" opacity={pressed ? 0.7 : 1}
+              <YStack minHeight={56} minWidth={44} alignItems="center" justifyContent="center" gap={3} padding="$1" opacity={pressed ? 0.7 : 1}
                 borderTopWidth={3} borderColor={selected ? '$actionBackground' : 'transparent'}>
-                <Text color={selected ? '$actionBackground' : '$mutedColor'} fontFamily="$body" fontSize={13}
+                <Icon name={symbols[name][selected ? 1 : 0]} size={21}
+                  color={(selected ? theme.actionBackground?.val : theme.mutedColor?.val) as string} />
+                <Text color={selected ? '$actionBackground' : '$mutedColor'} fontFamily="$body" fontSize={12}
                   fontWeight={selected ? '700' : '600'} textAlign="center" numberOfLines={1}>{name}</Text>
               </YStack>
             )}
@@ -42,7 +54,7 @@ function NewPill({ selected, onPress }: { selected: boolean; onPress: () => void
   return (
     <Pressable accessibilityRole="tab" accessibilityState={{ selected }} accessibilityLabel="New estimate"
       accessibilityHint="Talk or type the job, and it's drafted for you." onPress={onPress}
-      style={{ flex: 1.2, alignItems: 'center', justifyContent: 'center', minHeight: 52 }}>
+      style={{ flex: 1.2, alignItems: 'center', justifyContent: 'center', minHeight: 56 }}>
       {({ pressed }) => (
         <XStack alignItems="center" gap={6} paddingHorizontal={14} height={40} borderRadius={999}
           backgroundColor={pressed ? '$actionPressed' : '$actionBackground'}

@@ -9,6 +9,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Text, XStack, YStack, useTheme } from 'tamagui'
 import { GoBrandMark, GoGlassFooter } from '@go-commerce/mobile-design-system'
 import { APP_NAME } from './practice'
+import { Badge, Icon, type SFSymbol } from './icons'
 
 /** Plain theme values, for React Native props that can't take tokens (placeholder, switch, cursor). */
 export function useColors() {
@@ -192,13 +193,21 @@ export function Tag({ label, flag = false }: { label: string; flag?: boolean }) 
 }
 
 /** An inline message. Errors use the danger role and always say what happened in words. */
-export function Notice({ title, children, alert = false }: { title: string; children?: ReactNode; alert?: boolean }) {
+export function Notice({ title, children, alert = false, icon }: { title: string; children?: ReactNode; alert?: boolean; icon?: SFSymbol }) {
+  const theme = useTheme()
+  const c = useColors()
   return (
-    <YStack accessibilityRole={alert ? 'alert' : 'summary'} backgroundColor="$surface" borderRadius="$3" borderWidth={1}
-      borderColor={alert ? '$danger' : '$borderColor'} padding="$3" gap="$1">
-      <Text color={alert ? '$danger' : '$color'} fontFamily="$body" fontSize="$2" lineHeight="$2" fontWeight="600">{title}</Text>
-      {children ? <Text color="$color" fontFamily="$body" fontSize="$1" lineHeight="$1">{children}</Text> : null}
-    </YStack>
+    <XStack accessibilityRole={alert ? 'alert' : 'summary'} backgroundColor="$surface" borderRadius="$3" borderWidth={1}
+      borderColor={alert ? '$danger' : '$borderColor'} padding="$3" gap="$3" alignItems="flex-start">
+      <YStack paddingTop={2}>
+        <Icon name={icon ?? (alert ? 'exclamationmark.triangle.fill' : 'info.circle')} size={18}
+          color={alert ? theme.danger?.val as string : c.muted} />
+      </YStack>
+      <YStack flex={1} minWidth={0} gap="$1">
+        <Text color={alert ? '$danger' : '$color'} fontFamily="$body" fontSize="$2" lineHeight="$2" fontWeight="600">{title}</Text>
+        {children ? <Text color="$color" fontFamily="$body" fontSize="$1" lineHeight="$1">{children}</Text> : null}
+      </YStack>
+    </XStack>
   )
 }
 
@@ -272,13 +281,16 @@ export function ListGroup({ children }: { children: ReactNode }) {
   )
 }
 
-export function ListRow({ title, detail, trailing, extra, onPress, accessibilityLabel, last = false }: {
+export function ListRow({ title, detail, trailing, extra, onPress, accessibilityLabel, last = false, icon }: {
   title: string; detail?: string; trailing?: ReactNode; extra?: ReactNode; onPress?: () => void; accessibilityLabel?: string; last?: boolean
+  /** A leading badge that says what kind of thing the row is (a job, an invoice, a setting). Decorative. */
+  icon?: SFSymbol
 }) {
   const muted = useColors().muted
   const row = (pressed: boolean) => (
     <XStack minHeight={56} paddingVertical="$3" paddingLeft="$4" paddingRight="$3" gap="$3" alignItems="center"
       backgroundColor={pressed ? '$groupedBackground' : 'transparent'}>
+      {icon ? <Badge name={icon} /> : null}
       <YStack flex={1} minWidth={0} gap={2}>
         <Text color="$color" fontFamily="$heading" fontSize="$1" lineHeight="$1" fontWeight="600">{title}</Text>
         {detail ? <Helper>{detail}</Helper> : null}
@@ -286,7 +298,7 @@ export function ListRow({ title, detail, trailing, extra, onPress, accessibility
       </YStack>
       {trailing}
       {onPress ? <RNText style={{ color: muted, fontSize: 20, lineHeight: 24 }}>›</RNText> : null}
-      {last ? null : <YStack position="absolute" left="$4" right={0} bottom={0} height={1} backgroundColor="$borderColor" />}
+      {last ? null : <YStack position="absolute" left={icon ? 64 : '$4'} right={0} bottom={0} height={1} backgroundColor="$borderColor" />}
     </XStack>
   )
   if (!onPress) return <View accessible accessibilityLabel={accessibilityLabel}>{row(false)}</View>

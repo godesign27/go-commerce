@@ -15,6 +15,8 @@ import { chooseShareMethod, shareEstimate } from './src/sharePdf'
 import { newLineKey, totals } from './src/estimate'
 import { cents, money } from './src/money'
 import { EmptyState } from './src/EmptyState'
+import { HowItWorks } from './src/HowItWorks'
+import { Badge, ButtonIcon } from './src/icons'
 import { APP_NAME, advance, invoiceState, isOwed, practiceJob, sampleJobs, type Job } from './src/practice'
 import { addDays, estimateNumber, formatDate, sampleProfile, type BusinessProfile } from './src/profile'
 import {
@@ -32,7 +34,7 @@ type InvoiceFilter = typeof invoiceFilters[number]
 function InvoiceRow({ job, open, last }: { job: Job; open: () => void; last?: boolean }) {
   const state = invoiceState(job) ?? 'Draft'
   return (
-    <ListRow title={job.title} detail={job.customer} last={last} onPress={open}
+    <ListRow icon="doc.text" title={job.title} detail={job.customer} last={last} onPress={open}
       extra={<Tag label={state} flag={state === 'Unpaid'} />}
       accessibilityLabel={`${job.title}, ${job.customer}, ${state}, ${money(job.total)}`}
       trailing={<Body strong>{money(job.total)}</Body>} />
@@ -41,7 +43,7 @@ function InvoiceRow({ job, open, last }: { job: Job; open: () => void; last?: bo
 
 function JobRow({ job, open, last }: { job: Job; open: () => void; last?: boolean }) {
   return (
-    <ListRow title={job.title} detail={`${job.customer} · ${job.stage}`} last={last} onPress={open}
+    <ListRow icon={job.stage === 'Paid' ? 'checkmark.circle' : 'hammer'} title={job.title} detail={`${job.customer} · ${job.stage}`} last={last} onPress={open}
       accessibilityLabel={`${job.title}, ${job.customer}, ${job.stage}, ${money(job.total)}`}
       trailing={<Body strong>{money(job.total)}</Body>} />
   )
@@ -67,7 +69,7 @@ function DraftEditor({ save }: { save: (title: string, customer: string, lines: 
       <Field label="Customer" value={customer} onChangeText={setCustomer} />
       <Field label="Set rate" value={amount} onChangeText={setAmount} keyboardType="decimal-pad" />
       <Helper>{total === null ? "No rate set, so it isn't priced." : 'One line · quantity 1 · rate set by you'}</Helper>
-      <GoButton label="Save draft" size="md" disabled={!title.trim() || !customer.trim() || total === null}
+      <GoButton label="Save draft" size="md" icon={<ButtonIcon name="square.and.arrow.down" primary />} disabled={!title.trim() || !customer.trim() || total === null}
         onPress={() => { if (total !== null) save(title.trim(), customer.trim(),
           [{ key: newLineKey(), description: title.trim(), quantity: 1000, unit: 'each', rate: total, taxable: false }]) }} />
     </GoCard>
@@ -142,47 +144,47 @@ function JobDetail({ job, profile, update }: { job: Job; profile: BusinessProfil
                 <Body>Draft · {job.customer} · {money(job.total)}</Body>
               </>
             ) : estimate}
-            <GoButton label={`Issue ${document}`} size="md" onPress={() => confirm(
+            <GoButton label={`Issue ${document}`} size="md" icon={<ButtonIcon name="checkmark.seal.fill" primary />} onPress={() => confirm(
               `Issue ${document}?`,
               "Issuing makes it final. Issuing doesn't send it. This is a practice record.",
               `Issue ${document}`,
             )} />
-            <GoButton label="Back to draft" variant="ghost" size="md" onPress={() => setReview(false)} />
+            <GoButton label="Back to draft" variant="ghost" size="md" icon={<ButtonIcon name="chevron.left" />} onPress={() => setReview(false)} />
           </>
-        ) : <GoButton label="Review" size="md" onPress={() => setReview(true)} />
+        ) : <GoButton label="Review" size="md" icon={<ButtonIcon name="eye" primary />} onPress={() => setReview(true)} />
       )}
       {job.stage === 'Issued, not shared' && (
         review ? (
           <>
             {estimate}
             <Helper>This is the page your customer gets. Share sends it as a PDF by text message or email, or to another app. You choose who gets it.</Helper>
-            <GoButton label="Share estimate PDF" size="md" loading={sharing} onPress={() => void share()} />
-            <GoButton label="Back" variant="ghost" size="md" onPress={() => setReview(false)} />
+            <GoButton label="Share estimate PDF" size="md" icon={<ButtonIcon name="square.and.arrow.up" primary />} loading={sharing} onPress={() => void share()} />
+            <GoButton label="Back" variant="ghost" size="md" icon={<ButtonIcon name="chevron.left" />} onPress={() => setReview(false)} />
           </>
-        ) : <GoButton label="Preview and share" size="md" onPress={() => setReview(true)} />
+        ) : <GoButton label="Preview and share" size="md" icon={<ButtonIcon name="eye" primary />} onPress={() => setReview(true)} />
       )}
       {job.stage === 'Shared' && (
         review ? (
           <>
             {estimate}
-            <GoButton label="Hide the estimate" variant="ghost" size="md" onPress={() => setReview(false)} />
+            <GoButton label="Hide the estimate" variant="ghost" size="md" icon={<ButtonIcon name="eye.slash" />} onPress={() => setReview(false)} />
           </>
-        ) : <GoButton label="See the estimate" variant="ghost" size="md" onPress={() => setReview(true)} />
+        ) : <GoButton label="See the estimate" variant="ghost" size="md" icon={<ButtonIcon name="doc.text" />} onPress={() => setReview(true)} />
       )}
       {job.stage === 'Invoiced' && (
-        <GoButton label="Share invoice" size="md"
+        <GoButton label="Share invoice" size="md" icon={<ButtonIcon name="square.and.arrow.up" primary />}
           onPress={() => confirm('Practice share', 'This sample stays in the app.', 'Simulate share')} />
       )}
       {job.stage === 'Shared' && (
-        <GoButton label="Mark accepted" size="md" onPress={() => confirm(
+        <GoButton label="Mark accepted" size="md" icon={<ButtonIcon name="hand.thumbsup.fill" primary />} onPress={() => confirm(
           `Record that ${job.customer} accepted?`, 'This only changes your practice records.', 'Record acceptance',
         )} />
       )}
       {job.stage === 'Accepted' && (
-        <GoButton label="Convert to invoice" size="md" onPress={() => update(advance(job, 'Accepted'))} />
+        <GoButton label="Convert to invoice" size="md" icon={<ButtonIcon name="arrow.right.circle.fill" primary />} onPress={() => update(advance(job, 'Accepted'))} />
       )}
       {job.stage === 'Invoice shared' && (
-        <GoButton label="Record a payment" size="md" onPress={() => confirm(
+        <GoButton label="Record a payment" size="md" icon={<ButtonIcon name="dollarsign.circle.fill" primary />} onPress={() => confirm(
           'Record a payment', `Record a manual payment of ${money(job.total)} against this invoice?`,
           `Record ${money(job.total)} payment`,
         )} />
@@ -190,12 +192,12 @@ function JobDetail({ job, profile, update }: { job: Job; profile: BusinessProfil
       {job.stage === 'Paid' && (
         <>
           <Body>Payment · {money(job.total)} · Manual</Body>
-          <SheetTitle>What the job made</SheetTitle>
+          <XStack gap="$3" alignItems="center"><Badge name="chart.bar.fill" /><SheetTitle>What the job made</SheetTitle></XStack>
           <Body>{job.cost === null ? "Not known yet. No costs recorded yet." :
             `${money(Math.abs(job.total - job.cost))} ${job.total < job.cost ? 'loss' : 'profit'} before your own time`}</Body>
           {job.cost !== null && <Helper>How this is calculated · {money(job.total)} received minus {money(job.cost)} in costs.</Helper>}
           <Field label="Cost amount" value={cost} onChangeText={setCost} keyboardType="decimal-pad" />
-          <GoButton label={job.cost === null ? 'Add a cost' : 'Update cost'} size="md" disabled={costValue === null}
+          <GoButton label={job.cost === null ? 'Add a cost' : 'Update cost'} size="md" icon={<ButtonIcon name="plus.circle.fill" primary />} disabled={costValue === null}
             onPress={() => { if (costValue !== null) update({ ...job, cost: costValue }) }} />
         </>
       )}
@@ -209,7 +211,8 @@ function PracticeApp({ onExit }: { onExit: () => void }) {
   const [jobId, setJobId] = useState<number>()
   const [filter, setFilter] = useState<Filter>('Open')
   const [search, setSearch] = useState('')
-  const [settings, setSettings] = useState<'Customers' | 'Plan'>()
+  const [settings, setSettings] = useState<'Customers' | 'Plan' | 'Help'>()
+  const [howOpen, setHowOpen] = useState(false)
   const [byHand, setByHand] = useState(false)
   const [asking, setAsking] = useState(false)
   const [invoiceFilter, setInvoiceFilter] = useState<InvoiceFilter>('Unpaid')
@@ -290,18 +293,22 @@ function PracticeApp({ onExit }: { onExit: () => void }) {
           </XStack>
           <XStack justifyContent="space-between" alignItems="center" gap="$2" flexWrap="wrap">
             <Helper>Practice · sample records</Helper>
-            <GoButton label="Back to saved drafts" variant="ghost" size="md" onPress={onExit} />
+            <GoButton label="Back to saved drafts" variant="ghost" size="md" icon={<ButtonIcon name="chevron.left" />} onPress={onExit} />
           </XStack>
           {tab === 'Home' && (
             <>
               <Greeting>{`Welcome to ${APP_NAME}`}</Greeting>
               <GoCard>
-                <SheetTitle>Needs action</SheetTitle>
+                <XStack gap="$3" alignItems="center">
+                  <Badge name={owed.length ? 'bell.badge.fill' : 'checkmark.circle.fill'} />
+                  <SheetTitle>Needs action</SheetTitle>
+                </XStack>
                 <Body>{owed.length ? `${owed.length} ${owed.length === 1 ? 'invoice' : 'invoices'} waiting for payment` : 'Nothing owed'}</Body>
-                <GoButton label="New estimate" size="md" onPress={() => navigate('New')} />
-                <GoButton label={`See how ${APP_NAME} works`} variant="ghost" size="md" onPress={() => Alert.alert('How it works',
-                  'Describe the job. Check the draft. Issue and share. Record the yes. Invoice and get paid. Add costs to see what you made.')} />
+                <GoButton label="New estimate" size="md" icon={<ButtonIcon name="sparkles" primary />} onPress={() => navigate('New')} />
+                <GoButton label={howOpen ? `Hide how ${APP_NAME} works` : `See how ${APP_NAME} works`} variant="ghost" size="md"
+                  icon={<ButtonIcon name={howOpen ? 'chevron.up' : 'list.number'} />} onPress={() => setHowOpen(!howOpen)} />
               </GoCard>
+              {howOpen && <HowItWorks title={`How ${APP_NAME} works`} />}
               <Overline>Recent jobs</Overline>
               <Jobs jobs={jobs.slice(-3).reverse()} open={open} />
             </>
@@ -317,7 +324,7 @@ function PracticeApp({ onExit }: { onExit: () => void }) {
                         onChange={(option) => { setFilter(option); setJobId(undefined) }} />
                       {jobs.length >= 10 && <Field label="Search jobs" value={search} onChangeText={setSearch} />}
                       {filtered.length === 0 && <EmptyState kind="job" title={search ? 'No jobs match' : filter === 'Open' ? 'No open jobs' : 'No jobs in this view'} />}
-                      {search.length > 0 && <GoButton label="Clear search" variant="ghost" size="md" onPress={() => setSearch('')} />}
+                      {search.length > 0 && <GoButton label="Clear search" variant="ghost" size="md" icon={<ButtonIcon name="xmark.circle" />} onPress={() => setSearch('')} />}
                       {filtered.length > 0 && <Jobs jobs={filtered} open={open} />}
                     </>
                   ) : (
@@ -341,7 +348,7 @@ function PracticeApp({ onExit }: { onExit: () => void }) {
               )}
               {job && (
                 <YStack flex={1} minWidth={0} gap="$3" width="100%">
-                  {!wide && <GoButton label={tab === 'Jobs' ? 'Back to Jobs' : 'Back to Invoices'} variant="ghost" size="md" onPress={() => setJobId(undefined)} />}
+                  {!wide && <GoButton label={tab === 'Jobs' ? 'Back to Jobs' : 'Back to Invoices'} variant="ghost" size="md" icon={<ButtonIcon name="chevron.left" />} onPress={() => setJobId(undefined)} />}
                   {detail}
                 </YStack>
               )}
@@ -349,20 +356,29 @@ function PracticeApp({ onExit }: { onExit: () => void }) {
           )}
           {tab === 'My Biz' && (
             settings ? (
-              <GoCard>
-                <SheetTitle>{settings}</SheetTitle>
-                {settings === 'Customers'
-                  ? [...new Set(jobs.map((item) => item.customer))].map((customer) => <Body key={customer}>{customer}</Body>)
-                  : <Body>Free · 10 AI drafts left in this sample account.</Body>}
-                <GoButton label="Back to My Biz" variant="ghost" size="md" onPress={() => setSettings(undefined)} />
-              </GoCard>
+              settings === 'Help' ? (
+                <YStack gap="$3">
+                  <GoButton label="Back to My Biz" variant="ghost" size="md" icon={<ButtonIcon name="chevron.left" />} onPress={() => setSettings(undefined)} />
+                  <HowItWorks title={`How ${APP_NAME} works`} />
+                </YStack>
+              ) : (
+                <GoCard>
+                  <SheetTitle>{settings}</SheetTitle>
+                  {settings === 'Customers'
+                    ? [...new Set(jobs.map((item) => item.customer))].map((customer) => <Body key={customer}>{customer}</Body>)
+                    : <Body>Free · 10 AI drafts left in this sample account.</Body>}
+                  <GoButton label="Back to My Biz" variant="ghost" size="md" icon={<ButtonIcon name="chevron.left" />} onPress={() => setSettings(undefined)} />
+                </GoCard>
+              )
             ) : (
               <>
                 <ListGroup>
-                  <ListRow title="Business profile" detail={profile.name} onPress={() => setProfileOpen(true)} />
-                  <ListRow title="Customers" onPress={() => setSettings('Customers')} />
-                  <ListRow title="Plan" onPress={() => setSettings('Plan')} />
-                  <ListRow title="Ask AI" detail="How to do something, or about your jobs" onPress={() => setAsking(true)} last />
+                  <ListRow icon="building.2" title="Business profile" detail={profile.name} onPress={() => setProfileOpen(true)} />
+                  <ListRow icon="person.2" title="Customers" onPress={() => setSettings('Customers')} />
+                  <ListRow icon="creditcard" title="Plan" onPress={() => setSettings('Plan')} />
+                  <ListRow icon="sparkles" title="Ask AI" detail="How to do something, or about your jobs" onPress={() => setAsking(true)} />
+                  {/* Decision row 27: My Biz → Help opens the written steps, with no AI and no connection needed. */}
+                  <ListRow icon="questionmark.circle" title="Help" detail={`How ${APP_NAME} works, step by step`} onPress={() => setSettings('Help')} last />
                 </ListGroup>
                 <Helper>About {APP_NAME} · 0.1.0</Helper>
               </>

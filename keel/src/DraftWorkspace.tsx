@@ -19,6 +19,8 @@ import {
   type EstimateLine, type TaxChoice, type Totals, type Unit,
 } from './estimate'
 import { EmptyState } from './EmptyState'
+import { HowItWorks } from './HowItWorks'
+import { Badge, ButtonIcon } from './icons'
 import { money } from './money'
 import { APP_NAME } from './practice'
 import {
@@ -37,6 +39,7 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
   const [loadFailed, setLoadFailed] = useState(false)
   const [notice, setNotice] = useState('')
   const [asking, setAsking] = useState(false)
+  const [helpOpen, setHelpOpen] = useState(false)
   const [tab, setTab] = useState<Tab>('Home')
   const [profile, setProfile] = useState<BusinessProfile | null>(null)
   const [profileOpen, setProfileOpen] = useState(false)
@@ -122,7 +125,7 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
   const list = loadFailed ? (
     <>
       <Notice title="Drafts couldn’t be opened" alert>Nothing was deleted. Try again.</Notice>
-      <GoButton label="Try again" variant="secondary" size="md" onPress={reload} />
+      <GoButton label="Try again" variant="secondary" size="md" icon={<ButtonIcon name="arrow.clockwise" />} onPress={reload} />
     </>
   ) : drafts ? (
     <YStack gap="$3">
@@ -132,7 +135,7 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
       ) : (
         <ListGroup>
           {drafts.map((draft, index) => (
-            <ListRow key={draft.id} title={draft.title} last={index === drafts.length - 1}
+            <ListRow key={draft.id} icon="doc.text" title={draft.title} last={index === drafts.length - 1}
               detail={`${draft.customer} · ${draft.lines.length} ${draft.lines.length === 1 ? 'line' : 'lines'}`}
               extra={draft.unpriced > 0 ? <Tag label={`${draft.unpriced} not priced`} flag /> : undefined}
               accessibilityLabel={`${draft.title}, ${draft.customer}, ${draftStatus(draft)}`}
@@ -164,7 +167,9 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
             <Greeting>{drafts && drafts.length > 0 ? 'Welcome back' : `Welcome to ${APP_NAME}`}</Greeting>
             {notice ? <Helper live>{notice}</Helper> : null}
             {list}
-            <GoButton label="Try with sample records" variant="ghost" size="md" onPress={onPractice} />
+            {/* Someone with nothing saved yet sees the whole path once, drawn as steps [H]. */}
+            {drafts && drafts.length === 0 && <HowItWorks title={`How ${APP_NAME} works`} />}
+            <GoButton label="Try with sample records" variant="ghost" size="md" icon={<ButtonIcon name="tray.full" />} onPress={onPractice} />
           </>
         )}
         {tab === 'Jobs' && list}
@@ -172,14 +177,22 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
           <EmptyState kind="invoice" title="No invoices yet"
             detail="When a customer says yes to an estimate, convert it to an invoice. It shows here as Unpaid until it’s paid." />
         )}
-        {tab === 'My Biz' && (
+        {tab === 'My Biz' && helpOpen && (
+          <>
+            <GoButton label="Back to My Biz" variant="ghost" size="md" icon={<ButtonIcon name="chevron.left" />} onPress={() => setHelpOpen(false)} />
+            <HowItWorks title={`How ${APP_NAME} works`} />
+          </>
+        )}
+        {tab === 'My Biz' && !helpOpen && (
           <>
             {notice ? <Helper live>{notice}</Helper> : null}
             <ListGroup>
-              <ListRow title="Business profile" detail={profile ? profile.name : 'Not set up yet. It goes on every estimate.'}
+              <ListRow icon="building.2" title="Business profile" detail={profile ? profile.name : 'Not set up yet. It goes on every estimate.'}
                 extra={profile ? undefined : <Tag label="Set up" flag />} onPress={() => setProfileOpen(true)} />
-              <ListRow title="Ask AI" detail="How to do something, or about your jobs" onPress={() => setAsking(true)} />
-              <ListRow title="Try with sample records" detail="Practice with sample jobs and invoices" onPress={onPractice} last />
+              <ListRow icon="sparkles" title="Ask AI" detail="How to do something, or about your jobs" onPress={() => setAsking(true)} />
+              {/* Decision row 27: My Biz → Help opens the written steps, with no AI and no connection needed. */}
+              <ListRow icon="questionmark.circle" title="Help" detail={`How ${APP_NAME} works, step by step`} onPress={() => setHelpOpen(true)} />
+              <ListRow icon="tray.full" title="Try with sample records" detail="Practice with sample jobs and invoices" onPress={onPractice} last />
             </ListGroup>
             <Helper>About {APP_NAME} · 0.1.0</Helper>
           </>
@@ -188,6 +201,7 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
       <TabBar tab={tab} navigate={(next) => {
         if (next === 'New') { setNotice(''); setCapturing(true); return }
         setTab(next)
+        setHelpOpen(false)
       }} />
     </YStack>
   )
@@ -426,11 +440,11 @@ function DraftEditor({ profile, saveProfile, existing, start, onSaved, onClose, 
             {`Last change: “${history.current[history.current.length - 1].said}”. Check it before you save.`}
           </Notice>
           <XStack gap="$2" flexWrap="wrap">
-            <GoButton label="Undo" variant="secondary" size="md" disabled={saving} onPress={() => {
+            <GoButton label="Undo" variant="secondary" size="md" icon={<ButtonIcon name="arrow.uturn.backward" />} disabled={saving} onPress={() => {
               const reply = undoChange()
               if (reply) AccessibilityInfo.announceForAccessibility(reply)
             }} />
-            <GoButton label="Keep changing" variant="ghost" size="md" disabled={saving} onPress={() => setChanging(true)} />
+            <GoButton label="Keep changing" variant="ghost" size="md" icon={<ButtonIcon name="sparkles" />} disabled={saving} onPress={() => setChanging(true)} />
           </XStack>
         </YStack>
       )}
@@ -461,7 +475,7 @@ function DraftEditor({ profile, saveProfile, existing, start, onSaved, onClose, 
           change={(patch) => changeLine(line.key, patch)}
           move={(by) => moveLine(index, by)} duplicate={() => duplicateLine(index)} remove={() => removeLine(index)} />
       ))}
-      <GoButton label="Add a line" variant="secondary" size="md" disabled={saving || lines.length >= 200}
+      <GoButton label="Add a line" variant="secondary" size="md" icon={<ButtonIcon name="plus" />} disabled={saving || lines.length >= 200}
         onPress={() => { setLines((rows) => [...rows, toForm(blankLine())]); setDirty(true) }} />
 
       <Overline>Tax</Overline>
@@ -532,10 +546,10 @@ function LineEditor({ line, parsed, index, count, changed = false, errors, locke
           value={money(amount)} />
       )}
       <Actions>
-        <GoButton variant="ghost" size="md" label="Move up" disabled={locked || index === 0} onPress={() => move(-1)} />
-        <GoButton variant="ghost" size="md" label="Move down" disabled={locked || index === count - 1} onPress={() => move(1)} />
-        <GoButton variant="ghost" size="md" label="Duplicate" disabled={locked} onPress={duplicate} />
-        <GoButton variant="ghost" size="md" label="Remove line" disabled={locked} onPress={remove} />
+        <GoButton variant="ghost" size="md" icon={<ButtonIcon name="arrow.up" />} label="Move up" disabled={locked || index === 0} onPress={() => move(-1)} />
+        <GoButton variant="ghost" size="md" icon={<ButtonIcon name="arrow.down" />} label="Move down" disabled={locked || index === count - 1} onPress={() => move(1)} />
+        <GoButton variant="ghost" size="md" icon={<ButtonIcon name="plus.square.on.square" />} label="Duplicate" disabled={locked} onPress={duplicate} />
+        <GoButton variant="ghost" size="md" icon={<ButtonIcon name="trash" />} label="Remove line" disabled={locked} onPress={remove} />
       </Actions>
     </GoCard>
   )
@@ -580,7 +594,7 @@ function TotalsBreakdown({ sums, tax }: { sums: Totals; tax: TaxChoice }) {
       <MoneyRow label="Tax" value={tax.kind === 'unset' ? 'Not set' : money(sums.tax)} note={taxNote(tax, sums)} />
       <MoneyRow label={sums.unpriced ? 'Total so far' : 'Total'} value={money(sums.total)} total />
       <XStack marginTop="$2">
-        <GoButton variant="ghost" size="md" onPress={() => setOpen(!open)}
+        <GoButton variant="ghost" size="md" onPress={() => setOpen(!open)} icon={<ButtonIcon name={open ? 'chevron.up' : 'function'} />}
           label={open ? 'Hide how this is calculated' : 'How this is calculated'} />
       </XStack>
       {open && (
@@ -652,7 +666,10 @@ function DraftPreview({ profile, onSetUpProfile, title, customer, notes, lines, 
       )}
 
       <GoCard>
-        <SheetTitle>{blocked.length ? 'Not ready to issue yet' : 'Ready to issue'}</SheetTitle>
+        <XStack gap="$3" alignItems="center">
+          <Badge name={blocked.length ? 'exclamationmark.circle.fill' : 'checkmark.seal.fill'} quiet={blocked.length > 0} />
+          <SheetTitle>{blocked.length ? 'Not ready to issue yet' : 'Ready to issue'}</SheetTitle>
+        </XStack>
         {blocked.length ? blocked.map((item) => (
           <YStack key={item.title} gap={2} borderLeftWidth={3} borderColor="$color" paddingLeft="$2">
             <Body strong>{item.title}</Body>
