@@ -98,3 +98,16 @@ Answered by the PM in chat on 2026-12-11, from questions product-lead raised whi
 | 28 | Row 23's open part: does skipping the free first job's costs prompt (M-30) count toward the 3 dismissals? | **No.** Only dismissals on paid jobs count toward the 3 [H]. Closes row 23's [TBD — PM] | D-68; M-30; costs-card stories |
 | 29 | D-68: a dismissal made on Home clears the card in both places. How many times does it count? | **Once.** One tap is one dismissal, wherever it happens. Confirms product-lead's assumption; to be written into the costs-card stories' acceptance criteria | D-68; M-30; costs-card stories |
 | 30 | "A new line" (D-66) vs D-53 [H]: a draft counts toward the AI limit once it has a customer and a line | **Only AI work counts.** A draft counts toward the monthly AI limit only once AI has drafted or changed something in it. Lines added or typed by hand, including "A new line", never use up the limit [H — eng lead to confirm it can be tracked] | D-53, D-66; AI-limit stories |
+
+## Follow-up decisions, 2026-12-11 (on PRD v8.7)
+
+Answered by the PM in chat on 2026-12-11, from questions raised by product-lead and ux-lead while applying v8.7 (D-71's edge cases, OQ-47; the design doc's empty-state wording note). Not yet applied to the PRD, stories or design docs.
+
+| # | Question | Decision | Affects |
+|---|---|---|---|
+| 31 | D-71 (row 30) said "monthly AI limit", but the free plan's 10 AI drafts are a lifetime total (D-34) | **D-71 applies to Pro's monthly limit only.** The free 10 keep D-53's rule: a draft counts once it has a customer and a line. The free 10 stay a lifetime total. **Consequence to note:** on Free, a draft built by hand (including with "A new line") can still use up one of the 10 [TBD — PM, if that's unwanted] | D-71, D-53, D-34, D-66; R-47 |
+| 32 | D-71 edge case: an AI change the operator then undoes | **Still counts.** The AI work ran; undo only changes the draft [H] | D-71; OQ-47 |
+| 33 | D-71 edge case: an accepted AI note suggestion (R-69) | **Counts as AI changing the draft** [H] | D-71, R-69; OQ-47 |
+| 34 | D-71 edge case: a draft deleted after AI drafted or changed something in it | **Still counts** toward that month's limit; deleting doesn't give it back [H] | D-71, D-53; OQ-47 |
+| 35 | D-71 edge case: a drafting run cancelled or failed before anything was drafted | **Doesn't count.** Confirms product-lead's reading [H] | D-71; OQ-47 |
+| 36 | Empty-state wording: the app's titles differ from the copy deck (ux-copy §3.1), and filtered lists have no how-to line | **The deck follows the app.** Keep the app's titles ("No saved drafts yet", "No jobs in this view", "No unpaid invoices" and the rest). ux-lead adds them to the copy deck and writes a short how-to line for each filtered list [H]; the app then uses those lines. Design copy and app only; no PRD change | `ux-copy.md` §3.1; DD-67; `App.tsx`, `src/DraftWorkspace.tsx` |
