@@ -6,9 +6,11 @@ aliases: [Keel MVP 1, Keel V1, keel-mvp-1]
 status: draft
 author: ux-lead (ux-copy)
 created: 2026-11-29
-updated: 2026-11-29
+updated: 2026-12-10 # aligned with PRD v8.4: stale rows fixed (M-04, M-15, M-19, M-21, M-22, M-30, M-33, status words, empty states, notice, tips); new §2a drafts M-36 to M-40, "Add to which line?", the "New customer" marking, M-33 at confirmation, the job tags and the release AI notice (draft for Legal). All new copy [H]
 source:
-  - keel/docs/prd/keel-mvp-1.md v6 (§9.3e M-01 to M-35 intents; §9.3d gates; R-19, R-30, R-31, R-47, R-61, R-62, R-67; D-33 to D-37)
+  - keel/docs/prd/keel-mvp-1.md v8.4 (2026-12-10; §9.3e M-01 to M-40 intents; §9.3 data boundaries; R-11, R-16, R-31, R-33, R-35, R-51, R-68, R-69; D-38, D-40 to D-65)
+  - keel/docs/prd/keel-mvp-1-pm-decisions-2026-12-10.md (draft lines for M-40, row 15, and M-33 at confirmation, row 16; both [H])
+  - keel/docs/prd/keel-mvp-1.md v6 (§9.3e M-01 to M-35 intents; §9.3d gates; R-19, R-30, R-31, R-47, R-61, R-62, R-67; D-33 to D-37) (the deck's first version)
   - keel/docs/design/keel-mvp-1/ux-keel-design.md (DD-08, DD-20 to DD-29; §8.1 status inventory)
   - keel/docs/design/keel-mvp-1/ux-flows.md (F-14 to F-22)
   - zaidyn-pm-os shared/design-context/voice-and-tone.md (§1 to §3 for all copy; §8 errors; §11 checklist)
@@ -19,7 +21,17 @@ published: []
 
 **Product:** Keel (GO Commerce) · **Release:** V1 (MVP 1) · **Status:** Draft · **Prototype:** [`detailed-prototype.html`](detailed-prototype.html)
 
-This is the copy deck for every message in PRD §9.3e (M-01 to M-35) and every state the flows define. The
+> **Change note, 2026-12-10 (PRD v8.4).** Rows the PRD made stale are rewritten in place, each citing the
+> decision: M-04 ("Price to follow" on an estimate, D-38; every line priced before an invoice is issued, D-40),
+> M-15 (the manual variant is in the app only, with Undo, D-50), M-19 ("Owed" is now Invoices, D-44), M-21
+> (expired by voice, D-51), M-22 (capped at the balance, D-54, and at net received, D-48), M-30 (the costs card,
+> D-49), M-33 (also at a new customer's confirmation, D-63), the status words, filters and tags (D-41, D-44,
+> D-57, D-59), the empty states, the tips and §3.10's notice (now M-38, D-47, D-56, D-58). **New §2a** drafts
+> M-36 to M-40, "Add to which line?" (D-65), the "New customer" marking (D-63), the job tags and the release AI
+> notice. **Everything new is [H].** M-38 is a **draft for Legal** (PRD §15, OQ-25): Legal approves the release
+> wording before TestFlight.
+
+This is the copy deck for every message in PRD §9.3e (M-01 to M-40) and every state the flows define. The
 PRD sets each message's **intent**; this deck sets the **words**. Stories cite the **M-ID**, never the
 sentence, so the words can change here without touching a story.
 
@@ -71,7 +83,7 @@ own message.
 | Manual | "Recorded by you, not confirmed by the card company." | Owed tip; payment rows |
 | Free job | "Your first job is free, start to finish. No card needed." | Welcome; review |
 
-## 2. Messages M-01 to M-35
+## 2. Messages M-01 to M-35 (rows updated for PRD v8.4)
 
 **Columns.** *Where* is the prototype state (menu → "Go to any state"). *Announce* is what VoiceOver
 says when it appears (a live-region announcement); "—" means the text is read in place, with no
@@ -84,12 +96,12 @@ announcement.
 | **M-01** | `capture` (listening, drafting) | progress · no | Listening: **"Listening…"** with the words appearing as you speak. Drafting: **"Drafting your estimate…"** · "Splitting labour and materials · Pricing from your saved rates only · Checking what's missing" | **Tap to stop** · **Cancel — nothing is drafted** (listening) · **Cancel — keeps what you said** (drafting) | "Listening." / "Drafting your estimate. You can cancel; what you said is kept." |
 | **M-02** | `clarify` | clarification · yes | Customer, first job: **"Who's the customer?"** "Heard “Pat's living room”. You don't have any saved customers yet, so Pat will be added as a new one. Check the name and add a way to reach them." · Quantity: **"How many holes to patch in the hall?"** "Heard “a few holes”. A number is needed to price the drywall patch line. Say it or type it." · Tax: **"Tax on this job?"** "You chose to set tax per job, and none was said. Keel doesn't check tax rules." · Footer: "Keel asks rather than guesses. Cancel keeps what you said." | **Add customer** · **Continue** · **Use this rate** · **No tax on this job** · **Skip — add the customer later** / **Skip — leave it unpriced for now** / **Skip — decide before issuing** | "A few questions before the draft." |
 | **M-03** | `clarifyMatch` | disambiguation · yes | **"Which Pat is this for?"** "Heard “Pat's living room”. Two saved customers match." Each row: name · address (· last job and date when there is one) | Pick one · **+ New customer named Pat** · **Skip — add the customer later** | — |
-| **M-04** | `draft`, `noRates`, G-03 | validation · blocks Issue | In the draft: **"1 line has no saved rate"** "Not priced, and nothing was guessed. Set a rate (and save it for next time) or remove the line." On the line: tag **Not priced** · "No saved rate for this, so it isn't priced. Nothing was guessed." At G-03: **"1 line isn't priced"** "Haul away old blinds. Nothing was guessed. Set a rate or remove the line." | **Set rate** (with **Save for next time**, ticked) · **Remove line** | "Draft ready. 1 line not priced." |
+| **M-04** | `draft`, `noRates`, G-03; invoice draft from an estimate with a price to follow | validation · **estimate: doesn't block (D-38)** · **invoice: blocks Issue and the pay link (D-40)** | **Estimate (D-38) [H]:** In the draft: **"1 line has no saved rate"** "Nothing was guessed. Set a rate (and save it for next time), remove the line, or leave it: the estimate shows “Price to follow” and the total leaves it out." On the line: tag **Price to follow** · "No saved rate for this, so it isn't priced. Nothing was guessed." Totals: **"Total so far"** · "Doesn't include 1 item with a price to follow." (the same line on the preview, the PDF and the share text, DD-54). **Invoice (D-40) [H]:** lines with a price to follow sit at the top, flagged: **"2 lines need a price before this invoice can be issued"** "They came from the estimate with a price to follow. Nothing was guessed. Set a price or remove each one. The accepted estimate doesn't change." Issue button: **"Set 2 prices to issue"** (disabled; "Set 1 price to issue" for one). At G-03: **"2 lines need a price"** "Set a price or remove each line, then issue. A pay link needs every line priced too." | Estimate: **Set rate** (with **Save for next time**, ticked) · **Remove line** · leave it. Invoice: **Set price** (a saved rate or typed) · **Remove** | Estimate: "Draft ready. 1 line has a price to follow." Invoice: "2 lines need a price before this invoice can be issued." |
 | **M-05** | G-03 | validation · blocks Issue | **"Tax isn't set"** "Keel doesn't check tax rules. Choose a rate or “no tax”." | **Use 7.25%** · **No tax** | "Not ready to issue yet." |
 | **M-11** | `aiDown` | failure · yes | **"Drafting isn't available right now"** "What you said is kept below. Nothing was drafted. Continue in the manual editor; your saved rates are there." | **Continue in the manual editor** | "Drafting isn't available right now. What you said is kept." |
 | **M-12** | `voiceFail` | failure · yes | **"That didn't come through clearly"** "Part of it was caught: “…paint… hall… gallons…”. Try again somewhere quieter, or type it. Nothing was drafted." | **Try again** · **Type instead** | "That didn't come through clearly." |
 | **M-18** | `draftCancelled`, `reviseDiscarded` | cancellation · no | Drafting: **"Drafting cancelled"** "What you said is kept. No draft was created, and nothing was issued or shared." · Revision: **"Version 2 discarded"** "Version 1 is still current. Nothing was issued or shared." · At a gate: toast "Cancelled. Your draft is kept as it is." | **Draft it again** · **Build by hand** | "Drafting cancelled. What you said is kept." |
-| **M-19** | refusal (not prototyped; voice only) | refusal · yes | One line, then the safe alternative. "Keel doesn't look up prices. Set your own rate; it's saved for next time." · "Keel can't take card payments directly. Add a pay link to the invoice instead." · "Refunds happen in Stripe or Square. Keel shows the refund once they report it, or you can record it here." · "Keel doesn't give tax advice. Check with your accountant." · "Keel sends one thing at a time. Open Owed to share each invoice." · "Keel doesn't bill on a schedule. Issue an invoice now." | The safe alternative as a button | The same sentence |
+| **M-19** | refusal (not prototyped; voice only) | refusal · yes | One line, then the safe alternative. "Keel doesn't look up prices. Set your own rate; it's saved for next time." · "Keel can't take card payments directly. Add a pay link to the invoice instead." · "Refunds happen in Stripe or Square. Keel shows the refund once they report it, or you can record it here." · "Keel doesn't give tax advice. Check with your accountant." · "Keel sends one thing at a time. Open Invoices to share each invoice." (D-44) · "Keel doesn't bill on a schedule. Issue an invoice now." | The safe alternative as a button | The same sentence |
 | **M-20** | `aiCap`, `aiCapLapsed`, `aiFairUse` | failure · yes | **Free cap (DD-22):** **"Your 10 free AI drafts are used"** "Everything you've made is still here. Write this estimate in the manual editor; it does everything except the drafting. Pro includes AI drafting." · "The manual editor is always free." **Lapsed Pro:** **"Your free AI drafts are used"** "Pro has ended, so your account has the free 10 AI drafts, and they're used. Everything you've made is still here. Write this estimate in the manual editor, or renew Pro for AI drafting." **Pro fair use (DD-23):** **"AI drafting is paused until Dec 29"** "You've drafted a lot this month. Everything else works, including the manual editor." (The date comes from the server. No number and no upsell.) | **Write it in the manual editor** (always the main action) · **See Pro** / **Renew Pro for AI drafting** / **Contact support** · **Not now** | "Your free AI drafts are used. The manual editor still works." / "AI drafting is paused. The manual editor still works." |
 | **M-25** | `offline` | failure · yes | **"You're offline. Your draft is saved on this phone."** "[Drafting / Issuing / Sharing / Creating a pay link] needs a connection. Keel picks up where you left off when you're back online. You can edit drafts by hand, record costs and record payments offline." | **Try again** · **Build it by hand now** / **Back to the draft** | "You're offline. Your draft is saved on this phone." |
 | **M-31** | `checkThis`, `checkBlock` | validation · blocks Issue (D-17) | On the line: tag **Check this** · "Heard “a couple of coats”, set as 2 coats. Keel wasn't sure it heard this right." Draft summary: **"1 line to check · 1 line with no price"** At G-03: **"1 line to check"** "Heard “a couple of coats”, set as 2 coats. Tap Looks right, or fix the line." Never on the PDF. | **Looks right** · **Edit** · at G-03: **Go to the line to check** | — |
@@ -119,16 +131,16 @@ announcement.
 | **M-07** | `paylink` (G-06) | confirmation · yes | **"Include a pay link for $1,168.88?"** "A pay link is a web link your customer taps to pay you by card. It's always for the full amount still owed." Amount · **Card fee (processing fee)** "about $34.20 — What the card company keeps: 2.9% + $0.30 — placeholder [H]. Taken from the payment." · **You'd receive about** $1,134.68 · "Pat Henley pays by card on the payment provider's page. Keel never sees card details." · "You can deactivate the link any time until it's paid. A payment made through it can only be refunded at the provider." | **Include pay link** · **Share without a link** · **Cancel** | — |
 | **M-10** | `linkFail` | partial success · optional | **"The pay link wasn't created"** "Invoice INV-0001 is issued and valid. The payment provider isn't responding, so no link was made. Nothing was charged." | **Try the pay link again** · **Share without a link** | "The pay link wasn't created. The invoice is issued; nothing was charged." |
 | **M-14** | `payment` (pending) | progress · no | **"Payment pending at the provider: $1,168.88"** "It isn't counted as cash until the provider confirms it." | — | "Payment pending at the provider. Not counted until confirmed." |
-| **M-15** | `paid`; `lockNotif`, `notifExpanded` | success · no | In the app: **"Payment confirmed: $1,168.88"** "Processing fee $34.20 (reported by the provider) · Balance $0.00 · Paid". Part payment: **"Part-payment confirmed: $500.00"** "Processing fee $14.80 · Balance $668.88 · Part-paid". **Lock screen (D-33):** "Payment received". **After unlock:** "Payment received" · "$1,168.88 for INV-0001" · "Invoice paid · card fee $34.20 (reported by Stripe)". **Version B (held for Legal):** "Payment received: $1,168.88 for INV-0001". Never the customer's name | **Open job** (notification action) | "Payment confirmed: $1,168.88. Invoice paid." |
-| **M-16** | `payFailed`, `refunded`, `lockFailed`, `lockRefund` | failure / status · optional | **Failed, in the app:** **"A card payment didn't go through"** "Pat Henley's card payment of $1,168.88 failed at Stripe. Nothing changed: the balance is still $1,168.88, and the pay link still works if they try again." **Refund (verified), in the app:** **"Stripe refunded $200.00"** "Invoice INV-0001 now shows Partly refunded: refunded $200.00 · net received $968.88. Nothing is owed again, and it isn't back in Owed." **Lock screen (D-33):** "A payment didn't go through" · "A refund was recorded" [H]. **After unlock:** "A payment of $1,168.88 for INV-0001 didn't go through" · "Nothing changed: $1,168.88 is still owed" / "Refund of $200.00 on INV-0001" · "Now Partly refunded · net received $968.88 · nothing is owed again". **Version B:** "A payment of $1,168.88 for INV-0001 didn't go through" · "Refund of $200.00 recorded for INV-0001". Verified events only: a refund you record yourself never notifies | **Record a payment** · **See what the job made** · **Open job** | "Stripe refunded $200.00. Invoice Partly refunded." |
+| **M-15** | `paid`; `lockNotif`, `notifExpanded` | success · no | In the app: **"Payment confirmed: $1,168.88"** "Processing fee $34.20 (reported by the provider) · Balance $0.00 · Paid". Part payment: **"Part-payment confirmed: $500.00"** "Processing fee $14.80 · Balance $668.88 · Part-paid". **Lock screen (D-33):** "Payment received". **After unlock:** "Payment received" · "$1,168.88 for INV-0001" · "Invoice paid · card fee $34.20 (reported by Stripe)". **Version B (held for Legal):** "Payment received: $1,168.88 for INV-0001". Never the customer's name. **Manual variant (D-50) [H]: in the app only, never a push.** After **Record a payment** saves: **"Payment recorded: $500.00 · Manual"** "Balance still due: $668.88." (paid in full: "Balance still due: $0.00 · Paid"). Shows for a few seconds, with Undo while it shows; it stays until dismissed while VoiceOver is on. Undo: "Payment removed. Balance due: $1,168.88." | **Open job** (notification action) · manual variant: **Undo** | "Payment confirmed: $1,168.88. Invoice paid." / manual: "Payment recorded, 500 dollars, manual. Balance still due 668 dollars 88." |
+| **M-16** | `payFailed`, `refunded`, `lockFailed`, `lockRefund` | failure / status · optional | **Failed, in the app:** **"A card payment didn't go through"** "Pat Henley's card payment of $1,168.88 failed at Stripe. Nothing changed: the balance is still $1,168.88, and the pay link still works if they try again." **Refund (verified), in the app:** **"Stripe refunded $200.00"** "Invoice INV-0001 now shows Partly refunded: refunded $200.00 · net received $968.88. Nothing is owed again, and it isn't back in Unpaid." **Lock screen (D-33):** "A payment didn't go through" · "A refund was recorded" [H]. **After unlock:** "A payment of $1,168.88 for INV-0001 didn't go through" · "Nothing changed: $1,168.88 is still owed" / "Refund of $200.00 on INV-0001" · "Now Partly refunded · net received $968.88 · nothing is owed again". **Version B:** "A payment of $1,168.88 for INV-0001 didn't go through" · "Refund of $200.00 recorded for INV-0001". Verified events only: a refund you record yourself never notifies | **Record a payment** · **See what the job made** · **Open job** | "Stripe refunded $200.00. Invoice Partly refunded." |
 | **M-17** | `linkAmbiguous` (G-09) | escalation · yes | **"Checking with the provider"** "The provider didn't confirm whether the pay link was created. Keel is checking before trying again, so no second link is made. The invoice is issued; nothing new is created until the check finishes." Checking: "Checking… this usually takes a few seconds." | **Wait for the check** · **Share without a link** · **Cancel** | "The provider didn't confirm. Keel is checking before trying again." |
 
 ### Recording things (G-07, G-08)
 
 | ID | Where | Type · blocks? | Copy | Actions | Announce |
 |---|---|---|---|---|---|
-| **M-21** | `accept` → G-07; `declineSheet`; `acceptExpired` | confirmation · yes | **Yes:** **"Record that Pat Henley accepted?"** Estimate E-0001 · version 1 · Total · How did they accept? (Verbal · Text · Email · Signed) · Date. "This only changes your records; Pat Henley isn't told. It unlocks Convert to invoice. You can undo it until an invoice is issued." **Expired (D-18):** adds **"This estimate expired on Dec 28, 2026"** "Recording a yes means you'll honour its price." **No (F-14):** **"Record that Pat Henley declined?"** Estimate · Total · Date · "Why did they say no? (optional)" Price · Timing · Went with someone else · No answer · Other · "This only changes your records. Pat Henley isn't told." · "You can undo this until you issue a newer version." | **Record acceptance** / **Record decline** · **Cancel** | "Acceptance recorded." / "Decline recorded." |
-| **M-22** | `manualPay`; `refundSheet`, `refundOver`, `partRefunded` | confirmation · yes | **Payment:** **"Record a payment"** "Against invoice INV-0001 · Pat Henley · balance $1,168.88" · Amount · Method (Cash · Cheque · Bank transfer · Other app · Other) · Date · Note · "Labelled manual everywhere it appears and counted as cash collected. You can delete it later; the deletion is recorded." Over the balance: **"That's more than the balance"** "$1,300.00 is $131.12 over the $1,168.88 owed. Record it anyway?" **Refund (DD-26):** **"Record a refund on INV-0001?"** **"This only changes your records"** "Keel doesn't send money back. Refund Pat Henley yourself (cash, cheque, transfer), or in Stripe or Square, then record it here." · Received so far · Amount refunded · Date · Note · "The invoice will show Partly refunded. It doesn't go back to owed." · "Labelled manual everywhere it appears. You can delete it later; the deletion is recorded." · "No notification is sent for a refund you record yourself." Over net received: **"That's more than you received"** "$1,500.00 is $331.12 more than the $1,168.88 you received on this invoice. Record it anyway?" After: **"Refund recorded: $200.00 · Manual"** "Only your records changed: Keel didn't send any money. Invoice INV-0001 now shows Partly refunded." | **Record $1,168.88 payment** / **Record $1,300.00 anyway** · **Record $200.00 refund** / **Record $1,500.00 refund anyway** · **Cancel** | "Manual payment recorded: $1,168.88." / "Refund recorded: $200.00, manual." |
+| **M-21** | `accept` → G-07; `declineSheet`; `acceptExpired` | confirmation · yes | **Yes:** **"Record that Pat Henley accepted?"** Estimate E-0001 · version 1 · Total · How did they accept? (Verbal · Text · Email · Signed) · Date. "This only changes your records; Pat Henley isn't told. It unlocks Convert to invoice. You can undo it until an invoice is issued." **Expired (D-18; by voice too, D-51):** above Accept, **"Expired 12 days ago"** "This estimate expired on Dec 28, 2026. Recording a yes means you'll honour its price." By voice, when several estimates match, unexpired ones are listed first; each expired row says "Expired n days ago" [H]. **No (F-14):** **"Record that Pat Henley declined?"** Estimate · Total · Date · "Why did they say no? (optional)" Price · Timing · Went with someone else · No answer · Other · "This only changes your records. Pat Henley isn't told." · "You can undo this until you issue a newer version." | **Record acceptance** / **Record decline** · **Cancel** | "Acceptance recorded." / "Decline recorded." |
+| **M-22** | `manualPay`; `refundSheet`, `refundOver`, `partRefunded` | confirmation · yes | **Payment:** **"Record a payment"** "Against invoice INV-0001 · Pat Henley · balance $1,168.88" · Amount · Method (Cash · Cheque · Bank transfer · Other app · Other) · Date · Note · "Labelled manual everywhere it appears and counted as cash collected. You can delete it later; the deletion is recorded." Over the balance (**capped, D-54**) [H]: **"That's more than the balance"** "$1,300.00 is $131.12 over the $1,168.88 owed. Keel records $1,168.88 and marks the invoice paid. The extra $131.12 is noted on the payment as change given or a tip, and isn't counted as income or cash collected." · "Keel doesn't hold credit for a customer." **Refund (DD-26):** **"Record a refund on INV-0001?"** **"This only changes your records"** "Keel doesn't send money back. Refund Pat Henley yourself (cash, cheque, transfer), or in Stripe or Square, then record it here." · Received so far · Amount refunded, with the field's hint **"Up to $1,168.88"** (the net received, D-48) · Date · Note · "The invoice will show Partly refunded. It doesn't go back to owed." · "Labelled manual everywhere it appears. You can delete it later; the deletion is recorded." · "No notification is sent for a refund you record yourself." Over net received (**capped, D-48**) [H]: field error, linked to the field: **"That's more than you received"** "You received $1,168.88 on this invoice, so that's the most you can record as a refund. If you paid back more, add the extra as a cost on this job." Net received never goes below $0.00. After: **"Refund recorded: $200.00 · Manual"** "Only your records changed: Keel didn't send any money. Invoice INV-0001 now shows Partly refunded." | Payment: **Record $1,168.88 payment** · over the balance: **Record $1,168.88 and note the extra** · **Fix the amount**. Refund: **Record $200.00 refund** · over net received: **Record $1,168.88 refund** · **Add the extra as a cost** (opens Add a cost on this job, R-36) · **Fix the amount**. **Cancel** always | "Manual payment recorded: $1,168.88." / "Refund recorded: $200.00, manual." |
 | **M-23** | `voidConfirm`, `voidBlocked` | confirmation · yes | **"Void invoice INV-0001?"** "Voiding cancels the invoice but keeps it on record. It can't be undone." · "INV-0001 stays on record, marked void. Its number isn't reused." · "The pay link is deactivated, so Pat Henley can't pay it." · "You can reissue the work as a new invoice." **Blocked:** **"This invoice can't be voided"** "It has a confirmed payment of $1,168.88. Refund the payment in the payment provider's dashboard first. Keel shows the refund when the provider reports it. Nothing was changed." | **Void invoice** · **Cancel** / **OK** | "Invoice voided. Its number stays on record." |
 | **M-24** | P1 (R-14), not prototyped | warning · no | "You charged $50.00 an hour for this on the Miller job, Oct 2. Your saved rate is $55.00." | **Use $50.00** · **Keep $55.00** | — |
 
@@ -145,11 +157,150 @@ announcement.
 
 | ID | Where | Type · blocks? | Copy | Actions | Announce |
 |---|---|---|---|---|---|
-| **M-30** | `paid` | clarification · no | **"This job is paid. Add what it cost you?"** "Materials, supplies, anything you paid for this job — so your profit is real. Skipping is fine: the profit will say “no costs recorded yet”." Not shown on a refunded invoice | **Add costs** · **Skip for now** | — |
+| **M-30** | `paid` (free job); **any job paid in full with no costs** (D-49) | clarification · no | **Free job (R-4):** **"This job is paid. Add what it cost you?"** "Materials, supplies, anything you paid for this job, so your profit is real. Skipping is fine: until costs are added, profit shows “Costs not added”." **Costs card, any later job (D-49) [H]:** a quiet card on the job: **"Add what this job cost?"** "It's paid. Until costs are added, profit shows “Costs not added”." After 3 dismissals the card also offers **Stop reminding me**: "Stop these reminders? You can turn them back on in My Biz." [H]. Not shown on a refunded invoice. Where the card also sits (Home or the job), and whether skipping the free job's prompt counts as a dismissal, are open (PRD §15; design Q-84) | Free job: **Add costs** · **Skip for now**. Card: **Add cost** · **Not for this job**; from the 3rd dismissal: **Stop reminding me** | — |
 | **M-32** | `declined`, `expired` (free job) | acknowledgement · no | **"Your free job is still available"** "The next estimate you issue for a different job will use it. Revising or extending this one keeps it as your free job." | — | — |
-| **M-33** | `customerDup` | validation · yes | **"Pat Henley may already be saved"** "A saved customer has the same name and phone number: Pat Henley, (555) 010-0187." (The reason names what matched: name, phone number or email.) | **Open the saved one** · **Save as a new customer** · **Cancel** | — |
+| **M-33** | `customerDup`; **a new customer started by a change, at its confirmation (D-63)** | validation · yes | **On save (R-6):** **"Pat Henley may already be saved"** "A saved customer has the same name and phone number: Pat Henley, (555) 010-0187." (The reason names what matched: name, phone number or email.) **At confirmation of a "New customer" (D-63) [H]:** see §2a.4 | **Open the saved one** · **Save as a new customer** · **Cancel** (at confirmation: §2a.4) | — |
 | **M-34** | `notifAsk` (after the first shared invoice) | confirmation · no | **"Want a notification when Pat Henley pays?"** "Keel tells you when a payment comes in, doesn't go through, or is refunded. Nothing else." · "You can turn this on later in My Biz → Notifications." Asked once more after the next invoice; then only in My Biz | **Turn on notifications** · **Not now** | — |
 | **M-35** | `syncFailed` | escalation · no | **"The decline isn't saved to your account yet"** "It's kept on this phone. Keel tries again when you're back online, or you can try now." The noun changes with what failed: the decline, the cost, the payment, the refund, the customer, the change | **Try again** | The title |
+
+## 2a. Messages and markings added by PRD v8 to v8.4 (drafted 2026-12-10)
+
+**Every line in this section is draft copy [H].** It follows each message's intent, type and blocking
+behaviour in PRD §9.3e (v8.4) and nothing more: no promise here goes beyond the PRD. Names, numbers and
+addresses are synthetic. The AI is never "I"; Keel names itself only to say who did what (§1 rule 2). Every
+error and warning says how to carry on.
+
+### 2a.1 Suggestions, Ask AI and changes to a draft (M-36, M-37, M-39)
+
+| ID | Where | Type · blocks? | Copy | Actions | Announce |
+|---|---|---|---|---|---|
+| **M-36** | Draft editor, under Notes, after a talk or chat draft (R-69, G-10) | acknowledgement · no | Tag **Suggested** · the suggested note in quotes · "Suggested from what you said. It isn't on the estimate unless you use it." After Use or Edit, the tag goes and the note is the operator's own. Dismissed: the Notes field is empty, with its usual placeholder. Never on the preview, PDF or share text until used (D-52) | **Use this note** · **Edit** · **Dismiss** | "Suggested note. It isn't on the estimate unless you use it." |
+| **M-37** | Ask AI (R-68, P-09, P-10) | progress / final summary · no | **How-to:** the answer from Keel's help, two or three short sentences, then "From Keel's help: Record a payment." **Record question:** **"Opening Invoices → Unpaid"** "The figures there come from the records on this phone." (no figure, customer or document detail in the reply, D-46). A named job or customer with several matches: "Which job do you mean?" and the matches (M-03). **Can't answer or route:** **"Ask AI can't answer that"** "The written steps may help, or contact support." Working: "Looking…" | How-to: **Open the steps**. Record: **Open** (if it doesn't open by itself). Can't: **Open the written steps** · **Contact support** | The reply's first line |
+| **M-39** | Draft editor, after a change by talking or typing (R-16) | success · no | **"Changed with Ask AI"** · the request in quotes · "2 lines changed. Each one is marked Just changed." Customer variant (D-60): "Customer changed to Dana Ruiz · New customer, not saved yet" (§2a.3). A price change says where it came from: "Labour: $70.00 an hour (you said)". **Undo:** "Undone. The draft is back exactly as it was." | **Undo** · **Keep changing** | "Changed with Ask AI. 2 lines changed. Undo is available." |
+
+**Edit-chat replies (DD-51, Q-72) [H]:** a change it couldn't make changes nothing and says so, with a way on:
+"Nothing changed. Which line do you mean?" (M-03 list) · "Nothing changed. Is $900 per hour, or for the whole
+line?" (G-01) · "Nothing changed. A price has to come from your saved rates or from you: say the price, or set
+it on the line." (R-12).
+
+**Draft saved (D-53; no M-ID) [H]:** in the chat and the editor header, a quiet line **"Draft saved"** (offline:
+"Draft saved on this phone"), with **Delete draft** in the chat's menu. Delete draft asks: **"Delete this
+draft?"** "It can't be undone. Nothing was issued or shared." **Delete draft** · **Cancel**.
+
+### 2a.2 M-40: a payment number left out of what goes to the AI (D-62, D-64, D-65)
+
+**Rule for both forms.** Non-blocking: the rest of the request has already gone (§9.3e). It shows **only for a
+new number said or typed in a message** (a transcript, chat text, a change request, an Ask AI question, the
+text sent for a note suggestion), once per number; **never for a number the operator typed in themselves**,
+which later requests leave out quietly (D-65). It never shows the number, because the number isn't kept in
+the draft (D-62). There's **no "send it anyway"** in either form (D-64). The title names the kind of number
+that was found; the eng lead's detection decides which kind (D-62 [H — eng lead]).
+
+| Form | Where | Type · blocks? | Copy | Actions | Announce |
+|---|---|---|---|---|---|
+| **M-40, drafting and draft changes** (P-01 to P-03, and the text for a note suggestion, P-11) | Inline, right under the message or "Heard:" text it came from (DD-60) | acknowledgement · no | **"Card number left out"** (or **"Bank account number left out"** · **"Routing number left out"**) "It looked like a card number, so it wasn't sent to the AI. Keel doesn't send payment details to the AI. The rest was sent, and the number isn't kept in your draft." · "Not a card number? If it's a part, permit or serial number, add it yourself. What you type isn't sent to the AI." In the message bubble or transcript, the number reads **"[number left out]"** | **Add it yourself** (→ §2a.3) · **OK** | "Card number left out. The rest was sent." |
+| **M-40, Ask AI** (P-09, P-10; no "Add it yourself", D-65) | Inline, under the question | acknowledgement · no | **"Card number left out"** (or the bank account or routing variant) "It looked like a card number, so your question was asked without it. Keel doesn't send payment details to the AI." The question bubble reads "[number left out]" | **OK** | "Card number left out. Your question was asked without it." |
+
+A change request typed into Ask AI **on an open draft** is R-16's, so it gets the drafting form, with **Add it
+yourself** (R-68 (c), D-65).
+
+### 2a.3 "Add to which line?" and "New customer"
+
+**"Add to which line?" (D-65) [H].** Opens from M-40's **Add it yourself**, as a sheet (DD-61). Keel doesn't
+guess where the number goes, so **nothing is picked in advance.**
+
+| Part | Copy |
+|---|---|
+| Title | **"Add to which line?"** |
+| Body | "Pick where the number goes, then type it in. Keel doesn't know where it belongs, because it wasn't sent to the AI." |
+| Rows (one choice) | Each line of the draft, in draft order: "Line 1 · Paint living room and hallway" · "Line 2 · Eggshell paint, 6 gallons" · … then **"Note to the customer"** (with "(empty)" when there's no note yet). None selected |
+| Main action | **Add it here**, disabled until a row is picked. Helper while disabled: "Pick a line first." |
+| Second action | **Cancel**: "Nothing was added. The number wasn't kept." |
+| After picking | The line or note opens with the cursor in its text, and one hint under it: "Type the number here. It's saved on your draft and printed on the estimate, and it's never sent to the AI." (log row 18, D-64) |
+| A draft with no lines; a new line | **Not decided** (PRD §15, design Q-80). Until it is, the prototype lists only "Note to the customer" on a draft with no lines and offers no new line. The recommended copy, if the PM agrees to Q-80's recommendation: a last row **"A new line"**, which adds an empty line and opens it, with the same hint |
+| VoiceOver | Sheet: "Add to which line? Nothing is selected." Each row: "Line 1, Paint living room and hallway." The disabled button: "Add it here, dimmed. Pick a line first." |
+
+**"New customer" on a draft (D-60, D-63) [H].** A customer started by a change by talking or typing lives
+only on the draft until it's confirmed. On the draft's customer row (DD-59):
+
+| Part | Copy |
+|---|---|
+| Tag | **New customer** (StatusTag, flag variant; words, not colour, DD-09) |
+| Line under the name | "Not saved to your customers yet. It's saved when you confirm it." |
+| Details the operator didn't give | "Phone: not given" · "Email: not given" · "Address: not given", each with **Add**. Keel never fills one in (D-60) |
+| Action | **Confirm customer** |
+| At G-03, unconfirmed (R-11, D-58) | **"Confirm the customer"** "Dana Ruiz is new and not saved yet. Check the details and confirm before you issue." · **Go to the customer** |
+| After Undo (M-39) | Toast: "Undone. Dana Ruiz was taken off the draft and isn't in your customers." |
+| After confirming | Toast: "Dana Ruiz saved to your customers." The tag goes |
+| VoiceOver | "Customer: Dana Ruiz. New customer, not saved yet." |
+
+A saved customer picked by a change (R-16, R-6) isn't marked new; it still needs the operator's confirmation
+before issue (R-11, D-58), shown as "Confirm customer" with no tag [H] (design Q-88).
+
+### 2a.4 M-33 at a new customer's confirmation (D-63) [H]
+
+R-6's duplicate check runs when a "New customer" is confirmed. From the decision log's draft line (row 16),
+without the pronoun, because Keel doesn't know the customer's gender:
+
+| Part | Copy |
+|---|---|
+| Title | **"You already have a Dana Ruiz"** |
+| Body | "A saved customer has the same name: Dana Ruiz, 14 Larch Lane. Use the saved one, or save this one as a new customer." (The reason names what matched: name, phone number or email, as on save.) |
+| Actions | **Use the saved one** (puts the saved customer on the draft; the new one is discarded and nothing is added to your customers) · **Save as a new customer** · **Cancel** |
+| Cancel | "Nothing was saved. Dana Ruiz stays on the draft as a new customer, not saved yet." |
+| Announce | "Possible duplicate. You already have a Dana Ruiz." |
+
+"Use the saved one" reads PRD M-33's "open the saved one" for the confirmation moment, where opening means
+using it on this draft [H]; on save from the Customers list (R-6), the action stays **Open the saved one**.
+
+### 2a.5 Job tags: Refunded, Partly refunded, Expired, Declined (D-41, D-57) [H]
+
+A tag sits beside the job's status on the row and in the job header. It's never a filter (D-41). StatusTag,
+flag variant (DD-42), so it reads without colour.
+
+| Tag | Filter it sits under | Line on the job header | Accessible name |
+|---|---|---|---|
+| **Refunded** | Paid, when $0.00 is owed | "Refunded $1,168.88 · Net received $0.00. Nothing is owed." | "Paid. Refunded." |
+| **Partly refunded** | Paid, or Open while part is still owed | "Refunded $200.00 · Net received $968.88" (always both figures); with a balance: "The part never paid is still owed: $668.88." | "Partly refunded. Refunded 200 dollars. Net received 968 dollars 88." |
+| **Expired** | Not won, until a yes is recorded | "Expired Dec 28, 2026 · you can still record a yes and honour its price." Recording a yes moves it to Open (D-57) | "Expired." |
+| **Declined** | Not won | "Declined Nov 30 · recorded by you." | "Declined." |
+
+### 2a.6 M-38: the release AI and voice notice — **draft for Legal (PRD §15, OQ-25)** [H]
+
+**Built from the registered list (D-56).** The notice isn't free text: the build renders the first-use line,
+then one entry per feature on the registered list of AI-calling features, then the fixed lines. A feature added
+later (for example the P1 reminder, P-07) brings its own entry when it ships. The entries below are the four on
+the list for V1. Nothing here promises a retention period or the provider's terms: the provider is
+[TBD — PM], and both are with Legal (PRD §15). **Legal approves this wording before TestFlight.**
+
+**First use** (R-1 step 6, and before the first recording if onboarding was skipped; blocks until acknowledged):
+
+| Part | Copy |
+|---|---|
+| Title | **"How Keel uses AI"** |
+| The one short line | "To draft and change your estimates, Keel sends what you say or type to an AI service, including customer names and addresses. Payment details are never sent." |
+| Disclosure | **What Keel sends** (collapsed; opens the full list below) |
+| Speech | "Speech to text is Apple's service. Keel never receives the audio." |
+| Actions | **Continue** · **What Keel sends** |
+| Announce | The one short line |
+
+**"What Keel sends"** (the full list; also at My Biz → Privacy and data):
+
+| Part | Copy |
+|---|---|
+| Intro | "These features send text to an AI service, [provider — TBD, PM]. Nothing else does." |
+| Estimate drafting | **Drafting an estimate** — "What you say or type about the job, your answers to Keel's questions, and the names and units of your saved items." |
+| Draft changes | **Changing a draft with Ask AI** — "What you ask to change, and the draft's lines, quantities, units and saved rates." |
+| Note suggestions | **Suggesting a note to your customer** — "What you said or typed about the job." |
+| Ask AI | **Asking a question in Ask AI** — "Your question and Keel's help pages. A name you put in your question goes with it. Not your records: no customers, estimates, invoices, amounts, payments or costs." |
+| Customer details | "**Customer names and addresses are sent** when they're in what you say or type. So are phone numbers and emails you say or type." |
+| Payment details | "**Payment details are never sent**: no card, bank account or routing numbers, and no payment records. If you say or type one, Keel leaves it out first and tells you." |
+| Speech | "**Speech to text is Apple's service.** It runs on your iPhone or iPad where the device supports it, otherwise on Apple's servers. Keel never receives the audio." |
+| Your OK | "Nothing is issued, shared or charged without your OK. You can always build an estimate by hand." |
+
+**Test builds** (stand-ins, DD-46, DD-51): the AI entries are replaced by one line, **"Test · not AI."** "This
+build drafts and answers with simple rules on your phone. Nothing is sent to an AI service." The speech line
+stays. The AI mark shows only on features that call a model in that build (D-47).
 
 ## 3. Copy for every state
 
@@ -159,10 +310,10 @@ announcement.
 |---|---|---|
 | Home, new account (`emptyHome`) | **"Describe your first job"** "Say what the job is and get a drafted estimate, priced from your saved rates." "Your first job is free, start to finish." | **New estimate** · **Watch how Keel works** |
 | Jobs, none (`emptyJobs`) | **"No jobs yet"** "Each estimate you start becomes a job here, with its invoice, payments and costs." | **Describe your first job** |
-| Jobs, filter empty | **"No open jobs"** | **Show all jobs** |
-| Owed, nothing (`emptyOwed`) | **"Nothing owed"** "Invoices you send show here until they're paid." / "Every invoice you sent is paid." | — |
+| Jobs, Open empty but All isn't (DD-34, D-57) [H] | **"No open jobs"** "Paid jobs are under Paid. Declined and expired estimates are under Not won." | **Show all jobs** |
+| Invoices → Unpaid, nothing (`emptyOwed`; D-44) | **"Nothing unpaid"** "Invoices you share show here until they're paid." / "Every invoice you shared is paid. Find them under Paid." | **Show paid invoices** |
 | Draft, no saved rates (`noRates`) | Every line: "No saved rate for this, so it isn't priced. Nothing was guessed." | **Set rate** |
-| Profit card, no costs (`noCosts`) | **"Not known yet"** "No costs recorded yet. This isn't 100% profit." | **Add a cost** |
+| Profit card, no costs (`noCosts`; D-49) | **"Costs not added"** "Profit can't be worked out until you add what the job cost. This isn't 100% profit." | **Add a cost** |
 | Customers, none (`customersEmpty`) | **"No customers yet"** "They're added when you quote a job, or you can add one here." | **Add customer** |
 | Customer, no contact (`customerNoContact`) | **"Add a phone or email to send them estimates"** "Keel needs one before you issue an estimate to Pat Henley." | **Add one** |
 | Costs not linked, none | **"Every cost is linked to a job"** | — |
@@ -175,7 +326,7 @@ announcement.
 | Under 10 jobs | "Search appears once you have 10 jobs." |
 | No match (`jobsNoMatch`) | **"No jobs match “gutter”"** "The “Open” filter is also narrowing the list." · **Clear search** |
 | Offline | "Offline — searching the jobs saved on this device." |
-| List footer | "12 jobs. Open: draft to part-paid. Declined, expired, refunded and partly refunded jobs are under All." |
+| List footer (D-57) [H] | "12 jobs. Open: anything still owed, and estimates not yet won or lost. Paid: nothing owed. Not won: declined or expired estimates with no invoice. All: everything." |
 
 ### 3.3 Status words (design doc §8.1)
 
@@ -184,10 +335,14 @@ header, VoiceOver and notifications.
 
 - **Estimate:** Draft · Issued, not shared · Shared · Accepted · Declined · Expired · Superseded
 - **Invoice:** Draft · Issued, not shared · Shared · Part-paid · Paid · Partly refunded · Refunded · Void · (Overdue, derived)
+- **Job status (R-35):** Draft · Shared · Accepted · Invoiced · Part-paid · Paid · Declined · Expired. **Refunded and Partly refunded are tags on the job, never a job status or a filter (D-41).**
+- **Job tags (D-41, D-57) [H]:** **Refunded** · **Partly refunded** · **Expired** · **Declined**. Words and wording in §2a.5.
 - **Payment row:** Card payment · verified · Manual payment · [method] · Pending
 - **Refund row:** Refund · Stripe · verified · Refund · **Manual**
-- **Filters:** Open · Paid · Not won [H] · All
-- **Retired, never shown:** Sent · Delivered · Opened · Viewed · Read
+- **Jobs filters (R-35, D-57):** **Open** (the default) · **Paid** · **Not won** [H, the label is ux-lead's, Q-44] · **All**. Each job sits under the first that applies: anything owed → Open; paid in full → Paid; declined or expired with no invoice that isn't void → Not won; everything else → Open. A void invoice is ignored when placing the job.
+- **Invoices filters (R-33, D-44):** **Unpaid** (the default) · **Paid** · **All**. A void invoice is under All (D-59). Where draft invoices sit is open (PRD §15; design Q-83).
+- **Draft marking (D-63) [H]:** **New customer** on a draft's customer until it's confirmed (§2a.3).
+- **Retired, never shown:** Sent · Delivered · Opened · Viewed · Read · Money · Owed (the tab is Invoices, D-44)
 
 **Partly refunded always shows both figures:** "Refunded $200.00 · Net received $968.88".
 
@@ -196,7 +351,7 @@ header, VoiceOver and notifications.
 | Place | Copy |
 |---|---|
 | Invoice card, after a refund | "Balance due $0.00 — A refund doesn't create a new balance" · rows "Refund · Stripe · verified · Dec 3" / "Refund · **Manual** · Dec 3 · Delete" · "Refunded −$200.00 — Back to the customer" (manual only: "Refunded (manual)") · "**Net received** $968.88 — Payments minus refunds" |
-| Part-paid with a refund (Q-36 [H]) | "Balance due $668.88 — The part never paid is still owed" · Owed: "…partly refunded: only the unpaid part is owed" |
+| Part-paid with a refund (C-20, DD-32; confirmed by D-43) | "Balance due $668.88 — The part never paid is still owed" · Invoices → Unpaid: "…partly refunded: only the unpaid part is owed" · the job stays Open with a **Partly refunded** tag (D-41) |
 | Timeline | "Refund $200.00 · Stripe (verified)" · "Refund $200.00 · Manual (recorded by you)" · "Invoice INV-0001: Partly refunded · net received $968.88. Not reopened; nothing new is owed" · "Manual refund of $200.00 deleted by you; invoice back to Paid" |
 | Delete a manual refund | **"Delete this manual refund?"** "The invoice goes back to Paid. This can't be undone, but the deletion is recorded on the timeline." "If you did give the money back, keep the refund so your profit stays right." **Delete refund** · **Cancel** |
 | Profit card rows | Billed (before tax) · Received (before tax) · Refunded / Refunded (manual) · **Net received** "Used for profit after a refund: payments minus refunds" · Costs recorded · Card fees (processing fees) · **Profit before your own time** |
@@ -246,10 +401,10 @@ header, VoiceOver and notifications.
 |---|---|
 | List footer | "[n] active customers, A to Z." · "Search appears once you have 10." |
 | Row | "Casey Lund · (555) 010-0205 · Last job: Garage floor epoxy, Oct 8 · Owes $620.00" · "No phone or email" · "No jobs yet" |
-| Detail | "Tapping the phone or email opens your own phone, messages or mail app." · Owed: "Across open invoices · the same as Money → Owed" |
+| Detail | "Tapping the phone or email opens your own phone, messages or mail app." · Owed: "Across unpaid invoices · the same as Invoices → Unpaid" (D-44) |
 | Field errors | "Add a name. It's the only thing Keel needs." · "Check the phone number: it needs 10 digits, like (555) 010-0187." · "Check the email: it needs an @ and a domain, like name@example.com." |
 | Edit note | "Changes apply to drafts and new estimates and invoices. Anything already issued keeps the details it was issued with." · Toast: "Saved. Anything already issued keeps the details it was issued with." |
-| Archive | **"Archive Pat Henley?"** **"Pat Henley still owes $668.88"** "The invoice stays open and stays in Owed." · "Archived customers leave your list and the pickers. Their jobs and documents stay as they are. You can restore them any time." · Toast: "Archived. Find them under Archived." · "Restored. They're back in your list and pickers." |
+| Archive | **"Archive Pat Henley?"** **"Pat Henley still owes $668.88"** "The invoice stays open and stays under Invoices → Unpaid." · "Archived customers leave your list and the pickers. Their jobs and documents stay as they are. You can restore them any time." · Toast: "Archived. Find them under Archived." · "Restored. They're back in your list and pickers." |
 | Delete | **"Delete Riley Chen?"** "This can't be undone. Their draft estimates will have no customer." "Only offered for a customer with no issued estimates or invoices." |
 
 ### 3.9 Costs not linked to a job (F-20a)
@@ -269,7 +424,7 @@ header, VoiceOver and notifications.
 | Place | Copy |
 |---|---|
 | Export | **"Export all your data"** "A file with your jobs, estimates, invoices, payments, refunds, costs and customers, to save or share." "Needs a connection." |
-| AI and voice notice | "What you say is turned into text and processed by an outside AI company to draft your estimate." · "The recording is deleted right after it's turned into text." · "Nothing is issued, shared or charged without your OK. You can always type, or build an estimate by hand." [wording to Legal] |
+| AI and voice notice | **Superseded (D-47, D-56, D-58).** The release notice is **M-38**, drafted in §2a.6 from the registered list; re-read here. The 2026-11-29 lines ("an outside AI company"; "the recording is deleted right after it's turned into text") are retired: speech to text is Apple's service and Keel never receives the audio (D-56), so Keel can't promise when Apple deletes it (PRD §15, with Legal) |
 | Delete, explanation first | **"What's kept, and why"** "Issued estimates, invoices, payments, refunds and their history are kept for 7 years, because they're tax records. Nobody else can see them." **"What's deleted"** "Drafts, customers, saved rates, costs, receipt photos, and your settings." [H — Legal, D-30] |
 | Delete, the choice | "What do you want to delete?" · **Keel only** "— your GO Commerce account and Listly stay" · **Everything** "— your GO Commerce account, and your data in Keel and Listly" |
 | Confirm | **"Delete your Keel data?"** "This can't be undone. Your GO Commerce account and Listly stay." "Issued records are kept for 7 years for tax. Next, confirm it's you with Face ID or your password." **Delete Keel data** · **Cancel** |
@@ -295,7 +450,7 @@ the paywall, onboarding or during the walkthrough. Announced when shown: "Tip 1 
 | Invoice | Share | "Share sends the invoice from your own phone — by text, email or another app." |
 | Profit | The profit line | "This is what you billed, minus your costs and the card company's fees. Your own hours aren't counted." |
 | Profit | What's missing | "Anything Keel doesn't know yet is listed here, so the number is never better than it really is." |
-| Money → Owed | A row | "Payments you record yourself say “manual”. Card payments say “confirmed” once the card company confirms them." |
+| Invoices (D-44) | A row | "Payments you record yourself say “manual”. Card payments say “confirmed” once the card company confirms them." |
 
 No new tips for D-33 to D-37 or F-14 to F-22: those screens aren't on R-61's list. Their teaching is in
 "?" help (§5) and in the gate messages themselves.
@@ -327,8 +482,12 @@ The how-to video doesn't change for these: its six sections still cover the main
 - [x] Actions stay in the user's hands: every outside-world action has its gate.
 - [x] Irreversible actions say so: Issue, Void, Delete. Reversible ones say they're reversible.
 - [x] Every error has a recovery path.
+- [x] **§2a (2026-12-10):** no first person for the AI ("Ask AI can't answer that", never "I can't"); M-40,
+      M-33 and "Add to which line?" each say how to carry on; no "send it anyway"; nothing promised beyond
+      PRD v8.4 (no retention period, no provider terms, no figure in Ask AI replies).
 - [ ] **Not checked:** reading level (target: about grade 6 [H]) and length on a real device at the
       largest text size. Both are Phase 0 checks.
+- [ ] **Not checked:** M-38 by Legal (PRD §15, OQ-25). It's a draft until Legal approves it.
 
 ## 7. Open copy questions
 
@@ -339,3 +498,7 @@ These are in the design doc §11 as Q-43 to Q-45.
 - "Not won" as a filter name (R-35 [H]). (Q-44)
 - "Net received" vs "Kept" on the profit card. "Net received" matches the PRD; "Kept" may read more
   plainly to Jess. (Q-45)
+- **New, 2026-12-10 (design doc §11 Q-80 to Q-88):** whether "Add to which line?" offers a new line, and what it
+  shows on a draft with no lines (Q-80, PRD §15, OQ-43 in the story set); whether a number typed straight into a
+  field is left out quietly (Q-81, D-65's [H]); "Use the saved one" as M-33's action at confirmation (§2a.4);
+  M-38's wording, with Legal (Q-87).
