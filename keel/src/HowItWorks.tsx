@@ -30,7 +30,7 @@ export function HowItWorks({ title = 'How it works', practice = false }: { title
           const soon = !practice && !step.built
           return (
             <XStack key={step.title} gap="$3" accessible
-              accessibilityLabel={`Step ${index + 1}. ${step.title}. ${step.detail}${soon ? ', coming soon' : ''}`}>
+              accessibilityLabel={`Step ${index + 1}. ${step.title}. ${soon ? `${step.detail.replace(/\.$/, '')}, coming soon.` : step.detail}`}>
               <YStack alignItems="center" width={36}>
                 <Badge name={step.symbol} />
                 {last ? null : <View style={{ flex: 1, width: 2, minHeight: 12, backgroundColor: c.border, marginVertical: 2 }} />}
