@@ -308,7 +308,7 @@ function PracticeApp({ onExit }: { onExit: () => void }) {
                 <GoButton label={howOpen ? `Hide how ${APP_NAME} works` : `See how ${APP_NAME} works`} variant="ghost" size="md"
                   icon={<ButtonIcon name={howOpen ? 'chevron.up' : 'list.number'} />} onPress={() => setHowOpen(!howOpen)} />
               </GoCard>
-              {howOpen && <HowItWorks title={`How ${APP_NAME} works`} />}
+              {howOpen && <HowItWorks practice title={`How ${APP_NAME} works`} />}
               <Overline>Recent jobs</Overline>
               <Jobs jobs={jobs.slice(-3).reverse()} open={open} />
             </>
@@ -367,7 +367,7 @@ function PracticeApp({ onExit }: { onExit: () => void }) {
               settings === 'Help' ? (
                 <YStack gap="$3">
                   <GoButton label="Back to My Biz" variant="ghost" size="md" icon={<ButtonIcon name="chevron.left" />} onPress={() => setSettings(undefined)} />
-                  <HowItWorks title={`How ${APP_NAME} works`} />
+                  <HowItWorks practice title={`How ${APP_NAME} works`} />
                 </YStack>
               ) : (
                 <GoCard>

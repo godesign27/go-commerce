@@ -175,7 +175,7 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
         {tab === 'Jobs' && list}
         {tab === 'Invoices' && (
           <EmptyState kind="invoice" title="No invoices yet"
-            detail="When a customer says yes to an estimate, convert it to an invoice. It shows here as Unpaid until it’s paid." />
+            detail="Invoices aren’t in this version yet. Your estimate drafts are on Home." />
         )}
         {tab === 'My Biz' && helpOpen && (
           <>
