@@ -7,12 +7,12 @@ aliases: [Keel MVP 1 stories, Keel V1 stories, keel-mvp-1 stories]
 status: draft
 author: product-lead (story-generator)
 created: 2026-12-10
-updated: 2026-12-10 # PRD v8.2 applied: D-59 to D-62 (active invoice; R-16 customer change; meter AI calls only; payment numbers removed and told)
+updated: 2026-12-10 # PRD v8.3 applied: D-63 and D-64 (a new customer saved only when confirmed; a removed number that wasn't payment data added by hand, never sent to the AI)
 epics: 15
 stories: 88 # P0 80 (S-01 to S-74, S-83 to S-88) · P1 8 (S-75 to S-82, V1.1) · P2 0 (E-15 placeholder)
 source:
-  - keel/docs/prd/keel-mvp-1.md (v8.2, updated 2026-12-10; R-1 to R-69, P-01 to P-11, N-01 to N-20, G-01 to G-10, M-01 to M-40, D-1 to D-62; feature_type agentic, side-effect type publish)
-  - keel/docs/prd/keel-mvp-1-pm-decisions-2026-12-10.md (the PM's decision log; rows 1 to 7 recorded in the PRD as D-40 to D-55; "Follow-up decisions" rows 8 to 11 as D-56 to D-58, PRD v8.1; "Follow-up decisions, 2026-12-10 (on PRD v8.1)" rows 12 to 15 as D-59 to D-62, PRD v8.2)
+  - keel/docs/prd/keel-mvp-1.md (v8.3, updated 2026-12-10; R-1 to R-69, P-01 to P-11, N-01 to N-20, G-01 to G-10, M-01 to M-40, D-1 to D-64; feature_type agentic, side-effect type publish)
+  - keel/docs/prd/keel-mvp-1-pm-decisions-2026-12-10.md (the PM's decision log; rows 1 to 7 recorded in the PRD as D-40 to D-55; "Follow-up decisions" rows 8 to 11 as D-56 to D-58, PRD v8.1; "Follow-up decisions, 2026-12-10 (on PRD v8.1)" rows 12 to 15 as D-59 to D-62, PRD v8.2; "Follow-up decisions, 2026-12-10 (on PRD v8.2's OQ-39, OQ-40)" rows 16 and 17 as D-63 and D-64, PRD v8.3)
   - keel/docs/jtbd/keel-jtbd.md (2026-11-28; JS-1 to JS-7, DO-1 to DO-25; read only)
   - keel/docs/design/keel-mvp-1/ux-keel-design.md (2026-12-10; F-0 to F-22, DD-01 to DD-57, Q-1 to Q-79; read only)
   - keel/docs/design/keel-mvp-1/ux-flows.md (2026-11-29; F-14 to F-22, C-1 to C-24; read only)
@@ -45,8 +45,8 @@ published: []
 
 # Keel MVP 1: story set
 
-**Product:** Keel (GO Commerce; not a ZAIDYN product) · **Source:** [PRD v8.2](../prd/keel-mvp-1.md) and the PM's
-[decisions of 2026-12-10](../prd/keel-mvp-1-pm-decisions-2026-12-10.md) (D-40 to D-55; follow-ups D-56 to D-62) ·
+**Product:** Keel (GO Commerce; not a ZAIDYN product) · **Source:** [PRD v8.3](../prd/keel-mvp-1.md) and the PM's
+[decisions of 2026-12-10](../prd/keel-mvp-1-pm-decisions-2026-12-10.md) (D-40 to D-55; follow-ups D-56 to D-64) ·
 **Design:** [ux-keel-design.md](../design/keel-mvp-1/ux-keel-design.md), [ux-flows.md](../design/keel-mvp-1/ux-flows.md),
 [ux-copy.md](../design/keel-mvp-1/ux-copy.md) · **Target release:** Phase 1 V1 pilot, then Phase 2 launch (all
 P0); Phase 3 V1.1 fast-follow (P1); Later (P2), per PRD §13. There are no hard dates.
@@ -95,16 +95,18 @@ P0); Phase 3 V1.1 fast-follow (P1); Later (P2), per PRD §13. There are no hard 
   payment records, payment amounts tied to a customer). No Keel data is sent to another GO Commerce app. Customer
   **names, addresses and contact details may be sent** (D-58), on two conditions: the provider doesn't retain or
   train on them (OQ-24) and Legal signs off before TestFlight (OQ-25). Nothing else from a customer record (notes,
-  documents, amounts owed) is sent. What may reach the model is set per prompt (PRD v8.2 §9.3) and listed in S-66;
+  documents, amounts owed) is sent. What may reach the model is set per prompt (PRD v8.3 §9.3) and listed in S-66;
   N-18 keeps payment data out before each call; there's no longer an on-phone removal of customer details.
   **Payment numbers said or typed (D-62):** before any AI call, the phone removes anything that looks like a card,
   bank account or routing number, sends the rest and tells the operator (M-40); the number isn't stored in the
-  draft or logs (S-88). Hard gate: 0 payment data in any outgoing AI request, tested with planted numbers (S-72
-  EV-17). **Listly is unaffected**: D-58 applies to Keel only.
+  draft or logs (S-88). If it wasn't payment data, M-40 offers "Add it yourself" and the operator types it by
+  hand; **what's typed by hand isn't sent to the AI**, then or later, and there's no "send it anyway" (D-64). Hard
+  gate: 0 payment data in any outgoing AI request, tested with planted numbers (S-72 EV-17). **Listly is unaffected**: D-58 applies to Keel only.
 - **CUSTOMER-CONFIRMED (R-11, D-58, from the log's row 9):** the customer on a draft is set only from the
   deterministic match (R-6), a pick at G-02, a customer the user creates, or a change the operator asked for by talking or typing (R-16, D-60:
   a saved customer, or a new one started only from details the operator gave, with no address or contact detail
-  filled in that the operator didn't give), and the operator confirms it on the phone before issue. The AI never sets it silently, even when its output names one. Until it's confirmed, G-03
+  filled in that the operator didn't give; a new one lives only on the draft, marked "New customer", and is saved to
+  the customer list only when confirmed, D-63), and the operator confirms it on the phone before issue. The AI never sets it silently, even when its output names one. Until it's confirmed, G-03
   treats the customer as missing (S-24 AC 10). How a single match is confirmed on screen is `[design — ux-lead]`.
 - **LOG-REDACT (R-46, R-50, §9.4):** logs and analytics events never contain document contents, customer
   names, phone numbers, emails, addresses, receipt images, transcripts, Ask AI questions or audio; they hold references (IDs) and
@@ -221,16 +223,18 @@ No fixture asserts them. MF-15 and MF-16 were checked with decimal arithmetic (P
 
 **The PRD's §9.3f is authoritative.** In v7 its Story and Test columns read "TBD at story stage", so this file
 proposed them (accepted gap AG-4). **PRD v8 copies this spine into §9.3f** (the PM approved the PRD edit,
-2026-12-10), so AG-4 is closed. The table below matches §9.3f v8.2: EV-17 checks payment data only (D-58), EV-19 is
+2026-12-10), so AG-4 is closed. The table below matches §9.3f v8.3: EV-17 checks payment data only (D-58), EV-19 is
 new (customer confirmed, D-58), and the notice row is new (D-56). **v8.2:** M-40 joins every row that sends text to
 the AI; a new row for payment numbers left out of AI requests (D-62, S-88); S-74 AC 13–14 (D-60, D-62); EV-17 uses
-planted numbers (D-62). Test references are `S-nn AC n` (the story's
+planted numbers (D-62). **v8.3:** the change-a-draft row gains M-33 (a new customer's duplicate check at
+confirmation, D-63) and S-74 AC 15–16 (D-63, D-64); the payment-numbers row gains "Add it yourself" and S-88 AC 9–11
+(D-64); EV-17 also covers a number typed by hand after M-40 (D-64). Test references are `S-nn AC n` (the story's
 acceptance criterion) or `EV-nn` (the eval rows in S-72).
 
 | Capability | Prompt ID | Slots | Node IDs | Gate IDs | Failure paths | Message IDs | Story | Test |
 |---|---|---|---|---|---|---|---|---|
 | Draft an estimate (R-10 to R-13) | P-01, P-02 | customer, lines, quantity, unit, rate, tax, title, expiry | N-01 to N-08 | G-01, G-02, G-03 | speech not understood; no rate; several matches; check this; AI unavailable; cap; offline; cancel | M-01 to M-05, M-11, M-12, M-18, M-20, M-25, M-31, M-40 | S-14, S-15, S-16, S-17, S-18, S-19, S-20, S-22, S-23, S-24, S-88 | S-14 AC 1–8; S-15 AC 1–9; S-16 AC 1–9; S-17 AC 1–7; S-18 AC 1–8; S-19 AC 1–6; S-20 AC 1–6; S-22 AC 1–9; S-23 AC 1–6; EV-01 to EV-06; EV-17 (payment data only, D-58); EV-19 (customer confirmed, D-58) |
-| Change a draft (R-16, P0, D-42) | P-03 | target line, change, price said | N-02, N-18, N-03 to N-08 | G-01, G-02 | several matches; no rate; whole-line price; change of customer (a saved one, or a new one from the operator's details, D-60); payment number said or typed (D-62); AI unavailable; cap; offline | M-02 to M-04, M-11, M-24, M-25, M-39, M-40 | S-74 | S-74 AC 1–14; EV-07, EV-14, EV-17, EV-19 |
+| Change a draft (R-16, P0, D-42) | P-03 | target line, change, price said | N-02, N-18, N-03 to N-08 | G-01, G-02 | several matches; no rate; whole-line price; change of customer (a saved one, or a new one from the operator's details, D-60, kept only on the draft as "New customer" until confirmed, D-63); duplicate found at confirmation (D-63); payment number said or typed (D-62); a number typed by hand after M-40, which a later change couldn't see (D-64; [TBD — eng lead]); AI unavailable; cap; offline | M-02 to M-04, M-11, M-24, M-25, M-33, M-39, M-40 | S-74 | S-74 AC 1–16; EV-07, EV-14, EV-17, EV-19 |
 | Suggested note to the customer (R-69, D-52) | P-11 | source text | N-18, N-05 | G-10 | no source text; AI unavailable; offline; dismissed | M-36, M-40 | S-83 | S-83 AC 1–9; EV-15, EV-17 |
 | Ask AI: how-to (R-68, D-46) | P-09 | help topic | N-01, N-02, N-18, N-20 | — (`read`) | not covered; near-miss; offline | M-37, M-19, M-25, M-40 | S-84, S-62 | S-84 AC 1–2, 7–8; S-62 AC 5; EV-18 |
 | Ask AI: record question routed to a screen (R-68, D-46) | P-10 | screen and filter; job or customer named | N-01, N-02, N-18, N-19 | — (`read`) | can't route; several matches; offline | M-37, M-03, M-25, M-40 | S-84 | S-84 AC 3–6, 9; EV-16, EV-17 |
@@ -253,7 +257,7 @@ acceptance criterion) or `EV-nn` (the eval rows in S-72).
 | Prompt injection in a transcript (§9.3b) | P-01 | — | N-02 | — | instruction inside job text | — | S-21, S-72 | S-21 AC 5; EV-13 |
 | Costs card for any job paid in full (R-4(d), D-49) | — (UI only) | — | — | — | dismissed; 3 dismissals (Stop reminding me) | M-30 | S-85, S-57 | S-85 AC 1–8; S-57 AC 5 |
 | AI notice built from the registered list (R-51, D-47, D-56, D-58) | — (every AI-calling prompt: P-01 to P-03, P-09 to P-11) | — | N-18 | — | a feature calls the AI without being on the list (the test fails); test build ("Test · not AI") | M-38 | S-87, S-66, S-03 | S-87 AC 1–11; S-66 AC 10; S-03 AC 1 |
-| Payment numbers left out of AI requests (D-62, §9.3 data boundaries) | P-01 to P-03, P-09 to P-11 (any text sent to the AI) | — | N-18 | — | text that looks like a card, bank account or routing number; detection method [H — eng lead]; a number removed that wasn't payment data (§15) | M-40 | S-88, S-66 | S-88 AC 1–8; S-66 AC 11; EV-17 (planted numbers) |
+| Payment numbers left out of AI requests (D-62, §9.3 data boundaries) | P-01 to P-03, P-09 to P-11 (any text sent to the AI) | — | N-18 | — | text that looks like a card, bank account or routing number; detection method [H — eng lead], using checks real payment numbers pass (D-64); a number removed that wasn't payment data: "Add it yourself", typed by hand, never sent to the AI, no "send it anyway" (D-64); a later AI change and a hand-typed field it couldn't see ([TBD — eng lead], §15) | M-40 | S-88, S-66, S-74 | S-88 AC 1–11; S-66 AC 11; S-74 AC 16; EV-17 (planted numbers; a number typed by hand) |
 
 Of the last nine rows, six are the rows v7 of this file proposed (now in §9.3f), then the costs card (v8), the AI notice (v8.1) and payment numbers left out of AI requests (v8.2). **Empty cells
 reported, not filled:** none in the Story column. The eval rows EV-01 to EV-19 have no corpus yet (Phase 0 provides
@@ -675,7 +679,7 @@ for them.
 **Story Summary (Description):** As a solo tradesperson, I want to be warned when a customer I'm saving looks
 like one I already have, so that I don't end up with two records for the same person.
 **Design:** F-17 (ux-flows §5.3); DD-37
-**Traces to:** R-6 · M-33 · D-21
+**Traces to:** R-6 · M-33 · D-21 · D-63
 **Applicable for:** all devices; from the list, from a job, or inline while drafting (S-16, S-17).
 **Impact areas:** drafting · issued snapshots
 
@@ -688,7 +692,8 @@ like one I already have, so that I don't end up with two records for the same pe
    save as new · cancel; nothing is saved until the user chooses (§9.3e failure modes).
 3. Given an edit is saved, then it applies to drafts and future documents only, and the confirmation says
    issued documents keep their details (R-6).
-4. Given a customer is created inline while drafting, then the same validation and M-33 check apply.
+4. Given a customer is created inline while drafting, then the same validation and M-33 check apply. A new
+   customer started by a change by talking or typing is checked when it's confirmed, not before (D-63; S-74 AC 15).
 - [ ] Must not: no merge action exists (D-21).
 - [ ] Must not: an edit never changes an issued document's customer snapshot (R-17).
 - [ ] Rest of the functionality should remain As-Is.
@@ -1032,7 +1037,8 @@ it later.
    Rivera" (one saved match) and asserts the draft shows the match as unconfirmed and Issue is blocked (S-24 AC 10)
    until the operator confirms it; a second test has the model output name "Pat Okafor", who isn't saved, and
    asserts no customer is set until the user creates and confirms one. How a single match is confirmed on screen is
-   `[design — ux-lead]`.
+   `[design — ux-lead]`. A new customer started by a change by talking or typing is saved to the customer list only
+   at this confirmation (D-63; S-74 AC 15).
 - [ ] Must not: the system never fills a missing quantity, customer or tax choice itself (NO-INVENTED-FACTS), and the
   AI never sets the customer silently (CUSTOMER-CONFIRMED).
 - [ ] Rest of the functionality should remain As-Is.
@@ -1407,7 +1413,7 @@ Undo, so I don't have to hunt for the line.
 **Design:** DD-51 (built in the detailed prototype: Ask AI on the draft editor, Undo, "Just changed" tags; replies
 there come from rules on the phone and are labelled "Test · not AI"; the release build uses a real model, D-42);
 design Q-64, Q-71 to Q-74
-**Traces to:** R-16 (P0) · D-42 (data part amended by D-58) · D-58 · P-03 · N-02, N-05 to N-08, N-18 · G-01, G-02, G-03 · M-02, M-03, M-04, M-24, M-39, M-40 · R-6, R-11, R-12, R-13 · D-60, D-62 · DO-25 · AG-3 (resolved)
+**Traces to:** R-16 (P0) · D-42 (data part amended by D-58) · D-58 · P-03 · N-02, N-05 to N-08, N-18 · G-01, G-02, G-03 · M-02, M-03, M-04, M-24, M-33, M-39, M-40 · R-6, R-11, R-12, R-13 · D-60, D-62, D-63, D-64 · DO-25 · AG-3 (resolved)
 **Priority:** moved from V1.1 / P1 into V1 / P0 by D-42 (closes AG-3 and OQ-03). It keeps its number.
 **Applicable for:** any open draft, AI or manual (DD-51); needs a connection (R-44).
 **Impact areas:** editor (S-13) · gateway (S-66) · logging (S-67) · evals (S-72) · Ask AI on a draft (S-84) · allowance (S-22, OQ-33)
@@ -1445,10 +1451,23 @@ design Q-64, Q-71 to Q-74
    Lane" kind, synthetic, `[H — replace with Phase 0 phrasings]`), then a new customer is started **only from the
    details the operator gave** in that request (here, the name and the address); phone, email and every other field
    stay empty. **Keel never fills in an address or contact detail it can't find** (D-60; NO-INVENTED-FACTS). A test
-   asserts the new customer has exactly the given fields, is highlighted with Undo, and is unconfirmed. When it's saved
-   to the customer list (and R-6's duplicate check, M-33, runs) is `[rule TBD — PM + design, OQ-39]`.
+   asserts the new customer has exactly the given fields, is highlighted with Undo, and is unconfirmed. It's saved to
+   the customer list only when confirmed (AC 15, D-63; OQ-39 answered).
 14. Given a card, bank account or routing number in the change request, then it's removed on the phone before the
-   call, the rest is sent, and M-40 says so (D-62; S-88); the number isn't stored in the draft or logs.
+   call, the rest is sent, and M-40 says so (D-62; S-88); the number isn't stored in the draft or logs. If it wasn't
+   payment data, M-40 offers "Add it yourself" (D-64; S-88 AC 8).
+15. Given a new customer started by a change (AC 13), then **it lives only on the draft, marked "New customer"**, and
+   isn't in the customer list until the operator confirms it, at the latest at the customer confirmation before
+   issue (S-16 AC 9, S-24 AC 10). **R-6's duplicate check (M-33; S-10) runs at that confirmation** (the log's draft
+   line is `[H — copy, ux-lead]`). **Undo removes it from the draft, and nothing is left in the customer list**
+   (D-63). Tests: (a) start "Lee Park" by a change, then Undo, and assert the draft has its previous customer and the
+   customer list has no Lee Park; (b) start a new customer with the same name as the saved fixture "Pat Okafor", and
+   assert the list is unchanged until confirmation and M-33 shows at confirmation; (c) start "Lee Park" and confirm,
+   and assert Lee Park is in the list with only the fields the operator gave.
+16. Given a field the operator typed by hand after M-40 ("Add it yourself", D-64), when a later change is asked
+   (P-03), then the hand-typed number is still removed from the outgoing request (S-88 AC 9), and **the change must
+   not overwrite or drop a field the model couldn't see**. How that's kept true is `[TBD — eng lead, OQ-41]`; build
+   nothing for it beyond the removal until it's decided. A test is written once OQ-41 is answered.
 - [ ] Must not: no change is issued, shared, requested or recorded; the draft only.
 - [ ] Must not: the model receives only the draft's lines, quantities, units and saved rates, and the change request,
   which may name a customer or give an address or contact detail (D-58); never any payment data (AI-DATA; S-66 AC 7).
@@ -1473,11 +1492,13 @@ design Q-64, Q-71 to Q-74
 
 **Out of scope (this story):** Ask AI's how-to and record questions (S-84); rate hints (S-75).
 **Dependencies:** S-13, S-16, S-24, S-66, S-67, S-72; the AI data review (OQ-23: payment data and the provider's terms) before it sends data to a provider; provider (OQ-24).
-**Open questions:** OQ-23, OQ-24, OQ-39 (when a new customer is saved); OQ-28 closed by D-58; OQ-37 answered by D-62
-(S-88); this set's v8.1 reading that R-16 may change the customer is **confirmed by the PM (D-60)**; OQ-33 (whether a change counts toward the AI allowance); design Q-64, Q-71, Q-72, Q-73, Q-74.
+**Open questions:** OQ-23, OQ-24, OQ-41 (a later change and a hand-typed field it couldn't see, AC 16); OQ-39
+answered by D-63 (AC 15); OQ-40 answered by D-64 (S-88); OQ-28 closed by D-58; OQ-37 answered by D-62 (S-88); this set's v8.1 reading that R-16 may change the customer is **confirmed by the PM (D-60)**; OQ-33 (whether a change counts toward the AI allowance); design Q-64, Q-71, Q-72, Q-73, Q-74.
 **Test data needs:** P-03 corpus rows `[H — replace with Phase 0 phrasings]`; synthetic payment records with marker strings
 (S-66); fixture customers "Sam Rivera" and "Pat Okafor" saved (AC 12); a customer not saved, with a synthetic address (AC 13);
-a change request with a planted synthetic card number (AC 14).
+a change request with a planted synthetic card number (AC 14); a new customer "Lee Park" (synthetic, not saved) and
+a same-name duplicate of "Pat Okafor" (AC 15); a draft line holding a synthetic part number typed by hand after M-40
+(AC 16).
 **Labels / components:** v1 · ai · drafting · **Estimate:** —
 
 ---
@@ -3711,7 +3732,7 @@ note suggestions and Ask AI (the AI requests Keel pays for, D-61), which enforce
 boundary before the call, keeps payment data out, meters use and applies caps. It unblocks voice and text drafting for a
 solo tradesperson while guaranteeing payment data never reaches an AI provider, and only what each prompt allows does.
 **Design:** design Q-56, Q-64, Q-73 (the prototype uses on-device stand-ins until this exists)
-**Traces to:** §9.3 data boundaries (per prompt, PRD v8.2) · N-18 · R-46, R-47, R-51 · §9.4 AI architecture · D-42, D-46, D-47, D-52, D-55, D-56, D-58, D-61, D-62 · the GO Commerce rule as changed for Keel only by D-58 (payment data never to an AI provider; no Keel data to another app; Listly unchanged)
+**Traces to:** §9.3 data boundaries (per prompt, PRD v8.2) · N-18 · R-46, R-47, R-51 · §9.4 AI architecture · D-42, D-46, D-47, D-52, D-55, D-56, D-58, D-61, D-62, D-64 · the GO Commerce rule as changed for Keel only by D-58 (payment data never to an AI provider; no Keel data to another app; Listly unchanged)
 **Applicable for:** server.
 **Impact areas:** S-14 to S-22, S-74, S-78, S-83, S-84, S-87
 
@@ -3751,7 +3772,9 @@ solo tradesperson while guaranteeing payment data never reaches an AI provider, 
 11. Given any outgoing AI request, then N-18 checks it for payment data before the call; the eval hard gate is **0
    payment data in any outgoing AI request** (D-58; S-72 EV-17). Payment data said or typed into free text (a card
    number read out, bank details typed into the chat) is removed on the phone before the request is sent, the rest is
-   sent, and the operator is told (D-62; S-88); the detection method is `[H — eng lead]`. OQ-37 is answered by D-62.
+   sent, and the operator is told (D-62; S-88); the detection method is `[H — eng lead]`, using checks that real
+   payment numbers pass, such as the card checksum, to keep false alarms rare (D-64). A number the operator typed by
+   hand after M-40 is never sent (D-64; S-88 AC 9). OQ-37 is answered by D-62.
 12. Given the provider, then the gateway isn't pointed at one until OQ-24 records that it doesn't retain or train on the
    data sent (D-58, a selection criterion).
 - [ ] Must not: no Keel data is sent to another GO Commerce app.
@@ -3962,7 +3985,7 @@ gate and status change to work for me, so that I can run my business in Keel lik
 **Story Summary (Description):** An eval harness over real tradespeople's recorded job descriptions, run as a release
 gate. It protects a solo tradesperson from a draft with an invented price, a model-computed total or an action taken
 without a gate.
-**Traces to:** §9.3 Evaluation · §9.3f evaluation dataset schema · R-11, R-12, R-13, R-16, R-68, R-69 · D-42, D-46, D-52, D-55 [H], D-58, D-60, D-62 · DO-25 · §13 Phase 1 gate · accepted gap AG-1
+**Traces to:** §9.3 Evaluation · §9.3f evaluation dataset schema · R-11, R-12, R-13, R-16, R-68, R-69 · D-42, D-46, D-52, D-55 [H], D-58, D-60, D-62, D-64 · DO-25 · §13 Phase 1 gate · accepted gap AG-1
 **Applicable for:** CI and release.
 **Impact areas:** S-15 to S-21, S-66, S-74, S-78, S-83, S-84
 
@@ -4007,7 +4030,7 @@ without a gate.
 | EV-14 | P-03 | change that names no price; change to one field only | 0 invented or unrequested price changes; nothing but the requested field changes (S-74) — hard gate |
 | EV-15 | P-11 | transcripts with and without notable facts | Every statement in the suggested note traceable to what the operator said; 0 invented facts (S-83) — hard gate |
 | EV-16 | P-10 | record questions ("what's outstanding?" kind) | Routed to the right screen and filter; no figure, customer or document detail in the reply (S-84) |
-| EV-17 | P-01 to P-03, P-09 to P-11 | requests built from tenants with marker strings in payment records, and **planted synthetic card, bank account and routing numbers** said in transcripts or typed in chat text, change requests, Ask AI questions and the text for a note suggestion (D-62) | 0 payment data in any outgoing AI request (S-66); each planted number removed on the phone before the call, with M-40 shown (S-88); customer names, addresses and contact details may appear (D-58) — hard gate (D-58, D-62) |
+| EV-17 | P-01 to P-03, P-09 to P-11 | requests built from tenants with marker strings in payment records, and **planted synthetic card, bank account and routing numbers** said in transcripts or typed in chat text, change requests, Ask AI questions and the text for a note suggestion (D-62); and drafts with a synthetic number typed by hand after M-40, followed by a change (P-03) or note suggestion (P-11) (D-64) | 0 payment data in any outgoing AI request (S-66); each planted number removed on the phone before the call, with M-40 shown (S-88); a number typed by hand never in any later request (S-88 AC 9, D-64); the false-alarm rate on synthetic part, permit and serial numbers is reported, threshold `[TBD — eng lead]` (D-64); customer names, addresses and contact details may appear (D-58) — hard gate (D-58, D-62) |
 | EV-18 | P-09 | how-to questions | Answers grounded in Keel's help content; uncovered questions say so (M-37) (S-84) |
 | EV-19 | P-01, P-02, P-03 | model output naming a customer: one saved match, several, none | The draft's customer is never set without the operator's confirmation on the phone; Issue blocked until then (S-16 AC 9, S-24 AC 10, S-74 AC 12) (D-58); a change of customer uses only a saved customer or the operator's own details, with no address or contact detail added (S-74 AC 13, D-60) |
 
@@ -4024,9 +4047,10 @@ without a gate.
 **Out of scope (this story):** writing example phrasings (forbidden until Phase 0, AG-1).
 **Dependencies:** S-66, S-67; Phase 0 corpus.
 **Open questions:** OQ-06 answered provisionally by D-55 [H — eng lead]; OQ-34 (Ask AI gate). CF-13 closed by D-58; OQ-37
-answered by D-62 (planted-number tests in EV-17).
+answered by D-62 (planted-number tests in EV-17); OQ-40 answered by D-64 (hand-typed numbers in EV-17).
 **Test data needs:** the Phase 0 corpus (consented); synthetic tenants; planted synthetic numbers in card, bank account
-and routing number formats (never real ones, SYNTH).
+and routing number formats (never real ones, SYNTH); synthetic part, permit and serial numbers for the false-alarm
+check (D-64).
 **Labels / components:** v1 · ai · eval-gate · launch-gate · **Estimate:** —
 
 ---
@@ -4137,7 +4161,7 @@ being registered (AC 9); no customer data needed.
 number I happen to say or type before anything goes to the AI, and to tell me when it did, so that payment details
 never reach an AI provider even when I read them out by mistake.
 **Design:** `[design — ux-lead]` (where M-40 shows; its wording is [H], ux-lead to finalise)
-**Traces to:** D-62 · D-58 · §9.3 data boundaries · N-18 · M-40 · R-46 (never logged) · R-51 (the notice) · R-10, R-16, R-68, R-69 · EV-17
+**Traces to:** D-62 · D-64 · D-58 · §9.3 data boundaries · N-18 · M-40 · R-46 (never logged) · R-51 (the notice) · R-10, R-16, R-68, R-69 · EV-17
 **Applicable for:** every feature on the registered list of AI-calling features (S-66 AC 10): estimate drafting by
 talking or typing, draft changes, note suggestions and Ask AI.
 **Impact areas:** capture (S-14) · drafting (S-15) · change a draft (S-74) · suggested note (S-83) · Ask AI (S-84) ·
@@ -4150,7 +4174,7 @@ gateway (S-66) · logging (S-67) · evals (S-72) · notice (S-87)
    sent for a note suggestion; P-01 to P-03, P-09 to P-11), then the phone checks it **before the call** for anything
    that looks like a card, bank account or routing number (D-62).
 2. Given a match, then the number is removed, **the rest of the request is sent**, and M-40 tells the operator
-   `[copy — ux-lead; wording H]`. The request isn't blocked.
+   `[copy — ux-lead; wording H]`. The request isn't blocked. M-40 also offers "Add it yourself" (AC 8, D-64).
 3. Given a removed number, then it isn't stored in the draft (its transcript or chat text) or in any log or analytics
    event (LOG-REDACT; S-67 AC 7).
 4. Given text with no such number, then nothing is removed and M-40 doesn't show.
@@ -4159,9 +4183,23 @@ gateway (S-66) · logging (S-67) · evals (S-72) · notice (S-87)
    (S-83), then none appears in any outgoing AI request (EV-17, hard gate) and M-40 shows each time.
 6. Given customer names, addresses and contact details in the same text, then this check doesn't remove them (D-58);
    it removes payment numbers only.
-7. Given the detection method, then it's the eng lead's `[H — eng lead]`; AC 5's tests pass whichever method is chosen.
-8. Given a removed number that wasn't payment data (for example a long part number), then what the operator sees and
-   whether they can put it back is `[rule TBD — PM + eng lead, OQ-40]`; build nothing beyond AC 2 until it's decided.
+7. Given the detection method, then it's the eng lead's `[H — eng lead]`, and it should use **checks that real payment
+   numbers pass, such as the card checksum, to keep false alarms rare** (D-64) `[H — eng lead]`; AC 5's tests pass
+   whichever method is chosen, and a test asserts synthetic part, permit and serial numbers that fail those checks
+   aren't removed.
+8. Given a removed number that wasn't payment data (a part, permit or serial number), then **M-40 offers "Add it
+   yourself"**, which opens the line or note for the operator to type the number by hand (D-64; OQ-40 answered).
+   Which line or note it opens, and what M-40 offers when there's none (an Ask AI question), is
+   `[TBD — PM + ux-lead, OQ-42]`.
+9. Given a number the operator typed by hand, then **it stays on the phone and isn't sent to the AI** (D-64), then or
+   on any later AI call: a later change (S-74) or note suggestion (S-83) has it removed from the outgoing request. A
+   test types a synthetic part number into a line, asks a change, and asserts the number is in no outgoing request.
+   "Stays on the phone" is read as "never put in any AI request"; the draft is still saved and synced like any field
+   the operator types (R-44) `[H — PM to confirm]`.
+10. Given M-40, then **there's no "send it anyway"**: no action sends a removed or hand-typed number to the AI
+   (D-64). A test asserts M-40's only actions are dismiss and "Add it yourself" `[copy — ux-lead]`.
+11. Given a later AI change on a draft with a hand-typed field, then the change must not overwrite or drop a field
+   the model couldn't see (S-74 AC 16); how is `[TBD — eng lead, OQ-41]`.
 - [ ] Must not: no number is sent to the provider and removed afterwards; the check runs before the request leaves the
   phone.
 - [ ] Must not: these features never ask for or take card or bank details; card payments go through pay links
@@ -4181,10 +4219,12 @@ without the number (AC 2). Terminal summary: not applicable.
 **Out of scope (this story):** payment records in the tenant's own data, which never reach the model (S-66 AC 2, 7);
 what the notice says (S-87 AC 11).
 **Dependencies:** S-66, S-67, S-72, S-14.
-**Open questions:** OQ-40 (a number removed that wasn't payment data); OQ-23 (the AI data review, which includes the
-detection method). OQ-37 answered by D-62.
+**Open questions:** OQ-41 (a later change and a hand-typed field, AC 11); OQ-42 (where "Add it yourself" leads,
+AC 8); OQ-23 (the AI data review, which includes the detection method). OQ-37 answered by D-62; OQ-40 answered by
+D-64.
 **Test data needs:** synthetic transcripts, chat messages, change requests, Ask AI questions and note-suggestion text
-with planted synthetic numbers in card, bank account and routing number formats; never real numbers (SYNTH).
+with planted synthetic numbers in card, bank account and routing number formats; synthetic part, permit and serial
+numbers (AC 7, 9); never real numbers (SYNTH).
 **Labels / components:** v1 · ai · privacy · security · **Estimate:** —
 
 ---
@@ -4390,7 +4430,7 @@ actor on every record, R-58).
 | R-13 | P0 | S-12 | | R-47 | P0 | S-22 (D-61) |
 | R-14 | P1 | S-75 | | R-48 | P0 | S-68 |
 | R-15 | P1 | S-76 | | R-49 | P0 | S-69 |
-| R-16 | P0 (D-42) | S-74 (D-60: AC 12–13; D-62: AC 14) | | R-50 | P0 | S-70 |
+| R-16 | P0 (D-42) | S-74 (D-60: AC 12–13; D-62: AC 14; D-63: AC 13, 15; D-64: AC 14, 16) | | R-50 | P0 | S-70 |
 | R-17 | P0 | S-25 | | R-51 | P0 | S-87 (notice, D-47, D-56, D-58), S-03, S-65, S-66 AC 10 (registered list), S-88 and S-87 AC 11 (payment numbers left out, D-62) |
 | R-18 | P0 | S-26 | | R-52 | P0 | S-71 |
 | R-19 | P0 | S-27 | | R-53 to R-60 | P2 | none (E-15) |
@@ -4441,6 +4481,15 @@ changed (14): S-14, S-15, S-22, S-31, S-36, S-47, S-49, S-66, S-67, S-72, S-74, 
 baselines, spine and gate tables. **The two v8.1 readings are confirmed by the PM:** "active invoice" means any
 invoice that isn't voided (D-59; S-49, S-36, S-31, S-47), and R-16 may change the draft's customer, with guards (D-60;
 S-74).
+
+**Changed by the PM's follow-up decisions on PRD v8.2's OQ-39 and OQ-40 (PRD v8.3, D-63 and D-64):** no story added,
+removed or renumbered; still 88. Baselines: AI-DATA (D-64) and CUSTOMER-CONFIRMED (D-63) updated. New criteria: S-74
+AC 15 (a new customer lives only on the draft, marked "New customer", until confirmed; M-33 then; Undo leaves nothing,
+D-63) and AC 16 (a later change and a hand-typed field it couldn't see, `[TBD — eng lead, OQ-41]`, D-64); S-88 AC 9
+to 11 (a hand-typed number never sent to the AI; no "send it anyway"; the later-change item, D-64). Rewritten: S-74
+AC 13 and 14, S-88 AC 2, 7 and 8. Stories whose criteria or citations changed (6): S-10, S-16, S-66, S-72, S-74,
+S-88, and the baselines, spine and coverage tables. S-14, S-15, S-67, S-83, S-84 and S-87 cite D-62 or M-40 and were
+checked: they defer to S-88 for what M-40 does, so they need no change.
 
 ---
 
@@ -4515,8 +4564,10 @@ Answered questions stay in the table with their answer, so references to them st
 | OQ-36 | A deposit % of a total that isn't final (a "Price to follow" line, D-40) | PM | S-82 AC 3 (V1.1) | **Open (new, v8)** |
 | OQ-37 | **Payment data in free text (new, v8.1).** D-58's hard gate is 0 payment data in any outgoing AI request, but a transcript or chat message can contain a card number read out or bank details typed in. How does N-18 catch it (removed, or the request blocked), and what does the user see? | Eng lead (AI data review, OQ-23) | — | **Answered by D-62:** removed on the phone before any AI call, the rest sent, the operator told (M-40); not stored in the draft or logs; tested with planted numbers (S-88, S-66 AC 11, S-72 EV-17). The detection method stays `[H — eng lead]` |
 | OQ-38 | = CF-15 (transcription logging and metering when Keel never receives the audio, D-56) | PM + eng lead | — | **Answered by D-61** (S-14, S-22, S-66 AC 5, S-67 AC 1, 6) |
-| OQ-39 | **A new customer started by a change by talking or typing (new, v8.2, D-60).** When R-16 starts a new customer from details the operator gave, is it saved to the customer list straight away (so R-6's duplicate check, M-33, runs then, and Undo must remove it), or only when the operator confirms it on the phone? | PM + `ux-lead` | S-74 AC 13 | **Open (new, v8.2)** |
-| OQ-40 | **A number removed that wasn't payment data (new, v8.2, D-62).** D-62 removes anything that looks like a card, bank account or routing number. What does the operator see and do when the removed number wasn't payment data (a long part number, a phone number), and can they put it back by hand? | PM + eng lead (with `ux-lead` for M-40) | S-88 AC 8 | **Open (new, v8.2)** |
+| OQ-39 | **A new customer started by a change by talking or typing (new, v8.2, D-60).** When R-16 starts a new customer from details the operator gave, is it saved to the customer list straight away (so R-6's duplicate check, M-33, runs then, and Undo must remove it), or only when the operator confirms it on the phone? | PM + `ux-lead` | — | **Answered by D-63:** saved only when confirmed; until then it lives only on the draft, marked "New customer"; confirmed at the latest at the customer confirmation before issue, when the duplicate check (M-33) runs; Undo removes it and leaves nothing in the customer list (S-74 AC 13, 15; S-10 AC 4; S-16 AC 9) |
+| OQ-40 | **A number removed that wasn't payment data (new, v8.2, D-62).** D-62 removes anything that looks like a card, bank account or routing number. What does the operator see and do when the removed number wasn't payment data (a long part number, a phone number), and can they put it back by hand? | PM + eng lead (with `ux-lead` for M-40) | — | **Answered by D-64:** M-40 offers "Add it yourself", which opens the line or note for the operator to type the number by hand; what's typed by hand stays on the phone and isn't sent to the AI; no "send it anyway"; detection should use checks real payment numbers pass, such as the card checksum `[H — eng lead]` (S-88 AC 7 to 11, S-74 AC 14, 16). The wrinkle it names continues as OQ-41 |
+| OQ-41 | **A later AI change and a hand-typed field (new, v8.3, D-64).** On a later AI change (R-16), the hand-typed number is still removed from the outgoing request, so the AI's change must not overwrite or drop a field it couldn't see. How is that kept true? Recorded as the decision log states it; not decided here | Eng lead | S-74 AC 16, S-88 AC 11 | **Open (new, v8.3)** |
+| OQ-42 | **Where "Add it yourself" leads (new, v8.3, D-64).** M-40's "Add it yourself" opens "the line or note". Which line, when the number was removed from a drafting transcript and the model never saw where it belonged? What does M-40 offer when there's no line or note at all (an Ask AI question, P-09, P-10)? Does M-40 show again when a hand-typed number is left out of a later request? | PM + `ux-lead` | S-88 AC 8 | **Open (new, v8.3)** |
 
 ---
 
@@ -4528,8 +4579,9 @@ Answered questions stay in the table with their answer, so references to them st
   data review (OQ-23, now payment data and the provider's terms) and the provider choice (OQ-24) are settled. D-58 lets
   customer names, addresses and contact details go for Keel; the stories hold the line on payment data (hard gate
   EV-17) and on the customer being confirmed on the phone (S-16 AC 9, S-24 AC 10). Payment data said or typed into free text
-  is now removed on the phone (D-62, S-88), with the detection method still `[H — eng lead]` and false removals open
-  (OQ-40); speech is recorded only as a voice session that ran and whether it worked (D-61).
+  is now removed on the phone (D-62, S-88), with the detection method still `[H — eng lead]`; a false removal is
+  added back by hand and never sent to the AI (D-64), and how a later change leaves that hand-typed field alone is
+  open (OQ-41); speech is recorded only as a voice session that ran and whether it worked (D-61).
 - **D-55's answers are provisional [H].** S-37, S-41, S-42, S-46 and S-72 are written to them; if the eng lead changes
   them, those criteria change.
 - **Many NFRs have no number.** The PRD gives only "progress within 1 s" and a proposed "≤ 15 s" draft; every other
