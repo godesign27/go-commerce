@@ -7,14 +7,14 @@ aliases: [Keel MVP 1 stories, Keel V1 stories, keel-mvp-1 stories]
 status: draft
 author: product-lead (story-generator)
 created: 2026-12-10
-updated: 2026-12-10 # PRD v8.4 applied: log row 18 (D-64's reading confirmed) and D-65 ("Add to which line?"; M-40 in Ask AI; no repeats)
+updated: 2026-12-11 # PRD v8.6 applied: D-65's reading confirmed (log row 21); D-66 ("A new line"); D-67 (draft and void invoices under All only); D-68 (costs card on the job and on Home); D-69 (Ask AI in place of the "?"). Earlier: PRD v8.4 applied: log row 18 (D-64's reading confirmed) and D-65 ("Add to which line?"; M-40 in Ask AI; no repeats)
 epics: 15
 stories: 88 # P0 80 (S-01 to S-74, S-83 to S-88) · P1 8 (S-75 to S-82, V1.1) · P2 0 (E-15 placeholder)
 source:
-  - keel/docs/prd/keel-mvp-1.md (v8.4, updated 2026-12-10; R-1 to R-69, P-01 to P-11, N-01 to N-20, G-01 to G-10, M-01 to M-40, D-1 to D-65; feature_type agentic, side-effect type publish)
-  - keel/docs/prd/keel-mvp-1-pm-decisions-2026-12-10.md (the PM's decision log; rows 1 to 7 recorded in the PRD as D-40 to D-55; "Follow-up decisions" rows 8 to 11 as D-56 to D-58, PRD v8.1; "Follow-up decisions, 2026-12-10 (on PRD v8.1)" rows 12 to 15 as D-59 to D-62, PRD v8.2; "Follow-up decisions, 2026-12-10 (on PRD v8.2's OQ-39, OQ-40)" rows 16 and 17 as D-63 and D-64, PRD v8.3; "Follow-up decisions, 2026-12-10 (on PRD v8.3)" row 18 in D-64 and row 19 as D-65, PRD v8.4)
+  - keel/docs/prd/keel-mvp-1.md (v8.6, updated 2026-12-11; R-1 to R-69, P-01 to P-11, N-01 to N-20, G-01 to G-10, M-01 to M-40, D-1 to D-69; feature_type agentic, side-effect type publish)
+  - keel/docs/prd/keel-mvp-1-pm-decisions-2026-12-10.md (the PM's decision log; rows 1 to 7 recorded in the PRD as D-40 to D-55; "Follow-up decisions" rows 8 to 11 as D-56 to D-58, PRD v8.1; "Follow-up decisions, 2026-12-10 (on PRD v8.1)" rows 12 to 15 as D-59 to D-62, PRD v8.2; "Follow-up decisions, 2026-12-10 (on PRD v8.2's OQ-39, OQ-40)" rows 16 and 17 as D-63 and D-64, PRD v8.3; "Follow-up decisions, 2026-12-10 (on PRD v8.3)" row 18 in D-64 and row 19 as D-65, PRD v8.4; "Follow-up decisions, 2026-12-11 (on PRD v8.4)" row 21 in D-65 and rows 20, 22, 23, 24 as D-66 to D-69, PRD v8.6)
   - keel/docs/jtbd/keel-jtbd.md (2026-11-28; JS-1 to JS-7, DO-1 to DO-25; read only)
-  - keel/docs/design/keel-mvp-1/ux-keel-design.md (2026-12-10; F-0 to F-22, DD-01 to DD-57, Q-1 to Q-79; read only)
+  - keel/docs/design/keel-mvp-1/ux-keel-design.md (2026-12-10; F-0 to F-22, DD-01 to DD-57, Q-1 to Q-79; read only. 2026-12-11: Q-84, Q-89 to Q-91 cited for v8.6's open items)
   - keel/docs/design/keel-mvp-1/ux-flows.md (2026-11-29; F-14 to F-22, C-1 to C-24; read only)
   - keel/docs/design/keel-mvp-1/ux-copy.md (copy deck by M-ID; cited, never quoted)
   - keel/docs/personas/tradesperson.md (Jess, the solo painter; [H])
@@ -54,8 +54,8 @@ checks:
 
 # Keel MVP 1: story set
 
-**Product:** Keel (GO Commerce; not a ZAIDYN product) · **Source:** [PRD v8.4](../prd/keel-mvp-1.md) and the PM's
-[decisions of 2026-12-10](../prd/keel-mvp-1-pm-decisions-2026-12-10.md) (D-40 to D-55; follow-ups D-56 to D-65) ·
+**Product:** Keel (GO Commerce; not a ZAIDYN product) · **Source:** [PRD v8.6](../prd/keel-mvp-1.md) and the PM's
+[decisions of 2026-12-10](../prd/keel-mvp-1-pm-decisions-2026-12-10.md) (D-40 to D-55; follow-ups D-56 to D-69) ·
 **Design:** [ux-keel-design.md](../design/keel-mvp-1/ux-keel-design.md), [ux-flows.md](../design/keel-mvp-1/ux-flows.md),
 [ux-copy.md](../design/keel-mvp-1/ux-copy.md) · **Target release:** Phase 1 V1 pilot, then Phase 2 launch (all
 P0); Phase 3 V1.1 fast-follow (P1); Later (P2), per PRD §13. There are no hard dates.
@@ -243,7 +243,7 @@ confirmation, D-63) and S-74 AC 15–16 (D-63, D-64); the payment-numbers row ga
 (D-64); EV-17 also covers a number typed by hand after M-40 (D-64). **v8.4:** the change-a-draft row notes that M-40
 isn't shown again for a hand-typed number (D-65); both Ask AI rows gain M-40 without "Add it yourself" and S-84 AC 10
 (D-65); the payment-numbers row gains "Add to which line?", Ask AI and no repeats, with S-88 AC 12–13, S-74 AC 14 and
-S-84 AC 10 (D-65). Test references are `S-nn AC n` (the story's
+S-84 AC 10 (D-65). **v8.6:** the payment-numbers row gains "A new line" (D-66) and a number typed straight into a field (D-65, log row 21); the costs-card row shows the card on the job and on Home (D-68), with S-85 AC 9 and S-55 AC 7. Test references are `S-nn AC n` (the story's
 acceptance criterion) or `EV-nn` (the eval rows in S-72).
 
 | Capability | Prompt ID | Slots | Node IDs | Gate IDs | Failure paths | Message IDs | Story | Test |
@@ -270,9 +270,9 @@ acceptance criterion) or `EV-nn` (the eval rows in S-72).
 | AI drafting allowance (R-47, D-34) | P-01 | — | N-15 | — | free cap; Pro fair use; lapsed | M-20 | S-22 | S-22 AC 1–9 |
 | Offline write and sync (R-44) | — | — | N-17 | — | sync failed; two-device conflict | M-25, M-35 | S-23 | S-23 AC 1–6 |
 | Prompt injection in a transcript (§9.3b) | P-01 | — | N-02 | — | instruction inside job text | — | S-21, S-72 | S-21 AC 5; EV-13 |
-| Costs card for any job paid in full (R-4(d), D-49) | — (UI only) | — | — | — | dismissed; 3 dismissals (Stop reminding me) | M-30 | S-85, S-57 | S-85 AC 1–8; S-57 AC 5 |
+| Costs card for any job paid in full (R-4(d), D-49), on the job and on Home (D-68) | — (UI only) | — | — | — | dismissed in either place, which clears both and Home's item (D-68); 3 dismissals (Stop reminding me) | M-30 | S-85, S-55, S-57 | S-85 AC 1–9; S-55 AC 7; S-57 AC 5 |
 | AI notice built from the registered list (R-51, D-47, D-56, D-58) | — (every AI-calling prompt: P-01 to P-03, P-09 to P-11) | — | N-18 | — | a feature calls the AI without being on the list (the test fails); test build ("Test · not AI") | M-38 | S-87, S-66, S-03 | S-87 AC 1–11; S-66 AC 10; S-03 AC 1 |
-| Payment numbers left out of AI requests (D-62, §9.3 data boundaries) | P-01 to P-03, P-09 to P-11 (any text sent to the AI) | — | N-18 | — | text that looks like a card, bank account or routing number; detection method [H — eng lead], using checks real payment numbers pass (D-64); a number removed that wasn't payment data: "Add it yourself", which asks "Add to which line?" (the draft's lines plus the note, nothing picked in advance, D-65), typed by hand, never sent to the AI, no "send it anyway" (D-64); in Ask AI, M-40 without "Add it yourself" (D-65); a number typed by hand left out of later requests quietly, with no M-40 again (D-65); a later AI change and a hand-typed field it couldn't see ([TBD — eng lead], §15) | M-40 | S-88, S-66, S-74, S-84 | S-88 AC 1–13; S-66 AC 11; S-74 AC 14, 16; S-84 AC 10; EV-17 (planted numbers; a number typed by hand) |
+| Payment numbers left out of AI requests (D-62, §9.3 data boundaries) | P-01 to P-03, P-09 to P-11 (any text sent to the AI) | — | N-18 | — | text that looks like a card, bank account or routing number; detection method [H — eng lead], using checks real payment numbers pass (D-64); a number removed that wasn't payment data: "Add it yourself", which asks "Add to which line?" (the draft's lines, the note and "A new line", nothing picked in advance, D-65, D-66), typed by hand, never sent to the AI, no "send it anyway" (D-64); in Ask AI, M-40 without "Add it yourself" (D-65); a number typed by hand left out of later requests quietly, with no M-40 again (D-65); a later AI change and a hand-typed field it couldn't see ([TBD — eng lead], §15) | M-40 | S-88, S-66, S-74, S-84 | S-88 AC 1–13; S-66 AC 11; S-74 AC 14, 16; S-84 AC 10; EV-17 (planted numbers; a number typed by hand) |
 
 Of the last nine rows, six are the rows v7 of this file proposed (now in §9.3f), then the costs card (v8), the AI notice (v8.1) and payment numbers left out of AI requests (v8.2). **Empty cells
 reported, not filled:** none in the Story column. The eval rows EV-01 to EV-19 have no corpus yet (Phase 0 provides
@@ -2236,7 +2236,7 @@ corrected one, so that my records stay honest and the old number stays on file.
    back to D-57's rule (S-49 AC 8): with another invoice with a balance due → Open; with a reissued invoice paid in
    full → Paid; with no other invoice → placed by its estimate (accepted → Open, ready to invoice again; declined or
    expired → Not won) (D-59). **The void invoice stays in the job's history** (S-51 AC 1) **and under Invoices → All**
-   (D-59; S-47 AC 8); whether it also shows under another Invoices filter is still open (OQ-31).
+   (D-59; S-47 AC 8), **and under no other Invoices filter: never under Paid** (D-67).
 - [ ] Must not: a void never deletes the invoice or frees its number.
 - [ ] Rest of the functionality should remain As-Is.
 
@@ -2255,7 +2255,7 @@ corrected one, so that my records stay honest and the old number stays on file.
 
 **Out of scope (this story):** credit notes (S-77); refunds from Keel (R-60, P2).
 **Dependencies:** S-35, S-41, S-38.
-**Open questions:** OQ-04 closed by D-43; CF-14 closed by D-57; OQ-31 (narrowed by D-59: the void invoice is under All).
+**Open questions:** OQ-04 closed by D-43; CF-14 closed by D-57; OQ-31 answered by D-67 (a void invoice is under All only).
 **Test data needs:** synthetic issued invoices: unpaid with an active link; part-paid; fully refunded.
 **Labels / components:** v1 · invoicing · **Estimate:** —
 
@@ -2753,7 +2753,7 @@ labelled when it's an estimate, so that my job profit isn't overstated.
 **Story Summary (Description):** As a solo tradesperson, I want an Invoices tab that opens on who owes me what and
 how overdue it is, with Paid and All a tap away, so that I know who to chase without checking my bank app.
 **Design:** F-5; DD-48, DD-50 (the Invoices tab, adopted by D-44); DD-11 (Invoices with the selected invoice on iPad)
-**Traces to:** R-33 · R-39 · D-35 · C-20 (D-43) · D-41 · D-44 · D-59 · JS-5 · DO-19
+**Traces to:** R-33 · R-39 · D-35 · C-20 (D-43) · D-41 · D-44 · D-59 · D-67 · JS-5 · DO-19
 **Applicable for:** all devices; with or without Pro.
 **Impact areas:** Home "this month" (S-55) · customer detail (S-09)
 
@@ -2769,11 +2769,12 @@ how overdue it is, with Paid and All a tap away, so that I know who to chase wit
    under **Paid** ($0.00 owed, D-41), with their refund status shown.
 5. Given MF-11, then the invoice stays under Unpaid for exactly $529.99 (C-20, D-43).
 6. Given nothing unpaid, then the Unpaid empty state shows `[copy — ux-copy §3.1]`.
-7. Given Paid, then every invoice with $0.00 owed is listed (MF-7, MF-9, MF-10, MF-15); given All, then every invoice
-   is listed. Unpaid and Paid use the same rule as Jobs' Open and Paid (S-49 AC 2, D-41).
-8. Given a void invoice, then it's listed under **All** and stays there (D-59); the test asserts it. Given a draft
-   invoice, which filter shows it, and whether a void invoice also shows under another filter, are `[TBD — PM,
-   OQ-31]`; until decided, the test asserts only that each is under All.
+7. Given Paid, then every issued invoice with $0.00 owed is listed (MF-7, MF-9, MF-10, MF-15), except a void invoice
+   (AC 8); given All, then every invoice is listed. Unpaid and Paid use the same rule as Jobs' Open and Paid (S-49 AC 2, D-41).
+8. Given a draft invoice, then it's listed under **All only**, with its Draft tag; it's never in Unpaid or in the
+   amount-owed total (D-67). Given a void invoice, then it's listed under **All only**, never under Paid (D-59, D-67).
+   Tests assert each is under All and under neither Unpaid nor Paid, and that the outstanding total excludes the
+   draft's amount.
 - [ ] Must not: the view never presents itself as a bank balance (R-33). No screen or tab is labelled "Money" or
   "Owed" (D-44).
 - [ ] Rest of the functionality should remain As-Is.
@@ -2786,7 +2787,7 @@ how overdue it is, with Paid and All a tap away, so that I know who to chase wit
 
 **Out of scope (this story):** reminders (S-78).
 **Dependencies:** S-43, S-12.
-**Open questions:** OQ-31 (draft invoices, and a void invoice beyond All; narrowed by D-59); CF-02 closed by D-44; SG-05 closed by D-54.
+**Open questions:** OQ-31 answered by D-67 (AC 8); CF-02 closed by D-44; SG-05 closed by D-54.
 **Test data needs:** MF-6, MF-7, MF-9, MF-10, MF-11, MF-15; an overdue synthetic invoice; a draft and a void invoice.
 **Labels / components:** v1 · invoices · **Estimate:** —
 
@@ -3181,7 +3182,7 @@ flattering number.
 **Story Summary (Description):** As a solo tradesperson opening the app, I want to see what needs action, what came
 in this month and my recent jobs, so that I know what to do next without digging.
 **Design:** F-8; DD-50 (tab bar on Home)
-**Traces to:** R-38 · R-5 (Pro-ended notice) · R-62 (How-to card) · JS-5, JS-6
+**Traces to:** R-38 · R-5 (Pro-ended notice) · R-62 (How-to card) · D-68 (the costs card on Home) · D-69 (Ask AI in place of the "?") · JS-5, JS-6
 **Applicable for:** returning users; new users see the first-job card.
 **Impact areas:** every needs-action source
 
@@ -3193,13 +3194,16 @@ in this month and my recent jobs, so that I know what to do next without digging
    answer [H]; finished jobs with no costs; costs not linked to a job; and, when Pro has lapsed, the Pro-ended
    notice first (DD-33).
 2. Given This month, then cash collected (confirmed plus manual, labelled; an overpayment's noted extra isn't
-   counted, D-54, MF-15) and outstanding show, exactly equal to Invoices and Jobs (R-38). How the costs card's "Not
-   for this job" and "Stop reminding me" affect the "finished jobs with no costs" item is `[TBD — PM + ux-lead, OQ-30]`.
+   counted, D-54, MF-15) and outstanding show, exactly equal to Invoices and Jobs (R-38).
 3. Given Recent jobs, then they show below; New estimate is always visible.
 4. Given an empty section, then it's hidden; declined jobs never appear.
 5. Given a new user, then one card shows: describe your first job, with the first-job-free note and Watch how Keel
    works (S-62); the How-to card shows until dismissed.
 6. Given a refund, then it never appears in Needs action; this month's received figures use net received [H] (F-21).
+7. Given a job paid in full with no costs, then the quiet costs card (M-30) also shows on Home (D-68; S-85 AC 1).
+   Given "Not for this job" or "Stop reminding me" on Home or on the job, then the card goes in both places and that
+   job's "finished jobs with no costs" item goes from Needs action (D-68, R-38; S-85 AC 9).
+8. Given Home, then Ask AI is there in place of the "?" (D-69; S-84 AC 11).
 - [ ] Rest of the functionality should remain As-Is.
 
 *Non-Functional Requirements*
@@ -3208,8 +3212,8 @@ in this month and my recent jobs, so that I know what to do next without digging
 
 *AI states* — not applicable.
 
-**Out of scope (this story):** the "?" help (S-62).
-**Dependencies:** S-47, S-49, S-53, S-59.
+**Out of scope (this story):** Ask AI itself (S-84); the costs card's own behaviour (S-85).
+**Dependencies:** S-47, S-49, S-53, S-59, S-84, S-85.
 **Open questions:** the 7-day and 3-day thresholds [H].
 **Test data needs:** one synthetic account per Needs-action item; a new account.
 **Labels / components:** v1 · home · **Estimate:** —
@@ -3222,42 +3226,48 @@ in this month and my recent jobs, so that I know what to do next without digging
 **Story Summary (Description):** As a solo tradesperson, I want a quiet card asking what a job cost when it's paid in
 full with no costs recorded, which I can act on, skip for that job, or turn off, so that my profit figures are real
 without being nagged.
-**Design:** flows 6, 7 and 10 (PRD §9.1); ux-copy (M-30, later-jobs variant) `[copy — ux-lead]`
-**Traces to:** R-4(d) · D-49 · M-30 · R-36, R-37, R-38 · CF-05 (closed)
+**Design:** flows 6, 7 and 10 (PRD §9.1); F-6 (on the job and on Home); ux-copy (M-30, later-jobs variant) `[copy — ux-lead]`
+**Traces to:** R-4(d) · D-49 · D-68 · M-30 · R-36, R-37, R-38 · CF-05 (closed)
 **Applicable for:** every job except the free job's first-paid flow (S-57), once it's paid in full with no costs recorded; with or without Pro.
-**Impact areas:** job detail (S-51) · profit card (S-54) · Home Needs action (S-55) · costs (S-52) · My Biz
+**Impact areas:** job detail (S-51) · profit card (S-54) · Home, the card and Needs action (S-55) · costs (S-52) · My Biz
 
 **Acceptance Criteria**
 
 *Functional Requirements*
 1. Given a job (not the free job's first-paid flow) reaches paid in full, verified or manual, with no costs recorded,
-   then a quiet costs card shows on the job (M-30, later-jobs variant) with **Add cost** and **Not for this job**.
-   Where else it shows (Home) is `[TBD — PM + ux-lead, OQ-30]`.
+   then a quiet costs card shows **on the job and on Home** (M-30, later-jobs variant; D-68) with **Add cost** and
+   **Not for this job**.
 2. Given Add cost, then the cost sheet opens for this job (S-52); once a cost is saved, the card goes and profit
    recalculates (S-54).
-3. Given Not for this job, then the card goes for that job and doesn't come back for it.
+3. Given Not for this job, on the job or on Home, then the card goes for that job in both places and doesn't come
+   back for it (D-68).
 4. Given the user has dismissed the card 3 times, then the card also offers **Stop reminding me**, and says it can be
    turned back on in My Biz [H] (D-49).
-5. Given Stop reminding me, then no costs card shows on any later job until the user turns it back on in My Biz
+5. Given Stop reminding me, on the job or on Home, then the card goes for this job in both places (D-68), and no
+   costs card shows on any later job until the user turns it back on in My Biz
    `[setting location — ux-lead]` [H].
 6. Given a job with no costs, then its profit reads "Costs not added" until costs are added (D-49; S-54 AC 3), whether
    or not the card was dismissed; it never shows 100% profit.
 7. Given the card, then it never blocks anything (issuing, sharing, recording) and sends no notification.
 8. Given a job that's refunded after it was paid in full, then `[TBD — PM, OQ-30]` whether the card stays; until
    decided, the test asserts only that the card never blocks and that profit still reads "Costs not added".
+9. Given either dismissal ("Not for this job" or "Stop reminding me"), in either place, then Home's "finished jobs
+   with no costs" item for that job goes too (D-68, R-38; S-55 AC 7). A test dismisses on Home and asserts the card
+   is gone from the job and the item is gone from Needs action; then repeats, dismissing on the job.
 - [ ] Must not: the card never appears before the job is paid in full, and never on a job with a cost recorded.
 - [ ] Rest of the functionality should remain As-Is — the free job keeps S-57's costs-first summary.
 
 *Non-Functional Requirements*
-- [ ] EVT: costs card shown; Add cost; Not for this job; Stop reminding me; turned back on. A11Y-BASE: the card is
+- [ ] EVT: costs card shown; Add cost; Not for this job; Stop reminding me; turned back on; where (job or Home). A11Y-BASE: the card is
   reachable and dismissable by VoiceOver; the dismissal count isn't shown as colour or badge alone.
 
 *AI states* — not applicable (deterministic).
 
 **Out of scope (this story):** the free job's summary and Pro offer (S-57); receipt OCR (R-55, P2).
 **Dependencies:** S-43, S-52, S-54, S-57.
-**Open questions:** OQ-30 (where else the card shows, how dismissals affect Home's "finished jobs with no costs", whether
-skipping the free job's M-30 counts toward the 3, and refunded jobs); the "turn back on" setting `[ux-lead]`.
+**Open questions:** OQ-30, narrowed by D-68 (where the card shows and what a dismissal clears are answered, AC 1, 3, 5,
+9); still open: whether skipping the free job's first-job M-30 counts toward the 3 `[TBD — PM]` (design Q-84), and
+refunded jobs (AC 8); the "turn back on" setting `[ux-lead]`.
 **Test data needs:** synthetic jobs paid in full by manual payment (MF-7 by hand) and by verified event, one with MF-12's
 costs, one with none; a tenant that has dismissed the card 3 times.
 **Labels / components:** v1 · jobs · costs · **Estimate:** —
@@ -3340,7 +3350,7 @@ cost and then shown what it made, before any offer to buy, so that the moment of
 **Out of scope (this story):** the purchase (S-59).
 **Dependencies:** S-54, S-43, S-58.
 **Open questions:** first-job summary timing (§15); whether skipping the free job's M-30 counts toward S-85's 3
-dismissals (OQ-30).
+dismissals (OQ-30, `[TBD — PM]`; design Q-84).
 **Test data needs:** synthetic free job reaching paid by manual payment and by verified event.
 **Labels / components:** v1 · monetisation · **Estimate:** —
 
@@ -3425,7 +3435,7 @@ on reinstall, and keep every record if it ends, so that paying never puts my bus
 
 **Goal:** users who aren't confident with technology (D-10) learn the loop on their first job without being
 blocked or patronised.
-**Out of scope:** AI reporting with figures (R-56, P2); whether Ask AI replaces the "?" is OQ-29.
+**Out of scope:** AI reporting with figures (R-56, P2). Ask AI replaces the "?" on each screen (D-69; OQ-29 answered); what it shows offline, whether it opens with the screen's how-to, and how less confident users find it are OQ-44 to OQ-46.
 **Sequencing:** after the screens they point at exist; S-62 → S-84 (Ask AI answers from S-62's written steps, D-46).
 
 ## [S-60] Get one tip at a time the first time I see a key screen
@@ -3507,13 +3517,13 @@ job, so that I see how quote to paid works without fear of sending something by 
 
 ---
 
-## [S-62] Watch a short how-to, read the steps, or tap "?" on any screen
+## [S-62] Watch a short how-to, or read the steps, whenever I'm stuck
 
 **Format:** User story · **Dimensions:** UI
 **Story Summary (Description):** As a tradesperson who gets stuck, I want a short captioned video, written steps that
-work offline, and a "?" on every main screen, so that help is always one tap away.
-**Design:** F-11; DD-43 ("?" name); ux-copy §5. Ask AI (DD-49) is S-84 (D-46)
-**Traces to:** R-62(2), R-62(3) · D-10, D-27 · C-13
+work offline, and help on every main screen, so that help is always close by.
+**Design:** F-11; ux-copy §5. DD-43's "?" is replaced by Ask AI on each screen (D-69); Ask AI (DD-49) is S-84 (D-46)
+**Traces to:** R-62(2), R-62(3) · D-10, D-27, D-69 · C-13
 **Applicable for:** all devices.
 **Impact areas:** Home (How-to card) · My Biz → Help
 
@@ -3525,23 +3535,25 @@ work offline, and a "?" on every main screen, so that help is always one tap awa
    with a full transcript; it can be paused and closed and doesn't autoplay.
 2. Given written steps, then they mirror the 6 steps and work offline, with sections for decline, expiry and Extend,
    Revise, customers, notifications, "check this" lines and unlinked costs (C-13).
-3. Given each main screen (Home, Jobs, New, Invoices, My Biz, the draft editor, job detail, profit card), then a
-   visible "?" opens that screen's written steps, plus contact support. Whether Ask AI (S-84) replaces the "?" as DD-49
-   designs is `[TBD — PM, OQ-29]`; until then the "?" stays (R-62).
+3. Given each main screen (Home, Jobs, New, Invoices, My Biz, the draft editor, job detail, profit card), then there's
+   **no "?"**: Ask AI sits there in its place (D-69; built in S-84 AC 11). Whether Ask AI opens with that screen's
+   written steps is `[TBD — PM + ux-lead, OQ-45]`. The written steps stay reachable, and work offline, from the How-to
+   card and My Biz → Help (AC 1, 2).
 4. Given a flow changes, then the written steps are updated first, then the video (D-27).
 5. Given Ask AI (S-84), then its how-to answers come from these same written steps, so a step changed here changes
    what Ask AI answers (D-46).
 - [ ] Rest of the functionality should remain As-Is.
 
 *Non-Functional Requirements*
-- [ ] A11Y-BASE: captions; transcript; "?" named "Help: steps for this screen" (DD-43). EVT: video played (% watched);
-  written steps opened (section); "?" opened (per screen).
+- [ ] A11Y-BASE: captions; transcript. EVT: video played (% watched); written steps opened (section). Ask AI opened
+  per screen is S-84's event.
 
 *AI states* — not applicable.
 
 **Out of scope (this story):** Ask AI (S-84).
 **Dependencies:** the video (PM/founder, D-27).
-**Open questions:** OQ-29 (Ask AI and the "?"); CF-03 closed by D-46.
+**Open questions:** OQ-29 answered by D-69 (AC 3); OQ-44 to OQ-46 (Ask AI offline, opening with the screen's
+how-to, and how less confident users find help); CF-03 closed by D-46.
 **Test data needs:** none.
 **Labels / components:** v1 · learning · **Estimate:** —
 
@@ -3553,10 +3565,11 @@ work offline, and a "?" on every main screen, so that help is always one tap awa
 **Story Summary (Description):** When I can't remember how to do something in Keel, or want to know what's
 outstanding, I want to ask in my own words and be shown how, or taken to the right screen with the exact figures,
 so I don't have to hunt through menus, and my records never go to an AI provider.
-**Design:** DD-49 (adopted by D-46; one Ask AI entry, placement `[ux-lead]`); F-11 (written steps); ux-copy (M-37) `[copy — ux-lead]`
-**Traces to:** R-68 · D-46 · D-58 (a name in the question) · D-62, D-65 (M-40 in Ask AI) · P-09, P-10 · N-02, N-18, N-19, N-20 · M-37, M-19, M-03, M-25, M-40 · R-62 · R-13 · R-56 (P2, stays out)
-**Applicable for:** every main screen where the Ask AI entry is placed; needs a connection for the model (the written
-steps still work offline, R-62).
+**Design:** DD-49 (adopted by D-46; on each main screen in place of the "?", D-69); F-11 (written steps); ux-copy (M-37) `[copy — ux-lead]`
+**Traces to:** R-68 · D-46 · D-69 · D-58 (a name in the question) · D-62, D-65 (M-40 in Ask AI) · P-09, P-10 · N-02, N-18, N-19, N-20 · M-37, M-19, M-03, M-25, M-40 · R-62 · R-13 · R-56 (P2, stays out)
+**Applicable for:** every main screen, in place of the "?" (D-69); needs a connection for the model. What it shows
+offline is `[TBD — PM + ux-lead, OQ-44]`; the written steps still work offline from the How-to card and My Biz → Help
+(R-62).
 **Impact areas:** help (S-62) · Invoices (S-47) · Jobs (S-49) · profit card (S-54) · change a draft (S-74) · gateway (S-66)
 
 **Acceptance Criteria**
@@ -3578,7 +3591,9 @@ steps still work offline, R-62).
 6. Given a change request asked on an open draft, then it goes to S-74 (P-03), not here.
 7. Given a question it can't answer or route, or a near-miss ("do my taxes" kind), then it says so, following the
    ambiguity library (M-19), and offers the written steps and contact support.
-8. Given offline, then Ask AI says it needs a connection (M-25) and offers the written steps, which work offline.
+8. Given offline, then no question is sent, and Ask AI says it needs a connection (M-25, R-68). What else Ask AI shows
+   offline, now that it replaces the "?" (whose written steps worked offline), is `[TBD — PM + ux-lead, OQ-44;
+   design Q-89]`; until decided, the test asserts only that nothing leaves the phone and M-25 shows.
 9. Given any question, then Ask AI takes no action: it answers or opens a screen; it never records, issues, shares,
    sends or changes anything.
 10. Given a card, bank account or routing number said or typed in the question, then it's removed on the phone before
@@ -3587,18 +3602,24 @@ steps still work offline, R-62).
    AC 12) `[copy — ux-lead]`. A test asks a how-to question with a planted synthetic card number and asserts the number
    is in no outgoing request and M-40's only action is dismiss. A change request on an open draft goes to S-74 (AC 6),
    where "Add it yourself" applies.
+11. Given each main screen (Home, Jobs, New, Invoices, My Biz, the draft editor, job detail, profit card), then a
+   visible **Ask AI** entry is there, **in place of the "?"**; there's no separate "?" (D-69, R-62 (3)). On the
+   draft editor it also takes change requests (AC 6). Whether it opens with that screen's how-to steps is
+   `[TBD — PM + ux-lead, OQ-45; design Q-90]`; how less confident users (D-10) find it is `[TBD — PM + ux-lead,
+   OQ-46; design Q-91]`, a Phase 0 test. A test opens each listed screen and asserts Ask AI is reachable there and no
+   "?" is shown.
 - [ ] Must not: no record reaches the model: no customer, document, line, amount, payment, cost or receipt is fetched
   for it; only the question (which may contain a name the user typed or said, D-58) and Keel's help content (D-46;
   S-66 AC 9). No payment data ever (EV-17): a card, bank account or routing number in the question is removed on the
   phone first, with M-40 (D-62, S-88).
 - [ ] Must not: no AI reporting with figures (R-56 stays P2).
-- [ ] Rest of the functionality should remain As-Is — the "?" stays on each screen until OQ-29 is decided (S-62).
+- [ ] Rest of the functionality should remain As-Is — the walkthrough, How-to card, video and My Biz → Help (S-61, S-62).
 
 *Non-Functional Requirements*
 - [ ] EVAL: EV-16 (no figure in replies; hard gate or not is OQ-34), EV-17 (hard gate: 0 payment data, D-58), EV-18; routing accuracy
   threshold `[TBD — eng lead]`. AI-DATA. LOG-REDACT: questions are referenced, never copied into the log (S-67).
-  A11Y-BASE: the reply is announced; the screen it opens takes focus. EVT: Ask AI asked (how-to or record);
-  routed (screen); not covered.
+  A11Y-BASE: the reply is announced; the screen it opens takes focus. EVT: Ask AI opened (per screen, D-69); Ask AI
+  asked (how-to or record); routed (screen); not covered.
 
 *AI states* — Pattern: Q&A Chat (how-to answers); routing to a screen for record questions
 - [ ] Wait state while answering; cancel; every run logged (S-67); the AI mark per build (S-87).
@@ -3608,7 +3629,8 @@ and commits nothing, so there's no gate.
 
 **Out of scope (this story):** AI reporting and profitability questions with figures (R-56, P2); changing a draft (S-74).
 **Dependencies:** S-62, S-47, S-49, S-54, S-66, S-67, S-72; the AI data review (OQ-23).
-**Open questions:** OQ-23, OQ-24, OQ-29 (Ask AI and the "?"), OQ-34; OQ-28 closed by D-58; OQ-42 answered by D-65 (AC 10); Ask AI placement `[ux-lead]`; OQ-33
+**Open questions:** OQ-23, OQ-24, OQ-34; OQ-44 (offline, AC 8), OQ-45 (opening with the screen's how-to, AC 11), OQ-46
+(how less confident users find it, AC 11); OQ-29 answered by D-69 (AC 11); OQ-28 closed by D-58; OQ-42 answered by D-65 (AC 10); OQ-33
 (whether a question counts toward the AI allowance).
 **Test data needs:** P-09 and P-10 corpus rows `[H — replace with Phase 0 phrasings]`; a synthetic tenant with marker
 strings in customer, invoice and payment records; jobs for "Sam Rivera" and "Sam Rivers" (several matches); a how-to
@@ -4187,7 +4209,7 @@ being registered (AC 9); no customer data needed.
 number I happen to say or type before anything goes to the AI, and to tell me when it did, so that payment details
 never reach an AI provider even when I read them out by mistake.
 **Design:** `[design — ux-lead]` (where M-40 shows; its wording and "Add to which line?" are [H], ux-lead to finalise)
-**Traces to:** D-62 · D-64 (its reading confirmed by the PM, log row 18) · D-65 · D-58 · §9.3 data boundaries · N-18 · M-40 · R-46 (never logged) · R-51 (the notice) · R-10, R-16, R-68, R-69 · EV-17
+**Traces to:** D-62 · D-64 (its reading confirmed by the PM, log row 18) · D-65 (its reading confirmed by the PM, log row 21) · D-66 · D-58 · §9.3 data boundaries · N-18 · M-40 · R-46 (never logged) · R-51 (the notice) · R-10, R-16, R-68, R-69 · EV-17
 **Applicable for:** every feature on the registered list of AI-calling features (S-66 AC 10): estimate drafting by
 talking or typing, draft changes, note suggestions and Ask AI.
 **Impact areas:** capture (S-14) · drafting (S-15) · change a draft (S-74) · suggested note (S-83) · Ask AI (S-84) ·
@@ -4214,12 +4236,16 @@ gateway (S-66) · logging (S-67) · evals (S-72) · notice (S-87)
    whichever method is chosen, and a test asserts synthetic part, permit and serial numbers that fail those checks
    aren't removed.
 8. Given a removed number that wasn't payment data (a part, permit or serial number), then **M-40 offers "Add it
-   yourself"** (D-64), which asks **"Add to which line?"** `[copy — ux-lead; wording H]`, listing the draft's lines
-   plus the note, **with nothing picked in advance**: Keel doesn't guess where the number goes (D-65; OQ-40 and OQ-42
-   answered). The operator picks one and types the number there by hand. A test removes a synthetic part number from
-   a drafting transcript, taps "Add it yourself", and asserts every line and the note are listed and none is
-   selected. Whether it also offers a new line, and what it shows on a draft with no lines, is
-   `[TBD — PM + ux-lead, OQ-43]`.
+   yourself"** (D-64), which asks **"Add to which line?"** `[copy — ux-lead; wording H]`, listing the draft's lines,
+   then the note, then **"A new line"** last, **with nothing picked in advance**: Keel doesn't guess where the number
+   goes (D-65, D-66; OQ-40, OQ-42 and OQ-43 answered). On a draft with no lines, it lists the note and "A new line".
+   "A new line" adds an empty, unpriced line and opens it for the number; it goes out as "Price to follow" on an
+   estimate (D-38) and blocks invoice issue until priced (D-40); **Keel never fills in a price** (D-66). The operator
+   picks one and types the number there by hand. Tests: remove a synthetic part number from a drafting transcript,
+   tap "Add it yourself", and assert every line, the note and "A new line" are listed, in that order, and none is
+   selected; on a draft with no lines, assert only the note and "A new line" are listed; pick "A new line" and assert
+   one empty line is added with no price, shown as "Price to follow" on the estimate preview, and that an invoice with
+   it can't be issued until it's priced.
 9. Given a number the operator typed by hand, then **it's never in any AI request, now or later** (D-64, its reading
    confirmed by the PM, log row 18): a later change (S-74) or note suggestion (S-83) has it removed from the outgoing
    request. Otherwise it's like any field the operator types: **saved, synced (R-44) and printed on the issued
@@ -4237,9 +4263,11 @@ gateway (S-66) · logging (S-67) · evals (S-72) · notice (S-87)
    later AI requests quietly (D-65). M-40 shows only for a new number said or typed in a message (a transcript, chat
    text, a change request, an Ask AI question). A test types a synthetic part number by hand, asks two later changes,
    and asserts M-40 shows for neither; then asks a change that says a new planted number and asserts M-40 shows once,
-   for that number only. *Reading `[H — PM to confirm]`:* a number typed straight into a line or the note without
-   M-40 is also one the operator typed in themselves; if it looks like payment data, it's left out quietly too
-   (AI-DATA).
+   for that number only. **Confirmed by the PM (log row 21, D-65):** a number typed straight into a line or the note
+   without M-40 is also one the operator typed in themselves; if it looks like payment data, it's left out of AI
+   requests quietly, **with no M-40** (AI-DATA). A test types a synthetic card-format number straight into a line,
+   asks a change, and asserts the number is in no outgoing request and M-40 doesn't show. A later change must not
+   overwrite or drop that field: AC 11, `[TBD — eng lead, OQ-41]`.
 - [ ] Must not: no number is sent to the provider and removed afterwards; the check runs before the request leaves the
   phone.
 - [ ] Must not: these features never ask for or take card or bank details; card payments go through pay links
@@ -4259,12 +4287,12 @@ without the number (AC 2). Terminal summary: not applicable.
 **Out of scope (this story):** payment records in the tenant's own data, which never reach the model (S-66 AC 2, 7);
 what the notice says (S-87 AC 11).
 **Dependencies:** S-66, S-67, S-72, S-14.
-**Open questions:** OQ-41 (a later change and a hand-typed field, AC 11); OQ-43 (a new line in "Add to which
-line?", AC 8); OQ-23 (the AI data review, which includes the detection method). OQ-37 answered by D-62; OQ-40
-answered by D-64, whose reading the PM confirmed (log row 18, AC 9); OQ-42 answered by D-65 (AC 8, 12, 13).
+**Open questions:** OQ-41 (a later change and a hand-typed field, AC 11); OQ-23 (the AI data review, which includes the detection method). OQ-37 answered by D-62; OQ-40
+answered by D-64, whose reading the PM confirmed (log row 18, AC 9); OQ-42 answered by D-65 (AC 8, 12, 13), whose
+reading the PM confirmed (log row 21, AC 13); OQ-43 answered by D-66 (AC 8).
 **Test data needs:** synthetic transcripts, chat messages, change requests, Ask AI questions and note-suggestion text
 with planted synthetic numbers in card, bank account and routing number formats; synthetic part, permit and serial
-numbers (AC 7, 9, 13); a draft with several lines and a note (AC 8); never real numbers (SYNTH).
+numbers (AC 7, 9, 13); a draft with several lines and a note, and a draft with no lines (AC 8); never real numbers (SYNTH).
 **Labels / components:** v1 · ai · privacy · security · **Estimate:** —
 
 ---
@@ -4458,7 +4486,7 @@ actor on every record, R-58).
 | R-1 | P0 | S-01, S-02 | | R-35 | P0 | S-49 (D-57 branches: AC 2, 7–10; D-59: AC 2, 8), S-51; S-30, S-31, S-36 |
 | R-2 | P0 | S-06 | | R-36 | P0 | S-52, S-53 |
 | R-3 | P0 | S-56 | | R-37 | P0 | S-54 |
-| R-4 | P0 | S-57, S-58, S-85 (R-4(d), D-49) | | R-38 | P0 | S-55 |
+| R-4 | P0 | S-57, S-58, S-85 (R-4(d), D-49) | | R-38 | P0 | S-55 (D-68, D-69: AC 7, 8) |
 | R-5 | P0 | S-59 (and S-02, S-22) | | R-39 | P0 | S-04 |
 | R-6 | P0 | S-09, S-10, S-11 | | R-40 | P1 | S-79 |
 | R-7 | P0 | S-07 | | R-41 | P1 | S-80 |
@@ -4475,7 +4503,7 @@ actor on every record, R-58).
 | R-18 | P0 | S-26 | | R-52 | P0 | S-71 |
 | R-19 | P0 | S-27 | | R-53 to R-60 | P2 | none (E-15) |
 | R-20 | P0 | S-29, S-30, S-31 | | R-61 | P0 | S-60 |
-| R-21 | P0 | S-32 | | R-62 | P0 | S-61, S-62 |
+| R-21 | P0 | S-32 | | R-62 | P0 | S-61, S-62, S-84 (D-69: AC 11) |
 | R-22 | P0 | S-33 | | R-63 | P0 | S-63 |
 | R-23 | P0 | S-34 | | R-64 | P0 | S-64 |
 | R-24 | P0 | S-35 | | R-65 | P0 | S-50 |
@@ -4487,7 +4515,7 @@ actor on every record, R-58).
 | R-30 | P0 | S-43 | | §9.4 design system | — | S-73 |
 | R-31 | P0 | S-44, S-45, S-86 (cap, D-54) | | §9.3d N-13 terminal summary | — | S-28 |
 | R-32 | P0 | S-46 | | §9.3d G-03 | — | S-24 |
-| R-33 | P0 | S-47 (D-59: AC 8) | | §9.3b near-misses | — | S-21 |
+| R-33 | P0 | S-47 (D-59, D-67: AC 7, 8) | | §9.3b near-misses | — | S-21 |
 | R-34 | P1 | S-78 | | D-28 adapter | — | S-38 |
 
 **Stories not traceable to a single R-n, and why they're kept:** S-12 (R-13 plus the formulas of R-30, R-32, R-37),
@@ -4543,6 +4571,21 @@ S-74, S-84, S-88, and the baselines, spine, coverage and open-questions tables. 
 line?" also offers a new line). OQ-41 stays open with the eng lead. S-14, S-15, S-67, S-83 and S-87 cite D-62 or
 M-40 and were checked: they defer to S-88 for what M-40 does, so they need no change.
 
+**Changed by the PM's follow-up decisions on PRD v8.4 (PRD v8.6, log rows 20 to 24: row 21 in D-65, and D-66 to
+D-69), 2026-12-11:** no story added, removed or renumbered; still 88. **Row 21 / D-65:** a number typed straight into
+a line or the note is left out of AI requests quietly, with no M-40; S-88 AC 13's `[H — PM to confirm]` is removed.
+**D-66:** "Add to which line?" gains "A new line" (S-88 AC 8). **D-67:** draft and void invoices are under Invoices →
+All only (S-47 AC 7, 8; S-36 AC 9). **D-68:** the costs card shows on the job and on Home, and either dismissal clears
+both and Home's item for that job (S-85 AC 1, 3, 5, new AC 9; S-55 AC 2, new AC 7). **D-69:** Ask AI replaces the "?"
+on each screen; no criterion requires a "?" now (S-62 AC 3 rewritten; S-84 AC 8 rewritten, new AC 11; S-55 new AC 8).
+New criteria: S-55 AC 7, 8; S-84 AC 11; S-85 AC 9. Rewritten: S-36 AC 9; S-47 AC 7, 8; S-55 AC 2; S-62 AC 3; S-84
+AC 8; S-85 AC 1, 3, 5; S-88 AC 8, 13. S-62 is retitled (it no longer names the "?"). Stories whose criteria or
+citations changed (8): S-36, S-47, S-55, S-57, S-62, S-84, S-85, S-88, plus E-11's header, the spine, coverage,
+conflicts and open-questions tables. Answered: OQ-29 (D-69), OQ-31 (D-67), OQ-43 (D-66). Narrowed: OQ-30 (D-68;
+still open: the free job's skip `[TBD — PM]`, and refunded jobs). New: OQ-44 to OQ-46 (design Q-89 to Q-91). OQ-41
+stays open with the eng lead. **The `checks:` entry is now stale:** it was run against PRD v8.4's set and doesn't
+cover these changes; it's left unchanged here.
+
 ---
 
 ## Conflicts
@@ -4567,7 +4610,7 @@ decisions on PRD v8.1** (PRD v8.2, D-61).
 | CF-11 | Who writes the note to the customer | D-39; DD-55 | S-13, S-74, S-83 | PM | **Closed by D-52:** the AI suggests; the operator accepts or edits; nothing reaches the customer unaccepted |
 | CF-12 | **The D-47 notice omits estimate drafting.** D-47's release notice names Apple for speech and three features (draft changes, note suggestions, Ask AI) for the AI provider; drafting from a transcript (P-01, P-02) also calls a model (§9.3). Also, Apple transcription runs outside the AI gateway, so it isn't logged or metered there (S-66, S-67) | D-47; R-10, R-51; §9.3; S-66 AC 5 | S-03, S-66, S-87 AC 5 | PM + Legal + eng lead | **Closed by D-56:** the notice is built from one registered list of every AI-calling feature, estimate drafting included, and a test fails on an unlisted AI call (S-87 AC 1, 2, 5, 9; S-66 AC 10). The transcription half continues as CF-15 |
 | CF-13 | **D-55's hard gate vs the drafting transcript.** D-55 (provisional) sets 0 customer or payment data sent to the AI. The drafting transcript can name the customer; D-52 removes the name only before a note suggestion | D-52, D-55; §9.3 data boundaries | S-15, S-66 AC 1, S-72 EV-17 | PM + eng lead (data review) | **Closed by D-58:** customer names, addresses and contact details may go to the AI (Keel only); the gate is 0 payment data in any outgoing AI request; no redaction of customer details |
-| CF-14 | **D-41 vs declined, expired and void jobs.** D-41 says Open holds jobs with money due and Paid holds jobs with $0.00 owed; a declined or expired estimate owes nothing, and R-35 keeps them under Not won and All; a void invoice owes nothing either | D-41; R-35; C-23 | S-49 AC 3, S-47 AC 8 | PM | **Closed by D-57:** the ordered rule (balance due → Open; paid in full → Paid; declined or expired with no active invoice → Not won; else Open); void invoices ignored (S-49 AC 2, 7–10). **D-59** confirms "active invoice" as any invoice that isn't voided; the Invoices filter for void invoices stays OQ-31, narrowed by D-59 (a void invoice is under All) |
+| CF-14 | **D-41 vs declined, expired and void jobs.** D-41 says Open holds jobs with money due and Paid holds jobs with $0.00 owed; a declined or expired estimate owes nothing, and R-35 keeps them under Not won and All; a void invoice owes nothing either | D-41; R-35; C-23 | S-49 AC 3, S-47 AC 8 | PM | **Closed by D-57:** the ordered rule (balance due → Open; paid in full → Paid; declined or expired with no active invoice → Not won; else Open); void invoices ignored (S-49 AC 2, 7–10). **D-59** confirms "active invoice" as any invoice that isn't voided; the Invoices filter for void invoices was OQ-31, narrowed by D-59 and answered by D-67 (a void invoice is under All only) |
 | CF-15 | **R-46 and R-47 vs D-56 on transcription (new, v8.1).** D-56 makes speech to text Apple's service (on the phone, or Apple's servers) and says Keel never receives the audio. R-46 logs transcription "where it goes through the gateway", and R-47 meters transcription per user, separately, with a cost cap in the server gateway. With no gateway call there's nothing to log, meter or cap there | D-56; R-46, R-47 | S-14, S-66 AC 5, S-67 AC 1, S-87 | PM + eng lead | **Closed by D-61:** R-46 and R-47 cover only the AI requests Keel pays for; for speech, Keel records only that a voice session ran and whether it worked, with no audio and no words (S-14, S-22, S-66 AC 5, S-67 AC 1, 6) |
 
 ---
@@ -4606,9 +4649,9 @@ Answered questions stay in the table with their answer, so references to them st
 | OQ-26 | = CF-12 (drafting and the notice; Apple transcription outside the gateway) | PM + Legal + eng lead | — | **Answered by D-56** (the registered list, drafting included); the transcription half continues as CF-15 |
 | OQ-27 | = CF-13 (the drafting transcript and the 0-customer-data gate) | PM + eng lead | — | **Answered by D-58** (customer details may go; the gate is 0 payment data) |
 | OQ-28 | Names in AI requests: a customer change by voice (R-16) and a name in an Ask AI question (R-68) put a name in the request. Remove it first, or not support it? | PM + eng lead (data review) | — | **Answered by D-58:** the name may go; it's resolved on the phone and the customer is confirmed there before issue (S-74 AC 12, S-84 AC 5); **confirmed by D-60** for R-16, with guards (a saved customer, or a new one from the operator's details only; S-74 AC 12–13) |
-| OQ-29 | Does Ask AI replace the "?" on each screen (DD-49), or sit beside it (R-62)? | PM + `ux-lead` | S-62 AC 3, S-84 | **Open (new, v8)** |
-| OQ-30 | The costs card: where it shows besides the job (Home?); how "Not for this job" and "Stop reminding me" affect Home's "finished jobs with no costs"; whether skipping the free job's M-30 counts toward the 3; refunded jobs | PM + `ux-lead` | S-85 AC 1, AC 8; S-55 AC 2; S-57 | **Open (new, v8)** |
-| OQ-31 | Which Invoices filter shows draft and void invoices (D-44 names Unpaid · Paid · All only) | PM | S-47 AC 8 | **Narrowed by D-59 (v8.2):** a void invoice is listed under All. Still open: draft invoices, and whether a void invoice also shows under another filter |
+| OQ-29 | Does Ask AI replace the "?" on each screen (DD-49), or sit beside it (R-62)? | PM + `ux-lead` | — | **Answered by D-69:** Ask AI replaces the "?" on each screen (S-62 AC 3, S-84 AC 11). Its consequences are OQ-44 to OQ-46 |
+| OQ-30 | The costs card: where it shows besides the job (Home?); how "Not for this job" and "Stop reminding me" affect Home's "finished jobs with no costs"; whether skipping the free job's M-30 counts toward the 3; refunded jobs | PM | S-85 AC 8; S-57 | **Narrowed by D-68 (v8.6):** the card shows on the job and on Home; either dismissal, in either place, clears both and Home's item for that job (S-85 AC 1, 3, 5, 9; S-55 AC 7). Still open: whether skipping the free job's first-job M-30 counts toward the 3 `[TBD — PM]` (design Q-84), and refunded jobs (S-85 AC 8) |
+| OQ-31 | Which Invoices filter shows draft and void invoices (D-44 names Unpaid · Paid · All only) | PM | — | **Answered by D-67 (v8.6):** draft and void invoices are under All only; a draft never in Unpaid or its amount-owed total; a void invoice never under Paid (S-47 AC 7, 8; S-36 AC 9). *Narrowed earlier by D-59 (v8.2)* |
 | OQ-32 | = CF-14 (D-41 vs declined, expired and void jobs) | PM | — | **Answered by D-57** (S-49 AC 2, 7–10) |
 | OQ-33 | Do draft changes (P-03), note suggestions (P-11) and Ask AI questions (P-09, P-10) count toward the free AI allowance and Pro fair use (R-47)? Also D-53's chat drafting count | PM + eng lead | S-22 AC 9, S-74, S-83, S-84 | **Open (new, v8)** |
 | OQ-34 | Is "no record figure in an Ask AI reply" (EV-16) a hard gate? | Eng lead | S-72 AC 4, S-84 | **Open (new, v8)** |
@@ -4620,7 +4663,10 @@ Answered questions stay in the table with their answer, so references to them st
 | OQ-40 | **A number removed that wasn't payment data (new, v8.2, D-62).** D-62 removes anything that looks like a card, bank account or routing number. What does the operator see and do when the removed number wasn't payment data (a long part number, a phone number), and can they put it back by hand? | PM + eng lead (with `ux-lead` for M-40) | — | **Answered by D-64:** M-40 offers "Add it yourself", which opens the line or note for the operator to type the number by hand; what's typed by hand stays on the phone and isn't sent to the AI; no "send it anyway"; detection should use checks real payment numbers pass, such as the card checksum `[H — eng lead]` (S-88 AC 7 to 11, S-74 AC 14, 16). The wrinkle it names continues as OQ-41 |
 | OQ-41 | **A later AI change and a hand-typed field (new, v8.3, D-64).** On a later AI change (R-16), the hand-typed number is still removed from the outgoing request, so the AI's change must not overwrite or drop a field it couldn't see. How is that kept true? Recorded as the decision log states it; not decided here | Eng lead | S-74 AC 16, S-88 AC 11 | **Open (new, v8.3)** |
 | OQ-42 | **Where "Add it yourself" leads (new, v8.3, D-64).** M-40's "Add it yourself" opens "the line or note". Which line, when the number was removed from a drafting transcript and the model never saw where it belonged? What does M-40 offer when there's no line or note at all (an Ask AI question, P-09, P-10)? Does M-40 show again when a hand-typed number is left out of a later request? | PM + `ux-lead` | — | **Answered by D-65:** "Add it yourself" asks "Add to which line?" (wording `[H — ux-lead]`), listing the draft's lines plus the note, with nothing picked in advance; in Ask AI, M-40 only says the number was left out and the question was asked without it, with no "Add it yourself"; M-40 doesn't show again for a number the operator typed in themselves, which later requests leave out quietly (S-88 AC 8, 12, 13; S-74 AC 14, 16; S-84 AC 10) |
-| OQ-43 | **"Add to which line?" when the number has no line yet (new, v8.4, D-65).** D-65 lists the draft's lines plus the note. Should it also offer a new line, for a number that belongs on a line not yet on the draft, and what does it show on a draft with no lines? Recorded, not decided here | PM + `ux-lead` | S-88 AC 8 | **Open (new, v8.4)** |
+| OQ-43 | **"Add to which line?" when the number has no line yet (new, v8.4, D-65).** D-65 lists the draft's lines plus the note. Should it also offer a new line, for a number that belongs on a line not yet on the draft, and what does it show on a draft with no lines? Recorded, not decided here | PM + `ux-lead` | — | **Answered by D-66 (v8.6):** "A new line" is the last row, adding an empty, unpriced line opened for the number ("Price to follow" on an estimate, D-38; blocks invoice issue until priced, D-40); on a draft with no lines, the sheet lists the note and "A new line" (S-88 AC 8) |
+| OQ-44 | **What Ask AI shows with no connection (new, v8.6, D-69).** The written how-to steps worked offline from the "?"; Ask AI needs a connection and now replaces the "?". What does a tap on Ask AI show offline? Recorded, not decided here (design Q-89; PRD §15) | PM + `ux-lead` | S-84 AC 8 | **Open (new, v8.6)** |
+| OQ-45 | **Does Ask AI open with the current screen's how-to steps? (new, v8.6, D-69).** The "?" opened that screen's written steps in one tap; Ask AI opens a chat (DD-49). Recorded, not decided here (design Q-90; PRD §15) | PM + `ux-lead` | S-84 AC 11, S-62 AC 3 | **Open (new, v8.6)** |
+| OQ-46 | **How less confident users (D-10) find help without a "?" (new, v8.6, D-69).** They may not think to ask a chat, or read "Ask AI" as help. Recorded, not decided here (design Q-91, a Phase 0 test; PRD §15) | PM + `ux-lead` | S-84 AC 11 | **Open (new, v8.6)** |
 
 ---
 
