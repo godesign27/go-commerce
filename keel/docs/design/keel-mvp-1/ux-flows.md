@@ -6,8 +6,10 @@ aliases: [Keel MVP 1, Keel V1, keel-mvp-1]
 status: draft
 author: ux-lead (ux-design)
 created: 2026-11-28
-updated: 2026-11-29 (detailed design: C-20 to C-24 proposed; F-14 to F-22 prototyped in detailed-prototype.html)
+updated: 2026-12-10 # aligned with PRD v8.4 (D-40 to D-65): §9 marks C-1 to C-24 against the PRD decisions; F-14, F-15, F-16, F-17, F-19, F-20, F-21 fixed where the PRD changed them (Not won, Invoices, refund and payment caps, R-16 in P0); new F-23 to F-26 (change a draft by talking or typing, Ask AI, a payment number left out with Add to which line?, the suggested note); §10 adds Q-80 to Q-88. Earlier: 2026-11-29 (detailed design: C-20 to C-24 proposed; F-14 to F-22 prototyped in detailed-prototype.html)
 source:
+  - keel/docs/prd/keel-mvp-1.md v8.4 (2026-12-10; D-38 to D-65; R-11, R-16, R-20, R-30, R-31, R-33, R-35, R-51, R-68, R-69; M-36 to M-40; §15)
+  - keel/docs/prd/keel-mvp-1-pm-decisions-2026-12-10.md (rows 1 to 19)
   - PM decisions D-33 to D-37 (2026-11-29), cited by ID as recorded in keel/docs/prd/keel-mvp-1.md v6 §9.6; design consequences in ux-keel-design.md §9 DD-20 to DD-29
   - keel/docs/prd/keel-mvp-1.md (v3; R-3, R-5, R-6, R-17, R-20, R-21, R-29 to R-31, R-35 to R-38, R-44, R-51, R-61 to R-66; §9.1; §9.3)
   - keel/docs/design/keel-mvp-1/ux-keel-design.md (§8 F-0 to F-13; §11 Q-2, Q-14, Q-15, Q-16)
@@ -25,9 +27,17 @@ stated in PRD v3 is tagged **[H]**. Where a flow needs a new requirement or mess
 in **§9 PRD changes needed**. Message IDs proposed here (**M-31 to M-35**) are **PRD gaps**: proposals for
 `product-lead`, not part of the PRD.
 
+> **Change note, 2026-12-10 (PRD v8.4).** The PRD has decided most of what this doc proposed: C-1 to C-14 became
+> D-15 to D-22 and R-67; C-15 to C-18 were applied in v6; C-20 to C-23 are confirmed (D-41, D-43, D-57); C-24 is
+> with Legal (§9). Where a later decision changed a flow, the flow now says so and cites it: Jobs → **Not won** for
+> declined and expired jobs (D-57); **Invoices** (Unpaid · Paid · All) in place of Money → Owed (D-44); manual
+> refunds capped at net received (D-48) and manual payments at the balance (D-54); the in-app confirmation for a
+> manual payment (D-50); R-16 in V1 with real AI (D-42). New flows **F-23 to F-26** (§8c to §8f) cover the
+> P0 AI features added in v8 to v8.4. Where something needs a decision, it's an open question (§10), not decided here.
+
 **Conventions used in every flow:**
 - **Gates (G-n):** confirmation steps from PRD §9.3d. Messages (M-n): PRD §9.3e. Copy is draft and `ux-lead`'s; stories cite IDs.
-- **iPad (R-63):** at regular width, two columns where the PRD names them (Jobs, Owed, the editor). Gates and sheets are form sheets; the share sheet is a popover. Compact width uses the phone layout.
+- **iPad (R-63):** at regular width, two columns where the PRD names them (Jobs, Invoices, the editor; D-44). Gates and sheets are form sheets; the share sheet is a popover. Compact width uses the phone layout.
 - **First-run tips (R-61) and "?" help (R-62):** tips appear only on the screens R-61 lists, never on gates. "?" help opens that screen's written steps. **R-62 requires the written steps to be updated whenever a flow changes**, so each flow lists the steps it adds.
 - **Accessibility (R-52):** VoiceOver labels; status announced; 44 × 44 pt targets; status never shown by colour alone (DD-09).
 
@@ -95,7 +105,7 @@ have the PDF they were sent, and Keel never contacts them.
 | Entitlement | Recording a decline is never behind Pro (R-4: the paywall never blocks issued records) |
 
 **Lists and Home**
-- Jobs shows the status **Declined** (R-35). Declined jobs appear under **All** only, not **Open** [H].
+- Jobs shows the status **Declined**, with a **Declined** tag, under **Not won** and **All**, not **Open**, while it has no invoice that isn't void (R-35, D-57, D-59).
 - Home "Needs action" (R-38) never lists declined jobs.
 
 **iPad.** Job detail in the right column. The G-07 sheet is a form sheet.
@@ -123,8 +133,9 @@ have the PDF they were sent, and Keel never contacts them.
    - the new draft opens with only the date changed (default: today + the profile's expiry days, R-2);
    - Review → **G-04** (M-06) → share (G-05).
 4. **The client says yes after expiry:** R-20 lets an expired estimate be revised or extended, but doesn't say whether it can be accepted.
-   - Proposed [H]: **Mark accepted** stays available on an expired estimate, with a warning: "This estimate expired on Dec 28. Recording a yes means you'll honour its price." It records against that exact version.
-   - This is PRD change C-4. The alternative — extend first, then accept — adds a send the client doesn't need.
+   - **Decided (D-18):** **Mark accepted** stays available on an expired estimate, with a warning: "This estimate expired on Dec 28. Recording a yes means you'll honour its price." It records against that exact version.
+   - **By voice (D-51):** P-04 searches expired estimates too; unexpired matches are listed first; the confirmation (M-21) shows "Expired n days ago" above Accept.
+   - Recording a yes moves the job from **Not won** back to **Open** (D-57, rule 4).
 5. **The free job (R-3, D-8):** if the free job's estimate expires without being converted, the same **M-32** shows, and the same "revising keeps it" rule [H] applies.
 
 **Screen states**
@@ -137,7 +148,7 @@ have the PDF they were sent, and Keel never contacts them.
 | Entitlement | Extending is an issue, so after the free job and without Pro it hits the paywall (R-4b, R-5). Viewing never does |
 
 **Lists and Home**
-- Jobs shows **Expired** (R-35), under **All**, not **Open** [H].
+- Jobs shows **Expired**, with an **Expired** tag, under **Not won** and **All**, not **Open**, while it has no invoice that isn't void (R-35, D-57). It keeps **Mark accepted** (D-18).
 - R-38's "awaiting an answer for more than 7 days" item stays as specified. After expiry it changes to "Expired — extend or revise?" [H].
 
 **iPad.** Same; the extend draft opens in the editor + preview columns.
@@ -167,9 +178,7 @@ have the PDF they were sent, and Keel never contacts them.
 - **Cancel the revision:** the version 2 draft stays saved, and version 1 stays current. **Discard draft** deletes version 2 (it was never issued, so nothing is numbered). M-18: "Version 2 discarded. Version 1 is still current."
 - **Invoice already issued from version 1:** Revise isn't offered. The invoice path is void and reissue (R-25), or a credit note (R-26, P1).
 - **An earlier version's draft is open:** only one draft version at a time [H]. Revise opens the existing draft.
-- **Numbering — open question (PRD change C-1):** does a version keep the same number with a version suffix (E-0001 v2), or take a new number (E-0002)?
-  - R-17 says issued versions get "a unique tenant-scoped number"; R-21 says the old version keeps "its number".
-  - Proposed [H]: **the same number with a version suffix**, so the client sees one estimate changing, and the gap-safe sequence counts estimates, not versions.
+- **Numbering — decided (D-15, from C-1):** a version keeps the estimate's number with a version suffix (E-0001 v2); the gap-safe sequence counts estimates, not versions.
 - **What the client sees:** only what the operator shares. Keel can't recall version 1, because sharing isn't reversible (§9.3d), and the G-04 sheet says so.
 
 **Screen states**
@@ -179,7 +188,7 @@ have the PDF they were sent, and Keel never contacts them.
 | Loading | Copying lines into the new draft (instant; no progress needed) |
 | Offline | The draft can be edited offline (R-44). Issue and Share need a connection (M-25) |
 | Error | Issue fails → the draft is kept, nothing numbered (standard issue error). Share cancelled → M-13 "skipped" |
-| Partial data | Unpriced or "check this" lines block Issue, the same as F-1 (G-03, F-19) |
+| Partial data | Unchecked "check this" lines block Issue, the same as F-1 (G-03, F-19, D-17). **Unpriced lines don't block (D-38):** they go out as "Price to follow" and the total leaves them out (M-04); a missing quantity and unset tax still block |
 | Entitlement | Revising the free job's estimate stays inside the free job [H] (PRD change C-3). Revising any other job's estimate needs Pro at Issue (R-4b) |
 
 **Lists and Home.** Jobs shows one row per job (R-35) with the current version's status and total. Job detail
@@ -218,7 +227,7 @@ gets a **Versions** section: v2 Current · v1 Superseded (tap to view the read-o
   - Tapping the phone or email opens the phone's own call, text or mail app [H]. That's the user's own action, not a Keel send.
 - **Jobs** for this customer: each row shows status and amount; tapping opens job detail.
 - **Documents:** estimate and invoice numbers.
-- **Owed:** the balance across open invoices (matches Money → Owed, R-33).
+- **Owed:** the balance across unpaid invoices (matches Invoices → Unpaid, R-33, D-44).
 - **Actions:**
   - **New estimate for this customer** [H]: opens New with the customer prefilled, so the customer question is skipped (R-11: never ask for a fact it already has).
   - **Edit**.
@@ -230,7 +239,8 @@ gets a **Versions** section: v2 Current · v1 Superseded (tap to view the read-o
 - **Duplicates** [H — PRD gap]: on save, if the name, phone or email matches an existing active customer → **M-33** [H]:
   - "Pat Henley may already be saved (same phone number)."
   - Options: **Open the saved one** · **Save as a new customer** · Cancel.
-  - **Merging duplicates is out of V1** [H]: it touches issued snapshots and audit. It's a later question (§10).
+  - **Merging duplicates is out of V1 (D-21):** it touches issued snapshots and audit.
+  - **A new customer started by a change by talking or typing (D-60, D-63):** the duplicate check runs when it's confirmed, not when the change makes it; see F-23 (§8c).
 - **Edits:**
   - apply to **drafts and future documents only**;
   - issued estimates and invoices keep the details they were sent with (R-6 snapshot). The save confirmation says so in plain words;
@@ -240,7 +250,7 @@ gets a **Versions** section: v2 Current · v1 Superseded (tap to view the read-o
 - **Archive is always available** (R-6).
   - Archived customers leave the list and the pickers, but stay on their jobs and documents.
   - **Restore** brings them back.
-- **Archiving a customer who still owes money** [H]: a warning — "Pat still owes $668.88. The invoice stays open and shows in Owed." Then Archive · Cancel. It isn't blocked.
+- **Archiving a customer who still owes money** [H]: a warning — "Pat still owes $668.88. The invoice stays open and stays under Invoices → Unpaid." Then Archive · Cancel. It isn't blocked.
 - **Delete:** offered **only for a customer with no issued documents** (R-6: "never hard-deleted while they have issued documents").
   - A destructive confirmation: "Delete Pat Henley? This can't be undone. Their draft estimates will have no customer."
   - There's no PRD gate for this (PRD change C-7). It uses the G-08 pattern, not a new design.
@@ -257,7 +267,7 @@ gets a **Versions** section: v2 Current · v1 Superseded (tap to view the read-o
 | Partial data | A customer with no phone or email shows "Add a phone or email to send them estimates" (F-1's fix 2 requires one before issue) |
 | Entitlement | Customers are always viewable and editable, with or without Pro (R-4, R-5: records stay readable) [H] |
 
-**iPad.** Customers list + detail in two columns [H]. R-63 names only Jobs, Owed and the editor (PRD change C-8);
+**iPad.** Customers list + detail in two columns [H]. R-63 names only Jobs, Invoices and the editor (PRD change C-8);
 this follows the same pattern.
 
 **Tips and help.**
@@ -286,6 +296,7 @@ this follows the same pattern.
    - **payment confirmed** (M-15);
    - **payment failed or refunded** (M-16), from verified events only; a refund recorded by hand never notifies (F-21);
    - **free job paid** — deep-links to the paid job, where **M-30** asks for costs.
+   - **A payment recorded by hand never sends a push (D-50):** it shows M-15's in-app manual confirmation (the amount recorded, the balance still due, Undo while it shows).
    - No marketing, no reminders (R-34 reminders are one-off and in-app, P1).
 5. **Lock-screen content (PRD flow 17, D-33, 2026-11-29; DD-20):**
    - **Default:** the body says only what happened — "Payment received" · "A payment didn't go through" · "A refund was recorded" [H]. No amount, no invoice number, no customer name. The customer is a third party (PRD §10);
@@ -338,7 +349,7 @@ item it maps to. It's different from an **unpriced** line, which has no saved ra
 
 **Branches**
 - **Several candidates for one line:** the saved-item list (M-03, G-02) rather than "check this".
-- **Voice change (R-16, P1):** a line changed by voice shows the highlighted-edit pattern with Undo. Not "check this".
+- **A change by talking or typing (R-16, P0 since D-42):** a changed line shows the highlighted-edit pattern ("Just changed") with Undo (M-39). Not "check this". See F-23.
 - **Unpriced and uncertain:** both tags show. Set rate and Looks right are separate actions.
 
 **Screen states**
@@ -388,7 +399,7 @@ These are short specs. Each is P0 in the PRD but absent from the prototype and f
 1. When Pro ends (cancelled or payment failed in the App Store), Home shows a notice: "Pro has ended. Your jobs and records are all still here. To issue new estimates or invoices, renew Pro."
 2. **Viewing, sharing again, recording payments, recording costs and export** keep working (R-4, R-5).
 3. **Issue** on an estimate or invoice → the **paywall** (R-4b variant: "Renew Pro to issue"). "Not now" returns to the saved draft.
-4. **AI drafting** follows the free account's cap: 10 AI drafts in total (R-47, D-34 [H]). If they're used, the F-22 cap-reached state shows, with the Pro wording "Renew Pro for AI drafting". Whether drafts made on Pro count toward the 10 is open (Q-40).
+4. **AI drafting** follows the free account's cap: 10 AI drafts in total (R-47, D-34 [H]). If they're used, the F-22 cap-reached state shows, with the Pro wording "Renew Pro for AI drafting". **Drafts made on Pro don't count toward the 10 (D-43, C-22).**
 5. Restore purchases (R-5) is on the paywall and in My Biz → Plan.
 
 **Screen states**
@@ -405,7 +416,7 @@ These are short specs. Each is P0 in the PRD but absent from the prototype and f
    - an explanation first: "Issued estimates, invoices and payment records are kept for [TBD — Legal] because they're financial records. Everything else is deleted." It names exactly what's kept;
    - a destructive confirmation (G-08 pattern), plus re-authentication [H — eng];
    - after deletion: signed out, with a confirmation.
-4. **The AI and voice notice** (R-51) can be re-read here.
+4. **The AI and voice notice** (R-51, M-38) can be re-read here: the first-use line and "What Keel sends", built from the registered list (D-56), saying customer names and addresses are sent and payment details never are (D-58), and that speech to text is Apple's service (copy: `ux-copy.md` §2a.6, a draft for Legal).
 
 **Screen states**
 - **Offline:** export and delete need a connection.
@@ -433,7 +444,7 @@ Keel is R-60, P2). Keel **records** a refund in one of two ways, and **a refund 
 2. **G-07** sheet: amount, date, note.
    - The plain line: "This only changes your records. Keel doesn't send money back; refund your customer yourself, or in Stripe or Square."
    - Options: **Record refund** · Cancel.
-   - An amount above the net received asks for confirmation (M-22 pattern).
+   - **Capped at net received (D-48):** the amount field shows "Up to $x"; anything more can't be recorded as a refund, and the sheet links to **Add the extra as a cost** on the job (R-36). Net received never goes below $0.00 (M-22).
 3. The status changes as above. The row reads "Refund $200.00 · **Manual** · Dec 3".
 4. No notification (R-67: manual records never notify).
 5. **Delete** the manual refund: a destructive confirmation (G-08 pattern), audited (R-48). The invoice goes back to its earlier status.
@@ -444,8 +455,8 @@ Keel is R-60, P2). Keel **records** a refund in one of two ways, and **a refund 
 |---|---|---|
 | Invoice header | Badge **Refunded**; "Refunded $1,168.88 · Net received $0.00" | Badge **Partly refunded**; "Refunded $200.00 · Net received $968.88" |
 | Invoice actions | No Reopen, no pay link, no Record a payment [H]. Share again stays (the PDF shows the refund) [H] | Record a refund stays available up to the net received. No Reopen |
-| Job row (Jobs, search, customer detail) | **Refunded**; under All only | **Partly refunded**; under All only |
-| Money → Owed | Not listed | Not listed (unless an unpaid part remains: Q-36) |
+| Job row (Jobs, search, customer detail) | **Refunded tag** (D-41), not a status; under **Paid** when $0.00 is owed | **Partly refunded tag** (D-41); under **Open** while part is still owed, otherwise **Paid** (D-41, D-57) |
+| Invoices (D-44) | Under **Paid** ($0.00 owed) | Under **Paid**, or under **Unpaid** while the part never paid is still owed (C-20, D-43) |
 | Home | Never in Needs action; "this month" received figures use net received [H] | Same |
 | Profit card (DD-25) | Received · Refunded (−) · Net received $0 · Costs · Fees → a loss stated in words | Net received used for profit |
 
@@ -459,9 +470,9 @@ Keel is R-60, P2). Keel **records** a refund in one of two ways, and **a refund 
 | Partial data | A provider refund with no fee report → the fee stays as a cost, marked "estimated" (R-32, Q-38) |
 | Entitlement | Recording a refund is never behind Pro (R-4: records stay usable) |
 
-**Edge cases sent to the PM:** a refund on a part-paid invoice (design doc Q-36); voiding after a refund (Q-37).
+**Edge cases, decided (D-43):** a refund on a part-paid invoice leaves the part never paid as the balance due (C-20); Refunded is final, corrected with a new invoice, never voided (C-21).
 
-**iPad.** The invoice in the right column beside Owed or Jobs; the G-07 sheet is a form sheet.
+**iPad.** The invoice in the right column beside Invoices or Jobs; the G-07 sheet is a form sheet.
 
 **Tips and help.** No tip. "?" (invoice) gains: *"If you give money back, refund it in Stripe or Square, or record it here if you paid it back yourself. The invoice shows Refunded; it doesn't go back to owed."*
 
@@ -491,9 +502,9 @@ visible cap**, with a fair-use limit of **300 a month** handled server-side. The
    - "AI drafting is paused until Dec 29. You've drafted a lot this month. Everything else works, including the manual editor." (the date comes from the server, Q-35)
    - **Write it in the manual editor** · **Contact support**. No upsell and no number.
 
-**Steps: Pro lapsed** (F-20.2): the free rule applies. If the 10 are used, the cap-reached state shows with "Renew Pro for AI drafting" (Q-40).
+**Steps: Pro lapsed** (F-20.2): the free rule applies. If the 10 are used, the cap-reached state shows with "Renew Pro for AI drafting". Drafts made on Pro don't count (D-43).
 
-**What counts** (proposed, Q-34): a drafting run that returns a draft counts, including Draft again. Cancelled (M-18), failed (M-11, M-12) and manual drafts don't.
+**What counts** (proposed, Q-34): a drafting run that returns a draft counts, including Draft again. Cancelled (M-18), failed (M-11, M-12) and manual drafts don't. **D-53 [H]:** a draft counts only once it has a customer and at least one line. Whether changes (R-16), note suggestions (R-69) and Ask AI count is open (PRD §15).
 
 **Screen states**
 
@@ -510,36 +521,160 @@ visible cap**, with a fair-use limit of **300 a month** handled server-side. The
 
 ---
 
+## 8c. F-23 Change a draft by talking or typing (added 2026-12-10)
+
+**Traces to:** R-16 (P0, D-42), R-11, R-12, R-13, R-6, P-03, G-01, G-02, G-03, M-02, M-03, M-33, M-39, M-40 ·
+**D-42, D-58, D-60, D-63, D-64, D-65** · design doc DD-51, DD-59, DD-60, DD-61 · copy `ux-copy.md` §2a.1 to §2a.4
+
+**Steps**
+1. Open draft (AI or by hand) → **Ask AI** in the editor's action stack (DD-51, DD-53) → the edit chat, with a mic
+   and a text box.
+2. The operator says or types a change ("add two more hours and take off the disposal"). Before the request goes to
+   the AI, the phone removes anything that looks like a card, bank account or routing number (D-62) → **M-40**,
+   drafting form, inline under the message (F-25).
+3. The change applies at once. Changed lines carry **Just changed**; **M-39** shows what changed, with **Undo** and
+   **Keep changing**. Undo puts the draft back exactly as it was.
+4. **Prices follow R-12:** only a saved rate or a price said in this request ("you said"); a whole-line price on a
+   line of several hours asks "per hour or for the whole line?" and changes nothing (G-01).
+5. **A change of customer (D-60):**
+   - a customer **already saved** → found on the phone by deterministic search (R-6); several matches → G-02 list
+     (M-03). It's marked unconfirmed until the operator confirms it (R-11, D-58) [H — Q-88 on how];
+   - a **new customer** started only from details the operator gave → on the draft only, marked **New customer**
+     (D-63, DD-59). Details not given stay "not given"; Keel never fills them in (D-60);
+   - **Confirm customer** (on the row, or at the latest at G-03 before issue) runs R-6's duplicate check → **M-33**
+     at confirmation (§2a.4): Use the saved one · Save as a new customer · Cancel. Only then is it saved to the
+     customer list;
+   - **Undo** takes the new customer off the draft; nothing is left in the customer list (D-63).
+
+**Branches**
+- **Not understood**, or a price nobody said → M-02 / M-03; nothing changes.
+- **A number the operator typed by hand** in a line or the note (F-25) → left out of this request quietly, with no
+  M-40 (D-65). Whether the change can overwrite or drop that field is the eng lead's open question (PRD §15;
+  design Q-82). The design shows nothing extra until it's answered.
+
+**Screen states**
+
+| State | What shows |
+|---|---|
+| Working | "Changing the draft…" in the thread; Cancel keeps the draft as it was |
+| Offline | M-25: the change needs a connection; the draft stays as it was and can be edited by hand |
+| AI unavailable | M-11 pattern: "Changes with Ask AI aren't available right now. Nothing changed. Edit the draft by hand." |
+| Test build | "Test · not AI" (DD-51) |
+
+**iPad.** The edit chat is a form sheet beside the editor; the editor stays visible.
+
+---
+
+## 8d. F-24 Ask AI (added 2026-12-10)
+
+**Traces to:** R-68 (P0), R-62, R-65, R-6, P-09, P-10, M-19, M-25, M-37, M-40 · **D-46, D-58, D-62, D-65** ·
+design doc DD-49 · copy `ux-copy.md` §2a.1, §2a.2
+
+**Steps**
+1. **Ask AI** (one entry, D-46; DD-49 places it in the header and in My Biz) → a full-screen chat with suggested
+   questions.
+2. The operator types or says a question. Any card, bank account or routing number is removed first → **M-40, Ask
+   AI form**: "your question was asked without it", **no "Add it yourself"** (D-65).
+3. **How-to** (P-09) → the answer from Keel's help content, with **Open the steps** (M-37).
+4. **Record question** (P-10) → "Opening Invoices → Unpaid" and the screen opens with that filter; **the screen shows
+   the figures, from the records on the phone; the reply states none** (D-46, M-37). A job or customer named in the
+   question is resolved on the phone by deterministic search; several matches → M-03.
+5. **A change request on an open draft** → R-16 (F-23), with its own M-40 form and "Add it yourself".
+6. **Can't answer or route** → M-37: "Ask AI can't answer that", with the written steps and contact support.
+
+**What the AI receives (D-46, D-58):** the question and Keel's help content. Never records. A name in the
+question may go with it.
+
+**Screen states.** Offline: M-25, with the written steps still available (R-62). AI unavailable: the written steps
+and contact support. Test build: "Test · not AI" (DD-49).
+
+**Open:** whether Ask AI replaces the "?" on each screen (R-62) or sits beside it (PRD §15; design Q-85). The "?"
+stays until the PM decides.
+
+---
+
+## 8e. F-25 A payment number left out, and "Add it yourself" (added 2026-12-10)
+
+**Traces to:** N-18, M-40, R-16, R-44, R-51, R-68, R-69 · P-01 to P-03, P-09 to P-11 · **D-58, D-62, D-64
+(reading confirmed, log row 18), D-65** · design doc DD-60, DD-61 · copy `ux-copy.md` §2a.2, §2a.3
+
+**Steps (drafting, a draft change, or the text for a note suggestion)**
+1. The operator says or types a message with a number that looks like a card, bank account or routing number.
+2. Before the AI call, the phone removes it and sends the rest (D-62). The number isn't kept in the draft or logs.
+3. **M-40** (drafting form) shows inline under the message; the message reads "[number left out]".
+4. **OK** → carry on. Nothing else happens.
+5. **Add it yourself** (when it wasn't payment data: a part, permit or serial number, D-64) → **"Add to which
+   line?"** (DD-61): the draft's lines plus the note, **nothing picked in advance** (D-65). **Add it here** stays
+   disabled until one is picked.
+6. The chosen line or the note opens for typing, with the hint "It's saved on your draft and printed on the
+   estimate, and it's never sent to the AI". **There's no "send it anyway"** (D-64).
+7. What's typed by hand is **saved, synced (R-44) and printed** on the issued estimate or invoice like any field, and
+   is **never in any AI request, now or later** (D-64, log row 18). **M-40 doesn't show again for it** (D-65).
+
+**Ask AI (P-09, P-10):** M-40's Ask AI form only: the question was asked without the number; **no "Add it
+yourself"** (D-65).
+
+**Open (§10):**
+- **Q-80:** whether "Add to which line?" also offers a new line, and what it shows on a draft with no lines (PRD §15;
+  OQ-43 in the story set). Not decided; the prototype shows only the lines and the note until it is.
+- **Q-81:** D-65's [H]: a number typed straight into a line or the note, without M-40, is treated as one "the
+  operator typed in themselves", so if it looks like payment data it's left out of AI requests quietly too.
+- **Q-82:** a later AI change and a hand-typed field it couldn't see [TBD — eng lead].
+
+---
+
+## 8f. F-26 A suggested note to the customer (added 2026-12-10)
+
+**Traces to:** R-69 (P0), R-17, R-18, P-11, G-10, M-36, M-40 · **D-39 (in part), D-52, D-58** · design doc DD-55,
+DD-63 · copy `ux-copy.md` §2a.1
+
+**Steps**
+1. A draft made by talking or typing (it has a transcript or chat text) → when the draft opens, the Notes field
+   shows a **Suggested** note (M-36), if one was produced [H — DD-63, Q-86].
+2. **Use this note** or **Edit** → it becomes the operator's note (D-39): up to 1,000 characters, printed as written.
+   **Dismiss** → the Notes field stays empty.
+3. Until it's used or edited, it isn't the note: **not on the preview, the PDF, the share text or the issued
+   snapshot** (D-52).
+4. The assistant never changes a note the operator wrote or accepted.
+
+**Branches.** No suggestion produced, or AI unavailable → the Notes field is empty, as for a draft built by hand.
+A payment number in the source text → removed first (F-25); M-40 shows in the thread it came from.
+
+---
+
 ## 9. PRD changes needed
 
-Proposals for `product-lead`. The PRD isn't edited here. Each is [H] until the PM decides.
+Proposals for `product-lead`. The PRD isn't edited here. **Status, 2026-12-10 (PRD v8.4):** every change below
+is now answered except C-8 (still a proposal) and C-24 (with Legal); the last column says where. No new change
+requests are raised here: the open items that need a decision are questions in §10, for the PM, Legal or the
+eng lead, not proposals to `product-lead`.
 
-| # | Change | Why | Affects |
-|---|---|---|---|
-| C-1 | **Version numbering:** a revised estimate keeps its number with a version suffix (E-0001 v2), or gets a new number? R-17 ("unique number" per issued version) and R-21 ("keeps … its number") read both ways | F-16 | R-17, R-21, R-18 (PDF header) |
-| C-2 | **Re-acceptance after revision:** when an accepted version is revised and the new version issued, acceptance doesn't carry over. Extend **M-06**'s intent to say so | F-16; DO-10 | R-20, R-21, M-06 |
-| C-3 | **The free job and revisions:** revising the free job's estimate keeps it the free job. The D-8 replacement applies only when the next issued estimate belongs to a different job. Add **M-32** (new): "your free job is still available" after a decline or expiry | F-14, F-15, F-16 | R-3, D-8 (PM-proposed), new M-32 |
-| C-4 | **Accepting an expired estimate:** allow Mark accepted on an expired version, with a warning, or require Extend first | F-15 | R-20, M-21 |
-| C-5 | **Offline scope:** add decline, customer add/edit and flag-clearing to R-44's offline list; add an escalation message for "saved on this phone, not synced yet" | F-14, F-17, F-19 | R-44, §9.3e |
-| C-6 | **Expiry on Home:** add "estimates expiring within 3 days" and "expired, no answer" to R-38 Needs action [H] | F-15 | R-38 |
-| C-7 | **Customers:** duplicate check on save (new **M-33**); delete only without issued documents, with a destructive confirmation; audit customer edits; "New estimate for this customer" | F-17; Q-2 | R-6, R-48, R-66 |
-| C-8 | **iPad two columns for Customers** (list + detail), beyond R-63's named three | F-17 | R-63 |
-| C-9 | **Notifications:** a new requirement covering permission asked in context (after the first shared invoice, not in onboarding), pre-permission **M-34** (new), the notification types, lock-screen privacy (no customer name), a My Biz → Notifications row, and the R-50 event | F-18; Q-16 | New R-67 [H], R-50, R-66 |
-| C-10 | **"Check this":** a new message **M-31** for the low-confidence line; decide whether unchecked lines **block Issue** (proposed) or warn; add to G-03 | F-19; Q-14 | §9.3 failure behaviour, §9.3e, G-03 |
-| C-11 | **Decline reasons** (optional list) and **Undo decline** | F-14 | R-20, R-50 |
-| C-12 | **Pro lapsed paywall variant** ("Renew Pro to issue"); the AI cap after lapse | F-20.2 | R-4, R-5, R-47 |
-| C-13 | **Help content:** R-62's written steps need the new sections above (decline, extend, revise, customers, notifications, check this, unassigned costs) | All | R-62 |
-| C-14 | **Jobs filter for declined and expired jobs:** they show under All only; consider a "Not won" filter [H] | F-14, F-15 | R-35 |
-| C-15 | **[Applied in PRD v6]** **"Sent" → "Shared"** (2026-11-29): R-35 still lists "sent" as a job status; D-36 removes sent, delivered and opened states. Use "shared" | D-36; DD-27 | R-35 |
-| C-16 | **[Closed: PRD v6 R-67 carries D-33]** **R-67 lock-screen text:** R-67 still says the lock screen shows the amount and invoice number. D-33 makes "Payment received" the default, with details after unlock; record version B as held for Legal | D-33; F-18; DD-20 | R-67 |
-| C-17 | **[Applied in PRD v6]** **Refunds offline and in the message set:** add the hand-recorded refund to R-44's offline list; give the refund G-07 sheet ("no money moves") an M-22 variant | D-35; F-21 | R-44, R-31, M-22 |
-| C-18 | **[Closed: PRD v6 R-47 carries D-34; indicator placement is DD-21]** **Split M-20 into its two variants:** free cap reached (with the Pro path) and Pro fair use reached (no upsell, a reset date); add the drafts-left indicator and its rules to R-47 | D-34; F-22 | R-47, M-20 |
-| C-20 | **A refund on a part-paid invoice** (Q-36): adopt DD-32 into R-30: Partly refunded takes precedence over Part-paid; the part never paid stays as the balance due and stays in Owed; the refund adds nothing to Owed | DD-32; user chose the proposed answer for design (2026-11-29) | R-30, R-33, §9.2b invoice states |
-| C-21 | **Refunded is final** (Q-37): adopt DD-31 into R-25: a fully Refunded invoice can't be voided; Partly refunded follows R-25's existing rule (confirmed payments block void) | DD-31 | R-25, §9.2b |
-| C-22 | **Lapsed Pro and the free drafts** (Q-40): drafts made on Pro don't count toward the free 10 (R-47) | DD-33 | R-47, R-5, D-22 |
-| C-23 | **Jobs filters:** add a **Paid** chip to R-35's Open and All, and confirm the proposed "Not won" [H]. With Open as the default, a paid job leaves the default view; the empty state points to All (Q-42) | DD-34 | R-35, R-65 |
-| C-24 | **Receipt photos on account deletion** (Q-48): R-51 and D-30 name invoices, payments and audit records as kept 7 years; say whether receipt photos on costs are kept or deleted. Design assumes deleted [H] | DD-40; to Legal | R-51, D-30 |
-| C-19 | **[Open: PRD §15]** **Refund edge cases:** a refund on a part-paid invoice, and void after a refund (PRD §15) | D-35; F-21 | R-30, R-25 |
+| # | Change | Why | Affects | Status (PRD v8.4, 2026-12-10) |
+|---|---|---|---|---|
+| C-1 | **Version numbering:** a revised estimate keeps its number with a version suffix (E-0001 v2), or gets a new number? R-17 ("unique number" per issued version) and R-21 ("keeps … its number") read both ways | F-16 | R-17, R-21, R-18 (PDF header) | **Decided: D-15** (same number, version suffix) |
+| C-2 | **Re-acceptance after revision:** when an accepted version is revised and the new version issued, acceptance doesn't carry over. Extend **M-06**'s intent to say so | F-16; DO-10 | R-20, R-21, M-06 | **Decided:** M-06 carries it (PRD §9.3e) |
+| C-3 | **The free job and revisions:** revising the free job's estimate keeps it the free job. The D-8 replacement applies only when the next issued estimate belongs to a different job. Add **M-32** (new): "your free job is still available" after a decline or expiry | F-14, F-15, F-16 | R-3, D-8 (PM-proposed), new M-32 | **Decided: D-16**; M-32 in the PRD |
+| C-4 | **Accepting an expired estimate:** allow Mark accepted on an expired version, with a warning, or require Extend first | F-15 | R-20, M-21 | **Decided: D-18**; by voice too, D-51 |
+| C-5 | **Offline scope:** add decline, customer add/edit and flag-clearing to R-44's offline list; add an escalation message for "saved on this phone, not synced yet" | F-14, F-17, F-19 | R-44, §9.3e | **Applied:** R-44 offline list; M-35 |
+| C-6 | **Expiry on Home:** add "estimates expiring within 3 days" and "expired, no answer" to R-38 Needs action [H] | F-15 | R-38 | **Applied:** R-38 Needs action [H] |
+| C-7 | **Customers:** duplicate check on save (new **M-33**); delete only without issued documents, with a destructive confirmation; audit customer edits; "New estimate for this customer" | F-17; Q-2 | R-6, R-48, R-66 | **Applied:** R-6, M-33; no merge (D-21) |
+| C-8 | **iPad two columns for Customers** (list + detail), beyond R-63's named three | F-17 | R-63 | Still a proposal [H]; R-63 names Jobs, Invoices and the editor only |
+| C-9 | **Notifications:** a new requirement covering permission asked in context (after the first shared invoice, not in onboarding), pre-permission **M-34** (new), the notification types, lock-screen privacy (no customer name), a My Biz → Notifications row, and the R-50 event | F-18; Q-16 | New R-67 [H], R-50, R-66 | **Applied:** R-67, M-34 (D-20, D-33) |
+| C-10 | **"Check this":** a new message **M-31** for the low-confidence line; decide whether unchecked lines **block Issue** (proposed) or warn; add to G-03 | F-19; Q-14 | §9.3 failure behaviour, §9.3e, G-03 | **Decided: D-17**; M-31 |
+| C-11 | **Decline reasons** (optional list) and **Undo decline** | F-14 | R-20, R-50 | **Decided: D-19** |
+| C-12 | **Pro lapsed paywall variant** ("Renew Pro to issue"); the AI cap after lapse | F-20.2 | R-4, R-5, R-47 | **Decided: D-22**; paywall variant in R-5 |
+| C-13 | **Help content:** R-62's written steps need the new sections above (decline, extend, revise, customers, notifications, check this, unassigned costs) | All | R-62 | **Applied:** R-62's written steps |
+| C-14 | **Jobs filter for declined and expired jobs:** they show under All only; consider a "Not won" filter [H] | F-14, F-15 | R-35 | **Superseded by C-23 and D-57** (Not won) |
+| C-15 | **[Applied in PRD v6]** **"Sent" → "Shared"** (2026-11-29): R-35 still lists "sent" as a job status; D-36 removes sent, delivered and opened states. Use "shared" | D-36; DD-27 | R-35 | **Applied (v6).** Design Q-41 closed |
+| C-16 | **[Closed: PRD v6 R-67 carries D-33]** **R-67 lock-screen text:** R-67 still says the lock screen shows the amount and invoice number. D-33 makes "Payment received" the default, with details after unlock; record version B as held for Legal | D-33; F-18; DD-20 | R-67 | **Closed (v6)** |
+| C-17 | **[Applied in PRD v6]** **Refunds offline and in the message set:** add the hand-recorded refund to R-44's offline list; give the refund G-07 sheet ("no money moves") an M-22 variant | D-35; F-21 | R-44, R-31, M-22 | **Applied (v6)** |
+| C-18 | **[Closed: PRD v6 R-47 carries D-34; indicator placement is DD-21]** **Split M-20 into its two variants:** free cap reached (with the Pro path) and Pro fair use reached (no upsell, a reset date); add the drafts-left indicator and its rules to R-47 | D-34; F-22 | R-47, M-20 | **Closed (v6)** |
+| C-20 | **A refund on a part-paid invoice** (Q-36): adopt DD-32 into R-30: Partly refunded takes precedence over Part-paid; the part never paid stays as the balance due and stays in Owed (now Invoices → Unpaid, D-44); the refund adds nothing to Owed | DD-32; user chose the proposed answer for design (2026-11-29) | R-30, R-33, §9.2b invoice states | **Confirmed: D-43** (2026-12-10); R-30, R-33 |
+| C-21 | **Refunded is final** (Q-37): adopt DD-31 into R-25: a fully Refunded invoice can't be voided; Partly refunded follows R-25's existing rule (confirmed payments block void) | DD-31 | R-25, §9.2b | **Confirmed: D-43** (2026-12-10); R-25 |
+| C-22 | **Lapsed Pro and the free drafts** (Q-40): drafts made on Pro don't count toward the free 10 (R-47) | DD-33 | R-47, R-5, D-22 | **Confirmed: D-43** (2026-12-10); R-47 |
+| C-23 | **Jobs filters:** add a **Paid** chip to R-35's Open and All, and confirm the proposed "Not won" [H]. With Open as the default, a paid job leaves the default view; the empty state points to All (Q-42) | DD-34 | R-35, R-65 | **Confirmed: D-41, ordered by D-57** (2026-12-10); R-35. Filter label and tag wording are ux-lead's (Q-44; `ux-copy.md` §2a.5) |
+| C-24 | **Receipt photos on account deletion** (Q-48): R-51 and D-30 name invoices, payments and audit records as kept 7 years; say whether receipt photos on costs are kept or deleted. Design assumes deleted [H] | DD-40; to Legal | R-51, D-30 | **Open, with Legal** (PRD §15). R-51 says deleted [H] |
+| C-19 | **[Open: PRD §15]** **Refund edge cases:** a refund on a part-paid invoice, and void after a refund (PRD §15) | D-35; F-21 | R-30, R-25 | **Closed: D-43, D-41** |
 
 ## 10. New open questions
 
@@ -563,3 +698,15 @@ Added 2026-11-29 (design doc §11 Q-33 to Q-41):
 - **Q-39** Details after unlock on the lock screen (F-18).
 - **Q-40** Lapsed Pro and the free drafts (F-20.2, F-22).
 - **Q-41** "Sent" vs "Shared" in the PRD (C-15).
+
+Added 2026-12-10 (design doc §11 Q-80 to Q-88; PRD v8.4). **Not decided here;** each carries `ux-lead`'s
+recommendation in the design doc, marked as a recommendation only:
+- **Q-80** "Add to which line?": offer a new line too, and what to show on a draft with no lines (PRD §15; OQ-43 in the story set) — PM + `ux-lead`.
+- **Q-81** D-65's [H]: a number typed straight into a line or the note, without M-40, is left out of AI requests quietly — PM.
+- **Q-82** A later AI change and a hand-typed field it couldn't see (PRD §15) — eng lead.
+- **Q-83** Which Invoices filter holds draft invoices; does a void invoice also show under Paid (PRD §15) — PM + design.
+- **Q-84** The costs card: where it sits, its effect on Home's item, and whether skipping the free job's M-30 counts as a dismissal (PRD §15) — PM + design.
+- **Q-85** Ask AI and the "?" help: replace or sit beside (PRD §15) — PM + design.
+- **Q-86** When a note is suggested (PRD §15) — `ux-lead`, proposed in DD-63, confirmed by Phase 0.
+- **Q-87** M-38's release wording (PRD §15, OQ-25) — Legal.
+- **Q-88** How a single customer match is confirmed on screen (R-11) — `ux-lead`, proposed in DD-64.
