@@ -6,10 +6,10 @@ aliases: [Keel MVP 1, Keel V1, keel-mvp-1]
 status: draft
 author: ux-lead (ux-design)
 created: 2026-11-28
-updated: 2026-12-10 # aligned with PRD v8.4 (D-40 to D-65): §9 marks C-1 to C-24 against the PRD decisions; F-14, F-15, F-16, F-17, F-19, F-20, F-21 fixed where the PRD changed them (Not won, Invoices, refund and payment caps, R-16 in P0); new F-23 to F-26 (change a draft by talking or typing, Ask AI, a payment number left out with Add to which line?, the suggested note); §10 adds Q-80 to Q-88. Earlier: 2026-11-29 (detailed design: C-20 to C-24 proposed; F-14 to F-22 prototyped in detailed-prototype.html)
+updated: 2026-12-11 # PM follow-up decisions (decision log rows 20 to 24): F-25 gains "A new line" (Q-80 closed) and the quiet rule for a hand-typed number (Q-81 closed); Ask AI replaces the "?" on each screen (decided by the PM 2026-12-11; PRD R-62 not yet changed): conventions and F-24 noted, Q-85 closed, new Q-89 to Q-91; Q-83 closed; Q-84 narrowed. Earlier, 2026-12-10: aligned with PRD v8.4 (D-40 to D-65): §9 marks C-1 to C-24 against the PRD decisions; F-14, F-15, F-16, F-17, F-19, F-20, F-21 fixed where the PRD changed them (Not won, Invoices, refund and payment caps, R-16 in P0); new F-23 to F-26 (change a draft by talking or typing, Ask AI, a payment number left out with Add to which line?, the suggested note); §10 adds Q-80 to Q-88. Earlier: 2026-11-29 (detailed design: C-20 to C-24 proposed; F-14 to F-22 prototyped in detailed-prototype.html)
 source:
   - keel/docs/prd/keel-mvp-1.md v8.4 (2026-12-10; D-38 to D-65; R-11, R-16, R-20, R-30, R-31, R-33, R-35, R-51, R-68, R-69; M-36 to M-40; §15)
-  - keel/docs/prd/keel-mvp-1-pm-decisions-2026-12-10.md (rows 1 to 19)
+  - keel/docs/prd/keel-mvp-1-pm-decisions-2026-12-10.md (rows 1 to 19; and "Follow-up decisions, 2026-12-11", rows 20 to 26)
   - PM decisions D-33 to D-37 (2026-11-29), cited by ID as recorded in keel/docs/prd/keel-mvp-1.md v6 §9.6; design consequences in ux-keel-design.md §9 DD-20 to DD-29
   - keel/docs/prd/keel-mvp-1.md (v3; R-3, R-5, R-6, R-17, R-20, R-21, R-29 to R-31, R-35 to R-38, R-44, R-51, R-61 to R-66; §9.1; §9.3)
   - keel/docs/design/keel-mvp-1/ux-keel-design.md (§8 F-0 to F-13; §11 Q-2, Q-14, Q-15, Q-16)
@@ -38,7 +38,7 @@ in **§9 PRD changes needed**. Message IDs proposed here (**M-31 to M-35**) are 
 **Conventions used in every flow:**
 - **Gates (G-n):** confirmation steps from PRD §9.3d. Messages (M-n): PRD §9.3e. Copy is draft and `ux-lead`'s; stories cite IDs.
 - **iPad (R-63):** at regular width, two columns where the PRD names them (Jobs, Invoices, the editor; D-44). Gates and sheets are form sheets; the share sheet is a popover. Compact width uses the phone layout.
-- **First-run tips (R-61) and "?" help (R-62):** tips appear only on the screens R-61 lists, never on gates. "?" help opens that screen's written steps. **R-62 requires the written steps to be updated whenever a flow changes**, so each flow lists the steps it adds.
+- **First-run tips (R-61) and "?" help (R-62):** tips appear only on the screens R-61 lists, never on gates. "?" help opens that screen's written steps. **R-62 requires the written steps to be updated whenever a flow changes**, so each flow lists the steps it adds. *2026-12-11: **Ask AI replaces the "?" on each screen** (decided by the PM 2026-12-11, decision log row 24; PRD R-62 not yet changed, so the PRD still says "?").* The '"?" gains' lines in each flow below are still the written steps for that screen: R-62 keeps them, and Ask AI answers how-to questions from them (D-46). How they're reached now that the "?" goes (offline, on opening, and for D-10 users) is open: design Q-89 to Q-91.
 - **Accessibility (R-52):** VoiceOver labels; status announced; 44 × 44 pt targets; status never shown by colour alone (DD-09).
 
 ## 1. Already designed (index only — not redone here)
@@ -549,7 +549,7 @@ visible cap**, with a fair-use limit of **300 a month** handled server-side. The
 **Branches**
 - **Not understood**, or a price nobody said → M-02 / M-03; nothing changes.
 - **A number the operator typed by hand** in a line or the note (F-25) → left out of this request quietly, with no
-  M-40 (D-65). Whether the change can overwrite or drop that field is the eng lead's open question (PRD §15;
+  M-40 (D-65; confirmed by the PM 2026-12-11, log row 21, Q-81 closed). Whether the change can overwrite or drop that field is the eng lead's open question (PRD §15;
   design Q-82). The design shows nothing extra until it's answered.
 
 **Screen states**
@@ -571,8 +571,9 @@ visible cap**, with a fair-use limit of **300 a month** handled server-side. The
 design doc DD-49 · copy `ux-copy.md` §2a.1, §2a.2
 
 **Steps**
-1. **Ask AI** (one entry, D-46; DD-49 places it in the header and in My Biz) → a full-screen chat with suggested
-   questions.
+1. **Ask AI** (one entry, D-46; DD-49 places it in the header and in My Biz, and on each screen in place of the
+   "?": decided by the PM 2026-12-11; PRD R-62 not yet changed) → a full-screen chat with suggested questions.
+   Whether it opens with the current screen's how-to steps is open (Q-90).
 2. The operator types or says a question. Any card, bank account or routing number is removed first → **M-40, Ask
    AI form**: "your question was asked without it", **no "Add it yourself"** (D-65).
 3. **How-to** (P-09) → the answer from Keel's help content, with **Open the steps** (M-37).
@@ -585,18 +586,20 @@ design doc DD-49 · copy `ux-copy.md` §2a.1, §2a.2
 **What the AI receives (D-46, D-58):** the question and Keel's help content. Never records. A name in the
 question may go with it.
 
-**Screen states.** Offline: M-25, with the written steps still available (R-62). AI unavailable: the written steps
+**Screen states.** Offline: M-25, with the written steps still available (R-62). *With the "?" gone, what Ask AI itself shows offline is open (Q-89); not designed here.* AI unavailable: the written steps
 and contact support. Test build: "Test · not AI" (DD-49).
 
-**Open:** whether Ask AI replaces the "?" on each screen (R-62) or sits beside it (PRD §15; design Q-85). The "?"
-stays until the PM decides.
+**Decided 2026-12-11 (log row 24; Q-85 closed):** Ask AI replaces the "?" on each screen. Decided by the PM
+2026-12-11; PRD R-62 not yet changed, so this conflicts with R-62 (3) and (4) until product-lead updates it.
+**Open (§10):** what Ask AI shows offline (Q-89); whether it opens with the current screen's how-to (Q-90); how less
+confident users (D-10) find help (Q-91). Each has a recommendation in the design doc §11; none is designed here.
 
 ---
 
 ## 8e. F-25 A payment number left out, and "Add it yourself" (added 2026-12-10)
 
 **Traces to:** N-18, M-40, R-16, R-44, R-51, R-68, R-69 · P-01 to P-03, P-09 to P-11 · **D-58, D-62, D-64
-(reading confirmed, log row 18), D-65** · design doc DD-60, DD-61 · copy `ux-copy.md` §2a.2, §2a.3
+(reading confirmed, log row 18), D-65** · decision log rows 20 and 21 (2026-12-11) · design doc DD-60, DD-61 · copy `ux-copy.md` §2a.2, §2a.3
 
 **Steps (drafting, a draft change, or the text for a note suggestion)**
 1. The operator says or types a message with a number that looks like a card, bank account or routing number.
@@ -604,9 +607,12 @@ stays until the PM decides.
 3. **M-40** (drafting form) shows inline under the message; the message reads "[number left out]".
 4. **OK** → carry on. Nothing else happens.
 5. **Add it yourself** (when it wasn't payment data: a part, permit or serial number, D-64) → **"Add to which
-   line?"** (DD-61): the draft's lines plus the note, **nothing picked in advance** (D-65). **Add it here** stays
+   line?"** (DD-61): the draft's lines, then the note, then **"A new line"** last (log row 20); **nothing picked in
+   advance** (D-65). On a draft with no lines it lists "Note to the customer" and "A new line". **Add it here** stays
    disabled until one is picked.
-6. The chosen line or the note opens for typing, with the hint "It's saved on your draft and printed on the
+6. The chosen line or the note opens for typing. **"A new line"** adds an empty, unpriced line and opens it the
+   same way; it goes out as "Price to follow" on an estimate (D-38) and blocks invoice issue until it's priced (D-40).
+   Keel never fills in a price. The opened field shows the hint "It's saved on your draft and printed on the
    estimate, and it's never sent to the AI". **There's no "send it anyway"** (D-64).
 7. What's typed by hand is **saved, synced (R-44) and printed** on the issued estimate or invoice like any field, and
    is **never in any AI request, now or later** (D-64, log row 18). **M-40 doesn't show again for it** (D-65).
@@ -615,10 +621,11 @@ stays until the PM decides.
 yourself"** (D-65).
 
 **Open (§10):**
-- **Q-80:** whether "Add to which line?" also offers a new line, and what it shows on a draft with no lines (PRD §15;
-  OQ-43 in the story set). Not decided; the prototype shows only the lines and the note until it is.
-- **Q-81:** D-65's [H]: a number typed straight into a line or the note, without M-40, is treated as one "the
-  operator typed in themselves", so if it looks like payment data it's left out of AI requests quietly too.
+- **Q-80: closed 2026-12-11** (PM, log row 20): "A new line" as the last row; on a draft with no lines, "Note to the
+  customer" and "A new line" (steps 5 and 6). `detailed-prototype.html` isn't updated yet.
+- **Q-81: closed 2026-12-11** (PM, log row 21): confirmed as written. A number typed straight into a line or the
+  note, without M-40, is one "the operator typed in themselves"; if it looks like payment data it's left out of AI
+  requests quietly, with no M-40.
 - **Q-82:** a later AI change and a hand-typed field it couldn't see [TBD — eng lead].
 
 ---
@@ -701,12 +708,18 @@ Added 2026-11-29 (design doc §11 Q-33 to Q-41):
 
 Added 2026-12-10 (design doc §11 Q-80 to Q-88; PRD v8.4). **Not decided here;** each carries `ux-lead`'s
 recommendation in the design doc, marked as a recommendation only:
-- **Q-80** "Add to which line?": offer a new line too, and what to show on a draft with no lines (PRD §15; OQ-43 in the story set) — PM + `ux-lead`.
-- **Q-81** D-65's [H]: a number typed straight into a line or the note, without M-40, is left out of AI requests quietly — PM.
+- **Q-80** "Add to which line?": offer a new line too, and what to show on a draft with no lines (PRD §15; OQ-43 in the story set) — PM + `ux-lead`. **Closed 2026-12-11** (log row 20): "A new line" last; "Note to the customer" and "A new line" on an empty draft (F-25).
+- **Q-81** D-65's [H]: a number typed straight into a line or the note, without M-40, is left out of AI requests quietly — PM. **Closed 2026-12-11** (log row 21): confirmed as written.
 - **Q-82** A later AI change and a hand-typed field it couldn't see (PRD §15) — eng lead.
-- **Q-83** Which Invoices filter holds draft invoices; does a void invoice also show under Paid (PRD §15) — PM + design.
-- **Q-84** The costs card: where it sits, its effect on Home's item, and whether skipping the free job's M-30 counts as a dismissal (PRD §15) — PM + design.
-- **Q-85** Ask AI and the "?" help: replace or sit beside (PRD §15) — PM + design.
+- **Q-83** Which Invoices filter holds draft invoices; does a void invoice also show under Paid (PRD §15) — PM + design. **Closed 2026-12-11** (log row 22): both under All only.
+- **Q-84** The costs card: where it sits, its effect on Home's item, and whether skipping the free job's M-30 counts as a dismissal (PRD §15) — PM + design. **Narrowed 2026-12-11** (log row 23): on the job and on Home; either dismissal clears both and Home's item for that job (not ux-lead's recommendation, job only). Still open: whether skipping the free job's first-job M-30 counts toward the 3 dismissals [TBD — PM].
+- **Q-85** Ask AI and the "?" help: replace or sit beside (PRD §15) — PM + design. **Closed 2026-12-11** (log row 24): Ask AI replaces the "?" on each screen; PRD R-62 not yet changed.
 - **Q-86** When a note is suggested (PRD §15) — `ux-lead`, proposed in DD-63, confirmed by Phase 0.
 - **Q-87** M-38's release wording (PRD §15, OQ-25) — Legal.
 - **Q-88** How a single customer match is confirmed on screen (R-11) — `ux-lead`, proposed in DD-64.
+
+Added 2026-12-11 (design doc §11; consequences of log row 24, Ask AI in place of the "?"). **Not decided or designed
+here;** each carries a recommendation in the design doc, marked as one:
+- **Q-89** What Ask AI shows offline, now that the "?" whose written steps worked offline is gone (F-24) — PM + `ux-lead`.
+- **Q-90** Whether Ask AI opens with the current screen's how-to steps (F-24) — PM + `ux-lead`.
+- **Q-91** How less confident users (D-10) find help without a "?" (F-11) — PM + `ux-lead`.

@@ -6,7 +6,7 @@ aliases: [Keel MVP 1, Keel V1, keel-mvp-1]
 status: draft
 author: ux-lead (accessibility-review)
 created: 2026-11-29
-updated: 2026-12-10 # note only: the accent is now plum #8E2C8A (PRD D-45, design DD-45); the #1F4FB8 rows below are history, recomputed plum figures are in ux-keel-design.md DD-45. The review itself wasn't re-run
+updated: 2026-12-11 # notes only: the "?" is replaced by Ask AI on each screen (PM decision log row 24; decided by the PM 2026-12-11, PRD R-62 not yet changed); the dark accent's [H] is cleared (log row 25, PRD v8.5), still not checked as rendered. Earlier, 2026-12-10, note only: the accent is now plum #8E2C8A (PRD D-45, design DD-45); the #1F4FB8 rows below are history, recomputed plum figures are in ux-keel-design.md DD-45. The review itself wasn't re-run
 source:
   - keel/docs/prd/keel-mvp-1.md v6 (R-52, R-61, R-63, R-64, R-67; D-10, D-11, D-33)
   - keel/docs/design/keel-mvp-1/detailed-prototype.html (2026-11-29)
@@ -37,7 +37,7 @@ reliance on colour help Jess as much as they help anyone using assistive technol
 | Touch targets ≥ 44 × 44 pt | **Pass (prototype)** | 5,202 visible controls in 480 renders (120 states × 4 device sizes): none under 44 pt. One failure found and fixed: the customer's phone link was 17 pt tall |
 | Accessible names match visible text | **Pass, one fix** | Every named control starts with its visible label (WCAG 2.5.3). Fixed: the microphone said "Tap to start talking" while showing "Tap to talk"; it now says "Tap to talk" |
 | Lock-screen label | **Pass** | The VoiceOver label repeats the visible text ("Keel, now. Payment received. Opens the job after you unlock."), so it never reads out an amount the screen hides (D-33) |
-| Contrast on the Keel accent #1F4FB8 (*superseded 2026-12-10: plum #8E2C8A, PRD D-45; white on plum 7.30:1, plum on #F1F5F9 6.66:1, dark pairs 7.11:1 to 10.01:1, figures in ux-keel-design.md DD-45; the prototype still uses #1F4FB8 and needs re-checking once it's updated*) | **Pass** | Text 7.32:1 white on accent; 7.18:1 accent on background; 6.69:1 on surface. Marks and focus rings ≥ 6.69:1. Table in §3 |
+| Contrast on the Keel accent #1F4FB8 (*superseded 2026-12-10: plum #8E2C8A, PRD D-45; white on plum 7.30:1, plum on #F1F5F9 6.66:1, dark pairs 7.11:1 to 10.01:1, figures in ux-keel-design.md DD-45; the prototype still uses #1F4FB8 and needs re-checking once it's updated. 2026-12-11: D-45's dark-mode [H] cleared on those figures, PM log row 25, PRD v8.5; 10.01:1 is #F09AE9 on #020817, 7.11:1 is #2E0A2C on pressed #E77FDF*) | **Pass** | Text 7.32:1 white on accent; 7.18:1 accent on background; 6.69:1 on surface. Marks and focus rings ≥ 6.69:1. Table in §3 |
 | Colour never the only cue | **Pass** | Every status is a word in a bordered tag (DD-09). Loss: a "Loss" tag and the sentence "This job lost $246.60". "Check this": a dashed border plus the words. Search matches: bold and underlined, not only shaded |
 | Dynamic Type | **Pass (simulated)** | No horizontal overflow in any of the 120 states at accessibility size 1 or the largest size, after rows stack (§4) |
 | Tips announced and re-anchored | **Pass (prototype)** | Each tip is announced ("Tip 1 of 2: …"); it stays next to its control on iPhone, after switching to iPad, and on window resize (R-61, R-63) |
@@ -55,7 +55,7 @@ reliance on colour help Jess as much as they help anyone using assistive technol
   control adds context, the context comes after the label: "Delete manual refund of $200.00", "Delete
   the $35.00 cost", "Call or text Pat Henley, (555) 010-0187", "My Biz: business profile and settings".
 - **Icon-only controls** have plain names: ✕ is "Close" (or "Close; the draft is saved"); "?" is "Help:
-  steps for this screen". Decorative glyphs (●, +, the business initials) are hidden from VoiceOver.
+  steps for this screen". *2026-12-11: the "?" is replaced by Ask AI on each screen (decided by the PM 2026-12-11; PRD R-62 not yet changed). Ask AI's accessible name must include its visible label (WCAG 2.5.3); how help stays reachable offline and for D-10 users is design Q-89 to Q-91.* Decorative glyphs (●, +, the business initials) are hidden from VoiceOver.
 - **The tab bar** is a navigation landmark named "Main"; the current tab is marked as current (R-39).
   "New" is named "New estimate". On iPad the same five items sit at the top, or in the sidebar variant.
 - **Sheets and gates** are modal dialogs with a name ("Record a refund", "Issue confirmation, new
@@ -148,7 +148,7 @@ its main action without scrolling at AX5 (§6).
 - **Never on** a gate, approval, the paywall, onboarding or during the walkthrough. The new D-33 to
   D-37 and F-14 to F-22 screens add no tips (§4 of the copy deck).
 - **"?" on every main screen** is 44 pt, named "Help: steps for this screen", and opens text steps that
-  work offline.
+  work offline. *2026-12-11: the "?" is replaced by Ask AI on each screen (decided by the PM 2026-12-11; PRD R-62 not yet changed). Ask AI's accessible name must include its visible label (WCAG 2.5.3); how help stays reachable offline and for D-10 users is design Q-89 to Q-91.* *Until Q-89 is answered, nothing guarantees the offline text steps are one tap from each screen.*
 - **The walkthrough bar** is a region named "Walkthrough"; Leave is a 44 pt control.
 
 ## 6. Not run (needs a device or the built app)
@@ -162,7 +162,7 @@ its main action without scrolling at AX5 (§6).
 | Switch Control and full keyboard access order in two columns | Needs a device and a keyboard | Eng |
 | Right-click menus on iPad (R-64) | Not prototyped | Design, next pass |
 | Notification content extension: the expanded notification's label and action (Q-39) | Needs the extension | Eng |
-| Dark mode contrast as rendered (Q-20) | Light only, by decision | Design, if dark ships in V1 |
+| Dark mode contrast as rendered (Q-20) | Light only, by decision. *The computed plum figures pass and D-45's [H] is cleared (2026-12-11, PRD v8.5); not yet checked on a device or in the built app* | Design, if dark ships in V1 |
 | Reduced transparency and Increase contrast | System settings | Eng |
 | Reading level of the copy deck (target about grade 6 [H]) | Needs a review with real users | Research, Phase 0 |
 
