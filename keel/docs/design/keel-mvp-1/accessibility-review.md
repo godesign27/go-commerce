@@ -6,7 +6,7 @@ aliases: [Keel MVP 1, Keel V1, keel-mvp-1]
 status: draft
 author: ux-lead (accessibility-review)
 created: 2026-11-29
-updated: 2026-11-29
+updated: 2026-12-10 # note only: the accent is now plum #8E2C8A (PRD D-45, design DD-45); the #1F4FB8 rows below are history, recomputed plum figures are in ux-keel-design.md DD-45. The review itself wasn't re-run
 source:
   - keel/docs/prd/keel-mvp-1.md v6 (R-52, R-61, R-63, R-64, R-67; D-10, D-11, D-33)
   - keel/docs/design/keel-mvp-1/detailed-prototype.html (2026-11-29)
@@ -37,7 +37,7 @@ reliance on colour help Jess as much as they help anyone using assistive technol
 | Touch targets ≥ 44 × 44 pt | **Pass (prototype)** | 5,202 visible controls in 480 renders (120 states × 4 device sizes): none under 44 pt. One failure found and fixed: the customer's phone link was 17 pt tall |
 | Accessible names match visible text | **Pass, one fix** | Every named control starts with its visible label (WCAG 2.5.3). Fixed: the microphone said "Tap to start talking" while showing "Tap to talk"; it now says "Tap to talk" |
 | Lock-screen label | **Pass** | The VoiceOver label repeats the visible text ("Keel, now. Payment received. Opens the job after you unlock."), so it never reads out an amount the screen hides (D-33) |
-| Contrast on the Keel accent #1F4FB8 | **Pass** | Text 7.32:1 white on accent; 7.18:1 accent on background; 6.69:1 on surface. Marks and focus rings ≥ 6.69:1. Table in §3 |
+| Contrast on the Keel accent #1F4FB8 (*superseded 2026-12-10: plum #8E2C8A, PRD D-45; white on plum 7.30:1, plum on #F1F5F9 6.66:1, dark pairs 7.11:1 to 10.01:1, figures in ux-keel-design.md DD-45; the prototype still uses #1F4FB8 and needs re-checking once it's updated*) | **Pass** | Text 7.32:1 white on accent; 7.18:1 accent on background; 6.69:1 on surface. Marks and focus rings ≥ 6.69:1. Table in §3 |
 | Colour never the only cue | **Pass** | Every status is a word in a bordered tag (DD-09). Loss: a "Loss" tag and the sentence "This job lost $246.60". "Check this": a dashed border plus the words. Search matches: bold and underlined, not only shaded |
 | Dynamic Type | **Pass (simulated)** | No horizontal overflow in any of the 120 states at accessibility size 1 or the largest size, after rows stack (§4) |
 | Tips announced and re-anchored | **Pass (prototype)** | Each tip is announced ("Tip 1 of 2: …"); it stays next to its control on iPhone, after switching to iPad, and on window resize (R-61, R-63) |
