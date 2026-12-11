@@ -64,3 +64,12 @@ Answered by the PM in chat after PRD v8.2 (D-59 to D-62). Not yet applied to the
 |---|---|---|---|
 | 16 | OQ-39: when a customer started by talking or typing (D-60) is saved to the customer list | **Saved only when confirmed.** Until then it lives only on the draft, marked "New customer". It's confirmed at the latest at the customer confirmation before issue. The duplicate check runs at that point ("You already have a Dana Ruiz. Use her?", wording [H], ux-lead). Undo removes it from the draft, and nothing is left in the customer list | D-60, R-16; S-74 |
 | 17 | OQ-40: a number D-62 removed that wasn't payment data (part, permit or serial number) | **Add it by hand; the AI never gets it.** M-40 offers "Add it yourself", which opens the line or note for the operator to type the number. What's typed by hand stays on the phone and isn't sent to the AI. There's no "send it anyway". Detection should use checks that real payment numbers pass, such as the card checksum, to keep false alarms rare [H — eng lead]. Wrinkle to settle: on a later AI change (R-16), the hand-typed number is still removed from the outgoing request, so the AI's change must not overwrite or drop a field it couldn't see [TBD — eng lead] | D-62, M-40, R-16; S-88, S-74 |
+
+## Follow-up decisions, 2026-12-10 (on PRD v8.3)
+
+Answered by the PM in chat after PRD v8.3 (D-63, D-64). Not yet applied to the PRD or stories.
+
+| # | Question | Decision | Affects |
+|---|---|---|---|
+| 18 | Product-lead's reading of D-64's "stays on the phone" | **Confirmed: never sent to the AI; otherwise normal.** A number the operator types by hand after M-40 is never in any AI request, now or later. It is saved, synced (R-44) and printed on the issued estimate or invoice like any other field the operator types. Removes D-64's [H — PM to confirm] | D-64; S-88 AC 9 |
+| 19 | OQ-42: how M-40's "Add it yourself" behaves | **(a) Keel doesn't guess where it goes:** "Add it yourself" asks "Add to which line?" (wording [H], ux-lead), listing the draft's lines plus the note, with nothing picked in advance. **(b) Ask AI** (no line to add to): M-40 only says the number was left out and the question was asked without it; no "Add it yourself". **(c) No repeats:** M-40 doesn't show again for a number the operator typed in themselves; it is left out of later AI requests quietly. M-40 shows only for new numbers said or typed in a message | D-64, M-40, R-16, R-68; S-88, S-74 |
