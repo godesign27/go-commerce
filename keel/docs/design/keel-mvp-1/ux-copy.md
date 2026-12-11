@@ -6,7 +6,7 @@ aliases: [Keel MVP 1, Keel V1, keel-mvp-1]
 status: draft
 author: ux-lead (ux-copy)
 created: 2026-11-29
-updated: 2026-12-11 # PM decision log row 36: §3.1 empty states now use the app's titles exactly (App.tsx, src/DraftWorkspace.tsx), with a new how-to line for each list that had none [H]; the app-vs-deck note resolved; "No jobs yet", "Nothing unpaid" and their actions retired; the real Invoices tab line and the Not won filter flagged [TBD — PM / eng]. New §5.1: the "How Keel works" card's step details reviewed (step 3 "Send" → "Share" recommended) [H] (commit de209a4, DD-68). Earlier the same day: PM decisions on PRD v8.6 (log rows 27 to 30): My Biz → Help stays (top note, §5 note); M-28 and M-29 no longer point to a "?" [H]; the PRD-conflict notes on the "?" cleared (R-62 rewritten in v8.6, D-69); the drafts-left note on what uses up the AI limit (row 30 [H]); §3.1 notes the empty-state drawings (DD-67) and the build's titles that differ from this deck. Earlier the same day: PM follow-up decisions (decision log rows 20 to 24, 26): example card fees labelled as examples, formula and provider name removed from fee copy (M-07, M-15, §3.4); "Add to which line?" gains "A new line" (§2a.3); M-30 on the job and on Home; draft and void invoices under All only (§3.3); Ask AI replaces the "?" (decided by the PM 2026-12-11; PRD R-62 not yet changed): §5 and the Shared row noted. Earlier, 2026-12-10: aligned with PRD v8.4: stale rows fixed (M-04, M-15, M-19, M-21, M-22, M-30, M-33, status words, empty states, notice, tips); new §2a drafts M-36 to M-40, "Add to which line?", the "New customer" marking, M-33 at confirmation, the job tags and the release AI notice (draft for Legal). All new copy [H]
+updated: 2026-12-11 # PM decisions on PRD v8.8 (log rows 37 to 41): §3.1 the real app's empty Invoices tab now reads "Invoices aren't in this version yet. Your estimate drafts are on Home." [H] (row 40; open item closed; the sample records keep their line); §5.1 the How Keel works card marks steps 3 to 6 "Coming soon" in the real app, all six unmarked in the sample records, VoiceOver label ends ", coming soon" [H] (row 41; open item closed); §2 "Free AI drafts left" note: only AI work uses up a free AI draft on both plans, so the counter and "last free draft" wording stay accurate (rows 37 to 39, settles OQ-48 (4)); the note no longer splits the table; top note and §7 updated. Earlier the same day: PM decision log row 36: §3.1 empty states now use the app's titles exactly (App.tsx, src/DraftWorkspace.tsx), with a new how-to line for each list that had none [H]; the app-vs-deck note resolved; "No jobs yet", "Nothing unpaid" and their actions retired; the real Invoices tab line and the Not won filter flagged [TBD — PM / eng]. New §5.1: the "How Keel works" card's step details reviewed (step 3 "Send" → "Share" recommended) [H] (commit de209a4, DD-68). Earlier the same day: PM decisions on PRD v8.6 (log rows 27 to 30): My Biz → Help stays (top note, §5 note); M-28 and M-29 no longer point to a "?" [H]; the PRD-conflict notes on the "?" cleared (R-62 rewritten in v8.6, D-69); the drafts-left note on what uses up the AI limit (row 30 [H]); §3.1 notes the empty-state drawings (DD-67) and the build's titles that differ from this deck. Earlier the same day: PM follow-up decisions (decision log rows 20 to 24, 26): example card fees labelled as examples, formula and provider name removed from fee copy (M-07, M-15, §3.4); "Add to which line?" gains "A new line" (§2a.3); M-30 on the job and on Home; draft and void invoices under All only (§3.3); Ask AI replaces the "?" (decided by the PM 2026-12-11; PRD R-62 not yet changed): §5 and the Shared row noted. Earlier, 2026-12-10: aligned with PRD v8.4: stale rows fixed (M-04, M-15, M-19, M-21, M-22, M-30, M-33, status words, empty states, notice, tips); new §2a drafts M-36 to M-40, "Add to which line?", the "New customer" marking, M-33 at confirmation, the job tags and the release AI notice (draft for Legal). All new copy [H]
 source:
   - keel/docs/prd/keel-mvp-1.md v8.4 (2026-12-10; §9.3e M-01 to M-40 intents; §9.3 data boundaries; R-11, R-16, R-31, R-33, R-35, R-51, R-68, R-69; D-38, D-40 to D-65)
   - keel/docs/prd/keel-mvp-1-pm-decisions-2026-12-10.md (draft lines for M-40, row 15, and M-33 at confirmation, row 16; both [H])
@@ -15,6 +15,7 @@ source:
   - keel/docs/design/keel-mvp-1/ux-keel-design.md (DD-08, DD-20 to DD-29; §8.1 status inventory)
   - keel/docs/design/keel-mvp-1/ux-flows.md (F-14 to F-22)
   - keel/docs/prd/keel-mvp-1-pm-decisions-2026-12-10.md, "Follow-up decisions, 2026-12-11" (rows 20 to 26; design copy only, no PRD change for rows 20 to 24 and 26 yet)
+  - keel/docs/prd/keel-mvp-1-pm-decisions-2026-12-10.md, "Follow-up decisions, 2026-12-11 (on PRD v8.8)" (rows 37 to 41; rows 40 and 41 design copy and app only, no PRD change)
   - zaidyn-pm-os shared/design-context/voice-and-tone.md (§1 to §3 for all copy; §8 errors; §11 checklist)
 published: []
 ---
@@ -43,6 +44,10 @@ published: []
 > from. **Log row 27 (on PRD v8.6):** My Biz → Help stays and opens these steps, online or offline; only the "?"
 > on each screen became Ask AI. What Ask AI itself shows offline and whether it opens with the steps are still open
 > (design Q-89, Q-90). **Row 30 [H — eng lead]:** only AI work uses up the AI limit ("Free AI drafts left" below).
+> **Log rows 37 to 41 (on PRD v8.8):** only AI work uses up a free AI draft too, on both plans, so the drafts-left
+> counter and "last free draft" wording stay accurate (rows 37 to 39; §2). The real app's empty Invoices tab says
+> invoices aren't in this version yet (row 40; §3.1). The How Keel works card marks the steps this build doesn't
+> have "Coming soon" (row 41; §5.1). All [H].
 
 This is the copy deck for every message in PRD §9.3e (M-01 to M-40) and every state the flows define. The
 PRD sets each message's **intent**; this deck sets the **words**. Stories cite the **M-ID**, never the
@@ -125,12 +130,28 @@ announcement.
 |---|---|---|
 | My Biz → Plan (free) | "AI drafts: 7 of 10 left · The manual editor is always free" | Always on a free account; never on Pro |
 | New, under Talk and Type | "3 free AI drafts left" · "1 free AI draft left" | From 3 left. Never during the walkthrough, onboarding, a gate or the paywall |
+| Draft, after the last one | "That was your last free AI draft." | Once, on the draft that used it |
+| Pro | No count anywhere | D-34 |
 
 *2026-12-11, log row 30 [H — eng lead to confirm it can be tracked]:* only AI work uses up the limit. A draft counts
 once AI has drafted or changed something in it; lines added or typed by hand, including "A new line" (§2a.3), never
 do. No copy changes: the counts above move only for AI work, and no message says a hand-typed line was free.
-| Draft, after the last one | "That was your last free AI draft." | Once, on the draft that used it |
-| Pro | No count anywhere | D-34 |
+
+*2026-12-11, log rows 37 to 39 (on PRD v8.8; settles OQ-48 (4), the counter's wording conflict):* **the same rule
+holds on Free.** A free draft uses one of the 10 only once AI has drafted or changed something in it; a draft built
+entirely by hand, including with "A new line", never does. The 10 stay a lifetime total (D-34). So "AI drafts: 7 of
+10 left", "3 free AI drafts left" and "That was your last free AI draft." stay accurate as written: each counts AI
+drafts, and only AI work moves them. **No wording change.** What uses one up, on both plans [H]:
+
+- **Counts:** a drafting run that drafts something; an AI change to the draft (R-16); a note suggestion saved into
+  the draft, even if edited first (row 39). It still counts if the change is later undone or the draft is deleted;
+  it's never given back (row 38).
+- **Doesn't count:** a draft built by hand; a cancelled or failed run that drafted nothing (row 38); a note
+  suggestion dismissed without saving (row 39).
+
+"That was your last free AI draft." therefore only shows on a draft AI worked on. Whether a later AI change to a
+draft that already counted uses another one, and whether Ask AI answers count, are still open (design Q-34)
+[TBD — PM + eng lead]; no copy waits on them.
 
 ### Issue and share (P-05)
 
@@ -333,7 +354,7 @@ stays. The AI mark shows only on features that call a model in that build (D-47)
 | Invoices → Unpaid, nothing (`App.tsx`; D-44) | **"No unpaid invoices"** "Invoices waiting for payment show here until they're paid." [H] | — |
 | Invoices → Paid, nothing (`App.tsx`) | **"No paid invoices yet"** "Invoices show here once they're paid." [H] | — |
 | Invoices → All, nothing (`App.tsx`, sample records) | **"No invoices yet"** "When a customer accepts an estimate, tap Convert to invoice." [H] | — |
-| Invoices tab, real records (`src/DraftWorkspace.tsx`) | **"No invoices yet"** "When a customer says yes to an estimate, convert it to an invoice. It shows here as Unpaid until it’s paid." (as built; see the note below) | — |
+| Invoices tab, real records (`src/DraftWorkspace.tsx`) | **"No invoices yet"** "Invoices aren't in this version yet. Your estimate drafts are on Home." [H] (PM decision log row 40) | — |
 | Draft, no saved rates (`noRates`) | Every line: "No saved rate for this, so it isn't priced. Nothing was guessed." | **Set rate** |
 | Profit card, no costs (`noCosts`; D-49) | **"Costs not added"** "Profit can't be worked out until you add what the job cost. This isn't 100% profit." | **Add a cost** |
 | Customers, none (`customersEmpty`) | **"No customers yet"** "They're added when you quote a job, or you can add one here." | **Add customer** |
@@ -353,11 +374,11 @@ listed the differences between the app and the deck. **Retired from this deck:**
 jobs in this view" when a list is empty under All), "Nothing unpaid" and its two detail lines, and the **Describe
 your first job**, **Show all jobs** and **Show paid invoices** actions, which the app doesn't have. Still open:
 
-- **The real Invoices tab** [TBD — PM]. The built line "When a customer says yes to an estimate, convert it to an
-  invoice…" describes converting an estimate, which only the sample records do; the real app has no invoices yet.
-  It's also two sentences and longer than the other lines. If the PM wants it to promise nothing, ux-lead's
-  suggestion is "Invoices aren't in this version yet. Your estimate drafts are on Home." [H]; whether to say that is the PM's
-  call.
+- ~~**The real Invoices tab**~~ **Closed 2026-12-11 (log row 40): say it's coming.** The real app's line is now
+  "Invoices aren't in this version yet. Your estimate drafts are on Home." [H] (ux-lead's wording, approved by the
+  PM), so it promises nothing this build can't do. It replaces the built line, which described converting an
+  estimate, something only the sample records do. The sample records keep "When a customer accepts an estimate,
+  tap Convert to invoice." App and design copy only; no PRD change.
 - **"No jobs in this view" under All** [H]. When nothing is saved at all, "Pick another choice under Show" points
   nowhere useful. It reads correctly for Paid and Not won, which is where it mostly shows.
 - **Build note, not copy:** in `App.tsx` the **Not won** filter matches no job (the filter only tests Open, Paid
@@ -533,14 +554,23 @@ the job. Talk or type it. Prices come only from your saved rates."
 |---|---|---|---|
 | 1 | "Describe the job" | "Talk or type it. Prices come only from your saved rates." | Keep. Matches R-13 and "Nothing was guessed" |
 | 2 | "Check the draft" | "Anything without a price is marked for you to fill in." | Keep. Matches "Price to follow" and "not priced" (D-38) |
-| 3 | "Issue and share" | "Send the estimate as a PDF by text or email." | **Change to "Share the estimate as a PDF by text or email."** Rule 6 and DD-27: Keel says "share", never "send", because it can't know what arrived |
+| 3 | "Issue and share" | "Send the estimate as a PDF by text or email." | **Change to "Share the estimate as a PDF by text or email."** Rule 6 and DD-27: Keel says "share", never "send", because it can't know what arrived. *2026-12-11: taken up in the app with the row 41 change* |
 | 4 | "Record the yes" | "Turn it into an invoice without retyping." | Keep |
 | 5 | "Get paid" | "See who still owes you." | Keep |
 | 6 | "See what you made" | "Add costs to see what the job made." | Keep. Matches the costs card (D-49) |
 
-**Open [TBD — PM]:** in the real app, as built, steps 4 to 6 (invoices, payments, costs) exist only in the sample
-records. The card describes the whole product loop, so it promises them; whether it should, before they're built, is
-the PM's call. The **Watch how Keel works** action in §3.1's `emptyHome` row is now **See how Keel works**, which
+**"Coming soon" (PM decision log row 41, 2026-12-11) [H].** The card shows all six steps in both places, so the
+whole loop stays visible. **In the real app**, the steps this build doesn't have carry a **"Coming soon"** tag beside
+the title: **3 Issue and share, 4 Record the yes, 5 Get paid, 6 See what you made.** Step 3 is marked because the
+real build can share a draft as a PDF but can't issue an estimate. Steps 1 and 2 are unmarked. **In the sample
+records**, where every step works, all six show unmarked. The step titles and details don't change for the tag.
+**VoiceOver:** each step stays one element, and a marked step's label ends with ", coming soon": "Step 4. Record
+the yes. Turn it into an invoice without retyping, coming soon." The tag is a plain StatusTag (design doc §10.1; the build's `Tag`),
+not a button; it says when, never a date. Whether "Coming soon" reads as a promise D-10 users hold the product to is
+untested (Phase 0) [H]. This closes the earlier open item, which asked whether the card should describe steps the
+real app doesn't have yet (DD-68). App and design copy only; no PRD change.
+
+The **Watch how Keel works** action in §3.1's `emptyHome` row is now **See how Keel works**, which
 opens this card, not a video [H].
 
 ## 6. Checklist (voice guide §11, applied)
@@ -578,6 +608,9 @@ These are in the design doc §11 as Q-43 to Q-45.
 - **Closed 2026-12-11** (decision log rows 20 and 21): "Add to which line?" offers "A new line" last, and on a draft
   with no lines lists "Note to the customer" and "A new line" (Q-80; §2a.3, wording [H]); a number typed straight
   into a field is left out quietly, confirmed as written (Q-81).
+- **Closed 2026-12-11** (decision log rows 37 to 41): the drafts-left wording stays as written, since only AI work
+  uses up a free AI draft (§2, OQ-48 (4)); the real Invoices tab says invoices aren't in this version yet (§3.1);
+  the How Keel works card marks steps 3 to 6 "Coming soon" in the real app (§5.1). All [H].
 - **New, 2026-12-11 (design doc §11 Q-89 to Q-91):** with Ask AI in place of the "?", any wording for what Ask AI
   shows offline and how it points to a screen's steps waits for those questions. *Narrowed the same day (log row
   27): My Biz → Help keeps the written steps reachable offline; M-28 and M-29 now point there [H].*
