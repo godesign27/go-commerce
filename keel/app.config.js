@@ -5,6 +5,8 @@ module.exports = {
   slug: 'keel-local',
   version: '0.1.0',
   userInterfaceStyle: 'light',
+  // keel-icon-6h-margin-steps.svg, rendered full-bleed at 1024 px with no transparency; iOS rounds the corners itself.
+  icon: './assets/icon.png',
   ios: { supportsTablet: true, bundleIdentifier: 'com.gocommerce.keel.local' },
   plugins: [
     ['expo-speech-recognition', {

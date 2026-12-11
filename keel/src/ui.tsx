@@ -124,10 +124,33 @@ function useAccessibilitySettings() {
 
 /** Keel's brand mark. The glyph is a placeholder until the founder supplies one [TBD — founder]. */
 export function KeelMark({ size = 'md' }: { size?: 'sm' | 'md' | 'lg' }) {
-  const glyph = { sm: 14, md: 17, lg: 23 }[size]
+  const box = { sm: 24, md: 30, lg: 40 }[size] // GoBrandMark's box sizes
+  return <GoBrandMark name={APP_NAME} size={size} glyph={<KeelGlyph box={box} />} />
+}
+
+/**
+ * Keel's logo glyph (keel-icon-6h-margin-steps.svg, a 120-unit grid): three rising steps over a deck line and a keel.
+ * Drawn with Views (there's no SVG library), in the accent's foreground so it follows the theme. Decorative: the
+ * mark's accessible name is the app's name.
+ */
+function KeelGlyph({ box }: { box: number }) {
+  const theme = useTheme()
+  const ink = theme.actionColor?.val as string
+  const u = box / 120
+  const block = (x: number, y: number, w: number, h: number, r: number, opacity = 1) => (
+    <View style={{ position: 'absolute', left: x * u, top: y * u, width: w * u, height: h * u, borderRadius: r * u, backgroundColor: ink, opacity }} />
+  )
   return (
-    <GoBrandMark name={APP_NAME} size={size}
-      glyph={<Text color="$actionColor" fontFamily="$heading" fontSize={glyph} fontWeight="700">K</Text>} />
+    <View accessible={false} importantForAccessibility="no-hide-descendants" style={{ width: box, height: box }}>
+      {block(31, 41, 14, 12, 3, 0.52)}
+      {block(53, 33, 14, 20, 3, 0.76)}
+      {block(75, 24, 14, 29, 3)}
+      {block(24, 58, 72, 9, 4.5)}
+      {/* The keel: a triangle from (60,73) to a base from x 45 to 75 at y 94. */}
+      <View style={{ position: 'absolute', left: 45 * u, top: 73 * u, width: 0, height: 0,
+        borderLeftWidth: 15 * u, borderRightWidth: 15 * u, borderBottomWidth: 21 * u,
+        borderLeftColor: 'transparent', borderRightColor: 'transparent', borderBottomColor: ink }} />
+    </View>
   )
 }
 
