@@ -7,11 +7,11 @@ aliases: [Keel MVP 1 stories, Keel V1 stories, keel-mvp-1 stories]
 status: draft
 author: product-lead (story-generator)
 created: 2026-12-10
-updated: 2026-12-11 # PRD v8.9 applied: D-76 (only AI work counts on the free account too; the free 10 stay a total); D-77 (D-71's edges apply on the free account: an undone change, an accepted note suggestion and a deleted draft still count and are never given back; a cancelled or failed run doesn't); D-78 (an edited note suggestion counts, a dismissed one doesn't). Earlier: PRD v8.8 applied: D-72 (D-71 applies to Pro's monthly limit only; the free 10 keep D-53's rule, a customer and a line); D-73 to D-75 (an undone AI change, an accepted note suggestion and a deleted draft still count on Pro); log row 35 in D-71 (a cancelled or failed run doesn't count). Earlier: PRD v8.7 applied: log row 27 (My Biz → Help stays, in D-69); row 29 (one dismissal counts once, in D-68); D-70 (the free job's skip doesn't count toward the 3); D-71 (only AI work counts toward the AI drafting limit). Earlier: PRD v8.6 applied: D-65's reading confirmed (log row 21); D-66 ("A new line"); D-67 (draft and void invoices under All only); D-68 (costs card on the job and on Home); D-69 (Ask AI in place of the "?"). Earlier: PRD v8.4 applied: log row 18 (D-64's reading confirmed) and D-65 ("Add to which line?"; M-40 in Ask AI; no repeats)
+updated: 2026-12-11 # PRD v9.0 applied: D-79 (Free gets 3 AI drafts in total, not 10); log row 43 confirms D-2 (one job free, estimate to paid; everything after needs Pro); D-80 (Free is view only once the free job is done or the 3 drafts are used; new story S-89); D-81 (the free job can always be finished by hand; only AI drafting is blocked). Earlier: PRD v8.9 applied: D-76 (only AI work counts on the free account too; the free 10 stay a total); D-77 (D-71's edges apply on the free account: an undone change, an accepted note suggestion and a deleted draft still count and are never given back; a cancelled or failed run doesn't); D-78 (an edited note suggestion counts, a dismissed one doesn't). Earlier: PRD v8.8 applied: D-72 (D-71 applies to Pro's monthly limit only; the free 10 keep D-53's rule, a customer and a line); D-73 to D-75 (an undone AI change, an accepted note suggestion and a deleted draft still count on Pro); log row 35 in D-71 (a cancelled or failed run doesn't count). Earlier: PRD v8.7 applied: log row 27 (My Biz → Help stays, in D-69); row 29 (one dismissal counts once, in D-68); D-70 (the free job's skip doesn't count toward the 3); D-71 (only AI work counts toward the AI drafting limit). Earlier: PRD v8.6 applied: D-65's reading confirmed (log row 21); D-66 ("A new line"); D-67 (draft and void invoices under All only); D-68 (costs card on the job and on Home); D-69 (Ask AI in place of the "?"). Earlier: PRD v8.4 applied: log row 18 (D-64's reading confirmed) and D-65 ("Add to which line?"; M-40 in Ask AI; no repeats)
 epics: 15
-stories: 88 # P0 80 (S-01 to S-74, S-83 to S-88) · P1 8 (S-75 to S-82, V1.1) · P2 0 (E-15 placeholder)
+stories: 89 # P0 81 (S-01 to S-74, S-83 to S-89) · P1 8 (S-75 to S-82, V1.1) · P2 0 (E-15 placeholder)
 source:
-  - keel/docs/prd/keel-mvp-1.md (v8.9, updated 2026-12-11; R-1 to R-69, P-01 to P-11, N-01 to N-20, G-01 to G-10, M-01 to M-40, D-1 to D-78; feature_type agentic, side-effect type publish)
+  - keel/docs/prd/keel-mvp-1.md (v9.0, updated 2026-12-11; R-1 to R-69, P-01 to P-11, N-01 to N-20, G-01 to G-10, M-01 to M-40, D-1 to D-81; feature_type agentic, side-effect type publish)
   - keel/docs/prd/keel-mvp-1-pm-decisions-2026-12-10.md (the PM's decision log; rows 1 to 7 recorded in the PRD as D-40 to D-55; "Follow-up decisions" rows 8 to 11 as D-56 to D-58, PRD v8.1; "Follow-up decisions, 2026-12-10 (on PRD v8.1)" rows 12 to 15 as D-59 to D-62, PRD v8.2; "Follow-up decisions, 2026-12-10 (on PRD v8.2's OQ-39, OQ-40)" rows 16 and 17 as D-63 and D-64, PRD v8.3; "Follow-up decisions, 2026-12-10 (on PRD v8.3)" row 18 in D-64 and row 19 as D-65, PRD v8.4; "Follow-up decisions, 2026-12-11 (on PRD v8.4)" row 21 in D-65 and rows 20, 22, 23, 24 as D-66 to D-69, PRD v8.6; "Follow-up decisions, 2026-12-11 (on PRD v8.6)" row 27 in D-69, row 29 in D-68, and rows 28 and 30 as D-70 and D-71, PRD v8.7; "Follow-up decisions, 2026-12-11 (on PRD v8.7)" row 35 in D-71 and rows 31 to 34 as D-72 to D-75, PRD v8.8; row 36 is design copy and app only; "Follow-up decisions, 2026-12-11 (on PRD v8.8)" rows 37 to 39 as D-76 to D-78, PRD v8.9; rows 40 and 41 are app and design copy only)
   - keel/docs/jtbd/keel-jtbd.md (2026-11-28; JS-1 to JS-7, DO-1 to DO-25; read only)
   - keel/docs/design/keel-mvp-1/ux-keel-design.md (2026-12-10; F-0 to F-22, DD-01 to DD-57, Q-1 to Q-79; read only. 2026-12-11: Q-84, Q-89 to Q-91 cited for v8.6's open items)
@@ -54,8 +54,8 @@ checks:
 
 # Keel MVP 1: story set
 
-**Product:** Keel (GO Commerce; not a ZAIDYN product) · **Source:** [PRD v8.9](../prd/keel-mvp-1.md) and the PM's
-[decisions of 2026-12-10](../prd/keel-mvp-1-pm-decisions-2026-12-10.md) (D-40 to D-55; follow-ups D-56 to D-78) ·
+**Product:** Keel (GO Commerce; not a ZAIDYN product) · **Source:** [PRD v9.0](../prd/keel-mvp-1.md) and the PM's
+[decisions of 2026-12-10](../prd/keel-mvp-1-pm-decisions-2026-12-10.md) (D-40 to D-55; follow-ups D-56 to D-81) ·
 **Design:** [ux-keel-design.md](../design/keel-mvp-1/ux-keel-design.md), [ux-flows.md](../design/keel-mvp-1/ux-flows.md),
 [ux-copy.md](../design/keel-mvp-1/ux-copy.md) · **Target release:** Phase 1 V1 pilot, then Phase 2 launch (all
 P0); Phase 3 V1.1 fast-follow (P1); Later (P2), per PRD §13. There are no hard dates.
@@ -63,7 +63,7 @@ P0); Phase 3 V1.1 fast-follow (P1); Later (P2), per PRD §13. There are no hard 
 ## How to read this set
 
 - **Epics follow feature areas.** E-01 to E-13 are V1 (P0). E-14 is V1.1 (P1). E-15 is the P2 placeholder. S-74
-  moved from E-14 into E-04 (D-42); new stories S-83 to S-88 sit at the end of the epic they belong to.
+  moved from E-14 into E-04 (D-42); new stories S-83 to S-89 sit at the end of the epic they belong to.
 - **Every story traces** to R-n IDs, to JTBD desired outcomes (DO-n) and job stories (JS-n), and, where it
   touches the assistant or a gate, to the PRD's P-nn prompts, N-nn nodes, G-nn gates and M-nn messages (§9.3).
   Design flows (F-n) and design decisions (DD-n) are cited where they settle detail the PRD leaves to design.
@@ -187,7 +187,7 @@ No fixture asserts them. MF-15 and MF-16 were checked with decimal arithmetic (P
 | E-07 | Invoicing | V1 | P0 | S-33 to S-36 |
 | E-08 | Getting paid: provider, pay links, payments, refunds, Invoices, notifications | V1 | P0 | S-37 to S-48, S-86 |
 | E-09 | Jobs, Home, costs and the job profit card | V1 | P0 | S-49 to S-55, S-85 |
-| E-10 | The free job, the paywall and Pro | V1 | P0 | S-56 to S-59 |
+| E-10 | The free job, the paywall and Pro | V1 | P0 | S-56 to S-59, S-89 |
 | E-11 | Learning: tips, the walkthrough, help and Ask AI | V1 | P0 | S-60 to S-62, S-84 |
 | E-12 | iPad | V1 | P0 | S-63 to S-64 |
 | E-13 | Privacy, trust and platform | V1 | P0 | S-65 to S-73, S-87, S-88 |
@@ -204,7 +204,7 @@ No fixture asserts them. MF-15 and MF-16 were checked with decimal arithmetic (P
    is settled by D-40 (an invoice can be made; it can't be issued until every line is priced).
 4. **Getting paid:** S-37 and S-38 → S-39 → S-40/S-41 → S-42 → S-43 → S-44/S-45/S-46 → S-86 → S-47 → S-48.
 5. **Jobs and profit:** S-49 → S-50/S-51; S-52 → S-53; S-46 + S-52 → S-54 → S-85; S-55 last (it reads all of them).
-6. **Free job and Pro:** S-59 (entitlements) → S-56 → S-58; S-54 + S-43 → S-57.
+6. **Free job and Pro:** S-59 (entitlements) → S-56 → S-58 → S-89 (view-only Free); S-22 → S-89; S-54 + S-43 → S-57.
 7. **Learning and iPad** run alongside, once the screens they point at exist; S-62 → S-84.
 8. **The new AI stories (v8):** S-74 (change a draft, D-42), S-83 (suggested note, D-52) and S-84 (Ask AI, D-46)
    need S-66, S-67 and S-72, and **the AI data review (OQ-23: payment data and the provider's terms, narrowed by
@@ -267,7 +267,7 @@ acceptance criterion) or `EV-nn` (the eval rows in S-72).
 | Record a manual refund (R-31, D-35, D-48) | — (UI only; "Refund Dave" is a near-miss) | amount, date, note | N-16, N-17 | G-07; delete uses the G-08 pattern | amount above net received (capped; the rest can be added as a cost); offline; sync failed | M-22, M-35 | S-45 | S-45 AC 1–10 |
 | Revise or extend an estimate (R-20, R-21) | — (UI only in V1) | estimate version | N-08, N-09, N-10 | G-04 | discard draft; previously accepted | M-06, M-18 | S-31, S-32 | S-31 AC 1–8; S-32 AC 1–10 |
 | Undo decline / undo acceptance (R-20, D-19) | — | estimate version | N-16 | G-07 | newer version issued; invoice exists | M-21 | S-29, S-30 | S-29 AC 5–6; S-30 AC 5–6 |
-| AI drafting allowance (R-47, D-34; what counts: D-71 on both plans by D-76, with D-73 to D-75, D-77 and D-78) | P-01 | — | N-15 | — | free cap (10 in total) and Pro fair use, one rule: a draft built only by hand never counts (D-71, D-76); undone change, accepted or edited note suggestion and deleted draft still count and are never given back (D-73 to D-75, D-77, D-78); a dismissed suggestion, or a cancelled or failed run, doesn't (D-78, D-71, D-77); lapsed | M-20 | S-22, S-20, S-83 | S-22 AC 1–14; S-20 AC 3; S-83 AC 10 |
+| AI drafting allowance (R-47, D-34, D-79; what counts: D-71 on both plans by D-76, with D-73 to D-75, D-77 and D-78) | P-01 | — | N-15 | — | free cap (3 in total, D-79; at 0, the free job can still be finished by hand and the rest is view only, D-81, D-80) and Pro fair use, one rule: a draft built only by hand never counts (D-71, D-76); undone change, accepted or edited note suggestion and deleted draft still count and are never given back (D-73 to D-75, D-77, D-78); a dismissed suggestion, or a cancelled or failed run, doesn't (D-78, D-71, D-77); lapsed | M-20 | S-22, S-20, S-83, S-89 | S-22 AC 1–15; S-20 AC 3; S-83 AC 10; S-89 AC 1–7 |
 | Offline write and sync (R-44) | — | — | N-17 | — | sync failed; two-device conflict | M-25, M-35 | S-23 | S-23 AC 1–6 |
 | Prompt injection in a transcript (§9.3b) | P-01 | — | N-02 | — | instruction inside job text | — | S-21, S-72 | S-21 AC 5; EV-13 |
 | Costs card for any job paid in full (R-4(d), D-49), on the job and on Home (D-68) | — (UI only) | — | — | — | dismissed in either place, which clears both and Home's item (D-68) and counts once (log row 29); 3 dismissals on jobs other than the free job (Stop reminding me; the free job's skip doesn't count, D-70) | M-30 | S-85, S-55, S-57 | S-85 AC 1–11; S-55 AC 7; S-57 AC 5–6 |
@@ -294,7 +294,7 @@ listed separately in *Conflicts* at the end of this file (CF-n), and questions i
 | SG-05 | **Overpayment.** **Closed by D-54:** capped at the balance; the extra is noted and not counted; no customer credit (S-86, MF-15) | S-44, S-86 | — |
 | SG-06 | **Pre-tax split of refunds.** R-37 defines the remainder rule for payments ("on the last payment that settles the invoice") but not for refunds | S-43, S-54 | Eng lead + accountant advisor |
 | SG-07 | **Out-of-order event precedence.** Answered provisionally by D-55 [H]: status only moves forward (pending → confirmed → refunded) | S-42 | Eng lead (to confirm) |
-| SG-08 | **What counts as one AI draft, and the fair-use reset** (design Q-34, Q-35). **Narrowed by D-71 (PRD v8.7), D-72 to D-75 (PRD v8.8) and D-76 to D-78 (PRD v8.9):** on both plans, a draft counts only once AI has drafted or changed something in it, hand-added lines never count, and the edges are settled (S-22 AC 9–14); the free 10 stay a total (S-22 AC 12). Still open: the reset; an AI change or suggestion on an uncounted draft at the cap, and a suggestion edited to nothing (OQ-49) | S-22 | PM + eng lead |
+| SG-08 | **What counts as one AI draft, and the fair-use reset** (design Q-34, Q-35). **Narrowed by D-71 (PRD v8.7), D-72 to D-75 (PRD v8.8) and D-76 to D-78 (PRD v8.9):** on both plans, a draft counts only once AI has drafted or changed something in it, hand-added lines never count, and the edges are settled (S-22 AC 9–14); the free 3 stay a total (S-22 AC 12). Still open: the reset; an AI change or suggestion on an uncounted draft at the cap, and a suggestion edited to nothing (OQ-49) | S-22 | PM + eng lead |
 | SG-09 | **Text field limits** are `[TBD — eng lead]` (§9.3c: 255 default; line descriptions 1,000 [H]; notes 2,000 [H]; D-39 sets the note to the customer at 1,000) | S-06, S-09, S-13, S-52 | Eng lead |
 | SG-10 | **Defaults** for estimate expiry and payment terms (design Q-18), and the numbering prefix format (R-2) | S-06, S-25, S-35 | PM |
 | SG-11 | **Cost categories:** the "short fixed list" (R-36) isn't defined (design Q-19) | S-52 | PM |
@@ -500,8 +500,8 @@ that I can start an estimate from anywhere and get back to where I was.
 **Story Summary (Description):** As a solo tradesperson, I want one My Biz screen behind my business avatar,
 so that I always know where my profile, customers, rates, tax, payments, plan and help live.
 **Design:** F-10; DD-15; DD-28
-**Traces to:** R-66 · D-13, D-23, D-24, D-37
-**Applicable for:** all devices; with or without Pro.
+**Traces to:** R-66 · D-13, D-23, D-24, D-37 · D-79, D-80 (the Plan row on a free account)
+**Applicable for:** all devices; with or without Pro; a view-only free account (S-89).
 **Impact areas:** S-06, S-09, S-07, S-08, S-37, S-59, S-62, S-60, S-65, S-48, S-79 (P1 export)
 
 **Acceptance Criteria**
@@ -511,11 +511,14 @@ so that I always know where my profile, customers, rates, tax, payments, plan an
    with the label "My Biz"; it updates as soon as the logo or business name changes.
 2. Given My Biz opens, then the screen is titled "My Biz" and holds, in R-66's order: business profile and logo;
    customers; notifications; saved rates; tax; getting paid; plan with the free-job counter (and, on a free
-   account, the AI drafts left, DD-21); Help with Show tips again (it stays, and isn't replaced by Ask AI: D-69,
+   account, the AI drafts left, of 3, DD-21, D-79, and whether Free is now view only, S-89 AC 7); Help with Show tips again (it stays, and isn't replaced by Ask AI: D-69,
    log row 27; S-62 AC 6); export (P1, hidden until S-79 ships `[H]`);
    privacy and data; Account (S-02); sign out; and, last, About Keel with app name, version, build, "from GO
    Commerce" and legal links (D-23).
 3. Given each row, when tapped, then it opens the screen owned by its story.
+4. Given a view-only free account (S-89, D-80), then My Biz still opens and every row's screen can be read; the
+   business profile can still be changed (S-06) and Help used (S-62). What the customers, saved rates, tax, getting
+   paid and notifications rows allow there is `[rule TBD — PM + ux-lead, OQ-50 (3)]`: build nothing in its place.
 - [ ] Must not: the app name isn't repeated in permission prompts or notifications (D-23).
 - [ ] Rest of the functionality should remain As-Is.
 
@@ -527,7 +530,8 @@ so that I always know where my profile, customers, rates, tax, payments, plan an
 
 **Out of scope (this story):** each row's own screen (its story).
 **Dependencies:** S-04.
-**Open questions:** "My Biz" label is tested in Phase 0 (RQ-6, §15); export row visibility before V1.1 `[H]`.
+**Open questions:** "My Biz" label is tested in Phase 0 (RQ-6, §15); export row visibility before V1.1 `[H]`; OQ-50 (3)
+(the other rows on a view-only free account).
 **Test data needs:** an account with a logo, and one without.
 **Labels / components:** v1 · settings · **Estimate:** —
 
@@ -958,7 +962,7 @@ material lines with quantities and units, priced only from my saved rates or pri
 send a quote before I leave the driveway.
 **Design:** F-1; DD-46; DD-36 (check-this placement); ux-copy §2 "Drafting (P-01, P-02)"
 **Traces to:** R-10 · R-11 · R-12 · R-46 · P-01 · N-02, N-03, N-05, N-06, N-07, N-08, N-18 · M-01 · D-56, D-58 · CreateDocumentDraft, CalculateDocument · JS-1, JS-2 · DO-3, DO-25
-**Applicable for:** all devices; free and Pro (counts toward S-22's free 10 or the fair-use limit once AI has drafted something in the draft, D-71, on both plans by D-76 `[H — eng lead to confirm it can be tracked]`; S-22 AC 9, 12).
+**Applicable for:** all devices; free and Pro (counts toward S-22's free 3 or the fair-use limit once AI has drafted something in the draft, D-71, on both plans by D-76 `[H — eng lead to confirm it can be tracked]`; S-22 AC 9, 12).
 **Impact areas:** AI gateway (S-66) · money engine (S-12) · editor (S-13) · eval gate (S-72) · logging (S-67)
 
 **Acceptance Criteria**
@@ -1247,7 +1251,7 @@ manual editor opened with it, so I never lose the job description or have to sta
    draft) and that nothing was issued or shared.
 3. Given a drafting run cancelled or failed before anything was drafted, then on Pro it doesn't count toward the
    fair-use limit (D-71; the reading confirmed by the PM, log row 35) `[H]`, and on the free account it doesn't use
-   one of the 10 (D-77) `[H]`. If the operator then finishes the draft by hand, it still doesn't count on either plan;
+   one of the 3 (D-77) `[H]`. If the operator then finishes the draft by hand, it still doesn't count on either plan;
    it counts only once AI drafts or changes something in it (D-71, D-76; S-22 AC 9, 10, 14).
 4. Given drafting succeeds after a retry, then only one draft exists (no duplicate draft per idempotency_key).
 5. Given the payment provider is down, then drafts and exports are unaffected (R-45).
@@ -1329,40 +1333,42 @@ never misled and nothing happens behind my back.
 **Story Summary (Description):** As a solo tradesperson on the free account, I want to see how many AI drafts I
 have left and, when they run out, keep going in the manual editor, so that a cap never costs me a job.
 **Design:** F-22 (ux-flows §8b); DD-21, DD-22, DD-23, DD-33; ux-copy §2 "Free AI drafts left (no M-ID)"
-**Traces to:** R-47 · D-22, D-34 · C-22 (confirmed, D-43) · D-53 (its count replaced by D-71, D-76) · D-71 (both plans, D-76), D-72 to D-78 · D-66 · D-61 · R-69 · M-20 · N-15 · R-5
-**Applicable for:** free account (10 AI drafts in total; only AI work counts, D-71, D-76); Pro (no visible cap; fair-use 300 a month, server-side; only AI work counts, D-71); Pro lapsed (free rule).
+**Traces to:** R-47 · D-22, D-34, D-79 (3 free drafts) · D-80, D-81 (at 0 on the free account) · C-22 (confirmed, D-43) · D-53 (its count replaced by D-71, D-76) · D-71 (both plans, D-76), D-72 to D-78 · D-66 · D-61 · R-69 · M-20 · N-15 · R-5
+**Applicable for:** free account (3 AI drafts in total, D-79, 10 until PRD v9.0; only AI work counts, D-71, D-76); Pro (no visible cap; fair-use 300 a month, server-side; only AI work counts, D-71); Pro lapsed (free rule).
 **Impact areas:** capture (S-14) · paywall (S-58) · Pro (S-59) · cost (S-67)
 
 **Acceptance Criteria**
 
 *Functional Requirements*
-1. Given a free account, then My Biz → Plan always shows AI drafts left of 10, and New shows the count from 3 left
-   (DD-21) `[copy — ux-copy §2; no M-ID, SG-01]`.
+1. Given a free account, then My Biz → Plan always shows AI drafts left of 3 (D-79), and New shows the count from 3
+   left (DD-21; with 3 in total that's always, so whether the indicator still fits is `[TBD — ux-lead, CF-18]`)
+   `[copy — ux-copy §2; no M-ID, SG-01]`. The number is the server's configuration value (AC 7), never 3 built in.
 2. Given the draft that uses the last free one, then the draft screen says it was the last free draft (DD-21). The
    draft that uses one is the one in which AI first drafts or changes something (AC 9; D-76), so the indicator (AC 1)
    and this message speak only of AI work (OQ-48 (4), settled by D-76).
 3. Given 0 free drafts left, when Talk or Type is tapped, then the M-20 free variant shows instead of recording:
-   all work kept; the manual editor primary; See Pro; Not now (DD-22).
+   all work kept; the manual editor primary; See Pro; Not now (DD-22). On the free account the manual editor is for
+   the free job, which can always be finished by hand (AC 15, D-81); the rest of the account is view only (S-89, D-80).
 4. Given Pro, then no count shows anywhere; at the fair-use limit (server-enforced), the M-20 Pro variant shows
    with the reset date from the server, the manual editor and Contact support, with no upsell (DD-23).
-5. Given Pro lapses, then the free rule applies; drafts made on Pro don't count toward the free 10 (C-22, DD-33;
+5. Given Pro lapses, then the free rule applies; drafts made on Pro don't count toward the free 3 (C-22, DD-33;
    D-43); at the cap the state offers renewing Pro for AI drafting.
 6. Given the practice job in the walkthrough, then its drafting doesn't count (R-62).
 7. Given the cap and fair-use numbers, then they're configuration values on the server, not built into the app (D-34).
 8. Given the count can't be checked (offline or error), then drafting proceeds and the server decides; if it
    refuses, the cap state shows and nothing is lost (F-22 states).
-9. Given either plan, then a draft counts toward the free 10 or the fair-use limit **only once AI has drafted or
+9. Given either plan, then a draft counts toward the free 3 or the fair-use limit **only once AI has drafted or
    changed something in it** (D-71; applied to the free account by D-76) `[H — eng lead to confirm it can be
    tracked]`. A test drafts by talk and by chat on a free account and on Pro, and asserts the count moves by one when
    the first AI-drafted line appears, not before, and not again for later AI work on the same draft.
 10. Given either plan and lines added or typed by hand, including "A new line" from "Add to which line?" (D-66;
-   S-88 AC 8), then they **never use up the free 10 or the fair-use limit**: a draft built only by hand never counts,
+   S-88 AC 8), then they **never use up the free 3 or the fair-use limit**: a draft built only by hand never counts,
    whatever it holds (D-71, D-76). A test on each plan builds a draft by hand with a customer and three lines, and
    adds "A new line", and asserts the count doesn't move.
 11. Given either plan and a draft built by hand that a change by talking or typing (S-74) then alters, then the draft
    counts, as one draft (D-71, D-76). Whether each change also counts separately, or has its own cap, stays `[rule TBD
    — PM + eng lead, OQ-33]`.
-12. Given a free account, then the free 10 are **a total, not monthly** (D-34; the part of D-72 that stands), and a
+12. Given a free account, then the free 3 are **a total, not monthly** (D-34; the part of D-72 that stands), and a
    draft counts toward them by AC 9 to 11. D-53's "a customer and at least one line" no longer applies on either plan
    (D-76 reverses D-72's keeping of it). A draft counts once, not again for later work on the same draft. At 0 free
    drafts left, the cap blocks AI drafting: the manual editor and adding lines by hand still work (AC 3; R-47). A test
@@ -1380,10 +1386,18 @@ have left and, when they run out, keep going in the manual editor, so that a cap
 14. Given a drafting run cancelled or failed before anything was drafted (S-20), then on either plan it **doesn't
    count** (D-71, its reading confirmed by the PM, log row 35; on the free account, D-77) `[H]`. A test on each plan
    cancels a run before the first line and fails another with a provider timeout, and asserts the count doesn't move.
+15. Given a free account at 0 free drafts left and the free job not yet done, then the operator can still **finish the
+   free job by hand**: edit its lines, issue (S-25), share (S-27), turn it into an invoice and issue that (S-33 to
+   S-35), and record payment (S-44); **only AI drafting is blocked** (D-81). A test issues the free job's estimate after
+   AI drafts it, uses the other 2 drafts on drafts for other jobs, then takes the free job from accepted to paid by
+   hand and asserts no step opens the Pro upgrade and every AI drafting entry point shows M-20. If the drafts run out
+   before any estimate is issued, which draft can still be issued as the free job is `[rule TBD — PM, OQ-50 (5)]`;
+   whether a change by talking or typing (S-74) or a note suggestion (S-83) on the free job counts as "AI drafting"
+   here is `[rule TBD — PM + ux-lead, OQ-49 (1), OQ-50 (6)]`.
 - [ ] Must not: the per-user monthly cost cap is enforced in the server gateway, never only in the app (R-47).
 - [ ] Must not: the indicator never shows on gates, onboarding, the paywall or the walkthrough (F-22).
 - [ ] Edge: the fair-use reset period `[rule TBD — PM + eng lead, SG-08]`; whether each change to a draft (S-74), note
-  suggestions (S-83) and Ask AI (S-84) also count separately toward the free 10 or the fair-use limit `[rule TBD — PM
+  suggestions (S-83) and Ask AI (S-84) also count separately toward the free 3 or the fair-use limit `[rule TBD — PM
   + eng lead, OQ-33]`.
 - [ ] Edge (D-76 to D-78): when no free drafts are left, or at Pro's fair-use limit, whether a change by talking or
   typing (S-74) or a note suggestion (S-83) can be made on a draft that hasn't counted yet `[rule TBD — PM + ux-lead,
@@ -1402,8 +1416,8 @@ have left and, when they run out, keep going in the manual editor, so that a cap
 
 **Out of scope (this story):** the paywall itself (S-58); cost targets (`[TBD — PM]`).
 **Dependencies:** S-66, S-59.
-**Open questions:** OQ-05 closed by D-43; SG-08 and OQ-15 narrowed by D-71 to D-78 (AC 9–14); OQ-33 (narrowed by D-71, D-74 and D-78); OQ-47 answered by D-72 to D-75 and log row 35; OQ-48 answered by D-76 to D-78 (AC 2, 9–14); OQ-49 (an AI change or suggestion on an uncounted draft at the cap; a suggestion edited to nothing); D-34 numbers confirmed by the eng lead from Phase 0.
-**Test data needs:** synthetic accounts at 3, 1 and 0 free drafts; a Pro account at 300 this period; a lapsed account; a hand-built draft with a customer and lines, before and after a change by talking, on Pro and on a free account (AC 10 to 12); on each plan, a draft with an undone AI change, one with an accepted, one with an edited and one with a dismissed suggested note, and one deleted after drafting (AC 13); a cancelled run and a timed-out run on each plan (AC 14).
+**Open questions:** OQ-05 closed by D-43; OQ-50 (5), (6) (AC 15); SG-08 and OQ-15 narrowed by D-71 to D-78 (AC 9–14); OQ-33 (narrowed by D-71, D-74 and D-78); OQ-47 answered by D-72 to D-75 and log row 35; OQ-48 answered by D-76 to D-78 (AC 2, 9–14); OQ-49 (an AI change or suggestion on an uncounted draft at the cap; a suggestion edited to nothing); D-34 numbers confirmed by the eng lead from Phase 0.
+**Test data needs:** synthetic accounts at 3, 1 and 0 free drafts; a free account at 0 with the free job issued and unpaid (AC 15); a Pro account at 300 this period; a lapsed account; a hand-built draft with a customer and lines, before and after a change by talking, on Pro and on a free account (AC 10 to 12); on each plan, a draft with an undone AI change, one with an accepted, one with an edited and one with a dismissed suggested note, and one deleted after drafting (AC 13); a cancelled run and a timed-out run on each plan (AC 14).
 **Labels / components:** v1 · ai · monetisation · **Estimate:** —
 
 ---
@@ -1467,7 +1481,7 @@ there come from rules on the phone and are labelled "Test · not AI"; the releas
 design Q-64, Q-71 to Q-74
 **Traces to:** R-16 (P0) · D-42 (data part amended by D-58) · D-58 · P-03 · N-02, N-05 to N-08, N-18 · G-01, G-02, G-03 · M-02, M-03, M-04, M-24, M-33, M-39, M-40 · R-6, R-11, R-12, R-13 · D-60, D-62, D-63, D-64, D-65 · DO-25 · AG-3 (resolved)
 **Priority:** moved from V1.1 / P1 into V1 / P0 by D-42 (closes AG-3 and OQ-03). It keeps its number.
-**Applicable for:** any open draft, AI or manual (DD-51); needs a connection (R-44). On either plan, a manual draft this alters then counts toward the free 10 or the fair-use limit, as one draft, and still counts if the change is undone (D-71, D-73, D-76, D-77 `[H — eng lead]`; S-22 AC 11, 13). Whether this can alter a draft that hasn't counted yet when no free drafts are left, or at the fair-use limit, is `[rule TBD — PM + ux-lead, OQ-49]`.
+**Applicable for:** any open draft, AI or manual (DD-51); needs a connection (R-44). On either plan, a manual draft this alters then counts toward the free 3 or the fair-use limit, as one draft, and still counts if the change is undone (D-71, D-73, D-76, D-77 `[H — eng lead]`; S-22 AC 11, 13). Whether this can alter a draft that hasn't counted yet when no free drafts are left, or at the fair-use limit, is `[rule TBD — PM + ux-lead, OQ-49]`.
 **Impact areas:** editor (S-13) · gateway (S-66) · logging (S-67) · evals (S-72) · Ask AI on a draft (S-84) · allowance (S-22, OQ-33)
 
 **Acceptance Criteria**
@@ -1595,7 +1609,7 @@ nothing goes to my customer that I haven't agreed to.
 9. Given a manual draft, an AI failure, the cap or offline, then no suggestion is offered and the note stays as it is;
    nothing else in the draft changes.
 10. Given Accept, or Edit then save with any of the AI's text going into the draft, on either plan, then it counts
-   as AI changing the draft, so the draft counts toward the free 10 or the fair-use limit, as one draft (D-74, D-78;
+   as AI changing the draft, so the draft counts toward the free 3 or the fair-use limit, as one draft (D-74, D-78;
    D-77 on the free account; S-22 AC 13) `[H]`. Given Dismiss, then the draft is unchanged and it doesn't count
    (D-78 `[H]`). Whether a suggestion edited until none of the AI's text is left counts is `[rule TBD — PM, OQ-49]`;
    whether a suggestion also counts separately is OQ-33.
@@ -1702,7 +1716,7 @@ customer, total, expiry) before an estimate is issued, so that I know what my cu
 can't change behind my back.
 **Design:** F-1 (Issue, G-04, M-06); DD-01, DD-02; DD-08 (what "issue" means in plain words)
 **Traces to:** R-17 · G-04 · N-09, N-10 · M-06, M-08, M-18, M-25 · D-15, D-38, D-39 · IssueDocument · DO-10, DO-24
-**Applicable for:** estimates (invoices: S-35); Pro, or the free job (S-56); otherwise S-58's paywall shows first.
+**Applicable for:** estimates (invoices: S-35); Pro, or the free job (S-56), which can still be issued by hand at 0 free AI drafts (D-81; S-22 AC 15); otherwise S-58's paywall shows first (on a view-only free account too, S-89).
 **Impact areas:** numbering · snapshot · PDF (S-26) · free job (S-56) · audit (S-68) · Jobs status (S-49)
 
 **Acceptance Criteria**
@@ -1802,7 +1816,7 @@ branded PDF that matches exactly what I issued, so that my customer sees a profe
 sheet to the app and person I pick, so that I control who gets it and Keel never sends anything on its own.
 **Design:** F-2; DD-27 ("Shared", never "Sent"); DD-11 (popover on iPad)
 **Traces to:** R-19 · G-05 · N-12 · M-09, M-13 · D-36 · P-05 · DO-8, DO-24
-**Applicable for:** issued estimates and invoices; with or without Pro (sharing again is never paywalled, R-4).
+**Applicable for:** issued estimates and invoices; with or without Pro (sharing again is never paywalled, R-4 (c)); the free job, always (D-81). On a view-only free account, sharing the free job's documents again once it's done is `[rule TBD — PM, CF-16]`: D-80 says sharing opens the Pro upgrade, R-4 (c) says sharing again is never paywalled. Build nothing in its place; tests cover this story as written.
 **Impact areas:** job status (S-49) · notification pre-permission (S-48) · audit
 
 **Acceptance Criteria**
@@ -2116,7 +2130,8 @@ S-33 to S-35 now build it.
 into an invoice draft with every line carried over, so that I bill exactly what we agreed without retyping.
 **Design:** F-3
 **Traces to:** R-22 · R-12 · D-40 · ConvertEstimate · N-16, N-08 · P-04 · JS-4 · DO-14 · KR3
-**Applicable for:** an accepted estimate version.
+**Applicable for:** an accepted estimate version. On a free account: the free job's, always (D-81); on a view-only
+free account, any other opens the Pro upgrade (S-58, S-89; D-80).
 **Impact areas:** invoice draft (S-34) · Jobs (one job) · events (KR3)
 
 **Acceptance Criteria**
@@ -2206,7 +2221,7 @@ remove lines on the invoice draft and see what changed from the estimate, so tha
 date from my terms, so that my customer knows what to pay and by when.
 **Design:** F-3; F-4 (Issue then the pay-link decision, DD-02)
 **Traces to:** R-24 · G-03, G-04 · N-09, N-10 · M-04, M-06, M-08, M-18, M-25 · R-17 (snapshot) · D-40 · DO-15, DO-19
-**Applicable for:** invoice drafts; Pro or the free job's invoices (S-56); otherwise the paywall (S-58).
+**Applicable for:** invoice drafts; Pro or the free job's invoices (S-56), which can always be issued, by hand at 0 free AI drafts (D-81); otherwise the paywall (S-58; S-89 on a view-only free account).
 **Impact areas:** pay link (S-39) · Invoices (S-47) · Jobs · numbering
 
 **Acceptance Criteria**
@@ -3328,9 +3343,12 @@ has dismissed the card on two later jobs, once on Home and once on the job (AC 1
 # E-10 The free job, the paywall and Pro (V1 · P0)
 
 **Goal:** the first job is free end to end; the operator sees what it made before being asked to pay; Pro is
-bought, restored and lapses without losing a record. D-2, D-8, D-16, D-22, D-26, D-34. KR5.
+bought, restored and lapses without losing a record. Free is a taste: one job, estimate to paid, with 3 AI drafts in
+total; once the free job is done or the drafts are used, Free is view only and doing more opens the Pro upgrade; the
+free job can always be finished by hand (D-79 to D-81, PRD v9.0). D-2 (confirmed by log row 43), D-8, D-16, D-22,
+D-26, D-34, D-79, D-80, D-81. KR5.
 **Out of scope:** annual pricing; a Business tier (D-2).
-**Sequencing:** S-59 → S-56 → S-58; S-57 needs S-54 and S-43.
+**Sequencing:** S-59 → S-56 → S-58 → S-89; S-89 needs S-22; S-57 needs S-54 and S-43.
 
 ## [S-56] Use my first job free, from quote to paid
 
@@ -3338,7 +3356,7 @@ bought, restored and lapses without losing a record. D-2, D-8, D-16, D-22, D-26,
 **Story Summary (Description):** As a new tradesperson, I want my first job to work fully without paying, and to
 keep it free if that quote falls through, so that I can see what Keel does before deciding.
 **Design:** F-7; F-14, F-15 (M-32)
-**Traces to:** R-3 · D-2, D-8, D-16 · M-32 · R-66 (Plan counter)
+**Traces to:** R-3 · D-2 (confirmed by log row 43), D-8, D-16, D-79, D-80, D-81 · M-32 · R-66 (Plan counter)
 **Applicable for:** accounts with no Pro entitlement.
 **Impact areas:** issue (S-25, S-35) · paywall (S-58) · walkthrough practice job (S-61)
 
@@ -3347,11 +3365,18 @@ keep it free if that quote falls through, so that I can see what Keel does befor
 *Functional Requirements*
 1. Given a new account, then the free job is the first estimate the user issues, plus every invoice converted from it.
 2. Given the free job, then drafting, issue, share, pay link, payments, costs and the profit card all work.
-3. Given other estimates, then drafts can be created and saved without limit (subject to S-22's AI cap).
+3. Given other estimates, before the account is view only (S-89), then drafts can be created and saved (subject to
+   S-22's AI cap, 3 in total, D-79), and issuing one opens the Pro upgrade (S-58). Whether starting them before the
+   free job is done should also need Pro is `[rule TBD — PM, OQ-50 (4)]`; until decided, tests cover this as written.
 4. Given the free job's estimate is declined or expires without converting, then the next issued estimate for a
-   **different** job becomes the free job, once only (D-8, D-16); M-32 says so.
+   **different** job becomes the free job, once only (D-8, D-16); M-32 says so. On a view-only account (the 3 drafts
+   used), where that next estimate can come from is `[rule TBD — PM, CF-17]`.
 5. Given the free job's own estimate is revised or extended, then it stays the free job (D-16).
 6. Given My Biz → Plan, then a counter shows the free job's status.
+7. Given the free job is done `[rule TBD — PM, OQ-50 (1): its invoice paid, or issued]`, then everything after that
+   first job needs Pro (D-2, confirmed by log row 43): the account is view only (S-89, D-80).
+8. Given the 3 AI drafts are used before the free job is done, then the free job can still be finished by hand: edit
+   its lines, issue, share, invoice and record payment; only AI drafting is blocked (D-81; S-22 AC 15).
 - [ ] Must not: the practice job (S-61) is never counted as the free job.
 - [ ] Must not: entitlement is checked on the server (R-5).
 - [ ] Rest of the functionality should remain As-Is.
@@ -3363,8 +3388,9 @@ keep it free if that quote falls through, so that I can see what Keel does befor
 
 **Out of scope (this story):** the paywall (S-58).
 **Dependencies:** S-59.
-**Open questions:** none.
-**Test data needs:** synthetic new accounts: free job declined; free job expired; free job revised.
+**Open questions:** OQ-50 (1), (4), (5); CF-17.
+**Test data needs:** synthetic new accounts: free job declined; free job expired; free job revised; free job paid;
+free job issued and unpaid with the 3 drafts used.
 **Labels / components:** v1 · monetisation · **Estimate:** —
 
 ---
@@ -3375,7 +3401,7 @@ keep it free if that quote falls through, so that I can see what Keel does befor
 **Story Summary (Description):** As a new tradesperson whose first job just got paid, I want to be asked for what it
 cost and then shown what it made, before any offer to buy, so that the moment of value is real.
 **Design:** F-7; DD-04
-**Traces to:** R-4(a) · M-30 · D-2, D-49, D-70 · R-37 · design Q-6
+**Traces to:** R-4(a) · M-30 · D-2, D-49, D-70, D-80 · R-37 · design Q-6
 **Applicable for:** the free job, when its invoice reaches paid (verified or manual).
 **Impact areas:** S-52 · S-54 · S-58 · S-48
 
@@ -3391,6 +3417,9 @@ cost and then shown what it made, before any offer to buy, so that the moment of
 5. Given any later job is paid in full with no costs, then the quiet costs card applies instead of this flow: no
    summary and no Pro offer (D-49; built in S-85). CF-05 is closed by D-49.
 6. Given Skip on the free job's M-30, then it **doesn't count** toward S-85's 3 dismissals (D-70 [H]; S-85 AC 11).
+7. Given the free job's invoice reaches paid, then this flow (M-30, the summary, the Pro offer) runs in full even if
+   the account becomes view only at that moment (S-89, D-80). Whether costs can still be added to the free job after
+   that is `[rule TBD — PM + ux-lead, OQ-50 (3)]`.
 - [ ] Must not: the Pro offer never appears before the summary.
 - [ ] Rest of the functionality should remain As-Is.
 
@@ -3412,10 +3441,11 @@ dismissals is answered by D-70: it doesn't (AC 6; OQ-30, design Q-84).
 
 **Format:** User story · **Dimensions:** UI · Backend
 **Story Summary (Description):** As a tradesperson past my free job, I want the paywall to show Pro's price, period
-and renewal terms when I issue, and keep my draft if I say not now, so that I can decide without losing work.
+and renewal terms when I issue, or when I try to do more on a view-only free account, and keep my work if I say not
+now, so that I can decide without losing anything.
 **Design:** F-7; F-20b; DD-33; ux-copy §3.5
-**Traces to:** R-4(b), R-4(c) · R-5 · D-2, D-26
-**Applicable for:** free accounts after the free job; Pro lapsed.
+**Traces to:** R-4(b), R-4(c), R-4(e) · R-5 · D-2, D-26, D-80, D-81
+**Applicable for:** free accounts after the free job; view-only free accounts (S-89); Pro lapsed.
 **Impact areas:** issue (S-25, S-35)
 
 **Acceptance Criteria**
@@ -3426,20 +3456,25 @@ and renewal terms when I issue, and keep my draft if I say not now, so that I ca
 2. Given Not now, then the user returns to the draft, which stays saved.
 3. Given Pro has lapsed, then the same paywall shows as "Renew Pro to issue", with Restore purchases.
 4. Given the paywall, then it never blocks viewing, sharing again, recording payments on, or exporting anything
-   already issued (R-4).
+   already issued (R-4). On a view-only free account, sharing again is `[rule TBD — PM, CF-16]`.
 5. Given the price shown, then it comes from the App Store product configuration (the pre-sale tests $14.99 vs
    $19.99 a month, D-26); the app never hard-codes a price.
+6. Given a view-only free account (S-89, D-80), when the user starts a new estimate, issues, shares or invoices
+   anything other than the free job, then the same paywall shows Pro's price, period and renewal terms; Not now leaves
+   everything as it was `[H]` `[copy — ux-lead; no M-ID, SG-01]`.
+7. Given the free job, while it can still be finished, then none of its steps (edit, issue, share, invoice, record
+   payment) opens the paywall (D-81).
 - [ ] Must not: no tips on the paywall (R-61).
 - [ ] Rest of the functionality should remain As-Is.
 
 *Non-Functional Requirements*
-- [ ] EVT: paywall shown (which trigger); renew paywall shown. A11Y-BASE.
+- [ ] EVT: paywall shown (which trigger, including the view-only triggers of AC 6); renew paywall shown. A11Y-BASE.
 
 *AI states* — not applicable.
 
 **Out of scope (this story):** the purchase itself (S-59).
 **Dependencies:** S-59, S-56.
-**Open questions:** none.
+**Open questions:** CF-16 (sharing again on a view-only account).
 **Test data needs:** sandbox App Store accounts; a lapsed synthetic account.
 **Labels / components:** v1 · monetisation · **Estimate:** —
 
@@ -3464,8 +3499,9 @@ on reinstall, and keep every record if it ends, so that paying never puts my bus
 3. Given reinstall, then Restore purchases restores Pro.
 4. Given a failed purchase, then the user is told they weren't charged and offered Try again `[copy — ux-copy §3.5]`.
 5. Given Pro lapses, then Home shows the Pro-ended notice; every record stays readable and exportable; sharing
-   again, recording payments and costs keep working; issuing needs Pro (S-58); AI drafting follows S-22, and drafts
-   made on Pro don't count toward the free 10 (D-43).
+   again, recording payments and costs keep working; issuing needs Pro (S-58); AI drafting follows S-22 (3 in total,
+   D-79), and drafts made on Pro don't count toward the free 3 (D-43). Whether a lapsed account becomes view only like
+   Free (S-89) is `[rule TBD — PM, CF-17]`; until decided, tests cover this criterion as written.
 6. Given offline, then the last checked entitlement applies until the next check [H — eng lead].
 - [ ] Must not: no Business tier (D-2).
 - [ ] Rest of the functionality should remain As-Is.
@@ -3477,8 +3513,69 @@ on reinstall, and keep every record if it ends, so that paying never puts my bus
 
 **Out of scope (this story):** annual pricing.
 **Dependencies:** App Store sandbox.
-**Open questions:** none of its own (OQ-05 closed by D-43).
+**Open questions:** CF-17 (a lapsed account and view-only Free); OQ-05 closed by D-43.
 **Test data needs:** sandbox subscriptions: active, failed, lapsed, restored.
+**Labels / components:** v1 · monetisation · **Estimate:** —
+
+---
+
+## [S-89] Keep reading everything I made once my free taste is used, and go Pro to do more (V1 · P0)
+
+**Format:** User story · **Dimensions:** UI · Backend
+**Story Summary (Description):** As a tradesperson whose free job is done, or whose 3 free AI drafts are used, I want to
+keep opening and reading everything I made, and be shown Pro when I try to do more, so that I know nothing has been
+taken from me and what upgrading gets me.
+**Design:** none yet for the view-only state; `ux-lead` is updating `ux-flows.md` and `ux-copy.md` for log rows 42 to 45
+`[TBD — ux-lead, CF-18]`. The upgrade screen is S-58's (F-7, F-20b, ux-copy §3.5).
+**Traces to:** R-3, R-4(e) · R-47 · R-66 · D-2 (confirmed by log row 43), D-79, D-80, D-81 · KR5
+**Applicable for:** free accounts (no Pro entitlement) once the free job is done `[rule TBD — PM, OQ-50 (1)]` or the 3
+AI drafts are used (S-22). A lapsed Pro account: `[rule TBD — PM, CF-17]`.
+**Impact areas:** New and capture (S-13, S-14) · issue (S-25, S-35) · share (S-27) · convert (S-33) · My Biz (S-05,
+S-06) · Home (S-55) · paywall (S-58) · Help (S-62) · Ask AI (S-84) · the free job (S-56, S-22 AC 15)
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given a free account, when its 3 AI drafts are used (S-22), or when the free job is done `[rule TBD — PM, OQ-50
+   (1): its invoice paid, or issued]`, then the account is view only (D-80), decided on the server (R-5).
+2. Given a view-only account, then every job, estimate, invoice, payment, cost, customer and profit card can be opened
+   and read; nothing is hidden, deleted or locked away (D-80).
+3. Given a view-only account, then the business profile can be changed (S-06) and Help can be used (S-62).
+4. Given a view-only account, when the user starts a new estimate (New, talk, type, build by hand, or New estimate for
+   this customer), issues, shares or turns an estimate into an invoice, for anything other than the free job, then
+   the Pro upgrade (S-58 AC 6) shows instead and nothing changes.
+5. Given the account became view only because the 3 AI drafts were used and the free job isn't done, then the free
+   job can still be finished by hand: edit its lines, issue, share, invoice and record payment (D-81; S-22 AC 15);
+   only AI drafting is blocked (M-20; S-22 AC 3).
+6. Given the user buys Pro from the upgrade (S-59), then the account leaves view only as soon as the server confirms
+   the entitlement, and the action they tried can be started again `[H]`.
+7. Given My Biz → Plan, then it shows that Free is view only, why (the free job done, or the 3 AI drafts used), and
+   Pro `[copy — ux-lead; no M-ID, SG-01]`.
+- [ ] Must not: view only never deletes, hides or blocks reading of any record (D-80). Whether it leaves "export all
+  data" and account deletion (S-65) working is `[rule TBD — PM + ux-lead, OQ-50 (3)]`; "nothing they made is held
+  back" suggests export stays `[H]`.
+- [ ] Must not: view only is never decided in the app alone; the server decides (R-5).
+- [ ] Must not: no tips on the upgrade (R-61).
+- [ ] Edge, not decided (build nothing in their place; tests cover AC 1 to 7 only): My Biz's customers, saved rates,
+  tax, getting paid and notifications; costs and refunds on the free job once it's done; the walkthrough's practice job
+  from Help `[rule TBD — PM + ux-lead, OQ-50 (3)]`. Ask AI `[rule TBD — PM, OQ-50 (2)]`. Sharing again the free job's
+  documents once it's done `[rule TBD — PM, CF-16]`. D-8's replacement free job on a view-only account `[rule TBD —
+  PM, CF-17]`.
+- [ ] Rest of the functionality should remain As-Is.
+
+*Non-Functional Requirements*
+- [ ] Offline, the last checked entitlement and view-only state apply until the next check (as R-5) [H — eng lead].
+- [ ] EVT: view only entered (which reason: free job done, or AI drafts used); upgrade shown (which action). AUDIT:
+  view only entered and left `[H]`. A11Y-BASE; IPAD-BASE.
+
+*AI states* — not applicable. View only blocks AI drafting through S-22's cap state (M-20); Ask AI is OQ-50 (2).
+
+**Out of scope (this story):** the upgrade screen and the purchase (S-58, S-59); the AI cap and what counts (S-22); the
+Pro price, which stays D-26's pre-sale hypothesis.
+**Dependencies:** S-59, S-56, S-22, S-58.
+**Open questions:** OQ-50; CF-16, CF-17, CF-18.
+**Test data needs:** synthetic free accounts: free job paid with 1 AI draft used; free job issued and unpaid with the 3
+drafts used; nothing issued with the 3 drafts used; a lapsed Pro account; a sandbox purchase from the upgrade.
 **Labels / components:** v1 · monetisation · **Estimate:** —
 
 ---
@@ -3627,7 +3724,8 @@ so I don't have to hunt through menus, and my records never go to an AI provider
 **Traces to:** R-68 · D-46 · D-69 · D-58 (a name in the question) · D-62, D-65 (M-40 in Ask AI) · P-09, P-10 · N-02, N-18, N-19, N-20 · M-37, M-19, M-03, M-25, M-40 · R-62 · R-13 · R-56 (P2, stays out)
 **Applicable for:** every main screen, in place of the "?" (D-69); needs a connection for the model. What it shows
 offline is `[TBD — PM + ux-lead, OQ-44]`; the written steps still work offline from the How-to card and My Biz → Help
-(R-62), which stays (D-69, log row 27; S-62 AC 6).
+(R-62), which stays (D-69, log row 27; S-62 AC 6). On a view-only free account (S-89), whether Ask AI works is
+`[rule TBD — PM, OQ-50 (2)]`; My Biz → Help stays either way (D-80).
 **Impact areas:** help (S-62) · Invoices (S-47) · Jobs (S-49) · profit card (S-54) · change a draft (S-74) · gateway (S-66)
 
 **Acceptance Criteria**
@@ -4306,7 +4404,7 @@ gateway (S-66) · logging (S-67) · evals (S-72) · notice (S-87)
    selected; on a draft with no lines, assert only the note and "A new line" are listed; pick "A new line" and assert
    one empty line is added with no price, shown as "Price to follow" on the estimate preview, and that an invoice with
    it can't be issued until it's priced. The new line, and the number typed into it, are added by hand, so they
-   never use up the free 10 or the fair-use limit, on either plan (D-71, D-76; S-22 AC 10).
+   never use up the free 3 or the fair-use limit, on either plan (D-71, D-76; S-22 AC 10).
 9. Given a number the operator typed by hand, then **it's never in any AI request, now or later** (D-64, its reading
    confirmed by the PM, log row 18): a later change (S-74) or note suggestion (S-83) has it removed from the outgoing
    request. Otherwise it's like any field the operator types: **saved, synced (R-44) and printed on the issued
@@ -4546,9 +4644,9 @@ actor on every record, R-58).
 |---|---|---|---|---|---|---|
 | R-1 | P0 | S-01, S-02 | | R-35 | P0 | S-49 (D-57 branches: AC 2, 7–10; D-59: AC 2, 8), S-51; S-30, S-31, S-36 |
 | R-2 | P0 | S-06 | | R-36 | P0 | S-52, S-53 |
-| R-3 | P0 | S-56 | | R-37 | P0 | S-54 |
-| R-4 | P0 | S-57, S-58, S-85 (R-4(d), D-49; D-70: S-85 AC 11, S-57 AC 6) | | R-38 | P0 | S-55 (D-68, D-69: AC 7, 8) |
-| R-5 | P0 | S-59 (and S-02, S-22) | | R-39 | P0 | S-04 |
+| R-3 | P0 | S-56 (D-80, D-81: AC 3, 4, 7, 8), S-89 | | R-37 | P0 | S-54 |
+| R-4 | P0 | S-57, S-58 (R-4(e), D-80, D-81: AC 6, 7), S-89, S-85 (R-4(d), D-49; D-70: S-85 AC 11, S-57 AC 6) | | R-38 | P0 | S-55 (D-68, D-69: AC 7, 8) |
+| R-5 | P0 | S-59 (and S-02, S-22, S-89) | | R-39 | P0 | S-04 |
 | R-6 | P0 | S-09, S-10, S-11 | | R-40 | P1 | S-79 |
 | R-7 | P0 | S-07 | | R-41 | P1 | S-80 |
 | R-8 | P0 | S-08 | | R-42 | P1 | S-81 |
@@ -4556,7 +4654,7 @@ actor on every record, R-58).
 | R-10 | P0 | S-14, S-15 | | R-44 | P0 | S-23 |
 | R-11 | P0 | S-16, S-17, S-24 AC 10 (customer confirmed, D-58) | | R-45 | P0 | S-20 |
 | R-12 | P0 | S-18 | | R-46 | P0 | S-67 (D-61: AC 1, 6; D-62: AC 7) |
-| R-13 | P0 | S-12 | | R-47 | P0 | S-22 (D-61; D-71 and D-76: AC 2, 9–12; D-73 to D-75, D-77, D-78: AC 13; log row 35 and D-77: AC 14); S-20 AC 3; S-83 AC 10 |
+| R-13 | P0 | S-12 | | R-47 | P0 | S-22 (D-61; D-71 and D-76: AC 2, 9–12; D-73 to D-75, D-77, D-78: AC 13; log row 35 and D-77: AC 14); S-20 AC 3; S-83 AC 10; D-79 to D-81: S-22 AC 1, 3, 15, S-89 |
 | R-14 | P1 | S-75 | | R-48 | P0 | S-68 |
 | R-15 | P1 | S-76 | | R-49 | P0 | S-69 |
 | R-16 | P0 (D-42) | S-74 (D-60: AC 12–13; D-62: AC 14; D-63: AC 13, 15; D-64: AC 14, 16; D-65: AC 14, 16) | | R-50 | P0 | S-70 |
@@ -4568,7 +4666,7 @@ actor on every record, R-58).
 | R-22 | P0 | S-33 | | R-63 | P0 | S-63 |
 | R-23 | P0 | S-34 | | R-64 | P0 | S-64 |
 | R-24 | P0 | S-35 | | R-65 | P0 | S-50 |
-| R-25 | P0 | S-36 | | R-66 | P0 | S-05 |
+| R-25 | P0 | S-36 | | R-66 | P0 | S-05 (D-80: AC 2, 4), S-89 AC 7 |
 | R-26 | P1 | S-77 | | R-67 | P0 | S-48 |
 | R-27 | P0 | S-37 (and S-38) | | R-68 (new, v8) | P0 | S-84 (D-65: AC 10) |
 | R-28 | P0 | S-39, S-40, S-41 | | R-69 (new, v8) | P0 | S-83 |
@@ -4584,7 +4682,7 @@ S-21 (§9.3b ambiguity library), S-24 (G-03), S-28 (N-13, M-13), S-38 (D-28, §9
 (§9.3 evaluation), S-73 (§9.4), S-88 (§9.3 data boundaries, D-62). Each is a PRD section, not an invention.
 
 **Counts by epic and priority:** E-01 6 · E-02 5 · E-03 1 · E-04 13 · E-05 5 · E-06 4 · E-07 4 · E-08 13 · E-09 8 ·
-E-10 4 · E-11 4 · E-12 2 · E-13 11 (all P0: 80) · E-14 8 (P1) · E-15 0 (P2). Total 88.
+E-10 5 · E-11 4 · E-12 2 · E-13 11 (all P0: 81) · E-14 8 (P1) · E-15 0 (P2). Total 89.
 
 **Changed by the PM's decisions of 2026-12-10 (PRD v8, D-40 to D-55):** S-74 moved from E-14 (V1.1 · P1) into E-04
 (V1 · P0), keeping its number (D-42). New: S-83 (R-69, D-52), S-84 (R-68, D-46), S-85 (R-4(d), D-49), S-86 (R-31 cap,
@@ -4698,6 +4796,26 @@ edited to nothing). The tracking question stays D-71's `[H — eng lead]` and no
 `checks:` entry, and so the P0 readiness clearance, is stale:** it was run against PRD v8.4's set and covers none of
 v8.6's to v8.9's changes; it's left unchanged here, for a fresh check before the P0 stories are groomed as cleared.
 
+**Changed by the PM's "Free plan tightened" decisions (PRD v9.0, log rows 42 to 45: row 43 in D-2, and D-79 to D-81),
+2026-12-11:** **one story added, S-89** (E-10, V1 · P0: view-only Free and the upgrade from it), because view only is
+a new account state that touches New, issue, share, convert, My Biz and Help, and no existing story owns it; still no
+story removed or renumbered; now 89 (P0 81). **D-79 (row 42):** Free gets 3 AI drafts in total, not 10; still a total
+and a configuration value `[H — eng lead]`; counting unchanged (S-22 Applicable for, AC 1, 5 and every "free 10" now
+"free 3"; S-15, S-20, S-74, S-83, S-88 and SG-08 the same; S-59 AC 5). **Row 43:** D-2 confirmed: one job free, estimate
+to paid; everything after needs Pro (S-56 new AC 7). **D-80 (row 44):** once the free job is done or the 3 drafts are
+used, Free is view only: records readable, business profile and Help work, and starting a new estimate, issuing,
+sharing or invoicing opens the Pro upgrade; nothing is held back (new S-89; S-58 new AC 6; S-05 new AC 4; S-56 AC 3
+rewritten; S-57 new AC 7; Applicable for on S-25, S-27, S-33, S-35, S-84). **D-81 (row 45):** the free job can always
+be finished by hand; only AI drafting is blocked (S-22 new AC 15, AC 3; S-56 new AC 8; S-58 new AC 7; S-89 AC 5). New
+criteria: S-05 AC 4; S-22 AC 15; S-56 AC 7, 8; S-57 AC 7; S-58 AC 6, 7; S-89 AC 1 to 7. Rewritten: S-05 AC 2; S-22 AC
+1, 3, 5; S-56 AC 3, 4; S-58 AC 4; S-59 AC 5. Stories whose criteria or citations changed (17): S-05, S-15, S-20, S-22,
+S-25, S-27, S-33, S-35, S-56, S-57, S-58, S-59, S-74, S-83, S-84, S-88, S-89, plus E-10's header, the epic overview,
+sequencing, the spine, coverage, scope-gaps (SG-08), conflicts and open-questions tables. New: OQ-50 (what rows 42 to
+45 don't cover); CF-16 to CF-18 (sharing again, Pro lapsed and D-8, design and copy). OQ-49 gains D-81's bearing.
+**The `checks:` entry, and so the P0 readiness clearance, is stale:** it was run against PRD v8.4's set and covers none
+of v8.6's to v9.0's changes, nor S-89; it's left unchanged here, for a fresh check before the P0 stories are groomed as
+cleared.
+
 ---
 
 ## Conflicts
@@ -4705,7 +4823,7 @@ v8.6's to v8.9's changes; it's left unchanged here, for a fresh check before the
 Contradictions between the PRD, the design and the decisions, found while writing these stories. CF-01 to CF-11 were
 **closed by the PM's decisions of 2026-12-10** (PRD v8, D-40 to D-55). CF-12 to CF-14 were **closed by the PM's
 follow-up decisions of 2026-12-10** (PRD v8.1, D-56 to D-58). CF-15, new in v8.1, was **closed by the PM's follow-up
-decisions on PRD v8.1** (PRD v8.2, D-61).
+decisions on PRD v8.1** (PRD v8.2, D-61). CF-16 to CF-18, new in v9.0 (D-80), are **open**.
 
 | ID | Conflict | Sources | Stories | Owner | Status |
 |---|---|---|---|---|---|
@@ -4724,6 +4842,9 @@ decisions on PRD v8.1** (PRD v8.2, D-61).
 | CF-13 | **D-55's hard gate vs the drafting transcript.** D-55 (provisional) sets 0 customer or payment data sent to the AI. The drafting transcript can name the customer; D-52 removes the name only before a note suggestion | D-52, D-55; §9.3 data boundaries | S-15, S-66 AC 1, S-72 EV-17 | PM + eng lead (data review) | **Closed by D-58:** customer names, addresses and contact details may go to the AI (Keel only); the gate is 0 payment data in any outgoing AI request; no redaction of customer details |
 | CF-14 | **D-41 vs declined, expired and void jobs.** D-41 says Open holds jobs with money due and Paid holds jobs with $0.00 owed; a declined or expired estimate owes nothing, and R-35 keeps them under Not won and All; a void invoice owes nothing either | D-41; R-35; C-23 | S-49 AC 3, S-47 AC 8 | PM | **Closed by D-57:** the ordered rule (balance due → Open; paid in full → Paid; declined or expired with no active invoice → Not won; else Open); void invoices ignored (S-49 AC 2, 7–10). **D-59** confirms "active invoice" as any invoice that isn't voided; the Invoices filter for void invoices was OQ-31, narrowed by D-59 and answered by D-67 (a void invoice is under All only) |
 | CF-15 | **R-46 and R-47 vs D-56 on transcription (new, v8.1).** D-56 makes speech to text Apple's service (on the phone, or Apple's servers) and says Keel never receives the audio. R-46 logs transcription "where it goes through the gateway", and R-47 meters transcription per user, separately, with a cost cap in the server gateway. With no gateway call there's nothing to log, meter or cap there | D-56; R-46, R-47 | S-14, S-66 AC 5, S-67 AC 1, S-87 | PM + eng lead | **Closed by D-61:** R-46 and R-47 cover only the AI requests Keel pays for; for speech, Keel records only that a voice session ran and whether it worked, with no audio and no words (S-14, S-22, S-66 AC 5, S-67 AC 1, 6) |
+| CF-16 | **Sharing on a view-only free account (new, v9.0).** D-80 says sharing opens the Pro upgrade; R-4 (c) says the paywall never blocks sharing again anything already issued, and S-27 builds that. Can a view-only account share the free job's documents again once the job is done? | D-80; R-4 (c) | S-27, S-58 AC 4, S-89 | PM | **Open** (PRD §15) |
+| CF-17 | **Pro lapsed and D-8 vs view-only Free (new, v9.0).** (1) R-5 lets a lapsed account share again, record payments and costs and draft with the free allowance, but not issue; view-only Free allows less. Does a lapsed account become view only? (2) D-8's replacement free job after a decline or expiry: on a view-only account (the 3 drafts used), a new estimate can't be started, so the replacement can come only from an existing draft, or not at all | D-80; R-5, D-22; D-8, D-16 | S-56 AC 4, S-59 AC 5, S-89 | PM | **Open** (PRD §15) |
+| CF-18 | **Design and copy assume 10 drafts and a paywall only at issue (new, v9.0).** `ux-copy.md` §2's free-drafts copy, DD-21's "count from 3 left" indicator (with 3 in total it would always show) and the paywall copy (§3.5); no view-only state or upgrade trigger in the design yet. Not edited here; `ux-lead` is updating the design docs | D-79, D-80; DD-21, DD-22; ux-copy §2, §3.5 | S-22 AC 1, S-58 AC 6, S-89 | `ux-lead` | **Open** |
 
 ---
 
@@ -4747,7 +4868,7 @@ Answered questions stay in the table with their answer, so references to them st
 | OQ-12 | Carry DD-45, DD-48, DD-49 and DD-50 into the PRD? | PM | — | **Answered by D-44, D-45, D-46** |
 | OQ-13 | Discount allocation; zero and negative totals (SG-03, SG-04) | Eng lead + accountant advisor | S-12 fixtures for those cases; S-24 AC 8 | **Open** |
 | OQ-14 | Can a draft be saved with no customer (design Q-58)? | PM | S-13, S-16 AC 5 | **Open** (D-53's autosave makes a draft exist before a customer is known; see S-14 AC 8) |
-| OQ-15 | What counts as one AI draft; the Pro fair-use reset (SG-08) | PM + eng lead | S-22 | **Narrowed by D-71 (PRD v8.7), D-72 to D-75 (PRD v8.8) and D-76 to D-78 (PRD v8.9):** on both plans, a draft counts only once AI has drafted or changed something in it, hand-added lines never count, and its edges are settled (S-22 AC 9–14); the free 10 stay a total (S-22 AC 12). Still open: the fair-use reset; OQ-49; see also OQ-33 |
+| OQ-15 | What counts as one AI draft; the Pro fair-use reset (SG-08) | PM + eng lead | S-22 | **Narrowed by D-71 (PRD v8.7), D-72 to D-75 (PRD v8.8) and D-76 to D-78 (PRD v8.9):** on both plans, a draft counts only once AI has drafted or changed something in it, hand-added lines never count, and its edges are settled (S-22 AC 9–14); the free allowance stays a total, now 3 (S-22 AC 12; D-79, PRD v9.0). Still open: the fair-use reset; OQ-49; see also OQ-33 |
 | OQ-16 | CF-04: refund above net received | PM | — | **Answered by D-48** |
 | OQ-17 | CF-05: costs prompt for later jobs | PM | — | **Answered by D-49** |
 | OQ-18 | CF-09: P-04 and expired estimates | PM | — | **Answered by D-51** |
@@ -4781,7 +4902,8 @@ Answered questions stay in the table with their answer, so references to them st
 | OQ-46 | **How less confident users (D-10) find help without a "?" (new, v8.6, D-69).** They may not think to ask a chat, or read "Ask AI" as help. Recorded, not decided here (design Q-91, a Phase 0 test; PRD §15) | PM + `ux-lead` | S-84 AC 11 | **Narrowed by log row 27 (PRD v8.7):** My Biz → Help stays as a way in that doesn't depend on AI (S-62 AC 6). **Still open:** whether these users find help, from Ask AI or My Biz → Help (a Phase 0 test) |
 | OQ-47 | **What counts toward the AI drafting limit, at the edges (new, v8.7, D-71).** (1) The log says "the monthly AI limit", but D-53, which D-71 amends, governed the free 10, which is in total; the PRD reads D-71 as the rule for both caps `[H — PM to confirm]`. (2) Does an AI change the operator undoes still make the draft count? (3) Does an accepted note suggestion (P-11) count as AI changing the draft? (4) Does a draft deleted after AI drafted something in it still count? (5) A drafting run cancelled or failed before anything was drafted is read as not counting `[H]`. (6) The eng lead confirms the count can be tracked. Recorded, not decided here (PRD §15) | PM + eng lead | S-22's D-71 edge | **Answered by D-72 to D-75 and log row 35 (PRD v8.8):** (1) D-71 is Pro's monthly limit only; the free 10 keep D-53's rule (D-72; S-22 AC 12); (2) an undone AI change still counts (D-73); (3) an accepted note suggestion counts as AI changing the draft (D-74); (4) a deleted draft still counts that month (D-75; S-22 AC 13); (5) a cancelled or failed run doesn't count (log row 35, in D-71; S-22 AC 14, S-21 AC 3); all `[H]`. (6) stays D-71's `[H — eng lead]`. What these leave open is OQ-48 |
 | OQ-48 | **The free account's count, and what log rows 31 to 35 don't cover (new, v8.8, D-72, D-74, D-75).** (1) On the free account, a draft built entirely by hand, including with "A new line", can use up one of the 10, because D-72 keeps D-53's rule `[TBD — PM, if that's unwanted]`. (2) Is a free draft, once counted, given back if it's deleted or loses its customer or every line? D-75 covers Pro only `[TBD — PM]`. (3) Does a suggested note that's edited and then saved, or dismissed, count? D-74 covers an accepted one `[TBD — PM]`. (4) The free indicator and "that was your last free draft" speak of AI drafts, but a hand-built draft can now use one `[TBD — PM + ux-lead]`. Recorded, not decided here (PRD §15) | PM (+ ux-lead for (4)) | S-22 AC 1, 2, 12; S-83 AC 10; S-88 AC 8; S-05 AC 2 | **Answered by D-76 to D-78 (PRD v8.9):** (1) only AI work counts on the free account too; a draft built by hand, including with "A new line", never uses one of the 10, and the 10 stay a total (D-76; S-22 AC 9 to 12, S-88 AC 8); (2) once AI has drafted or changed something in a free draft, it counts even if the change is undone or the draft is deleted, and is never given back; a cancelled or failed run doesn't (D-77 `[H]`; S-22 AC 13, 14; S-20 AC 3); the customer and lines no longer decide the count; (3) an edited suggestion counts if any of the AI's text goes into the draft; a dismissed one doesn't (D-78 `[H]`; S-83 AC 10); (4) the indicator and "last free draft" stay accurate, since only AI work uses a draft (D-76; S-22 AC 2; S-05 AC 2 needs no change). What these leave open is OQ-49 |
-| OQ-49 | **What log rows 37 to 39 don't cover (new, v8.9, D-76 to D-78).** (1) When no free drafts are left, or at Pro's fair-use limit, can a change by talking or typing (S-74) or a note suggestion (S-83) be made on a draft that hasn't counted yet? It would use a draft that isn't there. S-83 AC 9 offers no suggestion at the cap; S-74 and R-16 don't say. Under D-72 this rarely arose on the free account, because a draft with a customer and a line had already counted; under D-76 every hand-built draft is in this position `[TBD — PM + ux-lead]`. (2) Does a suggestion edited before saving until none of the AI's text is left count? D-78 counts one where any of the AI's text goes in `[TBD — PM]`. Telling whether any of the AI's text went into the note is part of D-71's `[H — eng lead to confirm it can be tracked]`. Recorded, not decided here (PRD §15) | PM (+ ux-lead for (1); eng lead for tracking) | S-22's edge at the cap; S-74; S-83 AC 10 | **Open (new, v8.9)** |
+| OQ-49 | **What log rows 37 to 39 don't cover (new, v8.9, D-76 to D-78).** (1) When no free drafts are left, or at Pro's fair-use limit, can a change by talking or typing (S-74) or a note suggestion (S-83) be made on a draft that hasn't counted yet? It would use a draft that isn't there. S-83 AC 9 offers no suggestion at the cap; S-74 and R-16 don't say. Under D-72 this rarely arose on the free account, because a draft with a customer and a line had already counted; under D-76 every hand-built draft is in this position `[TBD — PM + ux-lead]`. (2) Does a suggestion edited before saving until none of the AI's text is left count? D-78 counts one where any of the AI's text goes in `[TBD — PM]`. Telling whether any of the AI's text went into the note is part of D-71's `[H — eng lead to confirm it can be tracked]`. Recorded, not decided here (PRD §15) | PM (+ ux-lead for (1); eng lead for tracking) | S-22's edge at the cap; S-74; S-83 AC 10 | **Open (new, v8.9).** v9.0: D-81 blocks only "AI drafting" on the free job at 0, so (1) now also asks whether a change or suggestion on the free job is "AI drafting" (OQ-50 (6)) |
+| OQ-50 | **What log rows 42 to 45 don't cover (new, v9.0, D-79 to D-81).** (1) What "the free job is done" means: its invoice paid in full (R-4 (a)'s moment, and PRD §12's "issued → paid"), its invoice issued, or something else; and whether a free job whose customer never pays keeps the account out of view only. (2) Whether Ask AI works on a view-only free account. (3) What view only means beyond the log's list: My Biz's customers, saved rates, tax, getting paid, notifications; costs and refunds on the free job once it's done; exporting all data and deleting the account; the walkthrough's practice job. (4) Before the free job is done, whether starting other estimates also needs Pro. (5) If the 3 drafts run out before any estimate is issued, which draft can still be issued as the free job. (6) Whether a change by talking or typing or a note suggestion on the free job at 0 counts as "AI drafting" (D-81; OQ-49 (1)). (7) Whether a tighter Free changes the Pro price test or KR5's target; the price stays D-26's pre-sale hypothesis. Recorded, not decided here (PRD §15) | PM (+ ux-lead for (3), (6)) | S-89; S-56 AC 3, 7; S-22 AC 15; S-05 AC 4; S-57 AC 7; S-84 | **Open (new, v9.0)** |
 
 ---
 
@@ -4806,6 +4928,9 @@ Answered questions stay in the table with their answer, so references to them st
 - **Design docs lag the PRD** (ux-lead to update; not edited here): the design §11 row 41 ("Sent" vs "Shared"), ux-flows
   §9 not marking C-20 to C-24 as applied, DD-18 superseded by D-45, and DD-47, DD-48, DD-49, DD-51 and DD-55 now
   carried with PRD decisions.
+- **S-89 (view-only Free, v9.0) has more open edges than criteria.** What "the free job is done" means, what view only
+  allows beyond records, the profile and Help, Ask AI, sharing again, and the lapsed account are all open (OQ-50,
+  CF-16, CF-17), and there's no design for the state yet (CF-18). Groom it after those are answered.
 - **E-14 (P1) stories are thinner** than P0 by intent; they'll need a full pass before V1.1 grooming.
 - **The spine's Test column** cites story criteria and eval rows that have no corpus yet; treat those as planned
   tests, not passing ones.
