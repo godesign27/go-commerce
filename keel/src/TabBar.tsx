@@ -20,14 +20,14 @@ const symbols: Record<Exclude<Tab, 'New'>, [SFSymbol, SFSymbol]> = {
  * The tab bar, on Home and the practice app. Still drawn in JavaScript: the system tab bar (Expo Router native tabs) is the next
  * piece of work (D-13, D-37). Colours are theme roles; the selected tab is bold, marked and announced, not colour alone.
  */
-export function TabBar({ tab, navigate }: { tab: Tab; navigate: (tab: Tab) => void }) {
+export function TabBar({ tab, navigate, newLocked = false }: { tab: Tab; navigate: (tab: Tab) => void; newLocked?: boolean }) {
   const insets = useSafeAreaInsets()
   const theme = useTheme()
   return (
     <XStack backgroundColor="$surface" borderTopWidth={1} borderColor="$borderColor" paddingBottom={insets.bottom} alignItems="center">
       {tabs.map((name) => {
         const selected = name === tab
-        if (name === 'New') return <NewPill key={name} selected={selected} onPress={() => navigate(name)} />
+        if (name === 'New') return <NewPill key={name} selected={selected} locked={newLocked} onPress={() => navigate(name)} />
         return (
           <Pressable key={name} accessibilityRole="tab" accessibilityState={{ selected }} style={{ flex: 1 }}
             accessibilityLabel={name === 'My Biz' ? 'My Biz: business profile and settings' : name} onPress={() => navigate(name)}>
@@ -47,19 +47,22 @@ export function TabBar({ tab, navigate }: { tab: Tab; navigate: (tab: Tab) => vo
   )
 }
 
-/** New stands out from the other tabs: a filled pill with the AI mark (DD-48). It starts a talk-first estimate. */
-function NewPill({ selected, onPress }: { selected: boolean; onPress: () => void }) {
+/**
+ * New stands out from the other tabs: a filled pill with the AI mark (DD-48). It starts a talk-first estimate.
+ * Locked on Free once the free job exists (DD-70, DD-71): a lock replaces the sparkle and it opens the Pro upgrade.
+ */
+function NewPill({ selected, locked, onPress }: { selected: boolean; locked: boolean; onPress: () => void }) {
   const theme = useTheme()
   const ink = theme.actionColor?.val as string
   return (
-    <Pressable accessibilityRole="tab" accessibilityState={{ selected }} accessibilityLabel="New estimate"
-      accessibilityHint="Talk or type the job, and it's drafted for you." onPress={onPress}
+    <Pressable accessibilityRole="tab" accessibilityState={{ selected }} accessibilityLabel={locked ? 'New estimate, needs Pro' : 'New estimate'}
+      accessibilityHint={locked ? 'Opens what Pro adds.' : 'Talk or type the job, and it\'s drafted for you.'} onPress={onPress}
       style={{ flex: 1.2, alignItems: 'center', justifyContent: 'center', minHeight: 56 }}>
       {({ pressed }) => (
         <XStack alignItems="center" gap={6} paddingHorizontal={14} height={40} borderRadius={999}
           backgroundColor={pressed ? '$actionPressed' : '$actionBackground'}
           shadowColor={theme.color?.val as string} shadowOpacity={0.25} shadowRadius={8} shadowOffset={{ width: 0, height: 3 }}>
-          <SparkleIcon color={ink} size={16} />
+          {locked ? <Icon name="lock.fill" size={15} color={ink} /> : <SparkleIcon color={ink} size={16} />}
           <Text color="$actionColor" fontFamily="$body" fontSize={15} fontWeight="700" numberOfLines={1}>New</Text>
         </XStack>
       )}

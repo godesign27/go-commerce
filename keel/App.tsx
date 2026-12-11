@@ -374,7 +374,7 @@ function PracticeApp({ onExit }: { onExit: () => void }) {
                   <SheetTitle>{settings}</SheetTitle>
                   {settings === 'Customers'
                     ? [...new Set(jobs.map((item) => item.customer))].map((customer) => <Body key={customer}>{customer}</Body>)
-                    : <Body>Free · 10 AI drafts left in this sample account.</Body>}
+                    : <Body>Practice: no limits here. Nothing you do here uses your free AI drafts.</Body>}
                   <GoButton label="Back to My Biz" variant="ghost" size="md" icon={<ButtonIcon name="chevron.left" />} onPress={() => setSettings(undefined)} />
                 </GoCard>
               )

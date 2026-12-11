@@ -33,12 +33,17 @@ type Phase = 'idle' | 'notice' | 'listening' | 'chat' | 'typing' | 'heard' | 'dr
 const NOTICE_FLAG = 'voice-notice-shown'
 const DRAFT_DELAY_MS = 900 // the stand-in is instant; a short beat keeps the "Drafting" state and its Cancel visible
 
-export function CaptureFlow({ onDraft, onByHand, onCancel, practice = false }: {
+export function CaptureFlow({ onDraft, onByHand, onCancel, practice = false, aiLeft, onLockedAI }: {
   onDraft: (result: CaptureResult) => void
   onByHand: () => void
   onCancel: () => void
   practice?: boolean
+  /** Free AI drafts left (log row 42). Undefined where there's no limit: Pro, and the sample records. */
+  aiLeft?: number
+  /** At 0 left, Talk and Type open the Pro upgrade instead; building by hand still works (row 45). */
+  onLockedAI?: () => void
 }) {
+  const aiLocked = aiLeft === 0
   const [phase, setPhase] = useState<Phase>('idle')
   const [text, setText] = useState('') // what was said or typed
   const [live, setLive] = useState('')
@@ -126,6 +131,7 @@ export function CaptureFlow({ onDraft, onByHand, onCancel, practice = false }: {
 
   // Hold to talk, or tap to start and tap again to stop (R-52). The same control does both.
   function micPressIn() {
+    if (aiLocked) { press.current = { startedAt: 0, startedHere: false, handled: true }; onLockedAI?.(); return }
     press.current = { startedAt: Date.now(), startedHere: false, handled: false }
     if (phaseRef.current !== 'listening') {
       press.current.startedHere = true
@@ -217,7 +223,8 @@ export function CaptureFlow({ onDraft, onByHand, onCancel, practice = false }: {
   if (phase === 'notice') {
     return (
       <Screen grouped={false} actions={stack(
-        { key: 'type', symbol: 'keyboard', fallback: '⌨', label: 'Type a message instead', onPress: () => setPhase('chat') },
+        { key: 'type', symbol: 'keyboard', fallback: '⌨', label: 'Type a message instead', locked: aiLocked,
+        onPress: aiLocked ? () => onLockedAI?.() : () => setPhase('chat') },
         { key: 'continue', symbol: 'arrow.right', fallback: '→', label: 'Continue', primary: true, onPress: () => void acceptNotice() },
       )}>
         {header}
@@ -303,7 +310,8 @@ export function CaptureFlow({ onDraft, onByHand, onCancel, practice = false }: {
     // While listening, Cancel stops it and nothing is drafted. Otherwise: chat by typing, or (last resort) fill in every line yourself.
     <Screen grouped={false} actions={listening ? stack() : stack(
       { key: 'hand', symbol: 'square.and.pencil', fallback: '✎', label: 'Build it by hand', onPress: onByHand },
-      { key: 'type', symbol: 'keyboard', fallback: '⌨', label: 'Type a message instead', onPress: () => setPhase('chat') },
+      { key: 'type', symbol: 'keyboard', fallback: '⌨', label: 'Type a message instead', locked: aiLocked,
+        onPress: aiLocked ? () => onLockedAI?.() : () => setPhase('chat') },
     )}>
       {header}
       <YStack gap="$1">
@@ -314,7 +322,10 @@ export function CaptureFlow({ onDraft, onByHand, onCancel, practice = false }: {
       </YStack>
 
       <MicButton listening={listening} onPressIn={micPressIn} onPressOut={micPressOut} onPress={micPress} />
-      <Helper>{listening ? 'Tap to stop when you’re done.' : 'Hold to talk, or tap to start and tap again to stop.'}</Helper>
+      <Helper>{listening ? 'Tap to stop when you’re done.' : aiLocked ? 'Talking or typing a job needs Pro. You can still build it by hand.' :
+        'Hold to talk, or tap to start and tap again to stop.'}</Helper>
+      {/* Always shown on Free (ux-copy §3.5a, DD-21). */}
+      {aiLeft !== undefined && aiLeft > 0 && !listening ? <Helper>{`${aiLeft} free AI ${aiLeft === 1 ? 'draft' : 'drafts'} left`}</Helper> : null}
 
       {listening && (
         <GoCard>

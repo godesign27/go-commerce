@@ -7,7 +7,7 @@ import { TabBar, type Tab } from './TabBar'
 import { CaptureFlow, priceSource, type CaptureResult } from './CaptureFlow'
 import { BusinessProfileScreen } from './BusinessProfileScreen'
 import { DraftConflict, listDrafts, loadProfile, saveDraft, storeProfile, validateDraft, type LocalDraft } from './drafts'
-import { ActionStack } from './ActionStack'
+import { ActionStack, type StackAction } from './ActionStack'
 import { EditChat } from './EditChat'
 import { applyEdit } from './editAgent'
 import { EstimateDocument } from './EstimateDocument'
@@ -20,7 +20,9 @@ import {
 } from './estimate'
 import { EmptyState } from './EmptyState'
 import { HowItWorks } from './HowItWorks'
-import { Badge, ButtonIcon } from './icons'
+import { Badge, ButtonIcon, Icon } from './icons'
+import { FREE_AI_DRAFTS, aiDraftsUsed, aiLeftText, draftCounted, freeJobId, markDraftCounted, useAiDraft, type UpgradeReason } from './plan'
+import { ProUpgrade } from './ProUpgrade'
 import { money } from './money'
 import { APP_NAME } from './practice'
 import {
@@ -43,6 +45,24 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
   const [tab, setTab] = useState<Tab>('Home')
   const [profile, setProfile] = useState<BusinessProfile | null>(null)
   const [profileOpen, setProfileOpen] = useState(false)
+  // The Free plan in this build (DD-71) [H]: the AI drafts used, and the upgrade screen when a locked action is tapped.
+  const [aiUsed, setAiUsed] = useState<number>()
+  const [upgrade, setUpgrade] = useState<UpgradeReason>()
+  const [planOpen, setPlanOpen] = useState(false)
+  const [lastFree, setLastFree] = useState(false)
+
+  useEffect(() => {
+    let active = true
+    aiDraftsUsed().then((used) => { if (active) setAiUsed(used) }, () => undefined)
+    return () => { active = false }
+  }, [])
+
+  /** Uses one free AI draft; returns how many are left. */
+  async function spendAiDraft(): Promise<number> {
+    const left = await useAiDraft()
+    setAiUsed(FREE_AI_DRAFTS - left)
+    return left
+  }
 
   useEffect(() => {
     let active = true
@@ -70,6 +90,17 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
     setLoadAttempt((attempt) => attempt + 1)
   }
 
+  const aiLeft = aiUsed === undefined ? undefined : Math.max(0, FREE_AI_DRAFTS - aiUsed)
+  const freeId = drafts ? freeJobId(drafts) : null
+  const freeJob = drafts?.find((d) => d.id === freeId) ?? null
+  // Once the free job exists, starting another estimate needs Pro (rows 43, 44; DD-71).
+  const newLocked = freeId !== null
+  function startNew() {
+    setNotice('')
+    if (newLocked) setUpgrade('new')
+    else setCapturing(true)
+  }
+
   // Ask AI takes over the screen (DD-49). Here it reads only the drafts saved on this iPhone.
   if (asking) {
     return (
@@ -77,7 +108,7 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
         records={(drafts ?? []).map((d) => ({ id: d.id, title: d.title, customer: d.customer, stage: 'Draft', total: d.total, invoice: null }))}
         onAction={(action) => {
           setAsking(false)
-          if (action.kind === 'newEstimate') { setNotice(''); setCapturing(true) }
+          if (action.kind === 'newEstimate') startNew()
           else if (action.kind === 'showJobs') setTab('Jobs')
           else if (action.kind === 'showInvoices') setTab('Invoices')
           else if (action.kind === 'openJob') {
@@ -95,12 +126,20 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
     )
   }
 
+  if (upgrade) {
+    return <ProUpgrade reason={upgrade} freeJob={freeJob?.title ?? null} onClose={() => setUpgrade(undefined)} />
+  }
+
   if (capturing) {
     return (
-      <CaptureFlow
+      <CaptureFlow aiLeft={aiLeft} onLockedAI={() => setUpgrade('ai')}
         onCancel={() => setCapturing(false)}
-        onByHand={() => { setCapturing(false); setStart(undefined); setEditing('new') }}
-        onDraft={(result) => { setCapturing(false); setStart(result); setEditing('new') }} />
+        onByHand={() => { setCapturing(false); setStart(undefined); setLastFree(false); setEditing('new') }}
+        onDraft={(result) => {
+          // A talk or chat run that returns a draft uses one free AI draft, saved or not (DD-71) [H].
+          setCapturing(false); setStart(result); setLastFree(false); setEditing('new')
+          void spendAiDraft().then((left) => setLastFree(left === 0), () => undefined)
+        }} />
     )
   }
 
@@ -111,6 +150,11 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
         saveProfile={saveProfile}
         existing={editing === 'new' ? undefined : editing}
         start={editing === 'new' ? start : undefined}
+        aiLeft={aiLeft}
+        lastFree={lastFree}
+        spendAiDraft={spendAiDraft}
+        freeJob={freeJob?.title ?? null}
+        readOnly={editing !== 'new' && freeId !== null && editing.id !== freeId}
         onClose={() => { setEditing(undefined); setStart(undefined) }}
         onConflict={reload}
         onSaved={(draft) => {
@@ -137,8 +181,13 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
           {drafts.map((draft, index) => (
             <ListRow key={draft.id} icon="doc.text" title={draft.title} last={index === drafts.length - 1}
               detail={`${draft.customer} · ${draft.lines.length} ${draft.lines.length === 1 ? 'line' : 'lines'}`}
-              extra={draft.unpriced > 0 ? <Tag label={`${draft.unpriced} not priced`} flag /> : undefined}
-              accessibilityLabel={`${draft.title}, ${draft.customer}, ${draftStatus(draft)}`}
+              extra={draft.id === freeId || draft.unpriced > 0 ? (
+                <XStack gap="$2" flexWrap="wrap">
+                  {draft.id === freeId ? <Tag label="Free job" /> : null}
+                  {draft.unpriced > 0 ? <Tag label={`${draft.unpriced} not priced`} flag /> : null}
+                </XStack>
+              ) : undefined}
+              accessibilityLabel={`${draft.title}${draft.id === freeId ? ', free job' : ''}, ${draft.customer}, ${draftStatus(draft)}`}
               onPress={() => { setNotice(''); setEditing(draft) }}
               trailing={
                 <YStack>
@@ -166,13 +215,21 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
             {/* [H] Greeting wording follows DESIGN.md; Keel's copy deck has no Home greeting yet. */}
             <Greeting>{drafts && drafts.length > 0 ? 'Welcome back' : `Welcome to ${APP_NAME}`}</Greeting>
             {notice ? <Helper live>{notice}</Helper> : null}
+            <PlanCard freeJob={freeJob?.title ?? null} aiLeft={aiLeft} onPro={() => setUpgrade('plan')}
+              onOpenFreeJob={freeJob ? () => { setNotice(''); setLastFree(false); setEditing(freeJob) } : undefined} />
             {list}
             {/* Someone with nothing saved yet sees the whole path once, drawn as steps [H]. */}
             {drafts && drafts.length === 0 && <HowItWorks title={`How ${APP_NAME} works`} />}
             <GoButton label="Try with sample records" variant="ghost" size="md" icon={<ButtonIcon name="tray.full" />} onPress={onPractice} />
           </>
         )}
-        {tab === 'Jobs' && list}
+        {tab === 'Jobs' && (
+          <>
+            {newLocked && <FreeBanner onPro={() => setUpgrade('plan')} />}
+            {list}
+          </>
+        )}
+        {tab === 'Invoices' && newLocked && <FreeBanner onPro={() => setUpgrade('plan')} />}
         {tab === 'Invoices' && (
           <EmptyState kind="invoice" title="No invoices yet"
             detail="Invoices aren’t in this version yet. Your estimate drafts are on Home." />
@@ -183,12 +240,20 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
             <HowItWorks title={`How ${APP_NAME} works`} />
           </>
         )}
-        {tab === 'My Biz' && !helpOpen && (
+        {tab === 'My Biz' && planOpen && (
+          <>
+            <GoButton label="Back to My Biz" variant="ghost" size="md" icon={<ButtonIcon name="chevron.left" />} onPress={() => setPlanOpen(false)} />
+            <PlanDetail aiLeft={aiLeft} freeJob={freeJob?.title ?? null} onPro={() => setUpgrade('plan')} />
+          </>
+        )}
+        {tab === 'My Biz' && !helpOpen && !planOpen && (
           <>
             {notice ? <Helper live>{notice}</Helper> : null}
             <ListGroup>
               <ListRow icon="building.2" title="Business profile" detail={profile ? profile.name : 'Not set up yet. It goes on every estimate.'}
                 extra={profile ? undefined : <Tag label="Set up" flag />} onPress={() => setProfileOpen(true)} />
+              <ListRow icon="creditcard" title="Plan" detail={aiLeft === undefined ? 'Free' : `Free · ${aiLeftText(aiLeft)}`}
+                onPress={() => setPlanOpen(true)} />
               <ListRow icon="sparkles" title="Ask AI" detail="How to do something, or about your jobs" onPress={() => setAsking(true)} />
               {/* Decision row 27: My Biz → Help opens the written steps, with no AI and no connection needed. */}
               <ListRow icon="questionmark.circle" title="Help" detail={`How ${APP_NAME} works, step by step`} onPress={() => setHelpOpen(true)} />
@@ -198,12 +263,75 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
           </>
         )}
       </Screen>
-      <TabBar tab={tab} navigate={(next) => {
-        if (next === 'New') { setNotice(''); setCapturing(true); return }
+      <TabBar tab={tab} newLocked={newLocked} navigate={(next) => {
+        if (next === 'New') { startNew(); return }
         setTab(next)
         setHelpOpen(false)
+        setPlanOpen(false)
       }} />
     </YStack>
+  )
+}
+
+// ─── Free plan (DD-70, DD-71; ux-copy §3.5a) [H] ────────────────────────────────
+
+/** Top of Home on Free, once the free job exists or the AI drafts are used. */
+function PlanCard({ freeJob, aiLeft, onPro, onOpenFreeJob }: {
+  freeJob: string | null; aiLeft?: number; onPro: () => void; onOpenFreeJob?: () => void
+}) {
+  const aiUsedUp = aiLeft === 0
+  if (!freeJob && !aiUsedUp) return null
+  const title = aiUsedUp ? `Your ${FREE_AI_DRAFTS} free AI drafts are used` : `“${freeJob}” is your free job`
+  const detail = aiUsedUp
+    ? freeJob ? `Finish your free job, “${freeJob}”, by hand. To start a new estimate or draft with AI, upgrade to Pro.`
+      : 'Everything you’ve made is still here. To draft with AI, upgrade to Pro.'
+    : 'Keep working on it by hand. To start another estimate, upgrade to Pro.'
+  return (
+    <GoCard>
+      <XStack gap="$3" alignItems="center">
+        <Badge name="eye" />
+        <YStack flex={1} minWidth={0}><SheetTitle>{title}</SheetTitle></YStack>
+      </XStack>
+      <Body>{detail}</Body>
+      <YStack gap="$2">
+        {aiUsedUp && onOpenFreeJob ? (
+          <GoButton label="Open your free job" variant="secondary" size="md" icon={<ButtonIcon name="doc.text" />} onPress={onOpenFreeJob} />
+        ) : null}
+        <GoButton label="See what Pro adds" variant="primary" size="md" icon={<ButtonIcon name="star.circle.fill" primary />} onPress={onPro} />
+      </YStack>
+    </GoCard>
+  )
+}
+
+/** One line above the Jobs and Invoices lists once the free job exists (test-build wording). */
+function FreeBanner({ onPro }: { onPro: () => void }) {
+  return (
+    <XStack gap="$3" alignItems="center" flexWrap="wrap">
+      <Icon name="eye" size={18} />
+      <YStack flex={1} minWidth={160}>
+        <Body strong>Free: one estimate.</Body>
+        <Helper>Upgrade to Pro to start another.</Helper>
+      </YStack>
+      <GoButton label="See what Pro adds" variant="ghost" size="md" icon={<ButtonIcon name="star.circle.fill" />} onPress={onPro} />
+    </XStack>
+  )
+}
+
+/** My Biz → Plan. */
+function PlanDetail({ aiLeft, freeJob, onPro }: { aiLeft?: number; freeJob: string | null; onPro: () => void }) {
+  return (
+    <GoCard>
+      <XStack gap="$3" alignItems="center">
+        <Badge name="creditcard" />
+        <SheetTitle>Free</SheetTitle>
+      </XStack>
+      {aiLeft !== undefined && (
+        <Body>{aiLeft === 0 ? `AI drafts: none left of ${FREE_AI_DRAFTS}` : `AI drafts: ${aiLeft} of ${FREE_AI_DRAFTS} left`}</Body>
+      )}
+      <Body>{freeJob ? `Free job: “${freeJob}”` : 'Free job: not started yet'}</Body>
+      <Helper>An AI draft is used when AI drafts or changes an estimate. Anything you type yourself doesn’t use one.</Helper>
+      <GoButton label="See what Pro adds" variant="primary" size="md" icon={<ButtonIcon name="star.circle.fill" primary />} onPress={onPro} />
+    </GoCard>
   )
 }
 
@@ -254,11 +382,20 @@ function parse(forms: LineForm[], tax: TaxForm): Parsed {
   return { lines, tax: choice, errors }
 }
 
-function DraftEditor({ profile, saveProfile, existing, start, onSaved, onClose, onDone, onConflict }: {
+function DraftEditor({ profile, saveProfile, existing, start, aiLeft, lastFree, spendAiDraft, freeJob, readOnly, onSaved, onClose, onDone, onConflict }: {
   profile: BusinessProfile | null
   saveProfile: (profile: BusinessProfile) => Promise<void>
   existing?: LocalDraft
   start?: CaptureResult
+  /** Free AI drafts left; undefined where there's no limit. */
+  aiLeft?: number
+  /** This draft used the last free AI draft: say so once (ux-copy §2). */
+  lastFree: boolean
+  spendAiDraft: () => Promise<number>
+  /** The free job's title, for the upgrade screen's reason line. */
+  freeJob: string | null
+  /** On Free, drafts other than the free job open read only (DD-71) [H]. */
+  readOnly: boolean
   onSaved: (draft: LocalDraft) => void
   onClose: () => void
   onDone: (message: string) => void
@@ -282,6 +419,17 @@ function DraftEditor({ profile, saveProfile, existing, start, onSaved, onClose, 
   const history = useRef<{ said: string; title: string; customer: string; lines: LineForm[]; tax: TaxForm; dirty: boolean }[]>([])
   const inFlight = useRef(false)
   const savedHere = useRef(false) // only say "saved" if this visit saved it (DESIGN.md principle 4)
+  const [upgrade, setUpgrade] = useState<UpgradeReason>()
+  // A draft uses at most one free AI draft (rows 37 to 39): a talk-or-type draft already has; a saved one may have.
+  const [counted, setCounted] = useState(!!start)
+  useEffect(() => {
+    let active = true
+    if (existing) draftCounted(existing.id).then((yes) => { if (active && yes) setCounted(true) }, () => undefined)
+    return () => { active = false }
+  }, [existing?.id])
+  // At 0 free AI drafts, Ask AI on a draft that hasn't used one needs Pro; read-only drafts need Pro to change at all.
+  const askLocked = readOnly || (aiLeft === 0 && !counted)
+  const lockedReason: UpgradeReason = readOnly ? 'new' : 'ai'
 
   const parsed = useMemo(() => parse(lines, tax), [lines, tax])
   const sums = totals(parsed.lines, parsed.tax)
@@ -331,6 +479,12 @@ function DraftEditor({ profile, saveProfile, existing, start, onSaved, onClose, 
     const out = applyEdit({ title, customer, lines: parsed.lines, tax: parsed.tax }, said)
     if (out.undo && !out.applied) return [undoChange() ?? 'There’s nothing to undo.']
     if (!out.applied) return out.replies
+    // The first AI change to a draft that hasn't used a free AI draft uses one; undo doesn't give it back.
+    if (!counted) {
+      setCounted(true)
+      void spendAiDraft().catch(() => undefined)
+      if (existing) void markDraftCounted(existing.id).catch(() => undefined)
+    }
     history.current.push({ said, title, customer, lines, tax, dirty })
     setTitle(out.draft.title)
     setCustomer(out.draft.customer)
@@ -361,6 +515,7 @@ function DraftEditor({ profile, saveProfile, existing, start, onSaved, onClose, 
     setError('')
     try {
       const saved = await saveDraft(input, existing)
+      if (counted) await markDraftCounted(saved.id).catch(() => undefined)
       onSaved(saved)
       savedHere.current = true
       setDirty(false)
@@ -387,6 +542,11 @@ function DraftEditor({ profile, saveProfile, existing, start, onSaved, onClose, 
     ])
   }
 
+  if (upgrade) {
+    // Shown over the editor, so Not now comes back to the same draft with nothing changed (DD-69).
+    return <ProUpgrade reason={upgrade} freeJob={freeJob} onClose={() => setUpgrade(undefined)} />
+  }
+
   if (profileOpen) {
     return (
       <BusinessProfileScreen initial={profile} onClose={() => setProfileOpen(false)}
@@ -404,7 +564,8 @@ function DraftEditor({ profile, saveProfile, existing, start, onSaved, onClose, 
   if (preview) {
     return (
       <DraftPreview profile={profile} onSetUpProfile={() => setProfileOpen(true)} title={title} customer={customer} notes={notes} lines={parsed.lines} tax={parsed.tax} sums={sums}
-        saved={!!existing && !dirty} saving={saving} canSave={!problem && !conflict}
+        saved={!!existing && !dirty} saving={saving} canSave={!problem && !conflict && !readOnly}
+        shareLocked={readOnly} onLocked={() => setUpgrade('share')}
         onBack={() => setPreview(false)}
         onSave={() => void save()} />
     )
@@ -412,27 +573,39 @@ function DraftEditor({ profile, saveProfile, existing, start, onSaved, onClose, 
 
   const savedClean = !!existing && !dirty
   return (
-    <Screen actions={<ActionStack actions={[
+    <Screen actions={<ActionStack actions={([
       savedClean
         ? { key: 'close', symbol: 'checkmark', fallback: '✓', label: 'Done', disabled: saving,
           onPress: () => onDone(savedHere.current ? 'Draft saved on this device.' : '') }
         : { key: 'close', symbol: 'xmark', fallback: '✕', label: dirty ? 'Cancel' : 'Close', disabled: saving, onPress: close },
       { key: 'ask', symbol: 'sparkles', fallback: '✦', label: 'Ask AI', hint: 'Change this draft by talking or typing.',
-        disabled: saving, onPress: () => setChanging(true) },
+        disabled: saving, locked: askLocked, onPress: askLocked ? () => setUpgrade(lockedReason) : () => setChanging(true) },
       { key: 'preview', symbol: 'eye', fallback: '◉', label: 'Preview', hint: 'See the estimate as your customer will.',
         disabled: saving, onPress: () => setPreview(true) },
       conflict
         ? { key: 'save', symbol: 'arrow.clockwise', fallback: '↻', label: 'Reload drafts', primary: true, onPress: onConflict }
+        : readOnly ? null
         : { key: 'save', symbol: 'save-disk', fallback: '■', label: savedClean ? 'Saved' : 'Save draft', primary: true,
           loading: saving, disabled: !!problem || savedClean, onPress: () => void save() },
-    ]} />}>
+    ] as (StackAction | null)[]).filter((action): action is StackAction => action !== null)} />}>
       <YStack gap="$1">
         <Tag label={savedClean ? 'Draft · saved on this device' : 'Draft · not saved yet'} />
-        <Title>{existing ? 'Edit estimate draft' : 'New estimate'}</Title>
+        <Title>{readOnly ? 'Estimate draft' : existing ? 'Edit estimate draft' : 'New estimate'}</Title>
         <Helper>{transcript ?
           'Drafted from what you said by Keel’s test drafter (not AI). A line is priced only if you said its price. Check each line; your edits win.' :
-          'Built by hand. You set every quantity and rate.'} Tap Ask AI to change it by talking or typing.</Helper>
+          'Built by hand. You set every quantity and rate.'}{readOnly ? '' : ' Tap Ask AI to change it by talking or typing.'}</Helper>
+        {lastFree ? <Helper>That was your last free AI draft.</Helper> : null}
       </YStack>
+
+      {readOnly && (
+        // [H] Not in the copy deck yet: what a draft other than the free job shows on Free (DD-71, Q-93).
+        <YStack gap="$2">
+          <Notice title="Read only on Free" icon="lock.fill">
+            {`Your free job is “${freeJob ?? ''}”. You can open and read this draft. To change it, upgrade to Pro.`}
+          </Notice>
+          <GoButton label="See what Pro adds" variant="secondary" size="md" icon={<ButtonIcon name="star.circle.fill" />} onPress={() => setUpgrade('new')} />
+        </YStack>
+      )}
 
       {history.current.length > 0 && (
         <YStack gap="$2">
@@ -444,7 +617,7 @@ function DraftEditor({ profile, saveProfile, existing, start, onSaved, onClose, 
               const reply = undoChange()
               if (reply) AccessibilityInfo.announceForAccessibility(reply)
             }} />
-            <GoButton label="Keep changing" variant="ghost" size="md" icon={<ButtonIcon name="sparkles" />} disabled={saving} onPress={() => setChanging(true)} />
+            <GoButton label="Keep changing" variant="ghost" size="md" icon={<ButtonIcon name="sparkles" />} disabled={saving || askLocked} onPress={() => setChanging(true)} />
           </XStack>
         </YStack>
       )}
@@ -458,8 +631,8 @@ function DraftEditor({ profile, saveProfile, existing, start, onSaved, onClose, 
       ) : null}
 
       <GoCard>
-        <Field label="Job" value={title} onChangeText={edit(setTitle)} editable={!saving} maxLength={200} />
-        <Field label="Customer" value={customer} onChangeText={edit(setCustomer)} editable={!saving} maxLength={200} />
+        <Field label="Job" value={title} onChangeText={edit(setTitle)} editable={!saving && !readOnly} maxLength={200} />
+        <Field label="Customer" value={customer} onChangeText={edit(setCustomer)} editable={!saving && !readOnly} maxLength={200} />
       </GoCard>
 
       <Overline>{`Lines (${lines.length})`}</Overline>
@@ -471,15 +644,15 @@ function DraftEditor({ profile, saveProfile, existing, start, onSaved, onClose, 
       {lines.map((line, index) => (
         <LineEditor key={line.key} line={line} parsed={parsed.lines[index]} index={index} count={lines.length}
           changed={changed.includes(line.key)}
-          errors={parsed.errors} locked={saving}
+          errors={parsed.errors} locked={saving || readOnly}
           change={(patch) => changeLine(line.key, patch)}
           move={(by) => moveLine(index, by)} duplicate={() => duplicateLine(index)} remove={() => removeLine(index)} />
       ))}
-      <GoButton label="Add a line" variant="secondary" size="md" icon={<ButtonIcon name="plus" />} disabled={saving || lines.length >= 200}
+      <GoButton label="Add a line" variant="secondary" size="md" icon={<ButtonIcon name="plus" />} disabled={saving || readOnly || lines.length >= 200}
         onPress={() => { setLines((rows) => [...rows, toForm(blankLine())]); setDirty(true) }} />
 
       <Overline>Tax</Overline>
-      <TaxEditor tax={tax} error={parsed.errors['tax:r']} locked={saving}
+      <TaxEditor tax={tax} error={parsed.errors['tax:r']} locked={saving || readOnly}
         change={(patch) => { setTax((current) => ({ ...current, ...patch })); setDirty(true); setError('') }} />
 
       <Overline>Totals</Overline>
@@ -492,7 +665,7 @@ function DraftEditor({ profile, saveProfile, existing, start, onSaved, onClose, 
         {/* Written by the operator only; Ask AI doesn't change it (GO Commerce rule: AI drafts never invent facts). */}
         <Field label="Notes" hint="Printed on the estimate as you write it. Optional."
           placeholder="For example: price includes clean-up; work starts within two weeks of approval."
-          value={notes} onChangeText={edit(setNotes)} editable={!saving} maxLength={1000} multiline
+          value={notes} onChangeText={edit(setNotes)} editable={!saving && !readOnly} maxLength={1000} multiline
           style={{ minHeight: 120, textAlignVertical: 'top' }} />
       </GoCard>
 
@@ -614,10 +787,12 @@ function TotalsBreakdown({ sums, tax }: { sums: Totals; tax: TaxChoice }) {
 // ─── Review / document preview (R-18 draft preview, G-03) ─────────────────────
 
 
-function DraftPreview({ profile, onSetUpProfile, title, customer, notes, lines, tax, sums, saved, saving, canSave, onBack, onSave }: {
+function DraftPreview({ profile, onSetUpProfile, title, customer, notes, lines, tax, sums, saved, saving, canSave, shareLocked = false, onLocked, onBack, onSave }: {
   profile: BusinessProfile | null; onSetUpProfile: () => void
   title: string; customer: string; notes: string; lines: EstimateLine[]; tax: TaxChoice; sums: Totals
   saved: boolean; saving: boolean; canSave: boolean; onBack: () => void; onSave: () => void
+  /** Sharing a draft other than the free job needs Pro (DD-70, DD-71). */
+  shareLocked?: boolean; onLocked?: () => void
 }) {
   const [sharing, setSharing] = useState(false)
   // A draft PDF is for checking with the customer before issue (R-18): watermarked, no number, and it
@@ -647,7 +822,8 @@ function DraftPreview({ profile, onSetUpProfile, title, customer, notes, lines, 
     <Screen actions={<ActionStack actions={[
       { key: 'back', symbol: 'chevron.backward', fallback: '‹', label: 'Back to edit', onPress: onBack },
       ...(profile ? [{ key: 'share', symbol: 'square.and.arrow.up' as const, fallback: '↑', label: 'Share draft PDF',
-        hint: 'Marked DRAFT, with no number.', loading: sharing, onPress: () => void shareDraft() }] : []),
+        hint: 'Marked DRAFT, with no number.', loading: sharing, locked: shareLocked,
+        onPress: shareLocked ? () => onLocked?.() : () => void shareDraft() }] : []),
       ...(saved ? [] : [{ key: 'save', symbol: 'save-disk' as const, fallback: '■', label: 'Save draft', loading: saving,
         disabled: !canSave, onPress: onSave }]),
       { key: 'issue', symbol: 'checkmark.seal', fallback: '✓', label: 'Issue estimate', hint: 'Not in this build yet.',

@@ -26,6 +26,11 @@ export type StackAction = {
   loading?: boolean
   /** The one main action: filled with the action colour. Put it last, nearest the thumb. */
   primary?: boolean
+  /**
+   * Needs Pro on this account (DD-70): the lock replaces the icon, "Needs Pro" shows beside the name, and VoiceOver
+   * reads "…, needs Pro". Never disabled: tapping it opens the upgrade screen. A locked action is never the filled one.
+   */
+  locked?: boolean
 }
 
 const SIZE = 52
@@ -105,7 +110,8 @@ export function ActionStack({ actions }: { actions: StackAction[] }) {
       position: 'absolute', right: SIZE + PAD * 2 + 8, top: PAD + index * (SIZE + 10) + SIZE / 2 - 16, height: 32,
       justifyContent: 'center', paddingHorizontal: 12, borderRadius: 16, backgroundColor: c.color,
     }}>
-      <RNText numberOfLines={1} style={{ color: c.surface, fontSize: 15, fontWeight: '600' }}>{all[index].label}</RNText>
+      <RNText numberOfLines={1} style={{ color: c.surface, fontSize: 15, fontWeight: '600' }}>
+        {all[index].locked ? `${all[index].label} · Needs Pro` : all[index].label}</RNText>
     </View>
   )
   return (
@@ -127,7 +133,9 @@ function ActionButton({ action, expanded, quiet, onLongPress }: {
 }) {
   const theme = useTheme()
   const c = useColors()
-  const { primary, disabled, loading } = action
+  const { disabled, loading, locked } = action
+  const primary = action.primary && !locked
+  const symbol = locked ? 'lock.fill' as const : action.symbol
   const fill = primary ? theme.actionBackground?.val as string : c.surface
   const ink = primary ? theme.actionColor?.val as string : c.color
   const pressedFill = primary ? theme.actionPressed?.val as string : c.border
@@ -141,15 +149,16 @@ function ActionButton({ action, expanded, quiet, onLongPress }: {
         borderWidth: primary || quiet ? 0 : 1, borderColor: c.border, opacity: disabled ? 0.45 : 1,
       }}>
         {loading ? <ActivityIndicator color={ink} />
-          : action.symbol === 'save-disk'
+          : symbol === 'save-disk'
             ? <SaveDisk ink={ink} paper={pressed ? pressedFill : fill} />
-            : <SymbolView name={action.symbol} tintColor={ink} size={quiet ? 20 : 22} type="monochrome" weight="semibold"
+            : <SymbolView name={symbol} tintColor={ink} size={quiet ? 20 : 22} type="monochrome" weight="semibold"
               fallback={<RNText style={{ color: ink, fontSize: 20, fontWeight: '700' }}>{action.fallback}</RNText>} />}
       </View>
     </View>
   )
   const a11y = {
-    accessibilityRole: 'button' as const, accessibilityLabel: action.label, accessibilityHint: action.hint,
+    accessibilityRole: 'button' as const, accessibilityLabel: locked ? `${action.label}, needs Pro` : action.label,
+    accessibilityHint: locked ? 'Opens what Pro adds.' : action.hint,
     accessibilityState: { disabled: !!disabled, busy: !!loading, ...(quiet ? { expanded } : {}) },
   }
   if (!expanded) {
@@ -169,9 +178,12 @@ function ActionButton({ action, expanded, quiet, onLongPress }: {
       })}>
       {({ pressed }) => (
         <>
-          <RNText numberOfLines={1} style={{
-            flex: 1, color: c.color, opacity: disabled ? 0.45 : 1, fontSize: 17, fontWeight: primary ? '700' : quiet ? '500' : '600',
-          }}>{action.label}</RNText>
+          <View style={{ flex: 1 }}>
+            <RNText numberOfLines={1} style={{
+              color: c.color, opacity: disabled ? 0.45 : 1, fontSize: 17, fontWeight: primary ? '700' : quiet ? '500' : '600',
+            }}>{action.label}</RNText>
+            {locked ? <RNText numberOfLines={1} style={{ color: c.muted, fontSize: 13, fontWeight: '600' }}>Needs Pro</RNText> : null}
+          </View>
           {quiet ? circle(false) : circle(pressed)}
         </>
       )}
