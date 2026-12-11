@@ -123,3 +123,13 @@ Answered by the PM in chat on 2026-12-11, from OQ-48 (product-lead, v8.8) and ux
 | 39 | OQ-48 (3): a note suggestion that's edited before saving, or dismissed | **Edited counts; dismissed doesn't.** If any of the AI's text goes into the draft, even edited, it counts as AI changing the draft. A dismissed suggestion leaves the draft unchanged and doesn't count [H] | D-74, R-69; S-83 |
 | 40 | ux-lead: the real app's empty Invoices tab describes converting an estimate, which this build can't do | **Say it's coming.** "Invoices aren't in this version yet. Your estimate drafts are on Home." [H, ux-lead wording]. The sample records keep their own line. App and design copy only; no PRD change | `src/DraftWorkspace.tsx`; `ux-copy.md` §3.1; DD-67 |
 | 41 | ux-lead: "How Keel works" in the real app shows steps that aren't built yet (invoice, get paid, see what you made) | **Show all six, and mark the ones not in this version "Coming soon"** [H]. The sample records show the six steps unmarked. App and design copy only; no PRD change | `src/HowItWorks.tsx`; `ux-copy.md` §5.1; DD-68 |
+
+## Free plan tightened, 2026-12-11
+
+The PM's direction, in chat: free users get only a taste, with little room to work in the app, and are pushed to Pro sooner. Answered by the PM from recommendations. Not yet applied to the PRD, stories, design docs or app.
+
+| # | Question | Decision | Affects |
+|---|---|---|---|
+| 42 | How many AI drafts Free includes (D-34: 10 in total) | **3 AI drafts in total**, not 10. Still a lifetime total and a setting the eng lead can tune after the Phase 0 cost test [H — eng lead]. Counting follows D-71 and rows 37 to 39 | D-34, D-71; R-47; M-20; S-22, S-05; `ux-copy.md` §2 |
+| 43 | How much of the job path Free includes (D-2) | **Keep D-2: one job free, estimate to paid.** Everything after that first job needs Pro | D-2; R-3, R-4, R-5 |
+| 44 | What a free user can do once the free job is done or the 3 AI drafts are used | **View only; Pro to do more.** They can open and read their records, change their business profile and use Help. Starting a new estimate, issuing, sharing or invoicing opens the Pro upgrade. Nothing they made is held back. **Open [TBD — PM]:** if the 3 AI drafts run out before the free job is finished, can they still finish that job (by hand, issue, invoice, get paid)? Recommendation to confirm: yes, the free job can always be finished | D-2, D-34; R-3 to R-5, R-47; upgrade/paywall states; `ux-flows.md`, `ux-copy.md` |
