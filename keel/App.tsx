@@ -14,6 +14,7 @@ import { EstimateDocument } from './src/EstimateDocument'
 import { chooseShareMethod, shareEstimate } from './src/sharePdf'
 import { newLineKey, totals } from './src/estimate'
 import { cents, money } from './src/money'
+import { EmptyState } from './src/EmptyState'
 import { APP_NAME, advance, invoiceState, isOwed, practiceJob, sampleJobs, type Job } from './src/practice'
 import { addDays, estimateNumber, formatDate, sampleProfile, type BusinessProfile } from './src/profile'
 import {
@@ -315,7 +316,7 @@ function PracticeApp({ onExit }: { onExit: () => void }) {
                       <Choice label="Show" options={filters} value={filter}
                         onChange={(option) => { setFilter(option); setJobId(undefined) }} />
                       {jobs.length >= 10 && <Field label="Search jobs" value={search} onChangeText={setSearch} />}
-                      {filtered.length === 0 && <Body>{search ? 'No jobs match' : filter === 'Open' ? 'No open jobs' : 'No jobs in this view'}</Body>}
+                      {filtered.length === 0 && <EmptyState kind="job" title={search ? 'No jobs match' : filter === 'Open' ? 'No open jobs' : 'No jobs in this view'} />}
                       {search.length > 0 && <GoButton label="Clear search" variant="ghost" size="md" onPress={() => setSearch('')} />}
                       {filtered.length > 0 && <Jobs jobs={filtered} open={open} />}
                     </>
@@ -326,7 +327,7 @@ function PracticeApp({ onExit }: { onExit: () => void }) {
                       <Choice label="Show" options={invoiceFilters} value={invoiceFilter}
                         onChange={(option) => { setInvoiceFilter(option); setJobId(undefined) }} />
                       {invoices.length === 0 ? (
-                        <Body>{invoiceFilter === 'Unpaid' ? 'No unpaid invoices' : invoiceFilter === 'Paid' ? 'No paid invoices yet' : 'No invoices yet'}</Body>
+                        <EmptyState kind="invoice" title={invoiceFilter === 'Unpaid' ? 'No unpaid invoices' : invoiceFilter === 'Paid' ? 'No paid invoices yet' : 'No invoices yet'} />
                       ) : (
                         <ListGroup>
                           {invoices.map((item, index) => (

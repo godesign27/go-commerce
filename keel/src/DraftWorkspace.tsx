@@ -18,6 +18,7 @@ import {
   quantityText, rateInput, taxRateText, totals, unitText,
   type EstimateLine, type TaxChoice, type Totals, type Unit,
 } from './estimate'
+import { EmptyState } from './EmptyState'
 import { money } from './money'
 import { APP_NAME } from './practice'
 import {
@@ -127,7 +128,7 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
     <YStack gap="$3">
       <Overline>Estimate drafts</Overline>
       {drafts.length === 0 ? (
-        <ListGroup><ListRow title="No saved drafts yet" detail="Tap New to talk or type a job." last /></ListGroup>
+        <EmptyState kind="estimate" title="No saved drafts yet" detail="Tap New to talk or type a job." />
       ) : (
         <ListGroup>
           {drafts.map((draft, index) => (
@@ -168,9 +169,8 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
         )}
         {tab === 'Jobs' && list}
         {tab === 'Invoices' && (
-          <ListGroup>
-            <ListRow title="No invoices yet" detail="When a customer says yes to an estimate, convert it to an invoice. It shows here as Unpaid until it’s paid." last />
-          </ListGroup>
+          <EmptyState kind="invoice" title="No invoices yet"
+            detail="When a customer says yes to an estimate, convert it to an invoice. It shows here as Unpaid until it’s paid." />
         )}
         {tab === 'My Biz' && (
           <>
