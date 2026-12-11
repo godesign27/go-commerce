@@ -9,7 +9,7 @@ import { useColors } from './ui'
 const STEPS: { symbol: SFSymbol; title: string; detail: string }[] = [
   { symbol: 'mic.fill', title: 'Describe the job', detail: 'Talk or type it. Prices come only from your saved rates.' },
   { symbol: 'doc.text.magnifyingglass', title: 'Check the draft', detail: 'Anything without a price is marked for you to fill in.' },
-  { symbol: 'paperplane.fill', title: 'Issue and share', detail: 'Send the estimate as a PDF by text or email.' },
+  { symbol: 'paperplane.fill', title: 'Issue and share', detail: 'Share the estimate as a PDF by text or email.' },
   { symbol: 'hand.thumbsup.fill', title: 'Record the yes', detail: 'Turn it into an invoice without retyping.' },
   { symbol: 'dollarsign.circle.fill', title: 'Get paid', detail: 'See who still owes you.' },
   { symbol: 'chart.bar.fill', title: 'See what you made', detail: 'Add costs to see what the job made.' },

@@ -323,7 +323,11 @@ function PracticeApp({ onExit }: { onExit: () => void }) {
                       <Choice label="Show" options={filters} value={filter}
                         onChange={(option) => { setFilter(option); setJobId(undefined) }} />
                       {jobs.length >= 10 && <Field label="Search jobs" value={search} onChangeText={setSearch} />}
-                      {filtered.length === 0 && <EmptyState kind="job" title={search ? 'No jobs match' : filter === 'Open' ? 'No open jobs' : 'No jobs in this view'} />}
+                      {filtered.length === 0 && (search
+                        ? <EmptyState kind="job" title="No jobs match" detail="Check the spelling, or clear the search to see every job." />
+                        : filter === 'Open'
+                          ? <EmptyState kind="job" title="No open jobs" detail="Paid jobs are under Paid. Tap New to start a job." />
+                          : <EmptyState kind="job" title="No jobs in this view" detail="Pick another choice under Show to see other jobs." />)}
                       {search.length > 0 && <GoButton label="Clear search" variant="ghost" size="md" icon={<ButtonIcon name="xmark.circle" />} onPress={() => setSearch('')} />}
                       {filtered.length > 0 && <Jobs jobs={filtered} open={open} />}
                     </>
@@ -334,7 +338,11 @@ function PracticeApp({ onExit }: { onExit: () => void }) {
                       <Choice label="Show" options={invoiceFilters} value={invoiceFilter}
                         onChange={(option) => { setInvoiceFilter(option); setJobId(undefined) }} />
                       {invoices.length === 0 ? (
-                        <EmptyState kind="invoice" title={invoiceFilter === 'Unpaid' ? 'No unpaid invoices' : invoiceFilter === 'Paid' ? 'No paid invoices yet' : 'No invoices yet'} />
+                        invoiceFilter === 'Unpaid'
+                          ? <EmptyState kind="invoice" title="No unpaid invoices" detail="Invoices waiting for payment show here until they’re paid." />
+                          : invoiceFilter === 'Paid'
+                            ? <EmptyState kind="invoice" title="No paid invoices yet" detail="Invoices show here once they’re paid." />
+                            : <EmptyState kind="invoice" title="No invoices yet" detail="When a customer accepts an estimate, tap Convert to invoice." />
                       ) : (
                         <ListGroup>
                           {invoices.map((item, index) => (
