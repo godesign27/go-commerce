@@ -6,7 +6,7 @@ aliases: [Keel MVP 1, Keel V1, keel-mvp-1]
 status: draft
 author: ux-lead (accessibility-review)
 created: 2026-11-29
-updated: 2026-12-11 # notes only, PM decisions on PRD v8.6 (log row 27): My Biz → Help stays and opens the written steps offline (§2.1, §5); the PRD-conflict notes cleared (R-62 rewritten in v8.6, D-69); empty-state drawings (DD-67) added to §2.1 and §6. Earlier the same day, notes only: the "?" is replaced by Ask AI on each screen (PM decision log row 24; decided by the PM 2026-12-11, PRD R-62 not yet changed); the dark accent's [H] is cleared (log row 25, PRD v8.5), still not checked as rendered. Earlier, 2026-12-10, note only: the accent is now plum #8E2C8A (PRD D-45, design DD-45); the #1F4FB8 rows below are history, recomputed plum figures are in ux-keel-design.md DD-45. The review itself wasn't re-run
+updated: 2026-12-11 # notes only: icons are decorative and every control keeps a text label (DD-68, commit de209a4; §2.1, §6). Earlier the same day, notes only: PM decisions on PRD v8.6 (log row 27): My Biz → Help stays and opens the written steps offline (§2.1, §5); the PRD-conflict notes cleared (R-62 rewritten in v8.6, D-69); empty-state drawings (DD-67) added to §2.1 and §6. Earlier the same day, notes only: the "?" is replaced by Ask AI on each screen (PM decision log row 24; decided by the PM 2026-12-11, PRD R-62 not yet changed); the dark accent's [H] is cleared (log row 25, PRD v8.5), still not checked as rendered. Earlier, 2026-12-10, note only: the accent is now plum #8E2C8A (PRD D-45, design DD-45); the #1F4FB8 rows below are history, recomputed plum figures are in ux-keel-design.md DD-45. The review itself wasn't re-run
 source:
   - keel/docs/prd/keel-mvp-1.md v6 (R-52, R-61, R-63, R-64, R-67; D-10, D-11, D-33)
   - keel/docs/design/keel-mvp-1/detailed-prototype.html (2026-11-29)
@@ -62,6 +62,18 @@ reliance on colour help Jess as much as they help anyone using assistive technol
   one accessible element whose label is the title, then the how-to-get-one line ("No saved drafts yet. Tap New to
   talk or type a job."). The drawing uses theme colour roles only and carries no information, so it has no contrast
   requirement; the text keeps the usual contrast. Not yet checked with VoiceOver on a device (§6).
+- **Icons are decorative (DD-68 [H], `src/icons.tsx`, commit de209a4).** Every SF Symbol (tab bar, list-row badges,
+  notices, leading button icons, the "How Keel works" steps) is hidden from VoiceOver (`accessible={false}`,
+  `importantForAccessibility="no-hide-descendants"`; WCAG 1.1.1, decorative) and sits beside a visible text label,
+  so **every control keeps a text label** and its accessible name still starts with that label (WCAG 2.5.3). No
+  meaning is carried by an icon alone: the selected tab is shown by the filled symbol *and* the tab's selected
+  state, and an alert notice by its danger-coloured title and the `alert` role, not by the triangle alone (WCAG
+  1.4.1). The "How Keel works" card reads each step as one element ("Step 1. Describe the job. Talk or type it.
+  …"), in order; the line joining the badges is decorative. *One exception, from before this change:* the draft
+  editor's action stack can show icons without names when the user hides them (DD-53, DD-57); names show by
+  default, and each icon keeps its accessible name. Icon tints come from theme roles; an icon beside text isn't
+  required to meet 3:1 (WCAG 1.4.11 applies only when the icon is needed to understand the control). Not yet
+  checked with VoiceOver on a device (§6).
 - **The tab bar** is a navigation landmark named "Main"; the current tab is marked as current (R-39).
   "New" is named "New estimate". On iPad the same five items sit at the top, or in the sidebar variant.
 - **Sheets and gates** are modal dialogs with a name ("Record a refund", "Issue confirmation, new
@@ -171,6 +183,7 @@ its main action without scrolling at AX5 (§6).
 | Dark mode contrast as rendered (Q-20) | Light only, by decision. *The computed plum figures pass and D-45's [H] is cleared (2026-12-11, PRD v8.5); not yet checked on a device or in the built app* | Design, if dark ships in V1 |
 | Reduced transparency and Increase contrast | System settings | Eng |
 | Empty-state cards (DD-67): VoiceOver reads one element, title then detail, and skips the drawing; the drawing in dark mode and at large text sizes | Needs the built app on a device | Design + eng |
+| Icons (DD-68): VoiceOver skips every SF Symbol and reads each label once; the "How Keel works" steps read in order; symbols at the largest text sizes and in dark mode; Voice Control reaches each control by its visible name | Needs the built app on a device | Design + eng |
 | Reading level of the copy deck (target about grade 6 [H]) | Needs a review with real users | Research, Phase 0 |
 
 ## 7. Fixes made in this pass

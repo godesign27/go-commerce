@@ -6,11 +6,12 @@ aliases: [Keel MVP 1, Keel V1, keel-mvp-1]
 status: draft
 author: ux-lead (ux-copy)
 created: 2026-11-29
-updated: 2026-12-11 # PM decisions on PRD v8.6 (log rows 27 to 30): My Biz → Help stays (top note, §5 note); M-28 and M-29 no longer point to a "?" [H]; the PRD-conflict notes on the "?" cleared (R-62 rewritten in v8.6, D-69); the drafts-left note on what uses up the AI limit (row 30 [H]); §3.1 notes the empty-state drawings (DD-67) and the build's titles that differ from this deck. Earlier the same day: PM follow-up decisions (decision log rows 20 to 24, 26): example card fees labelled as examples, formula and provider name removed from fee copy (M-07, M-15, §3.4); "Add to which line?" gains "A new line" (§2a.3); M-30 on the job and on Home; draft and void invoices under All only (§3.3); Ask AI replaces the "?" (decided by the PM 2026-12-11; PRD R-62 not yet changed): §5 and the Shared row noted. Earlier, 2026-12-10: aligned with PRD v8.4: stale rows fixed (M-04, M-15, M-19, M-21, M-22, M-30, M-33, status words, empty states, notice, tips); new §2a drafts M-36 to M-40, "Add to which line?", the "New customer" marking, M-33 at confirmation, the job tags and the release AI notice (draft for Legal). All new copy [H]
+updated: 2026-12-11 # PM decision log row 36: §3.1 empty states now use the app's titles exactly (App.tsx, src/DraftWorkspace.tsx), with a new how-to line for each list that had none [H]; the app-vs-deck note resolved; "No jobs yet", "Nothing unpaid" and their actions retired; the real Invoices tab line and the Not won filter flagged [TBD — PM / eng]. New §5.1: the "How Keel works" card's step details reviewed (step 3 "Send" → "Share" recommended) [H] (commit de209a4, DD-68). Earlier the same day: PM decisions on PRD v8.6 (log rows 27 to 30): My Biz → Help stays (top note, §5 note); M-28 and M-29 no longer point to a "?" [H]; the PRD-conflict notes on the "?" cleared (R-62 rewritten in v8.6, D-69); the drafts-left note on what uses up the AI limit (row 30 [H]); §3.1 notes the empty-state drawings (DD-67) and the build's titles that differ from this deck. Earlier the same day: PM follow-up decisions (decision log rows 20 to 24, 26): example card fees labelled as examples, formula and provider name removed from fee copy (M-07, M-15, §3.4); "Add to which line?" gains "A new line" (§2a.3); M-30 on the job and on Home; draft and void invoices under All only (§3.3); Ask AI replaces the "?" (decided by the PM 2026-12-11; PRD R-62 not yet changed): §5 and the Shared row noted. Earlier, 2026-12-10: aligned with PRD v8.4: stale rows fixed (M-04, M-15, M-19, M-21, M-22, M-30, M-33, status words, empty states, notice, tips); new §2a drafts M-36 to M-40, "Add to which line?", the "New customer" marking, M-33 at confirmation, the job tags and the release AI notice (draft for Legal). All new copy [H]
 source:
   - keel/docs/prd/keel-mvp-1.md v8.4 (2026-12-10; §9.3e M-01 to M-40 intents; §9.3 data boundaries; R-11, R-16, R-31, R-33, R-35, R-51, R-68, R-69; D-38, D-40 to D-65)
   - keel/docs/prd/keel-mvp-1-pm-decisions-2026-12-10.md (draft lines for M-40, row 15, and M-33 at confirmation, row 16; both [H])
   - keel/docs/prd/keel-mvp-1.md v6 (§9.3e M-01 to M-35 intents; §9.3d gates; R-19, R-30, R-31, R-47, R-61, R-62, R-67; D-33 to D-37) (the deck's first version)
+  - keel/App.tsx, keel/src/DraftWorkspace.tsx, keel/src/HowItWorks.tsx (empty-state titles and the How Keel works steps, as built at commit de209a4; PM decision log row 36)
   - keel/docs/design/keel-mvp-1/ux-keel-design.md (DD-08, DD-20 to DD-29; §8.1 status inventory)
   - keel/docs/design/keel-mvp-1/ux-flows.md (F-14 to F-22)
   - keel/docs/prd/keel-mvp-1-pm-decisions-2026-12-10.md, "Follow-up decisions, 2026-12-11" (rows 20 to 26; design copy only, no PRD change for rows 20 to 24 and 26 yet)
@@ -325,9 +326,14 @@ stays. The AI mark shows only on features that call a model in that build (D-47)
 | State | Copy | Action |
 |---|---|---|
 | Home, new account (`emptyHome`) | **"Describe your first job"** "Say what the job is and get a drafted estimate, priced from your saved rates." "Your first job is free, start to finish." | **New estimate** · **Watch how Keel works** |
-| Jobs, none (`emptyJobs`) | **"No jobs yet"** "Each estimate you start becomes a job here, with its invoice, payments and costs." | **Describe your first job** |
-| Jobs, Open empty but All isn't (DD-34, D-57) [H] | **"No open jobs"** "Paid jobs are under Paid. Declined and expired estimates are under Not won." | **Show all jobs** |
-| Invoices → Unpaid, nothing (`emptyOwed`; D-44) | **"Nothing unpaid"** "Invoices you share show here until they're paid." / "Every invoice you shared is paid. Find them under Paid." | **Show paid invoices** |
+| Estimate drafts, none (`src/DraftWorkspace.tsx`; Home and Jobs) | **"No saved drafts yet"** "Tap New to talk or type a job." (as built) | — |
+| Jobs, search finds nothing (`App.tsx`; R-65) | **"No jobs match"** "Check the spelling, or clear the search to see every job." [H] | **Clear search** (as built) |
+| Jobs → Open, nothing (`App.tsx`; DD-34, D-57) | **"No open jobs"** "Paid jobs are under Paid. Tap New to start a job." [H] | — |
+| Jobs → Paid, Not won or All, nothing (`App.tsx`) | **"No jobs in this view"** "Pick another choice under Show to see other jobs." [H] | — |
+| Invoices → Unpaid, nothing (`App.tsx`; D-44) | **"No unpaid invoices"** "Invoices waiting for payment show here until they're paid." [H] | — |
+| Invoices → Paid, nothing (`App.tsx`) | **"No paid invoices yet"** "Invoices show here once they're paid." [H] | — |
+| Invoices → All, nothing (`App.tsx`, sample records) | **"No invoices yet"** "When a customer accepts an estimate, tap Convert to invoice." [H] | — |
+| Invoices tab, real records (`src/DraftWorkspace.tsx`) | **"No invoices yet"** "When a customer says yes to an estimate, convert it to an invoice. It shows here as Unpaid until it’s paid." (as built; see the note below) | — |
 | Draft, no saved rates (`noRates`) | Every line: "No saved rate for this, so it isn't priced. Nothing was guessed." | **Set rate** |
 | Profit card, no costs (`noCosts`; D-49) | **"Costs not added"** "Profit can't be worked out until you add what the job cost. This isn't 100% profit." | **Add a cost** |
 | Customers, none (`customersEmpty`) | **"No customers yet"** "They're added when you quote a job, or you can add one here." | **Add customer** |
@@ -336,13 +342,26 @@ stays. The AI mark shows only on features that call a model in that build (D-47)
 
 *2026-12-11, empty-state drawings (design doc DD-67 [H], `src/EmptyState.tsx`, commit 0ed240f):* the estimate drafts,
 Jobs and Invoices empty states show a small decorative drawing of what there are none of, above the title and the
-how-to-get-one line. No wording changed. **Differences between the build and this deck, not resolved here
-[TBD — ux-lead + PM]:** the build's titles are "No saved drafts yet" with "Tap New to talk or type a job." (estimate
-drafts, not in this deck); "No jobs match", "No open jobs" and "No jobs in this view" on Jobs, and "No unpaid
-invoices", "No paid invoices yet" and "No invoices yet" on Invoices, with **no detail line** on those filtered
-lists (this deck has "No jobs yet", "Nothing unpaid" and a detail line for each); and "No invoices yet" with "When a
-customer says yes to an estimate, convert it to an invoice. It shows here as Unpaid until it’s paid." on the draft
-workspace's Invoices tab.
+how-to-get-one line. No wording changed.
+
+*2026-12-11, PM decision log row 36: **the deck follows the app.*** The titles above are the app's, exactly as in
+`App.tsx` and `src/DraftWorkspace.tsx` (each `EmptyState`). The how-to lines marked [H] are new, written by ux-lead
+for the lists that had none; the app takes them from here. Each is one plain sentence under about 70 characters,
+says how to get one or where to look, and promises nothing the build doesn't do: the sample-records lines name the
+buttons that exist there (**New**, **Clear search**, **Show**, **Convert to invoice**). This resolves the note that
+listed the differences between the app and the deck. **Retired from this deck:** "No jobs yet" (the app shows "No
+jobs in this view" when a list is empty under All), "Nothing unpaid" and its two detail lines, and the **Describe
+your first job**, **Show all jobs** and **Show paid invoices** actions, which the app doesn't have. Still open:
+
+- **The real Invoices tab** [TBD — PM]. The built line "When a customer says yes to an estimate, convert it to an
+  invoice…" describes converting an estimate, which only the sample records do; the real app has no invoices yet.
+  It's also two sentences and longer than the other lines. If the PM wants it to promise nothing, ux-lead's
+  suggestion is "Invoices aren't in this version yet. Your estimate drafts are on Home." [H]; whether to say that is the PM's
+  call.
+- **"No jobs in this view" under All** [H]. When nothing is saved at all, "Pick another choice under Show" points
+  nowhere useful. It reads correctly for Paid and Not won, which is where it mostly shows.
+- **Build note, not copy:** in `App.tsx` the **Not won** filter matches no job (the filter only tests Open, Paid
+  and All), so it always shows "No jobs in this view". Raised for eng; not changed here.
 
 ### 3.2 Search (R-65)
 
@@ -501,6 +520,28 @@ R-62 says the written steps change whenever a flow changes. These are the sectio
 | Customers (new) | "Customers are added when you quote a job. You can also add one here." · "Edit details here. Anything already issued keeps the details it was issued with." · "Archive hides a customer without losing their jobs. Restore brings them back." |
 
 The how-to video doesn't change for these: its six sections still cover the main loop (D-27).
+
+### 5.1 The "How Keel works" card (`src/HowItWorks.tsx`, commit de209a4; design doc DD-68) [H]
+
+Six steps drawn as a path, each with its own symbol. It shows on Home when nothing is saved yet, from **See how Keel
+works** on Home (it replaced an alert; the button reads **Hide how Keel works** while it's open), and from **My Biz →
+Help** (log row 27). The heading is "How Keel works" (`APP_NAME`). The step titles are the old alert's words; the
+one-line details are new copy, reviewed here and all [H]. VoiceOver reads each step as one line: "Step 1. Describe
+the job. Talk or type it. Prices come only from your saved rates."
+
+| Step | Title (from the old alert) | Detail as built | Review |
+|---|---|---|---|
+| 1 | "Describe the job" | "Talk or type it. Prices come only from your saved rates." | Keep. Matches R-13 and "Nothing was guessed" |
+| 2 | "Check the draft" | "Anything without a price is marked for you to fill in." | Keep. Matches "Price to follow" and "not priced" (D-38) |
+| 3 | "Issue and share" | "Send the estimate as a PDF by text or email." | **Change to "Share the estimate as a PDF by text or email."** Rule 6 and DD-27: Keel says "share", never "send", because it can't know what arrived |
+| 4 | "Record the yes" | "Turn it into an invoice without retyping." | Keep |
+| 5 | "Get paid" | "See who still owes you." | Keep |
+| 6 | "See what you made" | "Add costs to see what the job made." | Keep. Matches the costs card (D-49) |
+
+**Open [TBD — PM]:** in the real app, as built, steps 4 to 6 (invoices, payments, costs) exist only in the sample
+records. The card describes the whole product loop, so it promises them; whether it should, before they're built, is
+the PM's call. The **Watch how Keel works** action in §3.1's `emptyHome` row is now **See how Keel works**, which
+opens this card, not a video [H].
 
 ## 6. Checklist (voice guide §11, applied)
 
