@@ -3,7 +3,7 @@ type: prd-proposal
 product: go-commerce-keel
 feature: morning-briefing
 feature_type: agentic # proposed; only if the briefing's wording is written by an AI. A Keel-only briefing (option 3 in §4) would be traditional. [TBD — PM]
-status: proposal # NOT approved. The PM approved moving on to this item (keel/docs/next-up.md, item 1), not any change to the PRD.
+status: merged # into keel/docs/prd/keel-mvp-1.md v9.9 as D-89 (PM, 2026-12-12, "Add to PRD"); R-72 to R-77, M-46 to M-50, OQ-55. The PRD is authoritative.
 author: product-lead (prd-generator), for the PM
 created: 2026-12-12
 target: keel/docs/prd/keel-mvp-1.md (v9.8)
