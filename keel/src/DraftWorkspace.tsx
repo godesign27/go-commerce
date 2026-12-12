@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { AccessibilityInfo, Alert, View } from 'react-native'
+import { AccessibilityInfo, Alert, View, useWindowDimensions } from 'react-native'
 import { Text, XStack, YStack } from 'tamagui'
 import { GoButton, GoCard } from '@go-commerce/mobile-design-system'
 import { AskAI, askAIAction } from './AskAI'
@@ -32,6 +32,7 @@ import { money } from './money'
 import { APP_NAME } from './practice'
 import {
   Amount, Body, Field, Greeting, Helper, KeelMark, ListGroup, ListRow, MoneyRow, Notice, Overline, Screen, SheetTitle, Tag, Title, useColors,
+  useRegularWidth,
 } from './ui'
 
 // ─── Saved drafts list (Home for this build) ──────────────────────────────────
@@ -51,6 +52,10 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
   const [asking, setAsking] = useState(false)
   const [helpOpen, setHelpOpen] = useState(false)
   const [tab, setTab] = useState<Tab>('Home')
+  // iPad at regular width: list and detail side by side (R-63). The open job, draft and input live in this component's
+  // state, so changing size keeps them.
+  const regular = useRegularWidth()
+  const windowWidth = useWindowDimensions().width
   const [profile, setProfile] = useState<BusinessProfile | null>(null)
   const [profileOpen, setProfileOpen] = useState(false)
   // The Free plan in this build (DD-71) [H]: the AI drafts used, and the upgrade screen when a locked action is tapped.
@@ -123,6 +128,7 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
     const back = invoiceView?.back
     setInvoiceView(undefined)
     if (back) setViewing({ draft: drafts?.find((d) => d.id === back.id) ?? back, justIssued: false })
+    else if (regular) setTab('Invoices') // stay on the Invoices list beside an empty detail
   }
 
   useEffect(() => {
@@ -155,8 +161,10 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
   /** A draft opens in the editor; once issued, it opens read only (with its open version draft, if any). */
   function open(draft: LocalDraft) {
     setNotice('')
+    // On iPad the list stays visible beside an open item, so opening another replaces it.
+    setInvoiceView(undefined)
     if (draft.issued) setViewing({ draft, justIssued: false })
-    else setEditing(draft)
+    else { setViewing(undefined); setEditing(draft) }
   }
 
   function replaceDraft(draft: LocalDraft) {
@@ -240,39 +248,34 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
     )
   }
 
+  // The open invoice or issued estimate. On iPhone it fills the screen; on iPad at regular width it sits beside its list.
+  let detail: ReactNode = null
   if (invoiceView) {
     const { invoice } = invoiceView
     // On Free, only the free job's invoice can be shared (DD-71) [H].
     const invoiceLocked = freeId !== null && invoice.draftId !== freeId
-    if (invoice.issuedAt !== null) {
-      return (
-        <IssuedInvoiceView invoice={invoice} justIssued={invoiceView.justIssued} locked={invoiceLocked}
-          onLocked={() => setUpgrade('share')} onClose={closeInvoice}
-          onUpdate={(next) => { putInvoice(next); setInvoiceView({ ...invoiceView, invoice: next, justIssued: false }) }} />
-      )
-    }
     const estimate = estimateOf(invoice)
-    if (!estimate) {
-      return (
-        <Screen actions={<ActionStack actions={[{ key: 'back', symbol: 'chevron.backward', fallback: '‹', label: 'Back', onPress: closeInvoice }]} />}>
-          <Notice title="This invoice couldn’t be opened" alert>Its estimate didn’t load. Nothing was deleted. Go back and try again.</Notice>
-        </Screen>
-      )
-    }
-    return (
-      <InvoiceDraftScreen key={invoice.id} invoice={invoice} estimate={estimate} profile={profile}
+    detail = invoice.issuedAt !== null ? (
+      <IssuedInvoiceView key={`invoice-${invoice.id}`} invoice={invoice} justIssued={invoiceView.justIssued} locked={invoiceLocked}
+        onLocked={() => setUpgrade('share')} onClose={closeInvoice}
+        onUpdate={(next) => { putInvoice(next); setInvoiceView({ ...invoiceView, invoice: next, justIssued: false }) }} />
+    ) : !estimate ? (
+      <Screen key="invoice-missing" actions={<ActionStack actions={[{ key: 'back', symbol: 'chevron.backward', fallback: '‹', label: 'Back', onPress: closeInvoice }]} />}>
+        <Notice title="This invoice couldn’t be opened" alert>Its estimate didn’t load. Nothing was deleted. Go back and try again.</Notice>
+      </Screen>
+    ) : (
+      <InvoiceDraftScreen key={`invoice-${invoice.id}`} invoice={invoice} estimate={estimate} profile={profile}
         onSetUpProfile={() => setProfileOpen(true)}
         onChange={putInvoice}
         onClose={() => { void refreshInvoices(); closeInvoice() }}
         onDeleted={() => { setInvoices((rows) => (rows ?? []).filter((row) => row.id !== invoice.id)); closeInvoice() }}
         onIssued={(issued) => { putInvoice(issued); setInvoiceView({ ...invoiceView, invoice: issued, justIssued: true }) }} />
     )
-  }
-
-  if (viewing?.draft.issued) {
+  } else if (viewing?.draft.issued) {
     const forThis = invoices?.find((i) => i.estimateId === viewing.draft.issued!.id) ?? null
-    return (
-      <IssuedView draft={viewing.draft} justIssued={viewing.justIssued} onClose={() => setViewing(undefined)}
+    detail = (
+      <IssuedView key={`job-${viewing.draft.id}`} draft={viewing.draft} justIssued={viewing.justIssued}
+        onClose={() => { if (regular) setTab('Jobs'); setViewing(undefined) }}
         locked={freeId !== null && viewing.draft.id !== freeId}
         onLocked={(reason) => { setUpgradeSubject(viewing.draft.issued!.title); setUpgrade(reason ?? 'share') }}
         invoice={forThis} onConvert={() => void convert(viewing.draft)}
@@ -283,7 +286,8 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
     )
   }
 
-  if (editing) {
+  // The estimate editor fills the screen at both sizes; at regular width it shows the live preview beside it (R-63).
+  if (editing && !detail) {
     return (
       <DraftEditor
         profile={profile}
@@ -339,6 +343,7 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
               accessibilityLabel={`${draft.title}${draft.id === freeId ? ', free job' : ''}, ${draft.customer}, ${draft.issued
                 ? `estimate ${draft.issued.number}, ${issuedLabel(draft.issued).toLowerCase()}, ${money(draft.issued.total)}${draft.revising ? ', a new version draft is open' : ''}`
                 : draftStatus(draft)}`}
+              selected={regular && viewing?.draft.id === draft.id}
               onPress={() => open(draft)}
               trailing={
                 <YStack>
@@ -353,87 +358,119 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
     </YStack>
   ) : <Helper live>Loading drafts…</Helper>
 
-  // The same tab bar as the practice app (DD-50). New opens the talk-first capture screen.
+  // Which list is showing: the tab, or, with something open, the list it belongs to.
+  const shown: Tab = invoiceView ? 'Invoices' : viewing ? 'Jobs' : tab
+  // iPad at regular width (R-63): Jobs and Invoices show the list beside the open item. Home and My Biz stay one column [H].
+  const split = regular && (shown === 'Jobs' || shown === 'Invoices')
+  const listScreen = (
+        <Screen key={`tab-${shown}`} actions={<ActionStack actions={[
+          ...(shown === 'My Biz' && (helpOpen || planOpen) ? [{ key: 'back', symbol: 'chevron.backward' as const, fallback: '‹',
+            label: 'Back to My Biz', onPress: () => { setHelpOpen(false); setPlanOpen(false) } }] : []),
+          askAIAction(() => setAsking(true)),
+        ]} />}>
+          <XStack alignItems="center" minHeight={44}>
+            {shown === 'Home' ? <KeelMark size="md" /> : <Title>{shown}</Title>}
+          </XStack>
+          {/* First-run tips on Home (R-61). New: ux-copy §4. The action bar tip is new copy [H — design review]:
+              the bar is where back and Ask AI live since 2026-12-11 (DD-86). "Needs action" isn't in this build. */}
+          <FirstRunTips screen="home" enabled={shown === 'Home' && drafts !== null} tips={[
+            ...(newLocked ? [] : [{ id: 'tab:New', text: 'Tap New to start an estimate. You can talk, type or build it by hand.' }]),
+            { id: 'bar', text: 'Your buttons for each screen are here, near your thumb. The top one takes you back. Ask AI is at the bottom.' },
+          ]} />
+          {shown === 'Home' && (
+            <>
+              {/* [H] Greeting wording follows DESIGN.md; Keel's copy deck has no Home greeting yet. */}
+              <Greeting>{drafts && drafts.length > 0 ? 'Welcome back' : `Welcome to ${APP_NAME}`}</Greeting>
+              {notice ? <Helper live>{notice}</Helper> : null}
+              <PlanCard freeJob={freeJob?.title ?? null} aiLeft={aiLeft} onPro={() => setUpgrade('plan')}
+                onOpenFreeJob={freeJob ? () => { setNotice(''); setLastFree(false); setEditing(freeJob) } : undefined} />
+              {list}
+              {/* Someone with nothing saved yet sees the whole path once, drawn as steps [H]. */}
+              {drafts && drafts.length === 0 && <HowItWorks title={`How ${APP_NAME} works`} />}
+              <GoButton label="Try with sample records" variant="ghost" size="md" icon={<ButtonIcon name="tray.full" />} onPress={onPractice} />
+            </>
+          )}
+          {shown === 'Jobs' && (
+            <>
+              {newLocked && <FreeBanner onPro={() => setUpgrade('plan')} />}
+              {list}
+            </>
+          )}
+          {shown === 'Invoices' && newLocked && <FreeBanner onPro={() => setUpgrade('plan')} />}
+          {shown === 'Invoices' && (
+            <InvoiceList invoices={invoices} filter={invoiceFilter} onFilter={setInvoiceFilter}
+              selectedId={regular ? invoiceView?.invoice.id : undefined}
+              onOpen={(invoice) => { setNotice(''); setViewing(undefined); setInvoiceView({ invoice, justIssued: false }) }} />
+          )}
+          {shown === 'My Biz' && helpOpen && (
+            <>
+              <HowItWorks title={`How ${APP_NAME} works`} />
+              {/* R-61: My Biz → Help → Show tips again. Confirmation copy [H]. */}
+              {notice ? <Helper live>{notice}</Helper> : null}
+              <GoButton label="Show tips again" variant="secondary" size="md" icon={<ButtonIcon name="lightbulb" />}
+                onPress={() => void resetTips().then(() => setNotice('Tips will show again as you open each screen.'))} />
+            </>
+          )}
+          {shown === 'My Biz' && planOpen && (
+            <>
+              <PlanDetail aiLeft={aiLeft} freeJob={freeJob?.title ?? null} onPro={() => setUpgrade('plan')} />
+            </>
+          )}
+          {shown === 'My Biz' && !helpOpen && !planOpen && (
+            <>
+              {notice ? <Helper live>{notice}</Helper> : null}
+              <ListGroup>
+                <ListRow icon="building.2" title="Business profile" detail={profile ? profile.name : 'Not set up yet. It goes on every estimate.'}
+                  extra={profile ? undefined : <Tag label="Set up" flag />} onPress={() => setProfileOpen(true)} />
+                <ListRow icon="creditcard" title="Plan" detail={aiLeft === undefined ? 'Free' : `Free · ${aiLeftText(aiLeft)}`}
+                  onPress={() => setPlanOpen(true)} />
+                <ListRow icon="sparkles" title="Ask AI" detail="How to do something, or about your jobs" onPress={() => setAsking(true)} />
+                {/* Decision row 27: My Biz → Help opens the written steps, with no AI and no connection needed. */}
+                <ListRow icon="questionmark.circle" title="Help" detail={`How ${APP_NAME} works, step by step`} onPress={() => setHelpOpen(true)} />
+                <ListRow icon="tray.full" title="Try with sample records" detail="Practice with sample jobs and invoices" onPress={onPractice} last />
+              </ListGroup>
+              <Helper>About {APP_NAME} · 0.1.0</Helper>
+            </>
+          )}
+        </Screen>
+  )
+
+  // The same tab bar as the practice app (DD-50). New opens the talk-first capture screen. On iPhone, an open item fills
+  // the screen and the tab bar hides; on iPad it stays. The main column keeps its key, so an open item survives a resize.
   return (
     <YStack flex={1} backgroundColor="$groupedBackground">
-      {/* Every way back is the top of the action bar (PM, 2026-12-11) [H — design review]. */}
-      {/* Ask AI is the bottom of the bar, nearest the thumb (PM, 2026-12-11). */}
-      <Screen actions={<ActionStack actions={[
-        ...(tab === 'My Biz' && (helpOpen || planOpen) ? [{ key: 'back', symbol: 'chevron.backward' as const, fallback: '‹',
-          label: 'Back to My Biz', onPress: () => { setHelpOpen(false); setPlanOpen(false) } }] : []),
-        askAIAction(() => setAsking(true)),
-      ]} />}>
-        <XStack alignItems="center" minHeight={44}>
-          {tab === 'Home' ? <KeelMark size="md" /> : <Title>{tab}</Title>}
-        </XStack>
-        {/* First-run tips on Home (R-61). New: ux-copy §4. The action bar tip is new copy [H — design review]:
-            the bar is where back and Ask AI live since 2026-12-11 (DD-86). "Needs action" isn't in this build. */}
-        <FirstRunTips screen="home" enabled={tab === 'Home' && drafts !== null} tips={[
-          ...(newLocked ? [] : [{ id: 'tab:New', text: 'Tap New to start an estimate. You can talk, type or build it by hand.' }]),
-          { id: 'bar', text: 'Your buttons for each screen are here, near your thumb. The top one takes you back. Ask AI is at the bottom.' },
-        ]} />
-        {tab === 'Home' && (
-          <>
-            {/* [H] Greeting wording follows DESIGN.md; Keel's copy deck has no Home greeting yet. */}
-            <Greeting>{drafts && drafts.length > 0 ? 'Welcome back' : `Welcome to ${APP_NAME}`}</Greeting>
-            {notice ? <Helper live>{notice}</Helper> : null}
-            <PlanCard freeJob={freeJob?.title ?? null} aiLeft={aiLeft} onPro={() => setUpgrade('plan')}
-              onOpenFreeJob={freeJob ? () => { setNotice(''); setLastFree(false); setEditing(freeJob) } : undefined} />
-            {list}
-            {/* Someone with nothing saved yet sees the whole path once, drawn as steps [H]. */}
-            {drafts && drafts.length === 0 && <HowItWorks title={`How ${APP_NAME} works`} />}
-            <GoButton label="Try with sample records" variant="ghost" size="md" icon={<ButtonIcon name="tray.full" />} onPress={onPractice} />
-          </>
-        )}
-        {tab === 'Jobs' && (
-          <>
-            {newLocked && <FreeBanner onPro={() => setUpgrade('plan')} />}
-            {list}
-          </>
-        )}
-        {tab === 'Invoices' && newLocked && <FreeBanner onPro={() => setUpgrade('plan')} />}
-        {tab === 'Invoices' && (
-          <InvoiceList invoices={invoices} filter={invoiceFilter} onFilter={setInvoiceFilter}
-            onOpen={(invoice) => { setNotice(''); setInvoiceView({ invoice, justIssued: false }) }} />
-        )}
-        {tab === 'My Biz' && helpOpen && (
-          <>
-            <HowItWorks title={`How ${APP_NAME} works`} />
-            {/* R-61: My Biz → Help → Show tips again. Confirmation copy [H]. */}
-            {notice ? <Helper live>{notice}</Helper> : null}
-            <GoButton label="Show tips again" variant="secondary" size="md" icon={<ButtonIcon name="lightbulb" />}
-              onPress={() => void resetTips().then(() => setNotice('Tips will show again as you open each screen.'))} />
-          </>
-        )}
-        {tab === 'My Biz' && planOpen && (
-          <>
-            <PlanDetail aiLeft={aiLeft} freeJob={freeJob?.title ?? null} onPro={() => setUpgrade('plan')} />
-          </>
-        )}
-        {tab === 'My Biz' && !helpOpen && !planOpen && (
-          <>
-            {notice ? <Helper live>{notice}</Helper> : null}
-            <ListGroup>
-              <ListRow icon="building.2" title="Business profile" detail={profile ? profile.name : 'Not set up yet. It goes on every estimate.'}
-                extra={profile ? undefined : <Tag label="Set up" flag />} onPress={() => setProfileOpen(true)} />
-              <ListRow icon="creditcard" title="Plan" detail={aiLeft === undefined ? 'Free' : `Free · ${aiLeftText(aiLeft)}`}
-                onPress={() => setPlanOpen(true)} />
-              <ListRow icon="sparkles" title="Ask AI" detail="How to do something, or about your jobs" onPress={() => setAsking(true)} />
-              {/* Decision row 27: My Biz → Help opens the written steps, with no AI and no connection needed. */}
-              <ListRow icon="questionmark.circle" title="Help" detail={`How ${APP_NAME} works, step by step`} onPress={() => setHelpOpen(true)} />
-              <ListRow icon="tray.full" title="Try with sample records" detail="Practice with sample jobs and invoices" onPress={onPractice} last />
-            </ListGroup>
-            <Helper>About {APP_NAME} · 0.1.0</Helper>
-          </>
-        )}
-      </Screen>
-      <TabBar tab={tab} newLocked={newLocked} navigate={(next) => {
-        if (next === 'New') { startNew(); return }
-        setTab(next)
-        setHelpOpen(false)
-        setPlanOpen(false)
-      }} />
+      <XStack flex={1}>
+        {split ? (
+          <YStack key="list" width={listWidth(windowWidth)} borderRightWidth={1} borderColor="$borderColor">{listScreen}</YStack>
+        ) : null}
+        <YStack key="main" flex={1}>
+          {detail ?? (split ? <EmptyPane key="empty" kind={shown === 'Invoices' ? 'invoice' : 'job'} /> : listScreen)}
+        </YStack>
+      </XStack>
+      {!detail || regular ? (
+        <TabBar tab={shown} newLocked={newLocked} navigate={(next) => {
+          setViewing(undefined)
+          setInvoiceView(undefined)
+          if (next === 'New') { startNew(); return }
+          setTab(next)
+          setHelpOpen(false)
+          setPlanOpen(false)
+        }} />
+      ) : null}
     </YStack>
+  )
+}
+
+/** The list column beside a detail at regular width: 38% of the window, 320 to 420 pt [H — ux-lead]. */
+const listWidth = (window: number) => Math.round(Math.min(420, Math.max(320, window * 0.38)))
+
+/** The detail column before anything is picked (iPad, R-63) [H — copy]. */
+function EmptyPane({ kind }: { kind: 'job' | 'invoice' }) {
+  return (
+    <Screen>
+      <EmptyState kind={kind} title={kind === 'invoice' ? 'Pick an invoice' : 'Pick a job'}
+        detail={kind === 'invoice' ? 'It opens here, beside the list.' : 'An issued estimate opens here, beside the list. A draft opens the editor.'} />
+    </Screen>
   )
 }
 
@@ -548,6 +585,7 @@ function DraftEditor({ profile, saveProfile, existing, start, aiLeft, lastFree, 
   onDiscard: (draft: LocalDraft) => void
 }) {
   const source = existing ?? start
+  const regular = useRegularWidth()
   const [title, setTitle] = useState(source?.title ?? '')
   const [customer, setCustomer] = useState(source?.customer ?? '')
   const [notes, setNotes] = useState(existing?.notes ?? '')
@@ -755,7 +793,7 @@ function DraftEditor({ profile, saveProfile, existing, start, aiLeft, lastFree, 
   }
 
   const savedClean = !!existing && !dirty
-  return (
+  const form = (
     <Screen actions={<ActionStack actions={([
       savedClean
         ? { key: 'close', symbol: 'checkmark', fallback: '✓', label: 'Done', disabled: saving,
@@ -895,6 +933,26 @@ function DraftEditor({ profile, saveProfile, existing, start, aiLeft, lastFree, 
       {problem && dirty && !conflict ? <Helper>{problem}</Helper> : null}
     </Screen>
   )
+
+  // iPad at regular width (R-63): the live document preview beside the editor, updating as you type. Both columns keep
+  // their keys, so the form (and anything typed) survives a resize. Preview in the bar still opens the full review.
+  return (
+    <XStack flex={1} backgroundColor="$groupedBackground">
+      <YStack key="form" flex={1}>{form}</YStack>
+      {regular ? (
+        <YStack key="preview" flex={1} borderLeftWidth={1} borderColor="$borderColor">
+          <Screen>
+            <YStack gap="$1">
+              <Overline>Live preview</Overline>
+              <Helper>What your customer will see. It updates as you type. Nothing is saved or sent from here.</Helper>
+            </YStack>
+            <EstimateDocument profile={profile} number={null} date={new Date()} customer={customer} title={title} notes={notes}
+              lines={parsed.lines} tax={parsed.tax} sums={sums} draft onSetUpProfile={() => setProfileOpen(true)} />
+          </Screen>
+        </YStack>
+      ) : null}
+    </XStack>
+  )
 }
 
 // ─── Review / document preview (R-18 draft preview, G-03) ─────────────────────
@@ -998,8 +1056,10 @@ const INVOICE_FILTERS: readonly InvoiceFilter[] = ['Unpaid', 'Paid', 'All']
  * Who owes me: Unpaid (the default) · Paid · All. A draft is listed under All only, never in Unpaid or its total.
  * No payments can be recorded in this build, so Paid stays empty until R-29 [H — copy for the empty filters].
  */
-function InvoiceList({ invoices, filter, onFilter, onOpen }: {
+function InvoiceList({ invoices, filter, onFilter, onOpen, selectedId }: {
   invoices: Invoice[] | undefined; filter: InvoiceFilter; onFilter: (filter: InvoiceFilter) => void; onOpen: (invoice: Invoice) => void
+  /** The invoice open beside the list (iPad, R-63). */
+  selectedId?: number
 }) {
   if (!invoices) return <Helper live>Loading invoices…</Helper>
   if (invoices.length === 0) {
@@ -1034,6 +1094,7 @@ function InvoiceList({ invoices, filter, onFilter, onOpen }: {
                 detail={`${invoice.number ?? 'Invoice draft'} · ${invoice.title} · ${due}`}
                 extra={<XStack gap="$2" flexWrap="wrap"><Tag label={label} flag={label.startsWith('Overdue') || invoice.issuedAt === null} /></XStack>}
                 accessibilityLabel={`${invoice.customer}, ${invoice.number ? `invoice ${invoice.number}` : 'invoice draft'}, ${invoice.title}, ${label.toLowerCase()}, ${money(invoice.issuedAt !== null ? invoice.balance : invoice.total)}, ${due}`}
+                selected={invoice.id === selectedId}
                 onPress={() => onOpen(invoice)}
                 trailing={<Amount strong>{money(invoice.issuedAt !== null ? invoice.balance : invoice.total)}</Amount>} />
             )

@@ -4,7 +4,7 @@
 // money row) are composed here from those roles and tokens. Choice is a design-system gap (no chip or
 // segmented control in DESIGN.md yet); see the design doc's open questions.
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { AccessibilityInfo, Animated, Easing, Pressable, Text as RNText, ScrollView, TextInput, View, type NativeScrollEvent, type NativeSyntheticEvent, type TextInputProps } from 'react-native'
+import { AccessibilityInfo, Animated, Easing, Pressable, Text as RNText, ScrollView, TextInput, View, useWindowDimensions, type NativeScrollEvent, type NativeSyntheticEvent, type TextInputProps } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Text, XStack, YStack, useTheme } from 'tamagui'
 import { GoBrandMark, GoGlassFooter } from '@go-commerce/mobile-design-system'
@@ -25,6 +25,17 @@ import { useColors } from './colors'
  * It never hides while VoiceOver is on, and moves without animation when Reduce Motion is on.
  */
 const FOOTER_IDLE_MS = 3000
+
+/**
+ * Regular width (R-63, D-11): two columns on iPad. Below it, every screen uses the phone layout. 700 pt is Keel's line
+ * [H — ux-lead]: iPad full screen (portrait and landscape) and the larger Split View and Stage Manager sizes are above it;
+ * Slide Over and the narrow Split View sizes are below it.
+ */
+export const REGULAR_WIDTH = 700
+
+export function useRegularWidth(): boolean {
+  return useWindowDimensions().width >= REGULAR_WIDTH
+}
 
 export function Screen({ children, footer, actions, grouped = true }: {
   children: ReactNode; footer?: ReactNode; grouped?: boolean
@@ -297,15 +308,18 @@ export function ListGroup({ children }: { children: ReactNode }) {
   )
 }
 
-export function ListRow({ title, detail, trailing, extra, onPress, accessibilityLabel, last = false, icon }: {
+export function ListRow({ title, detail, trailing, extra, onPress, accessibilityLabel, last = false, icon, selected = false }: {
   title: string; detail?: string; trailing?: ReactNode; extra?: ReactNode; onPress?: () => void; accessibilityLabel?: string; last?: boolean
+  /** The row whose detail is open beside the list (iPad two columns, R-63). */
+  selected?: boolean
   /** A leading badge that says what kind of thing the row is (a job, an invoice, a setting). Decorative. */
   icon?: SFSymbol
 }) {
   const muted = useColors().muted
   const row = (pressed: boolean) => (
     <XStack minHeight={56} paddingVertical="$3" paddingLeft="$4" paddingRight="$3" gap="$3" alignItems="center"
-      backgroundColor={pressed ? '$groupedBackground' : 'transparent'}>
+      backgroundColor={pressed || selected ? '$groupedBackground' : 'transparent'}>
+      {selected ? <YStack position="absolute" left={0} top={8} bottom={8} width={3} borderRadius={2} backgroundColor="$color" /> : null}
       {icon ? <Badge name={icon} /> : null}
       <YStack flex={1} minWidth={0} gap={2}>
         <Text color="$color" fontFamily="$heading" fontSize="$1" lineHeight="$1" fontWeight="600">{title}</Text>
@@ -319,7 +333,7 @@ export function ListRow({ title, detail, trailing, extra, onPress, accessibility
   )
   if (!onPress) return <View accessible accessibilityLabel={accessibilityLabel}>{row(false)}</View>
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? title} onPress={onPress}>
+    <Pressable accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? title} accessibilityState={{ selected }} onPress={onPress}>
       {({ pressed }) => row(pressed)}
     </Pressable>
   )
