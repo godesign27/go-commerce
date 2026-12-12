@@ -6,7 +6,7 @@ aliases: [Keel MVP 1, Keel V1, keel-mvp-1]
 status: draft
 author: ux-lead (accessibility-review)
 created: 2026-11-29
-updated: 2026-12-11 # Q-107 answered: the job summary header on the live draft editor too (DD-81, commit fbc2711); §2.6 updated, the unit build note done. Earlier the same day: The job summary card in sample records (DD-81, commit 677f3ad): new §2.6, §6 checks. Earlier the same day: Every way back in the action bar (DD-78 to DD-80, commit 1c3b6c9): §2.1 reading order and names, §2.4 Leave sample records and Not now, §6 checks. Earlier the same day: Free banner card: accessibilityRole "summary" dropped (commit ec4b7f8), §2.4 and §6 updated. Earlier the same day: PM app changes (commit c2df3b9): §2.4 notes on the Free banner insight card and the sample records bar (DD-76, DD-77) [H]; §6 device check. Earlier the same day: PRD v9.2, D-82: new §2.5, units read in full, the unit question and the "Quantity missing" line state (DD-72 to DD-75) [H]; §6 device checks; §8 build note. Earlier the same day: Free plan tightened (log rows 42 to 45): new §2.4, locked actions and the Pro upgrade screen (DD-69 to DD-71) [H]; §8 build notes. Earlier the same day, notes only: icons are decorative and every control keeps a text label (DD-68, commit de209a4; §2.1, §6). Earlier the same day, notes only: PM decisions on PRD v8.6 (log row 27): My Biz → Help stays and opens the written steps offline (§2.1, §5); the PRD-conflict notes cleared (R-62 rewritten in v8.6, D-69); empty-state drawings (DD-67) added to §2.1 and §6. Earlier the same day, notes only: the "?" is replaced by Ask AI on each screen (PM decision log row 24; decided by the PM 2026-12-11, PRD R-62 not yet changed); the dark accent's [H] is cleared (log row 25, PRD v8.5), still not checked as rendered. Earlier, 2026-12-10, note only: the accent is now plum #8E2C8A (PRD D-45, design DD-45); the #1F4FB8 rows below are history, recomputed plum figures are in ux-keel-design.md DD-45. The review itself wasn't re-run
+updated: 2026-12-11 # Four PM decisions (commit 82f221f): §2.1 chat-screen controls in the action bar (DD-83), §2.4 sample tag dropped (DD-82), §2.5 measurement Check this (DD-85), §6 checks. Earlier the same day: Q-107 answered: the job summary header on the live draft editor too (DD-81, commit fbc2711); §2.6 updated, the unit build note done. Earlier the same day: The job summary card in sample records (DD-81, commit 677f3ad): new §2.6, §6 checks. Earlier the same day: Every way back in the action bar (DD-78 to DD-80, commit 1c3b6c9): §2.1 reading order and names, §2.4 Leave sample records and Not now, §6 checks. Earlier the same day: Free banner card: accessibilityRole "summary" dropped (commit ec4b7f8), §2.4 and §6 updated. Earlier the same day: PM app changes (commit c2df3b9): §2.4 notes on the Free banner insight card and the sample records bar (DD-76, DD-77) [H]; §6 device check. Earlier the same day: PRD v9.2, D-82: new §2.5, units read in full, the unit question and the "Quantity missing" line state (DD-72 to DD-75) [H]; §6 device checks; §8 build note. Earlier the same day: Free plan tightened (log rows 42 to 45): new §2.4, locked actions and the Pro upgrade screen (DD-69 to DD-71) [H]; §8 build notes. Earlier the same day, notes only: icons are decorative and every control keeps a text label (DD-68, commit de209a4; §2.1, §6). Earlier the same day, notes only: PM decisions on PRD v8.6 (log row 27): My Biz → Help stays and opens the written steps offline (§2.1, §5); the PRD-conflict notes cleared (R-62 rewritten in v8.6, D-69); empty-state drawings (DD-67) added to §2.1 and §6. Earlier the same day, notes only: the "?" is replaced by Ask AI on each screen (PM decision log row 24; decided by the PM 2026-12-11, PRD R-62 not yet changed); the dark accent's [H] is cleared (log row 25, PRD v8.5), still not checked as rendered. Earlier, 2026-12-10, note only: the accent is now plum #8E2C8A (PRD D-45, design DD-45); the #1F4FB8 rows below are history, recomputed plum figures are in ux-keel-design.md DD-45. The review itself wasn't re-run
 source:
   - keel/docs/prd/keel-mvp-1.md v6 (R-52, R-61, R-63, R-64, R-67; D-10, D-11, D-33)
   - keel/docs/design/keel-mvp-1/detailed-prototype.html (2026-11-29)
@@ -79,8 +79,10 @@ reliance on colour help Jess as much as they help anyone using assistive technol
   then the screen's other actions, main action last. So a VoiceOver user reads the page, then meets the way back
   first. Each back's name is its label ("Back to Jobs", "Back to My Biz", "Back to job", "Leave sample records",
   "Not now"); the symbols are decorative. With names hidden (DD-57) the names don't change. The VoiceOver escape
-  gesture (two-finger Z) should do the same as the bar's top action on every screen that has one [H — eng]. The chat
-  screens keep their control at the top left, first in reading order (Q-105).
+  gesture (two-finger Z) should do the same as the bar's top action on every screen that has one [H — eng]. *2026-12-11 (DD-83,
+  Q-105 closed):* the chat screens' Close / Done / Cancel are now the bar's only action, pinned above the message box,
+  so VoiceOver reaches them after the messages and before the message box [H — check the order on a device]; the bar
+  moves with the keyboard, and at large text sizes the gutter and bar are Q-108.
 - **The tab bar** is a navigation landmark named "Main"; the current tab is marked as current (R-39).
   "New" is named "New estimate". On iPad the same five items sit at the top, or in the sidebar variant.
 - **Sheets and gates** are modal dialogs with a name ("Record a refund", "Issue confirmation, new
@@ -151,8 +153,9 @@ Not yet run on a device or in the built app (§6).
   the only sign of anything: the words carry the message (DD-09).
 - **The sample records bar (DD-76, 2026-12-11) [H]:** the "Sample records" tag is text, read as written; the button's
   name is its label, "Leave sample records" (the symbol is decorative). *2026-12-11 (DD-79): the button is now the
-  action bar's top action at a tab's top level, so reading order is the tag, the page, then Leave sample records.* If the tag
-  is removed (Q-104), the button's words alone still tell a VoiceOver user the records are sample.
+  action bar's top action at a tab's top level, so reading order is the tag, the page, then Leave sample records.* *2026-12-11 (DD-82, Q-104 closed): the tag is
+  removed.* VoiceOver users still hear "Leave sample records"; sighted users with action names hidden (DD-57) see only
+  the icon, so nothing visible says the records are sample. Recorded as the PM's trade-off, not a WCAG failure.
 
 ### 2.5 Quantities said in a unit (D-82, S-90; DD-72 to DD-75; added 2026-12-11) [H]
 
@@ -172,6 +175,7 @@ Not yet run on a device or in the built app (§6).
 - **"Quantity missing"** is a text tag, read with the line ("Line 2, Interior painting, quantity missing. Rooms or
   square feet? Answer to price this line."), never shown by colour alone (DD-09). The line has no total, so no
   amount is read.
+- **Check this on a measurement** (DD-85, 2026-12-11) [H]: read like any Check this, with the sum in words: "Heard 12 by 14, worked out as 168 square feet, 12 times 14" [H — eng: make sure "×" is read as "times"].
 - **Check this on an approximation** (DD-74) reads like any Check this: the tag, then M-31's heard / set reason, with
   units in full ("Heard about 400 square feet, set as 400 square feet").
 - Not yet run on a device or in the built app (§6).
@@ -273,6 +277,7 @@ its main action without scrolling at AX5 (§6).
 | Free banner insight card (DD-77): reads as its plain contents (title, line, button) now that the `summary` role is dropped (ec4b7f8); text contrast on the tinted surface in light and dark; the card at AX sizes (button stacks under the text) | Needs the built app on a device | Design + eng |
 | Ways back (DD-78 to DD-80): VoiceOver reaches the bar after the page and its back first; the escape gesture matches the bar's top action; Voice Control reaches "Back to …" by name with names hidden; the bar covering list-row values at a tab's top level in sample records (Q-106) at large text sizes | Needs the built app on a device | Design + eng |
 | Job summary card (DD-81; sample records and, since Q-107, the live draft editor): the track reads as one "Step N of 5" element; milestone labels at AX1 to AX5 (12 pt, one row, truncating); the 30 pt amount at large sizes; the tinted panel's contrast in dark mode | Needs the built app on a device | Design + eng |
+| Chat screens (DD-83): the bar pinned above the message box with the keyboard up, at AX sizes; the gutter matching the bar's real width; VoiceOver order (messages, bar, message box) (Q-108) | Needs the built app on a device | Design + eng |
 | Reading level of the copy deck (target about grade 6 [H]) | Needs a review with real users | Research, Phase 0 |
 
 ## 7. Fixes made in this pass
