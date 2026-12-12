@@ -6,7 +6,8 @@ import { AskAI, askAIAction } from './AskAI'
 import { TabBar, type Tab } from './TabBar'
 import { CaptureFlow, priceSource, type CaptureResult } from './CaptureFlow'
 import { BusinessProfileScreen } from './BusinessProfileScreen'
-import { DraftConflict, listDrafts, loadProfile, saveDraft, storeProfile, validateDraft, type LocalDraft } from './drafts'
+import { AlreadyIssued, DraftConflict, issueEstimate, listDrafts, loadProfile, saveDraft, storeProfile, validateDraft, type LocalDraft } from './drafts'
+import { IssueConfirm, IssuedView } from './IssuedEstimate'
 import { ActionStack, type StackAction } from './ActionStack'
 import { EditChat } from './EditChat'
 import { applyEdit } from './editAgent'
@@ -37,6 +38,8 @@ import {
 export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
   const [drafts, setDrafts] = useState<LocalDraft[]>()
   const [editing, setEditing] = useState<LocalDraft | 'new'>()
+  // An issued estimate opens read only (R-17); justIssued shows M-08 once.
+  const [viewing, setViewing] = useState<{ draft: LocalDraft; justIssued: boolean }>()
   const [capturing, setCapturing] = useState(false)
   const [start, setStart] = useState<CaptureResult>()
   const [loadAttempt, setLoadAttempt] = useState(0)
@@ -103,11 +106,19 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
     else setCapturing(true)
   }
 
+  /** A draft opens in the editor; once issued, it opens read only. */
+  function open(draft: LocalDraft) {
+    setNotice('')
+    if (draft.issued) setViewing({ draft, justIssued: false })
+    else setEditing(draft)
+  }
+
   // Ask AI takes over the screen (DD-49). Here it reads only the drafts saved on this iPhone.
   if (asking) {
     return (
       <AskAI onClose={() => setAsking(false)}
-        records={(drafts ?? []).map((d) => ({ id: d.id, title: d.title, customer: d.customer, stage: 'Draft', total: d.total, invoice: null }))}
+        records={(drafts ?? []).map((d) => ({ id: d.id, title: d.title, customer: d.customer,
+          stage: d.issued ? (d.issued.sharedAt !== null ? 'Shared' : 'Issued, not shared') : 'Draft', total: d.total, invoice: null }))}
         onAction={(action) => {
           setAsking(false)
           if (action.kind === 'newEstimate') startNew()
@@ -115,7 +126,7 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
           else if (action.kind === 'showInvoices') setTab('Invoices')
           else if (action.kind === 'openJob') {
             const draft = drafts?.find((d) => d.id === action.id)
-            if (draft) setEditing(draft)
+            if (draft) open(draft)
           }
         }} />
     )
@@ -145,6 +156,17 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
     )
   }
 
+  if (viewing?.draft.issued) {
+    return (
+      <IssuedView estimate={viewing.draft.issued} justIssued={viewing.justIssued} onClose={() => setViewing(undefined)}
+        onShared={(issued) => {
+          const draft = { ...viewing.draft, issued }
+          setViewing({ draft, justIssued: false })
+          setDrafts((rows) => (rows ?? []).map((row) => (row.id === draft.id ? draft : row)))
+        }} />
+    )
+  }
+
   if (editing) {
     return (
       <DraftEditor
@@ -164,6 +186,11 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
           setEditing(draft)
         }}
         onDone={(message) => { setEditing(undefined); setStart(undefined); setNotice(message) }}
+        onIssued={(draft) => {
+          setDrafts((rows) => [draft, ...(rows ?? []).filter((row) => row.id !== draft.id)])
+          setEditing(undefined); setStart(undefined)
+          setViewing({ draft, justIssued: true })
+        }}
       />
     )
   }
@@ -181,16 +208,19 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
       ) : (
         <ListGroup>
           {drafts.map((draft, index) => (
-            <ListRow key={draft.id} icon="doc.text" title={draft.title} last={index === drafts.length - 1}
+            <ListRow key={draft.id} icon={draft.issued ? 'checkmark.seal' : 'doc.text'} title={draft.title} last={index === drafts.length - 1}
               detail={`${draft.customer} · ${draft.lines.length} ${draft.lines.length === 1 ? 'line' : 'lines'}`}
-              extra={draft.id === freeId || draft.unpriced > 0 ? (
+              extra={draft.issued || draft.id === freeId || draft.unpriced > 0 ? (
                 <XStack gap="$2" flexWrap="wrap">
+                  {draft.issued ? <Tag label={`${draft.issued.number} · ${draft.issued.sharedAt !== null ? 'Shared' : 'Issued, not shared'}`} flag /> : null}
                   {draft.id === freeId ? <Tag label="Free job" /> : null}
-                  {draft.unpriced > 0 ? <Tag label={`${draft.unpriced} not priced`} flag /> : null}
+                  {draft.unpriced > 0 ? <Tag label={`${draft.unpriced} ${draft.issued ? 'price to follow' : 'not priced'}`} flag={!draft.issued} /> : null}
                 </XStack>
               ) : undefined}
-              accessibilityLabel={`${draft.title}${draft.id === freeId ? ', free job' : ''}, ${draft.customer}, ${draftStatus(draft)}`}
-              onPress={() => { setNotice(''); setEditing(draft) }}
+              accessibilityLabel={`${draft.title}${draft.id === freeId ? ', free job' : ''}, ${draft.customer}, ${draft.issued
+                ? `estimate ${draft.issued.number}, ${draft.issued.sharedAt !== null ? 'shared' : 'issued, not shared'}, ${money(draft.issued.total)}`
+                : draftStatus(draft)}`}
+              onPress={() => open(draft)}
               trailing={
                 <YStack>
                   <Amount strong>{money(draft.total)}</Amount>
@@ -410,7 +440,7 @@ function parse(forms: LineForm[], tax: TaxForm): Parsed {
   return { lines, tax: choice, errors }
 }
 
-function DraftEditor({ profile, saveProfile, existing, start, aiLeft, lastFree, spendAiDraft, freeJob, readOnly, onSaved, onClose, onDone, onConflict }: {
+function DraftEditor({ profile, saveProfile, existing, start, aiLeft, lastFree, spendAiDraft, freeJob, readOnly, onSaved, onClose, onDone, onConflict, onIssued }: {
   profile: BusinessProfile | null
   saveProfile: (profile: BusinessProfile) => Promise<void>
   existing?: LocalDraft
@@ -428,6 +458,8 @@ function DraftEditor({ profile, saveProfile, existing, start, aiLeft, lastFree, 
   onClose: () => void
   onDone: (message: string) => void
   onConflict: () => void
+  /** Issued (R-17): the draft, now carrying its issued estimate. */
+  onIssued: (draft: LocalDraft) => void
 }) {
   const source = existing ?? start
   const [title, setTitle] = useState(source?.title ?? '')
@@ -441,6 +473,8 @@ function DraftEditor({ profile, saveProfile, existing, start, aiLeft, lastFree, 
   const [error, setError] = useState('')
   const [conflict, setConflict] = useState(false)
   const [preview, setPreview] = useState(false)
+  const [confirming, setConfirming] = useState(false)
+  const [issuing, setIssuing] = useState(false)
   const [profileOpen, setProfileOpen] = useState(false)
   const [changing, setChanging] = useState(false) // the "Change this draft" chat (R-16)
   const [changed, setChanged] = useState<string[]>([]) // lines the last chat change touched
@@ -591,12 +625,37 @@ function DraftEditor({ profile, saveProfile, existing, start, aiLeft, lastFree, 
     )
   }
 
+  async function issue() {
+    if (!existing || !profile || issuing) return
+    setIssuing(true)
+    try {
+      onIssued({ ...existing, issued: await issueEstimate(existing, profile) })
+    } catch (error) {
+      setIssuing(false)
+      if (error instanceof DraftConflict) {
+        Alert.alert('This draft changed', 'Nothing was issued. It will reload so you see the latest version.', [{ text: 'OK', onPress: onConflict }])
+      } else if (error instanceof AlreadyIssued) {
+        Alert.alert('Already issued', 'This estimate was already issued. Nothing new was issued.', [{ text: 'OK', onPress: onConflict }])
+      } else {
+        Alert.alert('It wasn’t issued', `${error instanceof Error ? error.message : 'Try again.'} Nothing was issued and no number was used.`)
+      }
+    }
+  }
+
+  if (confirming && existing && profile) {
+    return (
+      <IssueConfirm draft={existing} profile={profile} issuing={issuing} onIssue={() => void issue()}
+        onCancel={() => setConfirming(false)} onEdit={() => { setConfirming(false); setPreview(false) }} />
+    )
+  }
+
   if (preview) {
     return (
       <DraftPreview profile={profile} onSetUpProfile={() => setProfileOpen(true)} title={title} customer={customer} notes={notes} lines={parsed.lines} tax={parsed.tax} sums={sums}
         saved={!!existing && !dirty} saving={saving} canSave={!problem && !conflict && !readOnly}
         shareLocked={readOnly} onLocked={() => setUpgrade('share')}
         onBack={() => setPreview(false)}
+        onIssue={() => setConfirming(true)}
         onSave={() => void save()} />
     )
   }
@@ -619,7 +678,7 @@ function DraftEditor({ profile, saveProfile, existing, start, aiLeft, lastFree, 
           loading: saving, disabled: !!problem || savedClean, onPress: () => void save() },
     ] as (StackAction | null)[]).filter((action): action is StackAction => action !== null)} />}>
       {/* The same header as a sample job: who it's for, the total, where it is, what's next (PM, 2026-12-11) [H].
-          Lines are edited below, so the header leaves them out. Issuing isn't in this build, so the next step says so. */}
+          Lines are edited below, so the header leaves them out. */}
       <GoCard>
         <JobSummary lines={false}
           job={{ title: title.trim() || 'Untitled job', customer: customer.trim() || 'No customer yet', stage: 'Draft',
@@ -627,7 +686,7 @@ function DraftEditor({ profile, saveProfile, existing, start, aiLeft, lastFree, 
           tag={savedClean ? 'Draft · saved' : 'Draft · not saved yet'}
           next={readOnly ? 'Read only on Free. Upgrade to Pro to change it.'
             : sums.unpriced > 0 ? 'Price the lines marked “Price to follow”, or leave them. Then preview it.'
-            : 'Check each line, then preview it. Issuing isn’t in this test build yet.'} />
+            : 'Check each line, then preview it and issue it. Issuing doesn’t send it.'} />
       </GoCard>
       <YStack gap="$1">
         <Title>{readOnly ? 'Estimate draft' : existing ? 'Edit estimate draft' : 'New estimate'}</Title>
@@ -847,12 +906,14 @@ function TotalsBreakdown({ sums, tax }: { sums: Totals; tax: TaxChoice }) {
 // ─── Review / document preview (R-18 draft preview, G-03) ─────────────────────
 
 
-function DraftPreview({ profile, onSetUpProfile, title, customer, notes, lines, tax, sums, saved, saving, canSave, shareLocked = false, onLocked, onBack, onSave }: {
+function DraftPreview({ profile, onSetUpProfile, title, customer, notes, lines, tax, sums, saved, saving, canSave, shareLocked = false, onLocked, onBack, onSave, onIssue }: {
   profile: BusinessProfile | null; onSetUpProfile: () => void
   title: string; customer: string; notes: string; lines: EstimateLine[]; tax: TaxChoice; sums: Totals
   saved: boolean; saving: boolean; canSave: boolean; onBack: () => void; onSave: () => void
   /** Sharing a draft other than the free job needs Pro (DD-70, DD-71). */
   shareLocked?: boolean; onLocked?: () => void
+  /** Opens the G-04 confirmation. Only a saved, unchanged draft can be issued. */
+  onIssue: () => void
 }) {
   const [sharing, setSharing] = useState(false)
   // A draft PDF is for checking with the customer before issue (R-18): watermarked, no number, and it
@@ -873,12 +934,14 @@ function DraftPreview({ profile, onSetUpProfile, title, customer, notes, lines, 
   const blocked = blockers(lines, tax)
   if (!profile) blocked.unshift({ key: 'empty', title: 'No business profile', detail: 'Add your business name and contact details. They go at the top of the estimate.', message: 'M-02' })
   if (!customer.trim()) blocked.unshift({ key: 'empty', title: 'No customer', detail: 'Add who this estimate is for.', message: 'M-02' })
+  // Issue takes the saved draft exactly as saved [H — copy].
+  if (!saved && blocked.length === 0) blocked.push({ key: 'empty', title: 'Save the draft first', detail: 'Tap Save draft. Only a saved draft can be issued.', message: 'M-02' })
   useEffect(() => {
     AccessibilityInfo.announceForAccessibility(blocked.length ? 'Not ready to issue yet.' : 'Ready to issue.')
   }, [blocked.length])
 
   return (
-    // One primary: Issue, last, nearest the thumb. It stays disabled in this build; the card below says why.
+    // One primary: Issue, last, nearest the thumb. Disabled until it can be issued; the card below says why (G-03).
     <Screen actions={<ActionStack actions={[
       { key: 'back', symbol: 'chevron.backward', fallback: '‹', label: 'Back to edit', onPress: onBack },
       ...(profile ? [{ key: 'share', symbol: 'square.and.arrow.up' as const, fallback: '↑', label: 'Share draft PDF',
@@ -886,8 +949,8 @@ function DraftPreview({ profile, onSetUpProfile, title, customer, notes, lines, 
         onPress: shareLocked ? () => onLocked?.() : () => void shareDraft() }] : []),
       ...(saved ? [] : [{ key: 'save', symbol: 'save-disk' as const, fallback: '■', label: 'Save draft', loading: saving,
         disabled: !canSave, onPress: onSave }]),
-      { key: 'issue', symbol: 'checkmark.seal', fallback: '✓', label: 'Issue estimate', hint: 'Not in this build yet.',
-        primary: true, disabled: true, onPress: () => undefined },
+      { key: 'issue', symbol: 'checkmark.seal', fallback: '✓', label: 'Issue estimate', hint: 'Asks you to confirm first.',
+        primary: true, disabled: blocked.length > 0 || shareLocked, onPress: onIssue },
     ]} />}>
       <Tag label={saved ? 'Draft · saved on this device' : 'Draft · not saved yet'} />
       <YStack gap="$1">
@@ -926,7 +989,8 @@ function DraftPreview({ profile, onSetUpProfile, title, customer, notes, lines, 
           </>
         )}
       </GoCard>
-      <Helper>Issuing isn’t in this build yet. Drafts stay on this device. Keel sends nothing unless you share it.</Helper>
+      {/* [H — copy] Replaces "Issuing isn't in this build yet" now that Issue is built (PM, 2026-12-11). */}
+      <Helper>{blocked.length ? 'Fix what’s listed, then tap Issue estimate.' : 'Tap Issue estimate. You’ll confirm before anything is fixed.'} Issuing doesn’t send it. Keel sends nothing unless you share it.</Helper>
     </Screen>
   )
 }

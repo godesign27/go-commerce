@@ -1,15 +1,15 @@
 import { openDatabaseAsync, type SQLiteDatabase } from 'expo-sqlite'
-import {
-  MAX_QUANTITY, MAX_RATE, MAX_TAX_RATE, MAX_TOTAL, UNITS, newLineKey, totals,
-  type EstimateLine, type TaxChoice,
-} from './estimate'
+import { MAX_TOTAL, newLineKey, totals, type EstimateLine, type TaxChoice } from './estimate'
+import { readLine, readTax } from './records'
+import { issueProblems, issuedFrom, serializeSnapshot, snapshotOf, type IssuedEstimate } from './issue'
 import { readProfile, validateProfile, type BusinessProfile } from './profile'
 
 /** `transcript` is what the person said or typed when the draft was assisted (shown as "Heard:"); empty when built by hand. */
 /** Notes to the customer, printed on the estimate. Written by the operator only, never by AI. */
 export const MAX_NOTES = 1000
 export type DraftInput = { title: string; customer: string; lines: EstimateLine[]; tax: TaxChoice; transcript?: string; notes?: string }
-export type LocalDraft = DraftInput & { id: number; revision: number; total: number; unpriced: number }
+/** `issued`: the estimate issued from this draft. Once issued, the draft can't be edited (R-17, R-25). */
+export type LocalDraft = DraftInput & { id: number; revision: number; total: number; unpriced: number; issued?: IssuedEstimate }
 
 type DraftRow = {
   id: number; title: string; customer: string; total: number; revision: number
@@ -42,6 +42,27 @@ async function openDraftDatabase() {
     await db.execAsync('CREATE TABLE IF NOT EXISTS keel_flags (name TEXT PRIMARY KEY NOT NULL, value INTEGER NOT NULL)')
     // One row: the business profile (R-2), stored as JSON and checked again on every read.
     await db.execAsync('CREATE TABLE IF NOT EXISTS business_profile (id INTEGER PRIMARY KEY CHECK (id = 1), profile_json TEXT NOT NULL)')
+    // Issued estimates (R-17): one immutable snapshot per version. Numbers come from keel_sequences, taken in the same
+    // transaction as the insert, so a failed issue uses no number and two can never share one (gap-safe, D-15).
+    await db.execAsync(`
+      CREATE TABLE IF NOT EXISTS keel_sequences (name TEXT PRIMARY KEY NOT NULL, last INTEGER NOT NULL CHECK (last >= 0));
+      CREATE TABLE IF NOT EXISTS issued_estimates (
+        id INTEGER PRIMARY KEY,
+        draft_id INTEGER NOT NULL,
+        sequence INTEGER NOT NULL CHECK (sequence >= 1),
+        version INTEGER NOT NULL DEFAULT 1 CHECK (version >= 1),
+        issued_at INTEGER NOT NULL,
+        snapshot_json TEXT NOT NULL,
+        shared_at INTEGER,
+        shared_via TEXT,
+        UNIQUE (sequence, version),
+        UNIQUE (draft_id, version)
+      );
+      CREATE TRIGGER IF NOT EXISTS issued_estimates_fixed BEFORE UPDATE OF draft_id, sequence, version, issued_at, snapshot_json
+        ON issued_estimates BEGIN SELECT RAISE(ABORT, 'An issued estimate cannot be changed.'); END;
+      CREATE TRIGGER IF NOT EXISTS issued_estimates_kept BEFORE DELETE ON issued_estimates
+        BEGIN SELECT RAISE(ABORT, 'An issued estimate cannot be deleted.'); END;
+    `)
     return db
   } catch (error) {
     await db.closeAsync().catch(() => undefined)
@@ -55,45 +76,6 @@ function getDatabase() {
     throw error
   })
   return database
-}
-
-const isInt = (value: unknown, max: number): value is number =>
-  typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 && value <= max
-
-function readCheck(value: unknown): EstimateLine['check'] | null {
-  if (!value || typeof value !== 'object') return null
-  const { heard, word, area } = value as Record<string, unknown>
-  if (typeof heard !== 'string' || heard.length > 200 || typeof word !== 'string' || word.length > 20) return null
-  if (area !== undefined && (typeof area !== 'string' || area.length > 40)) return null
-  return typeof area === 'string' ? { heard, word, area } : { heard, word }
-}
-
-function readLine(value: unknown): EstimateLine | null {
-  if (!value || typeof value !== 'object') return null
-  const line = value as Record<string, unknown>
-  if (typeof line.description !== 'string' || line.description.length > 200) return null
-  if (line.quantity !== null && !isInt(line.quantity, MAX_QUANTITY)) return null
-  if (line.rate !== null && !isInt(line.rate, MAX_RATE)) return null
-  if (!UNITS.includes(line.unit as never) || typeof line.taxable !== 'boolean') return null
-  return {
-    key: newLineKey(), description: line.description, quantity: line.quantity as number | null,
-    unit: line.unit as EstimateLine['unit'], rate: line.rate as number | null, taxable: line.taxable,
-    // A source label only stays while the rate it describes is still there.
-    ...(line.source === 'said' && line.rate !== null ? { source: 'said' as const } : {}),
-    ...(readCheck(line.check) && line.quantity !== null ? { check: readCheck(line.check)! } : {}),
-  }
-}
-
-function readTax(json: string | null): TaxChoice {
-  if (!json) return { kind: 'unset' }
-  try {
-    const tax = JSON.parse(json) as Record<string, unknown>
-    if (tax.kind === 'none') return { kind: 'none' }
-    if (tax.kind === 'rate' && typeof tax.label === 'string' && isInt(tax.rate, MAX_TAX_RATE)) {
-      return { kind: 'rate', label: tax.label.slice(0, 60), rate: tax.rate }
-    }
-  } catch { /* an unreadable tax choice opens as not set, which blocks issue */ }
-  return { kind: 'unset' }
 }
 
 export class DraftUnreadable extends Error {}
@@ -123,7 +105,65 @@ export async function listDrafts(): Promise<LocalDraft[]> {
     SELECT id, title, customer, total, revision, lines_json, tax_json, transcript, notes FROM estimate_drafts
     ORDER BY updated_at DESC, id DESC
   `)
-  return rows.map(fromRow)
+  const issued = await listIssued(db)
+  return rows.map((row) => {
+    const draft = fromRow(row)
+    const estimate = issued.get(row.id)
+    return estimate ? { ...draft, issued: estimate } : draft
+  })
+}
+
+/** The latest issued version for each draft. */
+async function listIssued(db: SQLiteDatabase): Promise<Map<number, IssuedEstimate>> {
+  const rows = await db.getAllAsync<IssuedRow>(`
+    SELECT id, draft_id, sequence, version, snapshot_json, shared_at, shared_via FROM issued_estimates ORDER BY version
+  `)
+  const map = new Map<number, IssuedEstimate>()
+  for (const row of rows) map.set(row.draft_id, issuedFrom(row))
+  return map
+}
+
+type IssuedRow = {
+  id: number; draft_id: number; sequence: number; version: number; snapshot_json: string
+  shared_at: number | null; shared_via: string | null
+}
+
+export class AlreadyIssued extends Error {}
+
+/**
+ * Issues the saved draft as estimate version 1 (R-17, G-04). The draft must be saved and unchanged since it was read
+ * (its revision), and pass G-03 again here. Numbering and the insert are one exclusive transaction: if anything
+ * fails, nothing is issued and no number is used.
+ */
+export async function issueEstimate(draft: LocalDraft, profile: BusinessProfile | null, now = Date.now()): Promise<IssuedEstimate> {
+  const problems = issueProblems(draft, profile)
+  if (problems.length) throw new RangeError(problems[0])
+  const snapshot = serializeSnapshot(snapshotOf(draft, profile!, now))
+  const db = await getDatabase()
+  let issuedId = 0
+  await db.withExclusiveTransactionAsync(async (txn) => {
+    const current = await txn.getFirstAsync<{ revision: number }>('SELECT revision FROM estimate_drafts WHERE id = ?', draft.id)
+    if (!current || current.revision !== draft.revision) throw new DraftConflict('This draft changed since you opened it.')
+    const already = await txn.getFirstAsync<{ id: number }>('SELECT id FROM issued_estimates WHERE draft_id = ?', draft.id)
+    if (already) throw new AlreadyIssued('This estimate is already issued.')
+    const last = (await txn.getFirstAsync<{ last: number }>("SELECT last FROM keel_sequences WHERE name = 'estimate'"))?.last ?? 0
+    const sequence = last + 1
+    await txn.runAsync("INSERT INTO keel_sequences (name, last) VALUES ('estimate', ?) ON CONFLICT(name) DO UPDATE SET last = excluded.last", sequence)
+    const result = await txn.runAsync(
+      'INSERT INTO issued_estimates (draft_id, sequence, version, issued_at, snapshot_json) VALUES (?, ?, 1, ?, ?)',
+      draft.id, sequence, now, snapshot)
+    issuedId = result.lastInsertRowId
+  })
+  const row = await db.getFirstAsync<IssuedRow>(
+    'SELECT id, draft_id, sequence, version, snapshot_json, shared_at, shared_via FROM issued_estimates WHERE id = ?', issuedId)
+  return issuedFrom(row!)
+}
+
+/** Records "shared via … at …" when the share screen reported it sent (R-19, M-09). Sharing again updates it. */
+export async function recordShared(estimate: IssuedEstimate, via: string, at = Date.now()): Promise<IssuedEstimate> {
+  const db = await getDatabase()
+  await db.runAsync('UPDATE issued_estimates SET shared_at = ?, shared_via = ? WHERE id = ?', at, via.slice(0, 40), estimate.id)
+  return { ...estimate, sharedAt: at, sharedVia: via.slice(0, 40) }
 }
 
 export class DraftConflict extends Error {}
@@ -157,7 +197,7 @@ export async function saveDraft(input: DraftInput, existing?: LocalDraft): Promi
     const result = await db.runAsync(`
       UPDATE estimate_drafts
       SET title = ?, customer = ?, total = ?, lines_json = ?, tax_json = ?, transcript = ?, notes = ?, revision = revision + 1, updated_at = ?
-      WHERE id = ? AND revision = ?
+      WHERE id = ? AND revision = ? AND NOT EXISTS (SELECT 1 FROM issued_estimates WHERE draft_id = estimate_drafts.id)
     `, title, customer, sums.total, linesJson, taxJson, transcript || null, notes || null, Date.now(), existing.id, existing.revision)
     if (result.changes !== 1) throw new DraftConflict('This draft changed since you opened it.')
     return { id: existing.id, title, customer, lines, tax: input.tax, transcript, notes, total: sums.total, unpriced: sums.unpriced, revision: existing.revision + 1 }
@@ -202,4 +242,11 @@ export async function storeProfile(profile: BusinessProfile): Promise<BusinessPr
   const db = await getDatabase()
   await db.runAsync('INSERT OR REPLACE INTO business_profile (id, profile_json) VALUES (1, ?)', JSON.stringify(clean))
   return clean
+}
+
+/** The number the next issued estimate will get, for the G-04 confirmation (M-06). Taken for real only at issue. */
+export async function nextEstimateSequence(): Promise<number> {
+  const db = await getDatabase()
+  const row = await db.getFirstAsync<{ last: number }>("SELECT last FROM keel_sequences WHERE name = 'estimate'")
+  return (row?.last ?? 0) + 1
 }
