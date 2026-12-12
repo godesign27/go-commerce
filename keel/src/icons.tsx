@@ -4,7 +4,7 @@
 import { View } from 'react-native'
 import { useTheme } from 'tamagui'
 import { SymbolView, type SFSymbol } from 'expo-symbols'
-import { useColors } from './ui'
+import { useColors } from './colors'
 
 export type { SFSymbol }
 

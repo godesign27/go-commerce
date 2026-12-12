@@ -11,17 +11,8 @@ import { GoBrandMark, GoGlassFooter } from '@go-commerce/mobile-design-system'
 import { APP_NAME } from './practice'
 import { Badge, Icon, type SFSymbol } from './icons'
 
-/** Plain theme values, for React Native props that can't take tokens (placeholder, switch, cursor). */
-export function useColors() {
-  const theme = useTheme()
-  return {
-    color: theme.color?.val as string,
-    muted: theme.mutedColor?.val as string,
-    border: theme.borderColor?.val as string,
-    action: theme.actionBackground?.val as string,
-    surface: theme.surface?.val as string,
-  }
-}
+export { useColors } from './colors'
+import { useColors } from './colors'
 
 // ─── Screen shell ─────────────────────────────────────────────────────────────
 
