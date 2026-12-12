@@ -7,11 +7,11 @@ aliases: [Keel MVP 1 stories, Keel V1 stories, keel-mvp-1 stories]
 status: draft
 author: product-lead (story-generator)
 created: 2026-12-10
-updated: 2026-12-11 # PRD v9.3 applied: D-83 and D-84 (deposit: optional percentage set per estimate, of total with tax; credited on the final invoice; difference refunded, operator confirms) (PR-1 accepted into MVP 1: the estimate as a secure link; new epic E-16, S-91 to S-97; MF-18, MF-19; OQ-52, OQ-53; S-81 superseded); PRD v9.2 applied: D-82 (PR-4 accepted: "room" built-in unit; unit quantities drafted against saved per-unit rates; arithmetic by code only; new story S-90, MF-17, EV-20, OQ-51); PRD v9.0 applied: D-79 (Free gets 3 AI drafts in total, not 10); log row 43 confirms D-2 (one job free, estimate to paid; everything after needs Pro); D-80 (Free is view only once the free job is done or the 3 drafts are used; new story S-89); D-81 (the free job can always be finished by hand; only AI drafting is blocked). Earlier: PRD v8.9 applied: D-76 (only AI work counts on the free account too; the free 10 stay a total); D-77 (D-71's edges apply on the free account: an undone change, an accepted note suggestion and a deleted draft still count and are never given back; a cancelled or failed run doesn't); D-78 (an edited note suggestion counts, a dismissed one doesn't). Earlier: PRD v8.8 applied: D-72 (D-71 applies to Pro's monthly limit only; the free 10 keep D-53's rule, a customer and a line); D-73 to D-75 (an undone AI change, an accepted note suggestion and a deleted draft still count on Pro); log row 35 in D-71 (a cancelled or failed run doesn't count). Earlier: PRD v8.7 applied: log row 27 (My Biz → Help stays, in D-69); row 29 (one dismissal counts once, in D-68); D-70 (the free job's skip doesn't count toward the 3); D-71 (only AI work counts toward the AI drafting limit). Earlier: PRD v8.6 applied: D-65's reading confirmed (log row 21); D-66 ("A new line"); D-67 (draft and void invoices under All only); D-68 (costs card on the job and on Home); D-69 (Ask AI in place of the "?"). Earlier: PRD v8.4 applied: log row 18 (D-64's reading confirmed) and D-65 ("Add to which line?"; M-40 in Ask AI; no repeats)
+updated: 2026-12-11 # PRD v9.4 applied: D-85 (the estimate link on the free job too, Pro for every other estimate; CF-16 narrowed; OQ-52 (3) answered); PRD v9.3 applied: D-83 and D-84 (deposit: optional percentage set per estimate, of total with tax; credited on the final invoice; difference refunded, operator confirms) (PR-1 accepted into MVP 1: the estimate as a secure link; new epic E-16, S-91 to S-97; MF-18, MF-19; OQ-52, OQ-53; S-81 superseded); PRD v9.2 applied: D-82 (PR-4 accepted: "room" built-in unit; unit quantities drafted against saved per-unit rates; arithmetic by code only; new story S-90, MF-17, EV-20, OQ-51); PRD v9.0 applied: D-79 (Free gets 3 AI drafts in total, not 10); log row 43 confirms D-2 (one job free, estimate to paid; everything after needs Pro); D-80 (Free is view only once the free job is done or the 3 drafts are used; new story S-89); D-81 (the free job can always be finished by hand; only AI drafting is blocked). Earlier: PRD v8.9 applied: D-76 (only AI work counts on the free account too; the free 10 stay a total); D-77 (D-71's edges apply on the free account: an undone change, an accepted note suggestion and a deleted draft still count and are never given back; a cancelled or failed run doesn't); D-78 (an edited note suggestion counts, a dismissed one doesn't). Earlier: PRD v8.8 applied: D-72 (D-71 applies to Pro's monthly limit only; the free 10 keep D-53's rule, a customer and a line); D-73 to D-75 (an undone AI change, an accepted note suggestion and a deleted draft still count on Pro); log row 35 in D-71 (a cancelled or failed run doesn't count). Earlier: PRD v8.7 applied: log row 27 (My Biz → Help stays, in D-69); row 29 (one dismissal counts once, in D-68); D-70 (the free job's skip doesn't count toward the 3); D-71 (only AI work counts toward the AI drafting limit). Earlier: PRD v8.6 applied: D-65's reading confirmed (log row 21); D-66 ("A new line"); D-67 (draft and void invoices under All only); D-68 (costs card on the job and on Home); D-69 (Ask AI in place of the "?"). Earlier: PRD v8.4 applied: log row 18 (D-64's reading confirmed) and D-65 ("Add to which line?"; M-40 in Ask AI; no repeats)
 epics: 16
 stories: 97 # P0 89 (S-01 to S-74, S-83 to S-97; S-81 superseded by D-83 but kept) · P1 8 (S-75 to S-82, V1.1) · P2 0 (E-15 placeholder)
 source:
-  - keel/docs/prd/keel-mvp-1.md (v9.3, updated 2026-12-11; R-1 to R-69, P-01 to P-11, N-01 to N-20, G-01 to G-10, M-01 to M-40, D-1 to D-84; feature_type agentic, side-effect type publish)
+  - keel/docs/prd/keel-mvp-1.md (v9.4, updated 2026-12-11; R-1 to R-69, P-01 to P-11, N-01 to N-20, G-01 to G-10, M-01 to M-40, D-1 to D-85; feature_type agentic, side-effect type publish)
   - keel/docs/prd/keel-mvp-1-pm-decisions-2026-12-10.md (the PM's decision log; rows 1 to 7 recorded in the PRD as D-40 to D-55; "Follow-up decisions" rows 8 to 11 as D-56 to D-58, PRD v8.1; "Follow-up decisions, 2026-12-10 (on PRD v8.1)" rows 12 to 15 as D-59 to D-62, PRD v8.2; "Follow-up decisions, 2026-12-10 (on PRD v8.2's OQ-39, OQ-40)" rows 16 and 17 as D-63 and D-64, PRD v8.3; "Follow-up decisions, 2026-12-10 (on PRD v8.3)" row 18 in D-64 and row 19 as D-65, PRD v8.4; "Follow-up decisions, 2026-12-11 (on PRD v8.4)" row 21 in D-65 and rows 20, 22, 23, 24 as D-66 to D-69, PRD v8.6; "Follow-up decisions, 2026-12-11 (on PRD v8.6)" row 27 in D-69, row 29 in D-68, and rows 28 and 30 as D-70 and D-71, PRD v8.7; "Follow-up decisions, 2026-12-11 (on PRD v8.7)" row 35 in D-71 and rows 31 to 34 as D-72 to D-75, PRD v8.8; row 36 is design copy and app only; "Follow-up decisions, 2026-12-11 (on PRD v8.8)" rows 37 to 39 as D-76 to D-78, PRD v8.9; rows 40 and 41 are app and design copy only)
   - keel/docs/jtbd/keel-jtbd.md (2026-11-28; JS-1 to JS-7, DO-1 to DO-25; read only)
   - keel/docs/design/keel-mvp-1/ux-keel-design.md (2026-12-10; F-0 to F-22, DD-01 to DD-57, Q-1 to Q-79; read only. 2026-12-11: Q-84, Q-89 to Q-91 cited for v8.6's open items)
@@ -54,8 +54,8 @@ checks:
 
 # Keel MVP 1: story set
 
-**Product:** Keel (GO Commerce; not a ZAIDYN product) · **Source:** [PRD v9.3](../prd/keel-mvp-1.md) and the PM's
-[decisions of 2026-12-10](../prd/keel-mvp-1-pm-decisions-2026-12-10.md) (D-40 to D-55; follow-ups D-56 to D-84) ·
+**Product:** Keel (GO Commerce; not a ZAIDYN product) · **Source:** [PRD v9.4](../prd/keel-mvp-1.md) and the PM's
+[decisions of 2026-12-10](../prd/keel-mvp-1-pm-decisions-2026-12-10.md) (D-40 to D-55; follow-ups D-56 to D-85) ·
 **Design:** [ux-keel-design.md](../design/keel-mvp-1/ux-keel-design.md), [ux-flows.md](../design/keel-mvp-1/ux-flows.md),
 [ux-copy.md](../design/keel-mvp-1/ux-copy.md) · **Target release:** Phase 1 V1 pilot, then Phase 2 launch (all
 P0); Phase 3 V1.1 fast-follow (P1); Later (P2), per PRD §13. There are no hard dates.
@@ -189,7 +189,7 @@ No fixture asserts them. MF-15 and MF-16 were checked with decimal arithmetic (P
 | E-04 | Drafting an estimate (by hand, by voice, by text) | V1 | P0 | S-13 to S-23, S-74, S-83, S-90 |
 | E-05 | Issue, PDF and share | V1 | P0 | S-24 to S-28 |
 | E-06 | Estimate answers: accept, decline, expire, revise | V1 | P0 | S-29 to S-32 |
-| E-16 | The estimate link: review, approve, sign, pay a deposit (D-83) | V1 | P0 | S-91 to S-97 (blocked on OQ-52) |
+| E-16 | The estimate link: review, approve, sign, pay a deposit (D-83) | V1 | P0 | S-91 to S-97 (blocked on OQ-52 (1), (2), (4), (5)) |
 | E-07 | Invoicing | V1 | P0 | S-33 to S-36 |
 | E-08 | Getting paid: provider, pay links, payments, refunds, Invoices, notifications | V1 | P0 | S-37 to S-48, S-86 |
 | E-09 | Jobs, Home, costs and the job profit card | V1 | P0 | S-49 to S-55, S-85 |
@@ -2228,8 +2228,9 @@ that shows what changed, so that my customer gets the right quote and I keep a r
 
 Added in v9.3. The PM accepted PRD §9.7's PR-1 into MVP 1 as **D-83** (2026-12-11), over product-lead's V1.1
 recommendation. R-42 is now P0; R-19, R-20, R-21, R-28, R-35, R-43, D-36, D-54 and the "Android and web" non-goal
-are amended (PRD v9.3). **Five open questions block build** (PRD §15, OQ-52 here): the deposit rule, how the deposit
-is recorded, Pro or free, the signature, and the provider flow and link. Each story says which block it. S-92 and
+are amended (PRD v9.3). **Four open questions block build** (PRD §15, OQ-52 here): the deposit rule's open parts, how the
+deposit is recorded, the signature, and the provider flow and link; Pro or free was answered by D-85 (the free job
+too, Pro for every other estimate). Each story says which block it. S-92 and
 S-93 (review, approve, decline) need no deposit and can be built first, once the signature and link questions are
 answered. **The page runs no AI** (D-58): these stories have no prompts, and the AI-states blocks below are for
 the operator's gates only.
@@ -2244,11 +2245,12 @@ opens on their phone, with the deposit I've approved, so that they can say yes, 
 the answer or recording it by hand.
 **Design:** none yet `[design — ux-lead]` (flow 3b in PRD §9.1; the send-as-link entry, the deposit step and the
 review)
-**Traces to:** D-83 · D-84 · R-42 · R-19 · R-43 · R-28 (as amended) · D-36, D-54 (as amended) · G-05 · N-12 · R-13 · R-49 ·
+**Traces to:** D-83 · D-84 · D-85 · R-3 · R-42 · R-19 · R-43 · R-28 (as amended) · D-36, D-54 (as amended) · G-05 · N-12 · R-13 · R-49 ·
 JS-3, JS-10 · DO-8, DO-10, DO-24
-**Status:** **Blocked** on OQ-52 (1) the deposit rule's open parts (range, rounding, unpriced lines; D-84 settled the rest), (3) Pro or free and (5) the link's security and expiry.
+**Status:** **Blocked** on OQ-52 (1) the deposit rule's open parts (range, rounding, unpriced lines; D-84 settled the rest)
+and (5) the link's security and expiry. OQ-52 (3) answered by D-85.
 **Applicable for:** issued estimates (the current version, not superseded, expired, declined or with an invoice);
-Pro or free `[rule TBD — PM, OQ-52 (3)]`.
+Pro (every estimate); Free (the free job only, D-85); Pro lapsed `[rule TBD — PM, CF-17]`.
 **Impact areas:** share (S-27) · timeline (S-28) · jobs (S-49) · customer page (S-92 to S-94)
 
 **Acceptance Criteria**
@@ -2277,8 +2279,17 @@ Pro or free `[rule TBD — PM, OQ-52 (3)]`.
 7. Given the link is sent again, then it's the same link for the same version `[H — eng lead]`; a new version gets a
    new link (S-97 AC 2).
 8. Given the PDF share, then it stays available alongside the link `[H — PM, OQ-53 (1)]`.
-9. Given a free account (the free job, or view only, D-80, D-81), then whether sending a link is allowed or opens
-   the Pro upgrade is `[rule TBD — PM, OQ-52 (3); joins CF-16]`; build nothing in its place.
+9. Given a free account and **the free job's** issued estimate, then sending it as a link, with an optional deposit,
+   works exactly as on Pro (D-85), including when the 3 AI drafts are used (D-81: the free job can always be
+   finished). A test on a free account at 0 AI drafts sends the free job's link and asserts it's shared.
+10. Given a free account and **any other** issued estimate, then the send-as-link action is shown locked; tapping it
+   **opens the Pro upgrade** (S-58, S-89) and **nothing is created or sent**: no link exists, no share sheet opens,
+   nothing is recorded. A test asserts no link record and no share event after the upgrade sheet is dismissed.
+11. Given Pro, then every eligible estimate can be sent as a link (D-85).
+12. Given the free job is done and the account is view only (D-80), then whether the free job's link can still be
+   opened or sent again is `[rule TBD — PM, CF-16]` (it can't be approved then, R-42); given Pro has lapsed, what an
+   already-sent link does and whether a new one can be sent is `[rule TBD — PM, CF-17]`. Build nothing in their
+   place.
 - [ ] Must not: nothing from the link, the page or the deposit goes to the AI (AI-DATA, D-58); no AI composes the
   link message.
 - [ ] Must not: no new prices, rates or fees; the deposit never changes the estimate's lines or total.
@@ -2298,9 +2309,10 @@ Pro or free `[rule TBD — PM, OQ-52 (3)]`.
 
 **Out of scope (this story):** the customer's page (S-92 to S-94); statuses (S-95); the final invoice (S-96).
 **Dependencies:** S-25, S-27, S-12, S-37, S-38, S-69.
-**Open questions:** OQ-52 (1), (3), (5); OQ-53 (1), (5).
+**Open questions:** OQ-52 (1), (5); OQ-53 (1), (5); CF-16 (the free job's link after it's done); CF-17 (lapsed Pro). OQ-52 (3) answered by D-85.
 **Test data needs:** SYNTH: "Test Painting Co." with MF-1's estimate issued for "Sam Rivera"; provider sandbox
-connected and not connected.
+connected and not connected; a free account with the free job issued, at 3 and at 0 AI drafts; a free account with a
+second estimate; a Pro account.
 **Labels / components:** v1 · estimate-link · web · **Estimate:** —
 
 ---
@@ -2544,8 +2556,8 @@ final invoice exactly, so that I never overcharge them or lose track of what the
 **Story Summary (Description):** As the operator's customer, I want a clear message when the link no longer works or
 my payment fails; and as the operator, I want to know what happened and what I can do next.
 **Design:** none yet `[design — ux-lead; copy — ux-copy]`
-**Traces to:** D-83 · R-42 · R-20 · R-21 (as amended) · R-28 · R-29 · D-80, D-81 · CF-16 · DO-24
-**Status:** **Blocked** on OQ-52 (3) (AC 7) and (5) (AC 1, 2, 6).
+**Traces to:** D-83 · D-85 · R-42 · R-20 · R-21 (as amended) · R-28 · R-29 · D-80, D-81 · CF-16, CF-17 · DO-24
+**Status:** **Blocked** on OQ-52 (5) (AC 1, 2, 6); AC 7's view-only and lapsed parts on CF-16 and CF-17.
 **Applicable for:** every link.
 **Impact areas:** S-91 to S-96
 
@@ -2564,8 +2576,10 @@ my payment fails; and as the operator, I want to know what happened and what I c
    `[H — PM]`.
 6. Given an unknown, tampered or revoked link, then the page shows not found, with no tenant or document data
    (TENANT).
-7. Given the account is view only (D-80) or Pro has lapsed, then what an already-sent link does (keeps working,
-   approve without pay, or closed) is `[rule TBD — PM, OQ-52 (3); CF-16]`; build nothing in its place.
+7. Given a free account still working on its free job (including at 0 AI drafts), then the free job's link keeps
+   working in full (D-85, D-81). Given the free job is done and the account is view only, then what the free job's
+   link shows is `[rule TBD — PM, CF-16]`; given Pro has lapsed, then what an already-sent link does (keeps working,
+   approve without pay, or closed) is `[rule TBD — PM, CF-17]`; build nothing in their place.
 - [ ] Must not: an error never shows another customer's or tenant's data, and never shows a stack trace.
 - [ ] Rest of the functionality should remain As-Is.
 
@@ -2575,7 +2589,7 @@ my payment fails; and as the operator, I want to know what happened and what I c
 *AI states* — not applicable (no AI).
 
 **Dependencies:** S-91 to S-94.
-**Open questions:** OQ-52 (3), (5).
+**Open questions:** OQ-52 (5); CF-16; CF-17. OQ-52 (3) answered by D-85.
 **Test data needs:** SYNTH: expired, superseded, declined and revoked links; sandbox failing and pending payments.
 **Labels / components:** v1 · estimate-link · web · errors · **Estimate:** —
 
@@ -3850,6 +3864,8 @@ keep it free if that quote falls through, so that I can see what Keel does befor
    first job needs Pro (D-2, confirmed by log row 43): the account is view only (S-89, D-80).
 8. Given the 3 AI drafts are used before the free job is done, then the free job can still be finished by hand: edit
    its lines, issue, share, invoice and record payment; only AI drafting is blocked (D-81; S-22 AC 15).
+9. Given the free job's issued estimate, then it can be sent as a secure link with an optional deposit, and the
+   customer can approve, sign and pay on it, so the free job runs from estimate to paid on Free (D-85; S-91 AC 9).
 - [ ] Must not: the practice job (S-61) is never counted as the free job.
 - [ ] Must not: entitlement is checked on the server (R-5).
 - [ ] Rest of the functionality should remain As-Is.
@@ -3937,6 +3953,9 @@ now, so that I can decide without losing anything.
    everything as it was `[H]` `[copy — ux-lead; no M-ID, SG-01]`.
 7. Given the free job, while it can still be finished, then none of its steps (edit, issue, share, invoice, record
    payment) opens the paywall (D-81).
+8. Given a free account and an issued estimate that isn't the free job, when the operator taps send as a link, then
+   the Pro upgrade opens with a reason naming the link `[copy — ux-copy]`, and nothing is created or sent (D-85;
+   S-91 AC 10).
 - [ ] Must not: no tips on the paywall (R-61).
 - [ ] Rest of the functionality should remain As-Is.
 
@@ -4024,8 +4043,10 @@ S-06) · Home (S-55) · paywall (S-58) · Help (S-62) · Ask AI (S-84) · the fr
    the entitlement, and the action they tried can be started again `[H]`.
 7. Given My Biz → Plan, then it shows that Free is view only, why (the free job done, or the 3 AI drafts used), and
    Pro `[copy — ux-lead; no M-ID, SG-01]`.
-8. Given a view-only free account (D-80), then sending an estimate link, and what a link already sent does, is
-   `[rule TBD — PM, OQ-52 (3); CF-16]` (S-91 AC 9, S-97 AC 7); build nothing in its place.
+8. Given a view-only free account (D-80), then sending a link for any estimate other than the free job opens the Pro
+   upgrade and sends nothing (D-85; S-91 AC 10). While the free job isn't done, its link works (D-85, D-81; S-91
+   AC 9). Once it's done, what its link shows or whether it can be sent again is `[rule TBD — PM, CF-16]` (S-91
+   AC 12, S-97 AC 7).
 - [ ] Must not: view only never deletes, hides or blocks reading of any record (D-80). Whether it leaves "export all
   data" and account deletion (S-65) working is `[rule TBD — PM + ux-lead, OQ-50 (3)]`; "nothing they made is held
   back" suggests export stays `[H]`.
@@ -5334,6 +5355,16 @@ and open-questions tables. New: **OQ-52** (five questions that block build: the 
 or free, the signature, the provider flow and link) and **OQ-53** (eight that don't). CF-16 now also covers the link
 (S-89 AC 8, S-97 AC 7). **The `checks:` entry is still stale** and is left unchanged here.
 
+**Changed by the PM's "Yes, free job too" (PRD v9.4, D-85), 2026-12-11:** no story added, removed or renumbered;
+still 97. **D-85:** the estimate link, with its optional deposit, works on the Free plan's one free job (so a free user
+can take it from estimate to paid, including at 0 AI drafts, D-81) and needs Pro on every other estimate; on Free,
+another estimate's link opens the Pro upgrade and sends nothing. New criteria: S-91 AC 10, 11, 12; S-56 AC 9;
+S-58 AC 8. Rewritten: S-91 AC 9 and Applicable for; S-97 AC 7; S-89 AC 8. Stories whose criteria or citations
+changed (5): S-56, S-58, S-89, S-91, S-97, plus E-16's intro, the conflicts table (CF-16 narrowed: settled for the
+link while the free job is open; the free job's link after it's done and sharing the PDF again stay open; CF-17 gains
+a sent link after Pro lapses `[TBD — PM]`) and OQ-52 (3) (answered). **The `checks:` entry is still stale** and is
+left unchanged here.
+
 ---
 
 ## Conflicts
@@ -5360,8 +5391,8 @@ decisions on PRD v8.1** (PRD v8.2, D-61). CF-16 to CF-18, new in v9.0 (D-80), ar
 | CF-13 | **D-55's hard gate vs the drafting transcript.** D-55 (provisional) sets 0 customer or payment data sent to the AI. The drafting transcript can name the customer; D-52 removes the name only before a note suggestion | D-52, D-55; §9.3 data boundaries | S-15, S-66 AC 1, S-72 EV-17 | PM + eng lead (data review) | **Closed by D-58:** customer names, addresses and contact details may go to the AI (Keel only); the gate is 0 payment data in any outgoing AI request; no redaction of customer details |
 | CF-14 | **D-41 vs declined, expired and void jobs.** D-41 says Open holds jobs with money due and Paid holds jobs with $0.00 owed; a declined or expired estimate owes nothing, and R-35 keeps them under Not won and All; a void invoice owes nothing either | D-41; R-35; C-23 | S-49 AC 3, S-47 AC 8 | PM | **Closed by D-57:** the ordered rule (balance due → Open; paid in full → Paid; declined or expired with no active invoice → Not won; else Open); void invoices ignored (S-49 AC 2, 7–10). **D-59** confirms "active invoice" as any invoice that isn't voided; the Invoices filter for void invoices was OQ-31, narrowed by D-59 and answered by D-67 (a void invoice is under All only) |
 | CF-15 | **R-46 and R-47 vs D-56 on transcription (new, v8.1).** D-56 makes speech to text Apple's service (on the phone, or Apple's servers) and says Keel never receives the audio. R-46 logs transcription "where it goes through the gateway", and R-47 meters transcription per user, separately, with a cost cap in the server gateway. With no gateway call there's nothing to log, meter or cap there | D-56; R-46, R-47 | S-14, S-66 AC 5, S-67 AC 1, S-87 | PM + eng lead | **Closed by D-61:** R-46 and R-47 cover only the AI requests Keel pays for; for speech, Keel records only that a voice session ran and whether it worked, with no audio and no words (S-14, S-22, S-66 AC 5, S-67 AC 1, 6) |
-| CF-16 | **Sharing on a view-only free account (new, v9.0).** D-80 says sharing opens the Pro upgrade; R-4 (c) says the paywall never blocks sharing again anything already issued, and S-27 builds that. Can a view-only account share the free job's documents again once the job is done? | D-80; R-4 (c) | S-27, S-58 AC 4, S-89 | PM | **Open** (PRD §15) |
-| CF-17 | **Pro lapsed and D-8 vs view-only Free (new, v9.0).** (1) R-5 lets a lapsed account share again, record payments and costs and draft with the free allowance, but not issue; view-only Free allows less. Does a lapsed account become view only? (2) D-8's replacement free job after a decline or expiry: on a view-only account (the 3 drafts used), a new estimate can't be started, so the replacement can come only from an existing draft, or not at all | D-80; R-5, D-22; D-8, D-16 | S-56 AC 4, S-59 AC 5, S-89 | PM | **Open** (PRD §15) |
+| CF-16 | **Sharing on a view-only free account (new, v9.0).** D-80 says sharing opens the Pro upgrade; R-4 (c) says the paywall never blocks sharing again anything already issued, and S-27 builds that. Can a view-only account share the free job's documents again once the job is done? **v9.4, D-85:** settled for the estimate link while the free job is open (it works on the free job, Pro on every other estimate); still open: the free job's link once the job is done (opened or sent again; it can't be approved then, R-42), and sharing the PDF again | D-80; R-4 (c); D-85 | S-27, S-58 AC 4, S-89 AC 8, S-91 AC 12, S-97 AC 7 | PM | **Open, narrowed** (PRD §15) |
+| CF-17 | **Pro lapsed and D-8 vs view-only Free (new, v9.0).** (1) R-5 lets a lapsed account share again, record payments and costs and draft with the free allowance, but not issue; view-only Free allows less. Does a lapsed account become view only? (2) D-8's replacement free job after a decline or expiry: on a view-only account (the 3 drafts used), a new estimate can't be started, so the replacement can come only from an existing draft, or not at all. (3) **v9.4, D-85:** what an already-sent estimate link does, and whether a new one can be sent, once Pro lapses | D-80; R-5, D-22; D-8, D-16; D-85 | S-56 AC 4, S-59 AC 5, S-89, S-91 AC 12, S-97 AC 7 | PM | **Open** (PRD §15) |
 | CF-18 | **Design and copy assume 10 drafts and a paywall only at issue (new, v9.0).** `ux-copy.md` §2's free-drafts copy, DD-21's "count from 3 left" indicator (with 3 in total it would always show) and the paywall copy (§3.5); no view-only state or upgrade trigger in the design yet. Not edited here; `ux-lead` is updating the design docs | D-79, D-80; DD-21, DD-22; ux-copy §2, §3.5 | S-22 AC 1, S-58 AC 6, S-89 | `ux-lead` | **Open** |
 
 ---
@@ -5423,7 +5454,7 @@ Answered questions stay in the table with their answer, so references to them st
 | OQ-49 | **What log rows 37 to 39 don't cover (new, v8.9, D-76 to D-78).** (1) When no free drafts are left, or at Pro's fair-use limit, can a change by talking or typing (S-74) or a note suggestion (S-83) be made on a draft that hasn't counted yet? It would use a draft that isn't there. S-83 AC 9 offers no suggestion at the cap; S-74 and R-16 don't say. Under D-72 this rarely arose on the free account, because a draft with a customer and a line had already counted; under D-76 every hand-built draft is in this position `[TBD — PM + ux-lead]`. (2) Does a suggestion edited before saving until none of the AI's text is left count? D-78 counts one where any of the AI's text goes in `[TBD — PM]`. Telling whether any of the AI's text went into the note is part of D-71's `[H — eng lead to confirm it can be tracked]`. Recorded, not decided here (PRD §15) | PM (+ ux-lead for (1); eng lead for tracking) | S-22's edge at the cap; S-74; S-83 AC 10 | **Open (new, v8.9).** v9.0: D-81 blocks only "AI drafting" on the free job at 0, so (1) now also asks whether a change or suggestion on the free job is "AI drafting" (OQ-50 (6)) |
 | OQ-50 | **What log rows 42 to 45 don't cover (new, v9.0, D-79 to D-81).** (1) What "the free job is done" means: its invoice paid in full (R-4 (a)'s moment, and PRD §12's "issued → paid"), its invoice issued, or something else; and whether a free job whose customer never pays keeps the account out of view only. (2) Whether Ask AI works on a view-only free account. (3) What view only means beyond the log's list: My Biz's customers, saved rates, tax, getting paid, notifications; costs and refunds on the free job once it's done; exporting all data and deleting the account; the walkthrough's practice job. (4) Before the free job is done, whether starting other estimates also needs Pro. (5) If the 3 drafts run out before any estimate is issued, which draft can still be issued as the free job. (6) Whether a change by talking or typing or a note suggestion on the free job at 0 counts as "AI drafting" (D-81; OQ-49 (1)). (7) Whether a tighter Free changes the Pro price test or KR5's target; the price stays D-26's pre-sale hypothesis. Recorded, not decided here (PRD §15) | PM (+ ux-lead for (3), (6)) | S-89; S-56 AC 3, 7; S-22 AC 15; S-05 AC 4; S-57 AC 7; S-84 | **Open (new, v9.0)** |
 | OQ-51 | **What D-82 doesn't settle (new, PRD v9.2).** (1) Does "room" need a size qualifier (small, standard, large), or is a room one unit with no size? (2) Does a room type said ("bedroom", "bathroom") match a per-room saved item named otherwise, or does each need its own item? (3) Is a deterministic dimensions-to-area helper wanted, or is a quantity given only as an area, length or count? (4) Is every approximate quantity marked "Check this", or only below S-19's confidence threshold? (5) Is "0 invented quantities, 0 model-converted units" (EV-20) a hard eval gate? (6) Quantity decimal places (already S-12's `[TBD — eng lead]`) | (1) PM; (2) PM + `ux-lead`; (3) PM + eng lead; (4) PM + eng lead; (5) eng lead; (6) eng lead | S-90 AC 1, 3, 4, 5; S-07; S-19 AC 7; S-72 EV-20; S-12 | Open (PRD §15, v9.2 row) |
-| OQ-52 | **What D-83 doesn't settle that blocks build (new, PRD v9.3).** (1) **The deposit rule's open parts** (D-84 settled: optional; a percentage the operator sets per estimate, no business default; of the total including tax, so of the priced total only with "Price to follow" lines; credited on the final invoice; the excess refunded; the operator confirms each refund): the percentage's range and decimal places [TBD — PM + eng lead]; rounding to the cent, proposed [H] once half up on the total (D-29) [TBD — eng lead + accountant advisor]; may an estimate with unpriced lines carry a deposit [TBD — PM]; how the credit shows (a line or a "less deposit paid" row) [TBD — `ux-lead` + accountant advisor]; tax on the credit [TBD — accountant advisor]; how the refund is issued (provider or recorded outside Keel) and refund fees [TBD — eng lead]. (2) **How a deposit on the link is recorded:** a deposit invoice created at approval, or a payment held against the estimate; and how it shows in Invoices, Jobs, the profit card and exports [TBD — PM + eng lead]. (3) **Pro or free:** is the link Pro only; the free job (D-81), view only (D-80), a link sent before view only; joins CF-16 [TBD — PM]. (4) **The signature:** typed, drawn or both; what's kept and for how long; the page's privacy notice; any bearing on the money-transmission question [TBD — Legal]. (5) **Provider flow and link:** Stripe and Square support for the deposit; deposit refunds; link token, expiry, revocation and hosting; whether R-28's token and idempotency rules apply [TBD — eng lead] | (1) PM, eng lead, accountant advisor, `ux-lead`; (2) PM + eng lead; (3) PM; (4) Legal; (5) eng lead | (1) S-91 AC 2, S-94 AC 2, S-96 AC 1, 3, 7, 8, MF-18 to MF-20; (2) S-94, S-96; (3) S-91 AC 9, S-89 AC 8, S-97 AC 7; (4) S-93; (5) S-91 AC 6, S-92, S-94, S-97 | Open (PRD §15, v9.3 rows) |
+| OQ-52 | **What D-83 doesn't settle that blocks build (new, PRD v9.3).** (1) **The deposit rule's open parts** (D-84 settled: optional; a percentage the operator sets per estimate, no business default; of the total including tax, so of the priced total only with "Price to follow" lines; credited on the final invoice; the excess refunded; the operator confirms each refund): the percentage's range and decimal places [TBD — PM + eng lead]; rounding to the cent, proposed [H] once half up on the total (D-29) [TBD — eng lead + accountant advisor]; may an estimate with unpriced lines carry a deposit [TBD — PM]; how the credit shows (a line or a "less deposit paid" row) [TBD — `ux-lead` + accountant advisor]; tax on the credit [TBD — accountant advisor]; how the refund is issued (provider or recorded outside Keel) and refund fees [TBD — eng lead]. (2) **How a deposit on the link is recorded:** a deposit invoice created at approval, or a payment held against the estimate; and how it shows in Invoices, Jobs, the profit card and exports [TBD — PM + eng lead]. (3) ~~Pro or free~~ **Answered by D-85 (v9.4):** the free job too, Pro for every other estimate; the free job's link after the job is done stays in CF-16, a sent link after Pro lapses in CF-17. (4) **The signature:** typed, drawn or both; what's kept and for how long; the page's privacy notice; any bearing on the money-transmission question [TBD — Legal]. (5) **Provider flow and link:** Stripe and Square support for the deposit; deposit refunds; link token, expiry, revocation and hosting; whether R-28's token and idempotency rules apply [TBD — eng lead] | (1) PM, eng lead, accountant advisor, `ux-lead`; (2) PM + eng lead; (3) PM; (4) Legal; (5) eng lead | (1) S-91 AC 2, S-94 AC 2, S-96 AC 1, 3, 7, 8, MF-18 to MF-20; (2) S-94, S-96; (3) answered (S-91 AC 9 to 12, S-56, S-58, S-89 AC 8, S-97 AC 7); (4) S-93; (5) S-91 AC 6, S-92, S-94, S-97 | Open (PRD §15, v9.3 rows) |
 | OQ-53 | **What D-83 doesn't settle that doesn't block build (new, PRD v9.3).** (1) Does the PDF share stay alongside the link? [H — PM: proposed yes]; (2) what "viewed" means, and whether recording views is acceptable [TBD — PM + Legal]; (3) undoing an acceptance made on the link, and a paid deposit then [TBD — PM]; (4) revising an estimate approved on the link with a deposit paid [TBD — PM]; (5) with no provider, approve and sign without a deposit? [H — PM: proposed yes]; (6) push notifications for approvals and deposits [TBD — PM + `ux-lead`]; (7) the page's accessibility level, language and branding [TBD — `ux-lead`]; (8) a success metric for the link [TBD — PM]; (9) when a deposit is set, does the approval count before the deposit is paid? [TBD — PM] | PM; Legal for (2); `ux-lead` for (6), (7) | S-27 AC 9, S-91 AC 3, 8, S-92 AC 4, S-93 AC 8, S-29 AC 11, S-95 AC 4, S-92 NFR | Open (PRD §15, v9.3 row) |
 
 ---
