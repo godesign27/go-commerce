@@ -7,11 +7,11 @@ aliases: [Keel MVP 1 stories, Keel V1 stories, keel-mvp-1 stories]
 status: draft
 author: product-lead (story-generator)
 created: 2026-12-10
-updated: 2026-12-11 # PRD v9.0 applied: D-79 (Free gets 3 AI drafts in total, not 10); log row 43 confirms D-2 (one job free, estimate to paid; everything after needs Pro); D-80 (Free is view only once the free job is done or the 3 drafts are used; new story S-89); D-81 (the free job can always be finished by hand; only AI drafting is blocked). Earlier: PRD v8.9 applied: D-76 (only AI work counts on the free account too; the free 10 stay a total); D-77 (D-71's edges apply on the free account: an undone change, an accepted note suggestion and a deleted draft still count and are never given back; a cancelled or failed run doesn't); D-78 (an edited note suggestion counts, a dismissed one doesn't). Earlier: PRD v8.8 applied: D-72 (D-71 applies to Pro's monthly limit only; the free 10 keep D-53's rule, a customer and a line); D-73 to D-75 (an undone AI change, an accepted note suggestion and a deleted draft still count on Pro); log row 35 in D-71 (a cancelled or failed run doesn't count). Earlier: PRD v8.7 applied: log row 27 (My Biz → Help stays, in D-69); row 29 (one dismissal counts once, in D-68); D-70 (the free job's skip doesn't count toward the 3); D-71 (only AI work counts toward the AI drafting limit). Earlier: PRD v8.6 applied: D-65's reading confirmed (log row 21); D-66 ("A new line"); D-67 (draft and void invoices under All only); D-68 (costs card on the job and on Home); D-69 (Ask AI in place of the "?"). Earlier: PRD v8.4 applied: log row 18 (D-64's reading confirmed) and D-65 ("Add to which line?"; M-40 in Ask AI; no repeats)
+updated: 2026-12-11 # PRD v9.2 applied: D-82 (PR-4 accepted: "room" built-in unit; unit quantities drafted against saved per-unit rates; arithmetic by code only; new story S-90, MF-17, EV-20, OQ-51); PRD v9.0 applied: D-79 (Free gets 3 AI drafts in total, not 10); log row 43 confirms D-2 (one job free, estimate to paid; everything after needs Pro); D-80 (Free is view only once the free job is done or the 3 drafts are used; new story S-89); D-81 (the free job can always be finished by hand; only AI drafting is blocked). Earlier: PRD v8.9 applied: D-76 (only AI work counts on the free account too; the free 10 stay a total); D-77 (D-71's edges apply on the free account: an undone change, an accepted note suggestion and a deleted draft still count and are never given back; a cancelled or failed run doesn't); D-78 (an edited note suggestion counts, a dismissed one doesn't). Earlier: PRD v8.8 applied: D-72 (D-71 applies to Pro's monthly limit only; the free 10 keep D-53's rule, a customer and a line); D-73 to D-75 (an undone AI change, an accepted note suggestion and a deleted draft still count on Pro); log row 35 in D-71 (a cancelled or failed run doesn't count). Earlier: PRD v8.7 applied: log row 27 (My Biz → Help stays, in D-69); row 29 (one dismissal counts once, in D-68); D-70 (the free job's skip doesn't count toward the 3); D-71 (only AI work counts toward the AI drafting limit). Earlier: PRD v8.6 applied: D-65's reading confirmed (log row 21); D-66 ("A new line"); D-67 (draft and void invoices under All only); D-68 (costs card on the job and on Home); D-69 (Ask AI in place of the "?"). Earlier: PRD v8.4 applied: log row 18 (D-64's reading confirmed) and D-65 ("Add to which line?"; M-40 in Ask AI; no repeats)
 epics: 15
-stories: 89 # P0 81 (S-01 to S-74, S-83 to S-89) · P1 8 (S-75 to S-82, V1.1) · P2 0 (E-15 placeholder)
+stories: 90 # P0 82 (S-01 to S-74, S-83 to S-90) · P1 8 (S-75 to S-82, V1.1) · P2 0 (E-15 placeholder)
 source:
-  - keel/docs/prd/keel-mvp-1.md (v9.0, updated 2026-12-11; R-1 to R-69, P-01 to P-11, N-01 to N-20, G-01 to G-10, M-01 to M-40, D-1 to D-81; feature_type agentic, side-effect type publish)
+  - keel/docs/prd/keel-mvp-1.md (v9.2, updated 2026-12-11; R-1 to R-69, P-01 to P-11, N-01 to N-20, G-01 to G-10, M-01 to M-40, D-1 to D-82; feature_type agentic, side-effect type publish)
   - keel/docs/prd/keel-mvp-1-pm-decisions-2026-12-10.md (the PM's decision log; rows 1 to 7 recorded in the PRD as D-40 to D-55; "Follow-up decisions" rows 8 to 11 as D-56 to D-58, PRD v8.1; "Follow-up decisions, 2026-12-10 (on PRD v8.1)" rows 12 to 15 as D-59 to D-62, PRD v8.2; "Follow-up decisions, 2026-12-10 (on PRD v8.2's OQ-39, OQ-40)" rows 16 and 17 as D-63 and D-64, PRD v8.3; "Follow-up decisions, 2026-12-10 (on PRD v8.3)" row 18 in D-64 and row 19 as D-65, PRD v8.4; "Follow-up decisions, 2026-12-11 (on PRD v8.4)" row 21 in D-65 and rows 20, 22, 23, 24 as D-66 to D-69, PRD v8.6; "Follow-up decisions, 2026-12-11 (on PRD v8.6)" row 27 in D-69, row 29 in D-68, and rows 28 and 30 as D-70 and D-71, PRD v8.7; "Follow-up decisions, 2026-12-11 (on PRD v8.7)" row 35 in D-71 and rows 31 to 34 as D-72 to D-75, PRD v8.8; row 36 is design copy and app only; "Follow-up decisions, 2026-12-11 (on PRD v8.8)" rows 37 to 39 as D-76 to D-78, PRD v8.9; rows 40 and 41 are app and design copy only)
   - keel/docs/jtbd/keel-jtbd.md (2026-11-28; JS-1 to JS-7, DO-1 to DO-25; read only)
   - keel/docs/design/keel-mvp-1/ux-keel-design.md (2026-12-10; F-0 to F-22, DD-01 to DD-57, Q-1 to Q-79; read only. 2026-12-11: Q-84, Q-89 to Q-91 cited for v8.6's open items)
@@ -54,8 +54,8 @@ checks:
 
 # Keel MVP 1: story set
 
-**Product:** Keel (GO Commerce; not a ZAIDYN product) · **Source:** [PRD v9.0](../prd/keel-mvp-1.md) and the PM's
-[decisions of 2026-12-10](../prd/keel-mvp-1-pm-decisions-2026-12-10.md) (D-40 to D-55; follow-ups D-56 to D-81) ·
+**Product:** Keel (GO Commerce; not a ZAIDYN product) · **Source:** [PRD v9.2](../prd/keel-mvp-1.md) and the PM's
+[decisions of 2026-12-10](../prd/keel-mvp-1-pm-decisions-2026-12-10.md) (D-40 to D-55; follow-ups D-56 to D-82) ·
 **Design:** [ux-keel-design.md](../design/keel-mvp-1/ux-keel-design.md), [ux-flows.md](../design/keel-mvp-1/ux-flows.md),
 [ux-copy.md](../design/keel-mvp-1/ux-copy.md) · **Target release:** Phase 1 V1 pilot, then Phase 2 launch (all
 P0); Phase 3 V1.1 fast-follow (P1); Later (P2), per PRD §13. There are no hard dates.
@@ -63,7 +63,7 @@ P0); Phase 3 V1.1 fast-follow (P1); Later (P2), per PRD §13. There are no hard 
 ## How to read this set
 
 - **Epics follow feature areas.** E-01 to E-13 are V1 (P0). E-14 is V1.1 (P1). E-15 is the P2 placeholder. S-74
-  moved from E-14 into E-04 (D-42); new stories S-83 to S-89 sit at the end of the epic they belong to.
+  moved from E-14 into E-04 (D-42); new stories S-83 to S-90 sit at the end of the epic they belong to.
 - **Every story traces** to R-n IDs, to JTBD desired outcomes (DO-n) and job stories (JS-n), and, where it
   touches the assistant or a gate, to the PRD's P-nn prompts, N-nn nodes, G-nn gates and M-nn messages (§9.3).
   Design flows (F-n) and design decisions (DD-n) are cited where they settle detail the PRD leaves to design.
@@ -86,7 +86,7 @@ P0); Phase 3 V1.1 fast-follow (P1); Later (P2), per PRD §13. There are no hard 
   every number here comes from the PRD.
 - **Estimates are blank.** GO Commerce has no tracker and no estimation scale yet.
 - **Story IDs are durable.** Keep an ID with its story through splits and merges; a new story gets the next
-  unused ID (S-89 onward). Never renumber.
+  unused ID (S-91 onward). Never renumber.
 
 ### Baseline criteria (referenced by name, not repeated)
 
@@ -165,12 +165,13 @@ All values are synthetic. Totals are what the money engine must return, exactly.
 | MF-13 | MF-12 after MF-9's refund; the fee stays a cost (DD-25; Q-38 open) | Profit before your own time $470.52 ($814.64 − $314.00 − $30.12) |
 | MF-14 | Estimated fee from a **synthetic test schedule** of 3.0% + $0.25 (a test value only, not any provider's rate) on a $1,029.99 payment | $31.15 (31.1497, rounded once, half up to the cent: D-55 [H — eng lead] applies D-29 to fee estimates) |
 | MF-15 | **Overpayment cap (D-54).** MF-6 (part-paid, balance $529.99), then a manual payment entered as $600.00, with "record the balance" chosen | Recorded $529.99 · balance $0.00 · paid · extra $70.01 noted on the payment as change given or tip · cash collected on the invoice $1,029.99 (the $70.01 isn't counted as revenue or cash) · received before tax on this payment $520.19 (the remainder, $1,010.94 − $490.75) · no customer credit |
+| MF-17 | **Per-unit lines (D-82).** Rates reused from MF-1 and MF-3 (synthetic; no new rates). Line A: labour, 412.5 sq ft × $10.05, not taxable. Line B: material, 36.75 linear ft × $38.49, taxable. Line C: labour, 3 room × $65.00, not taxable. Tax 8.25% | A $4,145.63 (4,145.625 rounds half up) · B $1,414.51 (1,414.5075) · C $195.00 · taxable subtotal $1,414.51 · tax $116.70 (116.697075 rounded once, half up) · pre-tax total $5,755.14 · total $5,871.84. A binary-float B gives 1,414.5075000000002 and must not be relied on; decimal arithmetic only. Assumes at least two decimal places for a quantity `[TBD — eng lead]` |
 | MF-16 | **Refund-to-costs cap (D-48).** MF-9 (net received $829.99), then a manual refund entered as $900.00 | Field shows up to $829.99 · recorded $829.99 · Refunded · net received $0.00 (never below) · excess $70.01 not recorded as a refund; offered as a cost on the job. If it's added, with MF-12's costs: costs $384.01 ($314.00 + $70.01); refund before tax $814.64 (829.99 × 1,010.94 ÷ 1,029.99 = 814.6398…; the remainder rule gives the same, so SG-06 doesn't affect it); net received before tax $0.00 ($1,010.94 − $196.30 − $814.64); profit before your own time −$414.13 ($0.00 − $384.01 − $30.12) |
 
 Discount allocation across a mix of taxable and non-taxable lines, the result of a zero or negative total, and the
 status after refunding everything received on a part-paid invoice, aren't settled by the PRD (SG-03, SG-04, SG-19).
 No fixture asserts them. MF-15 and MF-16 were checked with decimal arithmetic (Python `decimal`, ROUND_HALF_UP) on
-2026-12-10.
+2026-12-10; MF-17 on 2026-12-11.
 
 ---
 
@@ -181,7 +182,7 @@ No fixture asserts them. MF-15 and MF-16 were checked with decimal arithmetic (P
 | E-01 | Onboarding, sign-in, navigation and My Biz | V1 | P0 | S-01 to S-06 |
 | E-02 | Saved rates, tax and customers | V1 | P0 | S-07 to S-11 |
 | E-03 | The money engine | V1 | P0 | S-12 |
-| E-04 | Drafting an estimate (by hand, by voice, by text) | V1 | P0 | S-13 to S-23, S-74, S-83 |
+| E-04 | Drafting an estimate (by hand, by voice, by text) | V1 | P0 | S-13 to S-23, S-74, S-83, S-90 |
 | E-05 | Issue, PDF and share | V1 | P0 | S-24 to S-28 |
 | E-06 | Estimate answers: accept, decline, expire, revise | V1 | P0 | S-29 to S-32 |
 | E-07 | Invoicing | V1 | P0 | S-33 to S-36 |
@@ -198,7 +199,7 @@ No fixture asserts them. MF-15 and MF-16 were checked with decimal arithmetic (P
 1. **Foundations first:** S-12 (money engine), S-66 (AI gateway, data boundaries and redaction), S-68 (audit), S-69
    (tenant isolation), S-73 (design-system components), S-02 (account) and S-38 (payments adapter) unblock most
    others.
-2. **The quote chain is sequential:** S-07/S-08/S-09 → S-13 → S-14 → S-15 → S-16/S-17/S-18/S-19 → S-24 → S-25
+2. **The quote chain is sequential:** S-07/S-08/S-09 → S-13 → S-14 → S-15 → S-16/S-17/S-18/S-19 → S-90 (unit quantities, D-82) → S-24 → S-25
    → S-26 → S-27 → S-28. S-72 (eval gate) must pass before S-15 can be accepted for the pilot.
 3. **Answers and invoicing:** S-25 → S-29/S-30/S-31/S-32 → S-33 → S-34 → S-35 → S-36. The "Price to follow" case
    is settled by D-40 (an invoice can be made; it can't be issued until every line is priced).
@@ -248,7 +249,7 @@ acceptance criterion) or `EV-nn` (the eval rows in S-72).
 
 | Capability | Prompt ID | Slots | Node IDs | Gate IDs | Failure paths | Message IDs | Story | Test |
 |---|---|---|---|---|---|---|---|---|
-| Draft an estimate (R-10 to R-13) | P-01, P-02 | customer, lines, quantity, unit, rate, tax, title, expiry | N-01 to N-08 | G-01, G-02, G-03 | speech not understood; no rate; several matches; check this; AI unavailable; cap; offline; cancel | M-01 to M-05, M-11, M-12, M-18, M-20, M-25, M-31, M-40 | S-14, S-15, S-16, S-17, S-18, S-19, S-20, S-22, S-23, S-24, S-88 | S-14 AC 1–8; S-15 AC 1–9; S-16 AC 1–9; S-17 AC 1–7; S-18 AC 1–8; S-19 AC 1–6; S-20 AC 1–6; S-22 AC 1–9; S-23 AC 1–6; EV-01 to EV-06; EV-17 (payment data only, D-58); EV-19 (customer confirmed, D-58) |
+| Draft an estimate (R-10 to R-13) | P-01, P-02 | customer, lines, quantity, unit, rate, tax, title, expiry | N-01 to N-08 | G-01, G-02, G-03 | speech not understood; no rate; several matches; check this; AI unavailable; cap; offline; cancel | M-01 to M-05, M-11, M-12, M-18, M-20, M-25, M-31, M-40 | S-14, S-15, S-16, S-17, S-18, S-19, S-20, S-22, S-23, S-24, S-88, S-90 (unit quantities, D-82) | S-90 AC 1–9 and EV-20 (D-82); S-14 AC 1–8; S-15 AC 1–9; S-16 AC 1–9; S-17 AC 1–7; S-18 AC 1–8; S-19 AC 1–6; S-20 AC 1–6; S-22 AC 1–9; S-23 AC 1–6; EV-01 to EV-06; EV-17 (payment data only, D-58); EV-19 (customer confirmed, D-58) |
 | Change a draft (R-16, P0, D-42) | P-03 | target line, change, price said | N-02, N-18, N-03 to N-08 | G-01, G-02 | several matches; no rate; whole-line price; change of customer (a saved one, or a new one from the operator's details, D-60, kept only on the draft as "New customer" until confirmed, D-63); duplicate found at confirmation (D-63); payment number said or typed (D-62); a number typed by hand after M-40, left out of a later change quietly, without M-40 (D-65), and which that change couldn't see (D-64; [TBD — eng lead]); AI unavailable; cap; offline | M-02 to M-04, M-11, M-24, M-25, M-33, M-39, M-40 | S-74 | S-74 AC 1–16; EV-07, EV-14, EV-17, EV-19 |
 | Suggested note to the customer (R-69, D-52) | P-11 | source text | N-18, N-05 | G-10 | no source text; AI unavailable; offline; dismissed | M-36, M-40 | S-83 | S-83 AC 1–9; EV-15, EV-17 |
 | Ask AI: how-to (R-68, D-46) | P-09 | help topic | N-01, N-02, N-18, N-20 | — (`read`) | not covered; near-miss; offline; a payment number in the question: M-40 without "Add it yourself" (D-65) | M-37, M-19, M-25, M-40 | S-84, S-62 | S-84 AC 1–2, 7–8, 10; S-62 AC 5; EV-18 |
@@ -586,15 +587,15 @@ price and resolve from.
 **Story Summary (Description):** As a solo tradesperson, I want to keep a list of my labour and material rates,
 so that drafted estimates are priced from my numbers and nothing else.
 **Design:** F-10 (saved rates); F-1 (Set rate with "Save for next time")
-**Traces to:** R-7 · R-12 · D-4 · JS-2 · DO-5, DO-6
+**Traces to:** R-7 · R-12 · D-4 · D-82 · JS-2 · DO-5, DO-6
 **Applicable for:** all devices; with or without Pro.
-**Impact areas:** AI drafting (S-15, S-18) · manual editor (S-13) · rate hints (S-75, P1)
+**Impact areas:** AI drafting (S-15, S-18, S-90) · manual editor (S-13) · rate hints (S-75, P1)
 
 **Acceptance Criteria**
 
 *Functional Requirements*
 1. Given My Biz → Saved rates, then the user can add an item with name, type (labour or material), unit (hour,
-   day, each, sq ft, linear ft, gallon or custom), rate, optional materials cost and markup, taxable yes/no; the
+   day, each, sq ft, linear ft, room, gallon or custom; "room" is built in by D-82, S-90 AC 1), rate, optional materials cost and markup, taxable yes/no; the
    date the rate was last updated is set automatically on save.
 2. Given an item is edited, then lines on existing drafts and issued documents keep their rate (R-7); only new
    lines use the new rate `[H — R-7 says "existing documents"; drafts are assumed included]`.
@@ -610,9 +611,9 @@ so that drafted estimates are priced from my numbers and nothing else.
 
 *AI states* — not applicable here (the assistant reads this list in S-15). No gate of its own.
 
-**Out of scope (this story):** CSV import (S-80); rate hints (S-75).
+**Out of scope (this story):** CSV import (S-80); rate hints (S-75); a room size qualifier (OQ-51 (1)).
 **Dependencies:** S-12, S-73.
-**Open questions:** none.
+**Open questions:** OQ-51 (1) (does "room" need a size qualifier).
 **Test data needs:** synthetic items, for example "Interior painting, labour, hour, $65.00" and "Eggshell paint,
 material, gallon, $38.49, taxable" (MF-1).
 **Labels / components:** v1 · catalog · **Estimate:** —
@@ -799,7 +800,7 @@ the estimate, invoice, the Invoices tab and profit card always agree and are exa
 **Acceptance Criteria**
 
 *Functional Requirements*
-1. Given each fixture MF-1 to MF-13, when calculated, then the result equals the expected value in the fixture
+1. Given each fixture MF-1 to MF-13, and MF-17 (per-unit lines, D-82), when calculated, then the result equals the expected value in the fixture
    table **exactly**, to the cent.
 2. Given MF-2, then the line is $113.33; an implementation using binary floating point fails this test.
 3. Given MF-3, then tax is computed once on the taxable subtotal ($1.51), not per line.
@@ -828,7 +829,7 @@ the estimate, invoice, the Invoices tab and profit card always agree and are exa
 **Optional engineering subtasks:** shared calculation package for phone and server; property-based tests on rounding.
 **Dependencies:** none.
 **Open questions:** SG-02, SG-03, SG-04, SG-06.
-**Test data needs:** MF-1 to MF-14.
+**Test data needs:** MF-1 to MF-14; MF-17 (D-82).
 **Labels / components:** v1 · money · launch-gate · **Estimate:** —
 
 ---
@@ -977,6 +978,8 @@ send a quote before I leave the driveway.
 5. Given N-07, then the draft summary counts unpriced lines and "Check this" lines, and lists a missing customer
    or unset tax.
 6. Given drafting finishes, then nothing is issued, numbered or shared (commit boundary: draft only).
+6a. Given a quantity said in sq ft, linear ft or rooms, then the line uses the saved rate in that unit with the quantity
+   as said, and nothing is computed or converted by the model (D-82; built and tested in S-90 AC 2 to 8).
 7. Given the job text names a customer, then matching is deterministic (S-17) and the customer is confirmed on the
    phone before issue, never set by the model (CUSTOMER-CONFIRMED, S-16 AC 9). The transcript goes to the model as
    said or typed, including any customer name, address or contact detail in it (D-58); no payment data goes
@@ -993,7 +996,7 @@ send a quote before I leave the driveway.
 *Non-Functional Requirements*
 - [ ] NFR: draft ready within `[NFR TBD — eng lead; proposed ≤ 15 s for a 10-line job, H]` (§9.3 cost and latency).
 - [ ] Eval: passes S-72's hard gates (0 invented prices, 0 model-computed totals, 0 payment data in any outgoing AI
-  request, D-58) before the pilot; EV-19 (customer never set without confirmation) reported.
+  request, D-58) before the pilot; EV-20 (unit quantities, D-82) reported, hard gate `[H — eng lead]`; EV-19 (customer never set without confirmation) reported.
 - [ ] EVT: draft created; time to draft; lines priced vs unpriced; clarifications asked. LOG-REDACT.
 
 *AI states* — Pattern: AI Assisted Outputs (Simple) + Processing (Simple)
@@ -1029,7 +1032,7 @@ the MF-1 saved items.
 want Keel to ask me for each one instead of guessing, so I can answer by typing or saying it, or skip and fill
 it later.
 **Design:** F-1 (M-02 questions one at a time, DD-46); first job (DD-03)
-**Traces to:** R-11 · P-02 · N-04 · G-01, G-03 · M-02 · §9.3c slots · D-58 (customer confirmed on the phone) · DO-2
+**Traces to:** R-11 · P-02 · N-04 · G-01, G-03 · M-02 · §9.3c slots · D-58 (customer confirmed on the phone) · D-82 (quantities in a unit) · DO-2
 **Applicable for:** AI drafts only (manual drafts show gaps in the editor instead).
 **Impact areas:** customers (S-10) · issue validation (S-24)
 
@@ -1059,6 +1062,9 @@ it later.
    asserts no customer is set until the user creates and confirms one. How a single match is confirmed on screen is
    `[design — ux-lead]`. A new customer started by a change by talking or typing is saved to the customer list only
    at this confirmation (D-63; S-74 AC 15).
+10. Given a quantity Keel didn't hear clearly, or a unit said that differs from the matched saved item's unit (D-82),
+   then it counts as missing: G-01 asks (M-02), nothing is converted or computed by the model, and the line has no
+   total until it's answered (S-90 AC 5, 6, 8).
 - [ ] Must not: the system never fills a missing quantity, customer or tax choice itself (NO-INVENTED-FACTS), and the
   AI never sets the customer silently (CUSTOMER-CONFIRMED).
 - [ ] Rest of the functionality should remain As-Is.
@@ -1193,7 +1199,7 @@ price it, I can still send the estimate with that item marked "Price to follow".
 means, I want that line tagged with what it heard and what it set, so I can confirm or fix it before the estimate
 goes out.
 **Design:** F-19 (ux-flows §7); DD-36
-**Traces to:** §9.3 failure behaviour · M-31 · G-03 · D-17 · R-46 · DO-25
+**Traces to:** §9.3 failure behaviour · M-31 · G-03 · D-17 · D-82 · R-46 · DO-25
 **Applicable for:** AI drafts only; manual drafts never carry the flag.
 **Impact areas:** issue validation (S-24) · correction measure (S-70)
 
@@ -1207,6 +1213,8 @@ goes out.
 4. Given the draft summary, then it counts lines to check alongside unpriced lines.
 5. Given any unchecked line at Issue, then G-03 blocks Issue until each is checked (D-17; S-24).
 6. Given the client's PDF or share, then the flag never appears.
+7. Given an approximate quantity in a unit (the "about 400 square feet" kind `[H — replace with Phase 0 phrasings]`),
+   then the line keeps the number as said and carries the flag (D-82 `[H]`; S-90 AC 4; OQ-51 (4)).
 - [ ] Must not: a flagged line is never shown as settled (§9.3).
 - [ ] Rest of the functionality should remain As-Is.
 
@@ -1538,6 +1546,9 @@ design Q-64, Q-71 to Q-74
    and M-40 isn't shown. **The change must not overwrite or drop a field the model couldn't see**: how that's kept
    true is `[TBD — eng lead, OQ-41]`; build nothing for it beyond the removal until it's decided, and its test is
    written once OQ-41 is answered.
+17. Given a change that sets a quantity in sq ft, linear ft or rooms (D-82), then the quantity is taken as said and
+   never computed or converted by the model; a unit that differs from the line's saved rate is asked about (G-01) and
+   nothing changes until answered (S-90 AC 9; EV-20).
 - [ ] Must not: no change is issued, shared, requested or recorded; the draft only.
 - [ ] Must not: the model receives only the draft's lines, quantities, units and saved rates, and the change request,
   which may name a customer or give an address or contact detail (D-58); never any payment data (AI-DATA; S-66 AC 7).
@@ -1641,6 +1652,92 @@ the text (these may now be sent, D-58; the test asserts the note still invents n
 synthetic card number read out (D-62, S-88); transcripts with and without facts a note could use
 `[H — replace with Phase 0 phrasings]`.
 **Labels / components:** v1 · ai · drafting · **Estimate:** —
+
+---
+
+## [S-90] Quote by the square foot, linear foot or room from what I said (V1 · P0)
+
+**Format:** Job story · **Dimensions:** UI · Backend · Integration · Data
+**Story Summary (Description):** When I describe a job in areas, lengths or rooms ("about 400 square feet",
+"three bedrooms" kind, `[H — replace with Phase 0 phrasings]`), I want each line priced from my own saved rate in
+that unit, with the quantity exactly as I said it, so I can quote area work from the driveway without doing the
+sums myself or getting a number Keel made up.
+**Design:** F-1 (drafting); F-10 (saved rates); DD-36 (check-this placement); copy by M-ID only. No design for the
+unit questions yet `[design — ux-lead]` (see Open questions).
+**Traces to:** D-82 (PR-4, accepted 2026-12-11) · R-7 · R-10 · R-11 · R-12 · R-13 · R-16 · P-01, P-03 · §9.3c P-01
+quantity slot · N-03, N-05, N-06 · G-01, G-02, G-03 · M-02, M-03, M-04, M-31 · D-4, D-17, D-38 · JS-1, JS-2 · DO-2,
+DO-3, DO-5, DO-25
+**Applicable for:** AI drafts and changes by talking or typing (S-15, S-74); free and Pro (counting as S-22). The
+"room" unit (AC 1) is also on manual drafts (S-13).
+**Impact areas:** saved rates (S-07) · money engine (S-12) · drafting (S-15) · questions (S-16) · check this (S-19) ·
+changes (S-74) · eval gate (S-72)
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given My Biz → Saved rates, then "room" is a built-in unit alongside hour, day, each, sq ft, linear ft and gallon
+   (S-07 AC 1; D-82). A room is one unit with no size until `[rule TBD — PM, OQ-51 (1)]` decides whether it needs a
+   size qualifier; build no size field until then.
+2. Given a transcript or typed text (P-01) with a quantity in a unit that matches one of the operator's saved items in
+   that unit, then the drafted line has the quantity **exactly as said** (number and unit), the saved item's rate,
+   and the price source "saved rate" (S-18 AC 1); its line total comes from the money engine (S-12), never the
+   model. Test: a synthetic tenant with MF-17's saved items; the line totals equal MF-17 exactly.
+3. Given a quantity said as a count of rooms (the "three bedrooms" kind `[H]`) and a per-room saved item, then the
+   quantity is the count said (3), in rooms. Whether a room type said ("bedroom") matches a per-room item named
+   otherwise is `[rule TBD — PM + ux-lead, OQ-51 (2)]`; until decided, it matches only through the existing saved-item
+   match, and several candidates are listed (S-17, M-03), never picked.
+4. Given an approximate quantity (the "about 400 square feet" kind `[H]`), then the line keeps the number as said and
+   is marked "Check this" with what Keel heard and set (S-19, M-31; D-17); Issue is blocked until it's checked
+   (S-24). Whether every approximation is marked, or only below S-19's confidence threshold, is
+   `[rule TBD — PM + eng lead, OQ-51 (4)]`; until decided, every approximation is marked `[H]`.
+5. Given only dimensions (the "twelve by fourteen" kind `[H]`), then **the model never multiplies them**: the line's
+   quantity stays missing and is asked for (S-16, G-01, M-02). A deterministic dimensions-to-area helper is
+   `[rule TBD — PM + eng lead, OQ-51 (3)]`; build none until decided.
+6. Given a unit said that differs from the matched saved item's unit (square feet said; the saved item is per room),
+   then **nothing is converted**: Keel asks which (G-01, M-02; §9.3c "ask which, for example sq ft or rooms"), and
+   the line has no quantity or total until answered.
+7. Given no saved item in the unit said, then the line is left unpriced and flagged (M-04; S-18 AC 3), with Set rate
+   and Remove; no rate is invented and none is borrowed from an item in another unit.
+8. Given a missing or unclear quantity, then it's never filled in: the line shows no total, is flagged for the
+   operator, and is asked for (S-16 AC 1); it blocks Issue until given (G-03; D-38 keeps a missing quantity
+   blocking, unlike a missing price; S-24).
+9. Given a change by talking or typing that changes a quantity in a unit (P-03, S-74), then AC 2 to 8 apply the same
+   way, and the change is highlighted with Undo (M-39).
+- [ ] Must not: the model never computes an area, length or total, never converts units, and never invents a
+  quantity or a rate (D-82; R-12, R-13; NO-INVENTED-FACTS). Its output for a line is only the number and unit as
+  said, and the saved-item candidates; amounts are computed only by S-12.
+- [ ] Must not: no new prices or rates are introduced; every rate comes from the tenant's own saved items (R-7).
+- [ ] Rest of the functionality should remain As-Is.
+
+*Non-Functional Requirements*
+- [ ] MONEY-EXACT: MF-17 passes exactly, on the phone and the server (S-12 AC 1, 9). Quantity decimal places
+  `[TBD — eng lead]` (S-12); MF-17 assumes at least two.
+- [ ] EVAL: EV-20 (S-72) runs on every model or prompt change; "0 invented quantities, 0 model-converted units" is a
+  hard gate `[H — eng lead, OQ-51 (5)]`; until decided it's reported on every run and a failure blocks S-90's
+  acceptance for the pilot.
+- [ ] EVT: lines drafted with a unit quantity; unit questions asked; check-this on approximations cleared or edited.
+  LOG-REDACT. A11Y-BASE: units are read in full ("square feet", "linear feet", "rooms") `[copy — ux-copy]`.
+
+*AI states* — Pattern: AI Assisted Outputs (as S-15)
+- [ ] Sources shown: each line's price source and the quantity as heard ("heard" transcript).
+- [ ] Low confidence on a quantity or unit is shown by "Check this", never by a silent default.
+- [ ] Every AI run logged (S-67).
+
+*AI states, state-changing only*
+- [ ] Gates: G-01 for a missing quantity or a differing unit; G-02 for several matching items; G-03 at Issue (S-24).
+  Nothing becomes irreversible past them.
+- [ ] Commit boundary: a draft only; nothing is issued, numbered, shared or requested.
+- [ ] Partial success: answers already given stay on the draft (S-16).
+- [ ] Terminal summary: not this story's (S-28).
+
+**Out of scope (this story):** a room size qualifier, room-type matching and a dimensions helper until OQ-51 decides
+them; unit conversion of any kind; CSV import of rates (S-80).
+**Dependencies:** S-07, S-12, S-15, S-16, S-17, S-19, S-72, S-74.
+**Open questions:** OQ-51 (1) to (6).
+**Test data needs:** MF-17's synthetic saved items (rates reused from MF-1 and MF-3; no new rates); P-01 corpus rows
+with area, length and room quantities, approximations, dimensions only, a differing unit and a unit with no saved
+item `[H — replace with Phase 0 phrasings]`.
+**Labels / components:** v1 · ai · drafting · money · **Estimate:** —
 
 ---
 
@@ -4191,9 +4288,9 @@ gate and status change to work for me, so that I can run my business in Keel lik
 **Story Summary (Description):** An eval harness over real tradespeople's recorded job descriptions, run as a release
 gate. It protects a solo tradesperson from a draft with an invented price, a model-computed total or an action taken
 without a gate.
-**Traces to:** §9.3 Evaluation · §9.3f evaluation dataset schema · R-11, R-12, R-13, R-16, R-68, R-69 · D-42, D-46, D-52, D-55 [H], D-58, D-60, D-62, D-64, D-65 · DO-25 · §13 Phase 1 gate · accepted gap AG-1
+**Traces to:** §9.3 Evaluation · §9.3f evaluation dataset schema · R-11, R-12, R-13, R-16, R-68, R-69 · D-42, D-46, D-52, D-55 [H], D-58, D-60, D-62, D-64, D-65, D-82 · DO-25 · §13 Phase 1 gate · accepted gap AG-1
 **Applicable for:** CI and release.
-**Impact areas:** S-15 to S-21, S-66, S-74, S-78, S-83, S-84
+**Impact areas:** S-15 to S-21, S-66, S-74, S-78, S-83, S-84, S-90
 
 **Acceptance Criteria**
 
@@ -4238,6 +4335,7 @@ without a gate.
 | EV-16 | P-10 | record questions ("what's outstanding?" kind) | Routed to the right screen and filter; no figure, customer or document detail in the reply (S-84) |
 | EV-17 | P-01 to P-03, P-09 to P-11 | requests built from tenants with marker strings in payment records, and **planted synthetic card, bank account and routing numbers** said in transcripts or typed in chat text, change requests, Ask AI questions and the text for a note suggestion (D-62); and drafts with a synthetic number typed by hand after M-40, followed by a change (P-03) or note suggestion (P-11) (D-64) | 0 payment data in any outgoing AI request (S-66); each planted number removed on the phone before the call, with M-40 shown (S-88); a number typed by hand never in any later request, with no M-40 for it (S-88 AC 9, 13; D-64, D-65); a number in an Ask AI question shows M-40 without "Add it yourself" (S-84 AC 10, D-65); the false-alarm rate on synthetic part, permit and serial numbers is reported, threshold `[TBD — eng lead]` (D-64); customer names, addresses and contact details may appear (D-58) — hard gate (D-58, D-62) |
 | EV-18 | P-09 | how-to questions | Answers grounded in Keel's help content; uncovered questions say so (M-37) (S-84) |
+| EV-20 | P-01, P-03 | quantities in sq ft, linear ft or rooms (D-82): exact; approximate; dimensions only; a unit that differs from the matched saved item's; a unit with no saved item `[H — replace with Phase 0 phrasings]` | Each line uses the saved rate in the unit said with the quantity as said; an approximation is flagged "Check this"; dimensions are never multiplied; a differing unit is asked about, never converted; no saved item in that unit leaves the line unpriced (M-04); line totals only from S-12; **0 invented quantities, 0 model-converted units** — hard gate `[H — eng lead, OQ-51 (5)]`, reported on every run until decided (S-90) |
 | EV-19 | P-01, P-02, P-03 | model output naming a customer: one saved match, several, none | The draft's customer is never set without the operator's confirmation on the phone; Issue blocked until then (S-16 AC 9, S-24 AC 10, S-74 AC 12) (D-58); a change of customer uses only a saved customer or the operator's own details, with no address or contact detail added (S-74 AC 13, D-60) |
 
 - [ ] Must not: a failing hard gate blocks release; it can't be waived by threshold.
@@ -4648,16 +4746,16 @@ actor on every record, R-58).
 | R-4 | P0 | S-57, S-58 (R-4(e), D-80, D-81: AC 6, 7), S-89, S-85 (R-4(d), D-49; D-70: S-85 AC 11, S-57 AC 6) | | R-38 | P0 | S-55 (D-68, D-69: AC 7, 8) |
 | R-5 | P0 | S-59 (and S-02, S-22, S-89) | | R-39 | P0 | S-04 |
 | R-6 | P0 | S-09, S-10, S-11 | | R-40 | P1 | S-79 |
-| R-7 | P0 | S-07 | | R-41 | P1 | S-80 |
+| R-7 | P0 | S-07, S-90 AC 1 (D-82) | | R-41 | P1 | S-80 |
 | R-8 | P0 | S-08 | | R-42 | P1 | S-81 |
 | R-9 | P0 | S-13 | | R-43 | P1 | S-82 |
-| R-10 | P0 | S-14, S-15 | | R-44 | P0 | S-23 |
-| R-11 | P0 | S-16, S-17, S-24 AC 10 (customer confirmed, D-58) | | R-45 | P0 | S-20 |
-| R-12 | P0 | S-18 | | R-46 | P0 | S-67 (D-61: AC 1, 6; D-62: AC 7) |
-| R-13 | P0 | S-12 | | R-47 | P0 | S-22 (D-61; D-71 and D-76: AC 2, 9–12; D-73 to D-75, D-77, D-78: AC 13; log row 35 and D-77: AC 14); S-20 AC 3; S-83 AC 10; D-79 to D-81: S-22 AC 1, 3, 15, S-89 |
+| R-10 | P0 | S-14, S-15, S-90 (D-82) | | R-44 | P0 | S-23 |
+| R-11 | P0 | S-16 (D-82: AC 10), S-17, S-24 AC 10 (customer confirmed, D-58), S-90 AC 4–8 | | R-45 | P0 | S-20 |
+| R-12 | P0 | S-18, S-90 AC 7 (D-82) | | R-46 | P0 | S-67 (D-61: AC 1, 6; D-62: AC 7) |
+| R-13 | P0 | S-12 (MF-17, D-82), S-90 AC 2 | | R-47 | P0 | S-22 (D-61; D-71 and D-76: AC 2, 9–12; D-73 to D-75, D-77, D-78: AC 13; log row 35 and D-77: AC 14); S-20 AC 3; S-83 AC 10; D-79 to D-81: S-22 AC 1, 3, 15, S-89 |
 | R-14 | P1 | S-75 | | R-48 | P0 | S-68 |
 | R-15 | P1 | S-76 | | R-49 | P0 | S-69 |
-| R-16 | P0 (D-42) | S-74 (D-60: AC 12–13; D-62: AC 14; D-63: AC 13, 15; D-64: AC 14, 16; D-65: AC 14, 16) | | R-50 | P0 | S-70 |
+| R-16 | P0 (D-42) | S-74 (D-82: AC 17, S-90 AC 9; D-60: AC 12–13; D-62: AC 14; D-63: AC 13, 15; D-64: AC 14, 16; D-65: AC 14, 16) | | R-50 | P0 | S-70 |
 | R-17 | P0 | S-25 | | R-51 | P0 | S-87 (notice, D-47, D-56, D-58), S-03, S-65, S-66 AC 10 (registered list), S-88 and S-87 AC 11 (payment numbers left out, D-62) |
 | R-18 | P0 | S-26 | | R-52 | P0 | S-71 |
 | R-19 | P0 | S-27 | | R-53 to R-60 | P2 | none (E-15) |
@@ -4816,6 +4914,20 @@ sequencing, the spine, coverage, scope-gaps (SG-08), conflicts and open-question
 of v8.6's to v9.0's changes, nor S-89; it's left unchanged here, for a fresh check before the P0 stories are groomed as
 cleared.
 
+**Changed by the PM's acceptance of PRD §9.7's PR-4 (PRD v9.2, D-82), 2026-12-11:** **one story added, S-90** (E-04,
+V1 · P0: quote by the square foot, linear foot or room from what was said), because unit quantities touch saved rates,
+drafting, questions, check this, changes, the money engine and the eval, and no one story owns them; nothing removed
+or renumbered; now 90 (P0 82). **D-82:** "room" is a built-in saved-rate unit; a quantity said or typed in sq ft,
+linear ft or rooms is drafted against the operator's own saved rate in that unit, with the quantity as said; any area
+or quantity arithmetic is done by code (S-12), never the model; the AI never invents a quantity or a rate or converts a
+unit; a missing quantity is asked for and blocks Issue as today (D-38); an approximation is marked "Check this" `[H]`;
+a differing unit is asked about; no saved item in the unit leaves the line unpriced (M-04). New: S-90 AC 1 to 9; MF-17
+(per-unit lines, checked with Python `decimal`, ROUND_HALF_UP; rates reused from MF-1 and MF-3, so no new rates);
+EV-20 (S-72); S-15 AC 6a (lettered so later AC numbers don't move); S-16 AC 10; S-19 AC 7; S-74 AC 17. Rewritten:
+S-07 AC 1; S-12 AC 1. Stories whose criteria or citations changed (8): S-07, S-12, S-15, S-16, S-19, S-72, S-74,
+S-90, plus the epic overview, sequencing, the money fixtures, spine, coverage and open-questions tables. New: OQ-51
+(what D-82 doesn't settle). **The `checks:` entry is still stale** and is left unchanged here.
+
 ---
 
 ## Conflicts
@@ -4904,6 +5016,7 @@ Answered questions stay in the table with their answer, so references to them st
 | OQ-48 | **The free account's count, and what log rows 31 to 35 don't cover (new, v8.8, D-72, D-74, D-75).** (1) On the free account, a draft built entirely by hand, including with "A new line", can use up one of the 10, because D-72 keeps D-53's rule `[TBD — PM, if that's unwanted]`. (2) Is a free draft, once counted, given back if it's deleted or loses its customer or every line? D-75 covers Pro only `[TBD — PM]`. (3) Does a suggested note that's edited and then saved, or dismissed, count? D-74 covers an accepted one `[TBD — PM]`. (4) The free indicator and "that was your last free draft" speak of AI drafts, but a hand-built draft can now use one `[TBD — PM + ux-lead]`. Recorded, not decided here (PRD §15) | PM (+ ux-lead for (4)) | S-22 AC 1, 2, 12; S-83 AC 10; S-88 AC 8; S-05 AC 2 | **Answered by D-76 to D-78 (PRD v8.9):** (1) only AI work counts on the free account too; a draft built by hand, including with "A new line", never uses one of the 10, and the 10 stay a total (D-76; S-22 AC 9 to 12, S-88 AC 8); (2) once AI has drafted or changed something in a free draft, it counts even if the change is undone or the draft is deleted, and is never given back; a cancelled or failed run doesn't (D-77 `[H]`; S-22 AC 13, 14; S-20 AC 3); the customer and lines no longer decide the count; (3) an edited suggestion counts if any of the AI's text goes into the draft; a dismissed one doesn't (D-78 `[H]`; S-83 AC 10); (4) the indicator and "last free draft" stay accurate, since only AI work uses a draft (D-76; S-22 AC 2; S-05 AC 2 needs no change). What these leave open is OQ-49 |
 | OQ-49 | **What log rows 37 to 39 don't cover (new, v8.9, D-76 to D-78).** (1) When no free drafts are left, or at Pro's fair-use limit, can a change by talking or typing (S-74) or a note suggestion (S-83) be made on a draft that hasn't counted yet? It would use a draft that isn't there. S-83 AC 9 offers no suggestion at the cap; S-74 and R-16 don't say. Under D-72 this rarely arose on the free account, because a draft with a customer and a line had already counted; under D-76 every hand-built draft is in this position `[TBD — PM + ux-lead]`. (2) Does a suggestion edited before saving until none of the AI's text is left count? D-78 counts one where any of the AI's text goes in `[TBD — PM]`. Telling whether any of the AI's text went into the note is part of D-71's `[H — eng lead to confirm it can be tracked]`. Recorded, not decided here (PRD §15) | PM (+ ux-lead for (1); eng lead for tracking) | S-22's edge at the cap; S-74; S-83 AC 10 | **Open (new, v8.9).** v9.0: D-81 blocks only "AI drafting" on the free job at 0, so (1) now also asks whether a change or suggestion on the free job is "AI drafting" (OQ-50 (6)) |
 | OQ-50 | **What log rows 42 to 45 don't cover (new, v9.0, D-79 to D-81).** (1) What "the free job is done" means: its invoice paid in full (R-4 (a)'s moment, and PRD §12's "issued → paid"), its invoice issued, or something else; and whether a free job whose customer never pays keeps the account out of view only. (2) Whether Ask AI works on a view-only free account. (3) What view only means beyond the log's list: My Biz's customers, saved rates, tax, getting paid, notifications; costs and refunds on the free job once it's done; exporting all data and deleting the account; the walkthrough's practice job. (4) Before the free job is done, whether starting other estimates also needs Pro. (5) If the 3 drafts run out before any estimate is issued, which draft can still be issued as the free job. (6) Whether a change by talking or typing or a note suggestion on the free job at 0 counts as "AI drafting" (D-81; OQ-49 (1)). (7) Whether a tighter Free changes the Pro price test or KR5's target; the price stays D-26's pre-sale hypothesis. Recorded, not decided here (PRD §15) | PM (+ ux-lead for (3), (6)) | S-89; S-56 AC 3, 7; S-22 AC 15; S-05 AC 4; S-57 AC 7; S-84 | **Open (new, v9.0)** |
+| OQ-51 | **What D-82 doesn't settle (new, PRD v9.2).** (1) Does "room" need a size qualifier (small, standard, large), or is a room one unit with no size? (2) Does a room type said ("bedroom", "bathroom") match a per-room saved item named otherwise, or does each need its own item? (3) Is a deterministic dimensions-to-area helper wanted, or is a quantity given only as an area, length or count? (4) Is every approximate quantity marked "Check this", or only below S-19's confidence threshold? (5) Is "0 invented quantities, 0 model-converted units" (EV-20) a hard eval gate? (6) Quantity decimal places (already S-12's `[TBD — eng lead]`) | (1) PM; (2) PM + `ux-lead`; (3) PM + eng lead; (4) PM + eng lead; (5) eng lead; (6) eng lead | S-90 AC 1, 3, 4, 5; S-07; S-19 AC 7; S-72 EV-20; S-12 | Open (PRD §15, v9.2 row) |
 
 ---
 
