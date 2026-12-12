@@ -311,7 +311,7 @@ function PlanCard({ freeJob, aiLeft, onPro, onOpenFreeJob }: {
 function FreeBanner({ onPro }: { onPro: () => void }) {
   const c = useColors()
   return (
-    <YStack accessibilityRole="summary" borderRadius="$3" borderWidth={1} borderColor="$borderColor" backgroundColor="$surface"
+    <YStack borderRadius="$3" borderWidth={1} borderColor="$borderColor" backgroundColor="$surface"
       overflow="hidden" padding="$3" gap="$2">
       <View pointerEvents="none" style={{ position: 'absolute', inset: 0, backgroundColor: c.action, opacity: 0.06 }} />
       <XStack gap="$3" alignItems="center">
