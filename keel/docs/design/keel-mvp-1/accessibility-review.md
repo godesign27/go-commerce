@@ -6,7 +6,7 @@ aliases: [Keel MVP 1, Keel V1, keel-mvp-1]
 status: draft
 author: ux-lead (accessibility-review)
 created: 2026-11-29
-updated: 2026-12-11 # Free banner card: accessibilityRole "summary" dropped (commit ec4b7f8), §2.4 and §6 updated. Earlier the same day: PM app changes (commit c2df3b9): §2.4 notes on the Free banner insight card and the sample records bar (DD-76, DD-77) [H]; §6 device check. Earlier the same day: PRD v9.2, D-82: new §2.5, units read in full, the unit question and the "Quantity missing" line state (DD-72 to DD-75) [H]; §6 device checks; §8 build note. Earlier the same day: Free plan tightened (log rows 42 to 45): new §2.4, locked actions and the Pro upgrade screen (DD-69 to DD-71) [H]; §8 build notes. Earlier the same day, notes only: icons are decorative and every control keeps a text label (DD-68, commit de209a4; §2.1, §6). Earlier the same day, notes only: PM decisions on PRD v8.6 (log row 27): My Biz → Help stays and opens the written steps offline (§2.1, §5); the PRD-conflict notes cleared (R-62 rewritten in v8.6, D-69); empty-state drawings (DD-67) added to §2.1 and §6. Earlier the same day, notes only: the "?" is replaced by Ask AI on each screen (PM decision log row 24; decided by the PM 2026-12-11, PRD R-62 not yet changed); the dark accent's [H] is cleared (log row 25, PRD v8.5), still not checked as rendered. Earlier, 2026-12-10, note only: the accent is now plum #8E2C8A (PRD D-45, design DD-45); the #1F4FB8 rows below are history, recomputed plum figures are in ux-keel-design.md DD-45. The review itself wasn't re-run
+updated: 2026-12-11 # Every way back in the action bar (DD-78 to DD-80, commit 1c3b6c9): §2.1 reading order and names, §2.4 Leave sample records and Not now, §6 checks. Earlier the same day: Free banner card: accessibilityRole "summary" dropped (commit ec4b7f8), §2.4 and §6 updated. Earlier the same day: PM app changes (commit c2df3b9): §2.4 notes on the Free banner insight card and the sample records bar (DD-76, DD-77) [H]; §6 device check. Earlier the same day: PRD v9.2, D-82: new §2.5, units read in full, the unit question and the "Quantity missing" line state (DD-72 to DD-75) [H]; §6 device checks; §8 build note. Earlier the same day: Free plan tightened (log rows 42 to 45): new §2.4, locked actions and the Pro upgrade screen (DD-69 to DD-71) [H]; §8 build notes. Earlier the same day, notes only: icons are decorative and every control keeps a text label (DD-68, commit de209a4; §2.1, §6). Earlier the same day, notes only: PM decisions on PRD v8.6 (log row 27): My Biz → Help stays and opens the written steps offline (§2.1, §5); the PRD-conflict notes cleared (R-62 rewritten in v8.6, D-69); empty-state drawings (DD-67) added to §2.1 and §6. Earlier the same day, notes only: the "?" is replaced by Ask AI on each screen (PM decision log row 24; decided by the PM 2026-12-11, PRD R-62 not yet changed); the dark accent's [H] is cleared (log row 25, PRD v8.5), still not checked as rendered. Earlier, 2026-12-10, note only: the accent is now plum #8E2C8A (PRD D-45, design DD-45); the #1F4FB8 rows below are history, recomputed plum figures are in ux-keel-design.md DD-45. The review itself wasn't re-run
 source:
   - keel/docs/prd/keel-mvp-1.md v6 (R-52, R-61, R-63, R-64, R-67; D-10, D-11, D-33)
   - keel/docs/design/keel-mvp-1/detailed-prototype.html (2026-11-29)
@@ -74,6 +74,13 @@ reliance on colour help Jess as much as they help anyone using assistive technol
   default, and each icon keeps its accessible name. Icon tints come from theme roles; an icon beside text isn't
   required to meet 3:1 (WCAG 1.4.11 applies only when the icon is needed to understand the control). Not yet
   checked with VoiceOver on a device (§6).
+- **Ways back are the first action in the bar (DD-78, 2026-12-11) [H].** The vertical action bar comes **after the
+  page content** in VoiceOver order; inside it, after the expand button, the **back or close is the first action**,
+  then the screen's other actions, main action last. So a VoiceOver user reads the page, then meets the way back
+  first. Each back's name is its label ("Back to Jobs", "Back to My Biz", "Back to job", "Leave sample records",
+  "Not now"); the symbols are decorative. With names hidden (DD-57) the names don't change. The VoiceOver escape
+  gesture (two-finger Z) should do the same as the bar's top action on every screen that has one [H — eng]. The chat
+  screens keep their control at the top left, first in reading order (Q-105).
 - **The tab bar** is a navigation landmark named "Main"; the current tab is marked as current (R-39).
   "New" is named "New estimate". On iPad the same five items sit at the top, or in the sidebar variant.
 - **Sheets and gates** are modal dialogs with a name ("Record a refund", "Issue confirmation, new
@@ -129,7 +136,7 @@ Not yet run on a device or in the built app (§6).
   free job" and "Plan, Free, 2 AI drafts left".
 - **The upgrade screen** is a modal (`accessibilityViewIsModal`); on open, focus goes to the reason line's title
   (announced, e.g. "Starting another estimate needs Pro."), then the "Keel Pro" heading. "What Pro adds" and "What you
-  keep on Free" are headings with list items; icons hidden. **Not now** and the close return focus to the control that
+  keep on Free" are headings with list items; icons hidden. **Not now** (*2026-12-11, DD-80: the action bar's top action, read after the page content*) and the close return focus to the control that
   opened it. Escape (the two-finger Z) closes it like Not now.
 - **The test-build alert** is a system alert, announced as written; nothing changes after it.
 - **The plan card's title is a heading**; its See what Pro adds button is the screen's one primary action.
@@ -143,7 +150,8 @@ Not yet run on a device or in the built app (§6).
   barely changes the background, so the text keeps its surface contrast; check it in dark mode too. The tint isn't
   the only sign of anything: the words carry the message (DD-09).
 - **The sample records bar (DD-76, 2026-12-11) [H]:** the "Sample records" tag is text, read as written; the button's
-  name is its label, "Leave sample records" (the chevron is decorative). Reading order: tag, then button. If the tag
+  name is its label, "Leave sample records" (the symbol is decorative). *2026-12-11 (DD-79): the button is now the
+  action bar's top action at a tab's top level, so reading order is the tag, the page, then Leave sample records.* If the tag
   is removed (Q-104), the button's words alone still tell a VoiceOver user the records are sample.
 
 ### 2.5 Quantities said in a unit (D-82, S-90; DD-72 to DD-75; added 2026-12-11) [H]
@@ -244,6 +252,7 @@ its main action without scrolling at AX5 (§6).
 | Icons (DD-68): VoiceOver skips every SF Symbol and reads each label once; the "How Keel works" steps read in order; symbols at the largest text sizes and in dark mode; Voice Control reaches each control by its visible name | Needs the built app on a device | Design + eng |
 | Units (DD-72, DD-75): VoiceOver reads "square feet", "linear feet", "rooms" on lines, totals and pills; Voice Control reaches the "sq ft" pill by saying "sq ft" (WCAG 2.5.3); eight pills wrapping and stacking at AX sizes | Needs the built app on a device with VoiceOver and Voice Control | Design + eng |
 | Free banner insight card (DD-77): reads as its plain contents (title, line, button) now that the `summary` role is dropped (ec4b7f8); text contrast on the tinted surface in light and dark; the card at AX sizes (button stacks under the text) | Needs the built app on a device | Design + eng |
+| Ways back (DD-78 to DD-80): VoiceOver reaches the bar after the page and its back first; the escape gesture matches the bar's top action; Voice Control reaches "Back to …" by name with names hidden; the bar covering list-row values at a tab's top level in sample records (Q-106) at large text sizes | Needs the built app on a device | Design + eng |
 | Reading level of the copy deck (target about grade 6 [H]) | Needs a review with real users | Research, Phase 0 |
 
 ## 7. Fixes made in this pass
