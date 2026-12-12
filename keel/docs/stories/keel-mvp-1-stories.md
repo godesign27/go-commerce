@@ -7,11 +7,11 @@ aliases: [Keel MVP 1 stories, Keel V1 stories, keel-mvp-1 stories]
 status: draft
 author: product-lead (story-generator)
 created: 2026-12-10
-updated: 2026-12-11 # PRD v9.2 applied: D-82 (PR-4 accepted: "room" built-in unit; unit quantities drafted against saved per-unit rates; arithmetic by code only; new story S-90, MF-17, EV-20, OQ-51); PRD v9.0 applied: D-79 (Free gets 3 AI drafts in total, not 10); log row 43 confirms D-2 (one job free, estimate to paid; everything after needs Pro); D-80 (Free is view only once the free job is done or the 3 drafts are used; new story S-89); D-81 (the free job can always be finished by hand; only AI drafting is blocked). Earlier: PRD v8.9 applied: D-76 (only AI work counts on the free account too; the free 10 stay a total); D-77 (D-71's edges apply on the free account: an undone change, an accepted note suggestion and a deleted draft still count and are never given back; a cancelled or failed run doesn't); D-78 (an edited note suggestion counts, a dismissed one doesn't). Earlier: PRD v8.8 applied: D-72 (D-71 applies to Pro's monthly limit only; the free 10 keep D-53's rule, a customer and a line); D-73 to D-75 (an undone AI change, an accepted note suggestion and a deleted draft still count on Pro); log row 35 in D-71 (a cancelled or failed run doesn't count). Earlier: PRD v8.7 applied: log row 27 (My Biz → Help stays, in D-69); row 29 (one dismissal counts once, in D-68); D-70 (the free job's skip doesn't count toward the 3); D-71 (only AI work counts toward the AI drafting limit). Earlier: PRD v8.6 applied: D-65's reading confirmed (log row 21); D-66 ("A new line"); D-67 (draft and void invoices under All only); D-68 (costs card on the job and on Home); D-69 (Ask AI in place of the "?"). Earlier: PRD v8.4 applied: log row 18 (D-64's reading confirmed) and D-65 ("Add to which line?"; M-40 in Ask AI; no repeats)
-epics: 15
-stories: 90 # P0 82 (S-01 to S-74, S-83 to S-90) · P1 8 (S-75 to S-82, V1.1) · P2 0 (E-15 placeholder)
+updated: 2026-12-11 # PRD v9.3 applied: D-83 and D-84 (deposit: optional percentage set per estimate, of total with tax; credited on the final invoice; difference refunded, operator confirms) (PR-1 accepted into MVP 1: the estimate as a secure link; new epic E-16, S-91 to S-97; MF-18, MF-19; OQ-52, OQ-53; S-81 superseded); PRD v9.2 applied: D-82 (PR-4 accepted: "room" built-in unit; unit quantities drafted against saved per-unit rates; arithmetic by code only; new story S-90, MF-17, EV-20, OQ-51); PRD v9.0 applied: D-79 (Free gets 3 AI drafts in total, not 10); log row 43 confirms D-2 (one job free, estimate to paid; everything after needs Pro); D-80 (Free is view only once the free job is done or the 3 drafts are used; new story S-89); D-81 (the free job can always be finished by hand; only AI drafting is blocked). Earlier: PRD v8.9 applied: D-76 (only AI work counts on the free account too; the free 10 stay a total); D-77 (D-71's edges apply on the free account: an undone change, an accepted note suggestion and a deleted draft still count and are never given back; a cancelled or failed run doesn't); D-78 (an edited note suggestion counts, a dismissed one doesn't). Earlier: PRD v8.8 applied: D-72 (D-71 applies to Pro's monthly limit only; the free 10 keep D-53's rule, a customer and a line); D-73 to D-75 (an undone AI change, an accepted note suggestion and a deleted draft still count on Pro); log row 35 in D-71 (a cancelled or failed run doesn't count). Earlier: PRD v8.7 applied: log row 27 (My Biz → Help stays, in D-69); row 29 (one dismissal counts once, in D-68); D-70 (the free job's skip doesn't count toward the 3); D-71 (only AI work counts toward the AI drafting limit). Earlier: PRD v8.6 applied: D-65's reading confirmed (log row 21); D-66 ("A new line"); D-67 (draft and void invoices under All only); D-68 (costs card on the job and on Home); D-69 (Ask AI in place of the "?"). Earlier: PRD v8.4 applied: log row 18 (D-64's reading confirmed) and D-65 ("Add to which line?"; M-40 in Ask AI; no repeats)
+epics: 16
+stories: 97 # P0 89 (S-01 to S-74, S-83 to S-97; S-81 superseded by D-83 but kept) · P1 8 (S-75 to S-82, V1.1) · P2 0 (E-15 placeholder)
 source:
-  - keel/docs/prd/keel-mvp-1.md (v9.2, updated 2026-12-11; R-1 to R-69, P-01 to P-11, N-01 to N-20, G-01 to G-10, M-01 to M-40, D-1 to D-82; feature_type agentic, side-effect type publish)
+  - keel/docs/prd/keel-mvp-1.md (v9.3, updated 2026-12-11; R-1 to R-69, P-01 to P-11, N-01 to N-20, G-01 to G-10, M-01 to M-40, D-1 to D-84; feature_type agentic, side-effect type publish)
   - keel/docs/prd/keel-mvp-1-pm-decisions-2026-12-10.md (the PM's decision log; rows 1 to 7 recorded in the PRD as D-40 to D-55; "Follow-up decisions" rows 8 to 11 as D-56 to D-58, PRD v8.1; "Follow-up decisions, 2026-12-10 (on PRD v8.1)" rows 12 to 15 as D-59 to D-62, PRD v8.2; "Follow-up decisions, 2026-12-10 (on PRD v8.2's OQ-39, OQ-40)" rows 16 and 17 as D-63 and D-64, PRD v8.3; "Follow-up decisions, 2026-12-10 (on PRD v8.3)" row 18 in D-64 and row 19 as D-65, PRD v8.4; "Follow-up decisions, 2026-12-11 (on PRD v8.4)" row 21 in D-65 and rows 20, 22, 23, 24 as D-66 to D-69, PRD v8.6; "Follow-up decisions, 2026-12-11 (on PRD v8.6)" row 27 in D-69, row 29 in D-68, and rows 28 and 30 as D-70 and D-71, PRD v8.7; "Follow-up decisions, 2026-12-11 (on PRD v8.7)" row 35 in D-71 and rows 31 to 34 as D-72 to D-75, PRD v8.8; row 36 is design copy and app only; "Follow-up decisions, 2026-12-11 (on PRD v8.8)" rows 37 to 39 as D-76 to D-78, PRD v8.9; rows 40 and 41 are app and design copy only)
   - keel/docs/jtbd/keel-jtbd.md (2026-11-28; JS-1 to JS-7, DO-1 to DO-25; read only)
   - keel/docs/design/keel-mvp-1/ux-keel-design.md (2026-12-10; F-0 to F-22, DD-01 to DD-57, Q-1 to Q-79; read only. 2026-12-11: Q-84, Q-89 to Q-91 cited for v8.6's open items)
@@ -54,8 +54,8 @@ checks:
 
 # Keel MVP 1: story set
 
-**Product:** Keel (GO Commerce; not a ZAIDYN product) · **Source:** [PRD v9.2](../prd/keel-mvp-1.md) and the PM's
-[decisions of 2026-12-10](../prd/keel-mvp-1-pm-decisions-2026-12-10.md) (D-40 to D-55; follow-ups D-56 to D-82) ·
+**Product:** Keel (GO Commerce; not a ZAIDYN product) · **Source:** [PRD v9.3](../prd/keel-mvp-1.md) and the PM's
+[decisions of 2026-12-10](../prd/keel-mvp-1-pm-decisions-2026-12-10.md) (D-40 to D-55; follow-ups D-56 to D-84) ·
 **Design:** [ux-keel-design.md](../design/keel-mvp-1/ux-keel-design.md), [ux-flows.md](../design/keel-mvp-1/ux-flows.md),
 [ux-copy.md](../design/keel-mvp-1/ux-copy.md) · **Target release:** Phase 1 V1 pilot, then Phase 2 launch (all
 P0); Phase 3 V1.1 fast-follow (P1); Later (P2), per PRD §13. There are no hard dates.
@@ -63,7 +63,8 @@ P0); Phase 3 V1.1 fast-follow (P1); Later (P2), per PRD §13. There are no hard 
 ## How to read this set
 
 - **Epics follow feature areas.** E-01 to E-13 are V1 (P0). E-14 is V1.1 (P1). E-15 is the P2 placeholder. S-74
-  moved from E-14 into E-04 (D-42); new stories S-83 to S-90 sit at the end of the epic they belong to.
+  moved from E-14 into E-04 (D-42); new stories S-83 to S-90 sit at the end of the epic they belong to. E-16 (the estimate link, D-83, S-91 to S-97) sits
+  after E-06 in this file, though numbered last.
 - **Every story traces** to R-n IDs, to JTBD desired outcomes (DO-n) and job stories (JS-n), and, where it
   touches the assistant or a gate, to the PRD's P-nn prompts, N-nn nodes, G-nn gates and M-nn messages (§9.3).
   Design flows (F-n) and design decisions (DD-n) are cited where they settle detail the PRD leaves to design.
@@ -86,7 +87,7 @@ P0); Phase 3 V1.1 fast-follow (P1); Later (P2), per PRD §13. There are no hard 
   every number here comes from the PRD.
 - **Estimates are blank.** GO Commerce has no tracker and no estimation scale yet.
 - **Story IDs are durable.** Keep an ID with its story through splits and merges; a new story gets the next
-  unused ID (S-91 onward). Never renumber.
+  unused ID (S-98 onward). Never renumber.
 
 ### Baseline criteria (referenced by name, not repeated)
 
@@ -166,12 +167,15 @@ All values are synthetic. Totals are what the money engine must return, exactly.
 | MF-14 | Estimated fee from a **synthetic test schedule** of 3.0% + $0.25 (a test value only, not any provider's rate) on a $1,029.99 payment | $31.15 (31.1497, rounded once, half up to the cent: D-55 [H — eng lead] applies D-29 to fee estimates) |
 | MF-15 | **Overpayment cap (D-54).** MF-6 (part-paid, balance $529.99), then a manual payment entered as $600.00, with "record the balance" chosen | Recorded $529.99 · balance $0.00 · paid · extra $70.01 noted on the payment as change given or tip · cash collected on the invoice $1,029.99 (the $70.01 isn't counted as revenue or cash) · received before tax on this payment $520.19 (the remainder, $1,010.94 − $490.75) · no customer credit |
 | MF-17 | **Per-unit lines (D-82).** Rates reused from MF-1 and MF-3 (synthetic; no new rates). Line A: labour, 412.5 sq ft × $10.05, not taxable. Line B: material, 36.75 linear ft × $38.49, taxable. Line C: labour, 3 room × $65.00, not taxable. Tax 8.25% | A $4,145.63 (4,145.625 rounds half up) · B $1,414.51 (1,414.5075) · C $195.00 · taxable subtotal $1,414.51 · tax $116.70 (116.697075 rounded once, half up) · pre-tax total $5,755.14 · total $5,871.84. A binary-float B gives 1,414.5075000000002 and must not be relied on; decimal arithmetic only. Assumes at least two decimal places for a quantity `[TBD — eng lead]` |
+| MF-18 | **Deposit on the estimate link (D-84): a percentage of the total including tax, credited on the final invoice.** The percentage, **50%, is `[H — example only]`**: no default or range is set. MF-17's estimate (total $5,871.84; pre-tax $5,755.14), approved on the link; deposit 50% of $5,871.84; verified; the final invoice converted with no change; then a verified payment of the balance | Deposit $2,935.92 (2,935.920, no rounding needed) · final invoice total $5,871.84 − deposit paid $2,935.92 = balance due $2,935.92 · deposit received before tax $2,877.57 (2,935.92 × 5,755.14 ÷ 5,871.84) · after the final payment: balance $0.00, paid, received before tax on it $2,877.57 (remainder, $5,755.14 − $2,877.57) · cash collected $5,871.84, never double-counted |
+| MF-19 | **Deposit rounding (D-84; rounding proposed `[H]`: once, half up, on the total, D-29).** 50% `[H — example only]` of MF-1's total $1,029.99. With MF-5 (a "Price to follow" line) the base is "Total so far", also $1,029.99, if an estimate with unpriced lines may carry a deposit `[TBD — PM, OQ-52 (1)]` | Deposit $515.00 (514.995 rounds half up; round-half-even or binary float may give $514.99 and fails) · final invoice $1,029.99 − $515.00 = balance due $514.99 |
+| MF-20 | **Final invoice below the deposit: the difference is refunded (D-84).** MF-18's deposit $2,935.92 paid; the final invoice comes to MF-1's total $1,029.99 (the work was reduced; amounts reused from MF-1); the operator confirms the refund | Balance due $0.00 · refund to the customer $1,905.93 ($2,935.92 − $1,029.99) · no credit carried (D-54) · cash collected net $1,029.99. How the refund is issued and any refund fee are `[TBD — eng lead, OQ-52 (1)]`; its received-before-tax effect depends on tax on the credit `[TBD — accountant advisor]`, so no pre-tax value is asserted |
 | MF-16 | **Refund-to-costs cap (D-48).** MF-9 (net received $829.99), then a manual refund entered as $900.00 | Field shows up to $829.99 · recorded $829.99 · Refunded · net received $0.00 (never below) · excess $70.01 not recorded as a refund; offered as a cost on the job. If it's added, with MF-12's costs: costs $384.01 ($314.00 + $70.01); refund before tax $814.64 (829.99 × 1,010.94 ÷ 1,029.99 = 814.6398…; the remainder rule gives the same, so SG-06 doesn't affect it); net received before tax $0.00 ($1,010.94 − $196.30 − $814.64); profit before your own time −$414.13 ($0.00 − $384.01 − $30.12) |
 
 Discount allocation across a mix of taxable and non-taxable lines, the result of a zero or negative total, and the
 status after refunding everything received on a part-paid invoice, aren't settled by the PRD (SG-03, SG-04, SG-19).
 No fixture asserts them. MF-15 and MF-16 were checked with decimal arithmetic (Python `decimal`, ROUND_HALF_UP) on
-2026-12-10; MF-17 on 2026-12-11.
+2026-12-10; MF-17 to MF-20 on 2026-12-11.
 
 ---
 
@@ -185,6 +189,7 @@ No fixture asserts them. MF-15 and MF-16 were checked with decimal arithmetic (P
 | E-04 | Drafting an estimate (by hand, by voice, by text) | V1 | P0 | S-13 to S-23, S-74, S-83, S-90 |
 | E-05 | Issue, PDF and share | V1 | P0 | S-24 to S-28 |
 | E-06 | Estimate answers: accept, decline, expire, revise | V1 | P0 | S-29 to S-32 |
+| E-16 | The estimate link: review, approve, sign, pay a deposit (D-83) | V1 | P0 | S-91 to S-97 (blocked on OQ-52) |
 | E-07 | Invoicing | V1 | P0 | S-33 to S-36 |
 | E-08 | Getting paid: provider, pay links, payments, refunds, Invoices, notifications | V1 | P0 | S-37 to S-48, S-86 |
 | E-09 | Jobs, Home, costs and the job profit card | V1 | P0 | S-49 to S-55, S-85 |
@@ -201,7 +206,9 @@ No fixture asserts them. MF-15 and MF-16 were checked with decimal arithmetic (P
    others.
 2. **The quote chain is sequential:** S-07/S-08/S-09 → S-13 → S-14 → S-15 → S-16/S-17/S-18/S-19 → S-90 (unit quantities, D-82) → S-24 → S-25
    → S-26 → S-27 → S-28. S-72 (eval gate) must pass before S-15 can be accepted for the pilot.
-3. **Answers and invoicing:** S-25 → S-29/S-30/S-31/S-32 → S-33 → S-34 → S-35 → S-36. The "Price to follow" case
+3. **Answers and invoicing:** S-25 → S-29/S-30/S-31/S-32 → S-33 (the estimate link, D-83: S-91 → S-92 → S-93 → S-94 →
+   S-95, S-97 → S-96, after S-27, S-37, S-38 and S-42; blocked until OQ-52 is answered; S-92 and S-93 first, as they need
+   no deposit). Then S-33 → S-34 → S-35 → S-36. The "Price to follow" case
    is settled by D-40 (an invoice can be made; it can't be issued until every line is priced).
 4. **Getting paid:** S-37 and S-38 → S-39 → S-40/S-41 → S-42 → S-43 → S-44/S-45/S-46 → S-86 → S-47 → S-48.
 5. **Jobs and profit:** S-49 → S-50/S-51; S-52 → S-53; S-46 + S-52 → S-54 → S-85; S-55 last (it reads all of them).
@@ -258,6 +265,7 @@ acceptance criterion) or `EV-nn` (the eval rows in S-72).
 | Pay link (R-28, R-29) | P-05 | pay link decision | N-11, N-15 | G-06, G-09 | provider unavailable; ambiguous result; partial success; failed card payment (link stays active, D-55 [H]) | M-07, M-10, M-13, M-17 | S-39, S-40, S-41 | S-39 AC 1–9; S-40 AC 1–8; S-41 AC 1–7 |
 | Share (R-19) | P-05 | recipient and app | N-12, N-13 | G-05 | share cancelled (partial success) | M-09, M-13 | S-27, S-28 | S-27 AC 1–8; S-28 AC 1–5 |
 | Record acceptance and convert (R-20, R-22) | P-04 | estimate (expired included, D-51) | N-03, N-04, N-16, N-08 | G-02, G-07 | several matches; expired; cancel | M-03, M-21, M-18 | S-29, S-33 | S-29 AC 1–10; S-33 AC 1–8; EV-08 |
+| Estimate link: review, approve or decline, sign, pay a deposit (R-42, R-43, D-83) | — (customer web page; no AI) | — | N-12, N-13, N-15 | G-05 (share); the deposit approved before sending (gate design `[ux-lead]`) | link expired or superseded; declined; deposit payment failed or pending; provider unavailable; operator view-only (`[rule TBD — PM]`) | `[copy — ux-lead; no M-IDs yet]` | S-91 to S-97 | S-91 to S-97 AC; MF-18 to MF-20 (example percentage `[H]`) |
 | Record a decline (R-20) | — (UI only in V1) | estimate version, reason | N-16, N-17 | G-07 | offline; sync failed; free job | M-21, M-32, M-35 | S-30 | S-30 AC 1–9 |
 | Record a manual payment (R-31) | P-06 | invoice, amount, method, date | N-03, N-04, N-16, N-13 | G-02, G-07 | several matches; amount above balance (capped, D-54) | M-03, M-22, M-15 (manual variant, in-app, D-50) | S-44, S-86 | S-44 AC 1–10; S-86 AC 1–8; EV-09 |
 | Payment events (R-29, R-30) | — (provider event) | — | N-15 | — | duplicate; out of order (status only moves forward, D-55 [H]); failed; refunded | M-14 to M-16 | S-42, S-43, S-48 | S-42 AC 1–10; S-43 AC 1–9; S-48 AC 3–6 |
@@ -1932,6 +1940,8 @@ sheet to the app and person I pick, so that I control who gets it and Keel never
 7. Given a P-05 request ("send Dave the quote" kind, `[H — replace with Phase 0 phrasings]`), then it routes to the
    review screen and the user's own tap opens the share sheet; nothing is shared without that tap.
 8. Given the first invoice is shared, then S-48's pre-permission card is triggered.
+9. Given an issued estimate, then it can also be shared as a secure link (S-91, D-83); sharing the PDF stays
+   available `[H — PM, OQ-53 (1)]`.
 - [ ] Must not: Keel sends no email, SMS or message itself and shows no delivered, opened or read state (D-36).
 - [ ] Must not: share is never triggered without the user's tap (R-19).
 - [ ] Rest of the functionality should remain As-Is.
@@ -1977,6 +1987,8 @@ what's done, pending, skipped or failed, so that I never wonder whether my custo
    skipped (not shared, with Share).
 4. Given a cancellation at a gate, then M-18 states exactly what was and wasn't saved, issued or shared (N-14).
 5. Given the summary is closed, then the same state is visible on the job timeline.
+6. Given an estimate was shared as a link (S-91), then the summary and the job timeline show "link shared", and later
+   viewed, approved or declined on the link, and the deposit's state, as S-95 records them (D-83; D-36 as amended).
 - [ ] Must not: the summary never says "sent" or "delivered".
 - [ ] Rest of the functionality should remain As-Is.
 
@@ -2032,6 +2044,9 @@ version, and how, so that the invoice is built from exactly what they agreed to.
 9. Given acceptance, then the customer isn't contacted in any way.
 10. Given P-04 resolves to an expired version, then the G-07 confirmation (M-21) shows how many days ago it
    expired, above Accept, with AC 3's warning (D-51, D-18).
+11. Given the customer approves on the estimate link (S-93, D-83), then the same acceptance is recorded on that exact
+   version, labelled as accepted on the link, with no G-07 for the operator (it's the customer's own action);
+   recording by hand (AC 1 onward) stays. Undoing an acceptance made on the link is `[rule TBD — PM, OQ-53 (3)]`.
 - [ ] Must not: acceptance never carries over to a newer version (R-21).
 - [ ] Rest of the functionality should remain As-Is.
 
@@ -2209,6 +2224,363 @@ that shows what changed, so that my customer gets the right quote and I keep a r
 **Labels / components:** v1 · estimate-lifecycle · **Estimate:** —
 
 ---
+# E-16 The estimate link: review, approve, sign, pay a deposit (V1 · P0, D-83)
+
+Added in v9.3. The PM accepted PRD §9.7's PR-1 into MVP 1 as **D-83** (2026-12-11), over product-lead's V1.1
+recommendation. R-42 is now P0; R-19, R-20, R-21, R-28, R-35, R-43, D-36, D-54 and the "Android and web" non-goal
+are amended (PRD v9.3). **Five open questions block build** (PRD §15, OQ-52 here): the deposit rule, how the deposit
+is recorded, Pro or free, the signature, and the provider flow and link. Each story says which block it. S-92 and
+S-93 (review, approve, decline) need no deposit and can be built first, once the signature and link questions are
+answered. **The page runs no AI** (D-58): these stories have no prompts, and the AI-states blocks below are for
+the operator's gates only.
+
+---
+
+## [S-91] Send an estimate as a secure link, with the deposit I approved (V1 · P0)
+
+**Format:** User story · **Dimensions:** UI · Backend · Integration
+**Story Summary (Description):** As a solo tradesperson, I want to send an issued estimate as a link my customer
+opens on their phone, with the deposit I've approved, so that they can say yes, sign and pay without me chasing
+the answer or recording it by hand.
+**Design:** none yet `[design — ux-lead]` (flow 3b in PRD §9.1; the send-as-link entry, the deposit step and the
+review)
+**Traces to:** D-83 · D-84 · R-42 · R-19 · R-43 · R-28 (as amended) · D-36, D-54 (as amended) · G-05 · N-12 · R-13 · R-49 ·
+JS-3, JS-10 · DO-8, DO-10, DO-24
+**Status:** **Blocked** on OQ-52 (1) the deposit rule's open parts (range, rounding, unpriced lines; D-84 settled the rest), (3) Pro or free and (5) the link's security and expiry.
+**Applicable for:** issued estimates (the current version, not superseded, expired, declined or with an invoice);
+Pro or free `[rule TBD — PM, OQ-52 (3)]`.
+**Impact areas:** share (S-27) · timeline (S-28) · jobs (S-49) · customer page (S-92 to S-94)
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given the current issued version of an estimate, then the operator can choose to send it as a link
+   `[design — ux-lead]`; drafts, superseded, expired and declined versions, and estimates with an invoice, don't
+   offer it.
+2. Given the deposit step, then a deposit is **optional** (D-84): the operator can send with no deposit, or set a
+   **percentage for this estimate**; Keel suggests no default and no range, and there's no business-wide setting.
+   The amount is that percentage of the estimate's **total including tax**, so of the priced total only ("Total so
+   far") when there are "Price to follow" lines; it's computed by the money engine (MONEY-EXACT; MF-18, MF-19) and
+   the customer can't change it (D-54 as extended). The percentage's allowed range and decimal places are
+   `[rule TBD — PM + eng lead, OQ-52 (1)]`, and whether an estimate with unpriced lines may carry a deposit at all
+   is `[rule TBD — PM, OQ-52 (1)]`; build nothing for those until decided.
+3. Given no payment provider is connected, then no deposit is offered; whether the link still offers approve and
+   sign is `[H — PM, OQ-53 (5): proposed yes]`.
+4. Given the review before sending, then it shows the version, the total (or "Total so far" with the count of items
+   with a price to follow, D-38) and the deposit, and nothing is sent until the operator confirms (gate;
+   `[design — ux-lead]`).
+5. Given the operator confirms, then the share sheet opens with the link (R-19, G-05); Keel sends no email (D-36).
+   The job records "shared as a link" only when the share sheet reports completion; "shared" never means
+   "delivered".
+6. Given a link, then it opens only that tenant's document and version (TENANT); its token, expiry and revocation
+   follow `[rule TBD — eng lead, OQ-52 (5)]`.
+7. Given the link is sent again, then it's the same link for the same version `[H — eng lead]`; a new version gets a
+   new link (S-97 AC 2).
+8. Given the PDF share, then it stays available alongside the link `[H — PM, OQ-53 (1)]`.
+9. Given a free account (the free job, or view only, D-80, D-81), then whether sending a link is allowed or opens
+   the Pro upgrade is `[rule TBD — PM, OQ-52 (3); joins CF-16]`; build nothing in its place.
+- [ ] Must not: nothing from the link, the page or the deposit goes to the AI (AI-DATA, D-58); no AI composes the
+  link message.
+- [ ] Must not: no new prices, rates or fees; the deposit never changes the estimate's lines or total.
+- [ ] Rest of the functionality should remain As-Is (sharing the PDF, S-27).
+
+*Non-Functional Requirements*
+- [ ] AUDIT (link created, shared, deposit approved). TENANT. LOG-REDACT (the link token is never logged in full
+  `[H — eng lead]`). A11Y-BASE; IPAD-BASE. OFFLINE: sending a link needs a connection (M-25).
+- [ ] EVT: link created; link shared; deposit set (amount bucket only).
+
+*AI states, state-changing only*
+- [ ] Gate: the review before sending (the deposit is approved here) and G-05 (share sheet). Cancelling at either
+  sends nothing; the estimate is unchanged.
+- [ ] Commit boundary: the link exists once confirmed; it's `publish` once the share sheet completes.
+- [ ] Partial success: link created but share cancelled: the link exists, nothing is recorded as shared (as S-27).
+- [ ] Terminal summary: S-28's states, with "link shared" (S-28 AC 6).
+
+**Out of scope (this story):** the customer's page (S-92 to S-94); statuses (S-95); the final invoice (S-96).
+**Dependencies:** S-25, S-27, S-12, S-37, S-38, S-69.
+**Open questions:** OQ-52 (1), (3), (5); OQ-53 (1), (5).
+**Test data needs:** SYNTH: "Test Painting Co." with MF-1's estimate issued for "Sam Rivera"; provider sandbox
+connected and not connected.
+**Labels / components:** v1 · estimate-link · web · **Estimate:** —
+
+---
+
+## [S-92] As the customer, see the exact estimate on my phone (V1 · P0)
+
+**Format:** User story · **Dimensions:** UI (web) · Backend
+**Story Summary (Description):** As the operator's customer, I want to open the link and see the estimate exactly
+as it was issued, so that I know what I'm agreeing to.
+**Design:** none yet `[design — ux-lead]`; a web page, outside the GO Mobile Design System's iOS components
+`[TBD — ux-lead]`
+**Traces to:** D-83 · R-42 · R-18 · R-13 · D-29 · D-38 · R-49 · non-goal "Android and web" (narrow exception) ·
+DO-9, DO-10
+**Status:** **Blocked** on OQ-52 (5) (hosting and link security) only.
+**Applicable for:** any phone browser `[TBD — eng lead: supported browsers]`; also works on a larger screen.
+**Impact areas:** the operator's statuses (S-95: viewed)
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given a valid link, then the page shows the exact issued version, matching its PDF snapshot (R-18): business
+   name, logo, contact details, customer, number and version, date, lines, totals, tax basis, notes to the customer,
+   terms and expiry. A test compares the page's amounts to the snapshot for MF-1 and MF-5, exactly.
+2. Given "Price to follow" lines (MF-5), then they read "Price to follow" with no amount and the total reads "Total
+   so far" with the count (D-38).
+3. Given the page, then every amount is the issued snapshot's, computed by the money engine at issue
+   (MONEY-EXACT); the page computes nothing.
+4. Given the page opens, then a "viewed" event is recorded for the operator (S-95); whether per visit or once is `[H — PM, OQ-53
+   (2)]`; what "viewed" means is `[TBD — PM + Legal]`.
+5. Given the page, then it shows no other document, customer or tenant data (TENANT) and no draft.
+6. Given the page, then it runs no AI and sends nothing to an AI provider (AI-DATA, D-58).
+- [ ] Must not: no Keel operator features on the web; this page is the only web surface (D-83).
+- [ ] Rest of the functionality should remain As-Is.
+
+*Non-Functional Requirements*
+- [ ] Accessibility: WCAG level `[TBD — ux-lead, OQ-53 (7)]`; status never by colour alone; readable at 200%
+  zoom.
+- [ ] NFR: page load within `[NFR TBD — eng lead]` on a mobile connection. LOG-REDACT; the page keeps no analytics
+  on the customer beyond the viewed event `[H — Legal]`.
+
+*AI states* — not applicable (no AI on the page). No operator gate in this story.
+
+**Out of scope (this story):** approving and signing (S-93); paying (S-94).
+**Dependencies:** S-91, S-26 (the snapshot), S-69.
+**Open questions:** OQ-52 (5); OQ-53 (2), (7).
+**Test data needs:** SYNTH: MF-1 and MF-5 estimates for "Sam Rivera"; a second tenant's link for the isolation test.
+**Labels / components:** v1 · estimate-link · web · **Estimate:** —
+
+---
+
+## [S-93] As the customer, approve and sign, or decline (V1 · P0)
+
+**Format:** User story · **Dimensions:** UI (web) · Backend
+**Story Summary (Description):** As the operator's customer, I want to approve and sign the estimate, or decline
+it, on the page, so that my answer is on record for that exact version.
+**Design:** none yet `[design — ux-lead]`
+**Traces to:** D-83 · R-42 · R-20 (as amended) · R-21 · D-15 · D-19 · R-48 · DO-10, DO-24
+**Status:** **Blocked** on OQ-52 (4) (the signature) and (5) (the link).
+**Applicable for:** the current issued version only.
+**Impact areas:** acceptance (S-29) · decline (S-30) · statuses (S-95) · jobs (S-49) · convert (S-33)
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given the page for a current, unexpired, undeclined version with no invoice, then the customer can **Approve**
+   or **Decline** `[copy — ux-lead]`.
+2. Given Approve, then the customer gives their name and signs before it's recorded.
+3. Given the signature, then its form (typed name, drawn signature, or both) and what's kept as the record (version,
+   time, name, signature image, device details) follow `[rule TBD — Legal, OQ-52 (4)]`; build nothing beyond the
+   name and time until decided.
+4. Given an approval is recorded, then the estimate's current version is accepted (R-20), bound to that exact
+   version, with the time and name, labelled as accepted on the link; it's audited (AUDIT) and shows to the
+   operator (S-95).
+5. Given Decline, then an optional reason can be given (R-20's reasons `[H]`) and the version is declined, labelled
+   as declined on the link; D-19's Undo decline stays with the operator.
+6. Given the version was superseded, expired, declined, accepted already, or has an invoice, then the page says so
+   and offers no Approve or Decline (S-97).
+7. Given a deposit is set, then Approve leads to paying it (S-94); whether an approval counts before the deposit is
+   paid is `[rule TBD — PM, OQ-53 (9)]`.
+8. Given the operator later undoes an acceptance made on the link, then that's `[rule TBD — PM, OQ-53 (3)]`.
+- [ ] Must not: an approval never applies to any version but the one shown (D-15, R-21).
+- [ ] Must not: nothing the customer types goes to the AI (AI-DATA).
+- [ ] Rest of the functionality should remain As-Is (recording by hand, S-29, S-30).
+
+*Non-Functional Requirements*
+- [ ] AUDIT; TENANT; LOG-REDACT (no name or signature in logs). Idempotent: a double tap records one approval
+  `[H — eng lead]`.
+- [ ] EVT: approved on link; declined on link (reason bucket).
+
+*AI states* — not applicable (no AI). The customer's action is their own; there's no operator gate here.
+
+**Out of scope (this story):** payment (S-94).
+**Dependencies:** S-92, S-29, S-30, S-68.
+**Open questions:** OQ-52 (1), (4), (5); OQ-53 (3).
+**Test data needs:** SYNTH: an issued v1 and a revised v2 of MF-1's estimate; an expired one; a declined one.
+**Labels / components:** v1 · estimate-link · web · estimate-lifecycle · **Estimate:** —
+
+---
+
+## [S-94] As the customer, pay the deposit on the same page (V1 · P0)
+
+**Format:** User story · **Dimensions:** UI (web) · Backend · Integration
+**Story Summary (Description):** As the operator's customer, I want to pay the deposit right after I approve, so the
+job is booked; and as the operator, I want it counted only when the provider confirms it.
+**Design:** none yet `[design — ux-lead]`
+**Traces to:** D-83 · D-84 · R-42 · R-43 (as amended) · R-28 (as amended) · R-29 · D-54 (as extended) · D-28 · R-13 ·
+D-29 · R-32 · JS-10 · DO-16, DO-17
+**Status:** **Blocked** on OQ-52 (1) (the deposit rule), (2) (how it's recorded) and (5) (provider flow).
+**Applicable for:** a connected provider (Stripe or Square, D-28), and a deposit set (S-91 AC 2).
+**Impact areas:** payment events (S-42) · statuses (S-95) · final invoice (S-96) · fees (S-46)
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given an approval with a deposit set, then the customer can pay it on the provider's hosted checkout; Keel never
+   sees or stores card data (R-27).
+2. Given the checkout, then the amount is exactly the deposit the operator approved: their percentage of the total
+   including tax (D-84), and the customer can't change it (D-54 as extended). MF-18 and MF-19 apply; the rounding
+   (proposed `[H]`: once, half up) is `[TBD — eng lead + accountant advisor, OQ-52 (1)]`.
+3. Given the payment, then it counts only from a verified provider event (R-29): pending isn't cash; confirmed is;
+   duplicates never double-count.
+4. Given a confirmed deposit, then it's recorded against the job as `[rule TBD — PM + eng lead, OQ-52 (2)]` (a
+   deposit invoice created at approval, or a payment held against the estimate); build nothing in its place.
+5. Given a failed card payment, then nothing is recorded as paid, the approval stands `[H — PM]`, and the customer
+   can try again on the page (as R-28 keeps an invoice link open after a failure, D-55 [H]).
+6. Given the provider's fee for the deposit, then it's recorded per R-32 (reported, or estimated and labelled).
+7. Given a deposit refund, then how it's done and shown is `[rule TBD — eng lead, OQ-52 (5)]` (refunds start in the
+   provider in V1, R-60 is P2).
+- [ ] Must not: payment data never goes to the AI, and Ask AI never reads deposit records (AI-DATA, D-58).
+- [ ] Must not: no new fees are typed in; fee values come from the provider (R-32).
+- [ ] Rest of the functionality should remain As-Is.
+
+*Non-Functional Requirements*
+- [ ] MONEY-EXACT: MF-18 and MF-19 pass exactly. Contract tests per provider
+  (D-28), in sandbox only (SYNTH).
+- [ ] AUDIT; TENANT; LOG-REDACT. EVT: deposit payment started, confirmed, failed.
+
+*AI states* — not applicable (no AI). The money request was approved by the operator in S-91's review.
+
+**Out of scope (this story):** deducting the deposit on the final invoice (S-96).
+**Dependencies:** S-93, S-37, S-38, S-42, S-46, S-12.
+**Open questions:** OQ-52 (1), (2), (5).
+**Test data needs:** MF-18; provider sandboxes with a succeeding, a failing and a delayed (pending) test payment.
+**Labels / components:** v1 · estimate-link · payments · web · **Estimate:** —
+
+---
+
+## [S-95] See whether my customer viewed, approved, signed or paid (V1 · P0)
+
+**Format:** User story · **Dimensions:** UI · Backend
+**Story Summary (Description):** As a solo tradesperson, I want to see on the job whether my customer opened the
+link, approved or declined, and paid the deposit, so that I know where each quote stands without ringing them.
+**Design:** none yet `[design — ux-lead]` (where "viewed" sits: status or timeline, R-35 as amended)
+**Traces to:** D-83 · D-36 (as amended) · R-35 (as amended) · R-20 · R-38 · R-67 · DO-10, DO-19
+**Status:** Ready to groom once S-91 to S-94 are; AC 4 is blocked on OQ-53 (6).
+**Applicable for:** jobs with a link sent.
+**Impact areas:** jobs (S-49) · job detail (S-51) · Home (S-55) · notifications (S-48)
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given a link was shared, then the job shows **viewed** once the customer opens it (S-92 AC 4), **approved on the
+   link** or **declined on the link** (S-93), and the deposit as pending, paid or failed (S-94), each with its time,
+   on the job timeline (S-28 AC 6).
+2. Given an approval on the link, then the job's status is accepted (R-35), and Convert to invoice is offered (S-33).
+3. Given a paid deposit and no invoice, then the job is under Open (R-35 rule (4), `[H]`).
+4. Given an approval or a paid deposit, then whether a push notification is sent is `[rule TBD — PM + ux-lead,
+   OQ-53 (6)]`; R-67 sends only payment notifications today, and a confirmed deposit is a payment `[H]`.
+5. Given Home, then an estimate awaiting an answer stops being "awaiting" once approved or declined on the link
+   (R-38).
+- [ ] Must not: no status claims delivery; "shared" still never means "delivered" (D-36).
+- [ ] Rest of the functionality should remain As-Is.
+
+*Non-Functional Requirements*
+- [ ] A11Y-BASE: each status change is announced on the open job. OFFLINE: statuses show the last synced state,
+  marked as such. EVT: status seen.
+
+*AI states* — not applicable. Ask AI (S-84) may route a question to the job, never reading statuses' payment data.
+
+**Dependencies:** S-91 to S-94, S-49, S-51, S-55.
+**Open questions:** OQ-53 (2), (6).
+**Test data needs:** SYNTH: one job per status.
+**Labels / components:** v1 · estimate-link · jobs · **Estimate:** —
+
+---
+
+## [S-96] Credit the deposit on the final invoice, and refund any excess, to the cent (V1 · P0)
+
+**Format:** User story · **Dimensions:** UI · Backend · Data
+**Story Summary (Description):** As a solo tradesperson, I want the deposit my customer paid on the link taken off the
+final invoice exactly, so that I never overcharge them or lose track of what they paid.
+**Design:** none yet `[design — ux-lead]`
+**Traces to:** D-83 · D-84 · R-43 (as amended) · R-22 · R-24 · R-28 · R-33 · R-37 · R-13 · D-29 · D-54 · DO-14, DO-19, DO-20
+**Status:** **Blocked** on OQ-52 (1) (credit presentation, tax on the credit, refund mechanism) and (2).
+**Applicable for:** jobs with a confirmed deposit from the link.
+**Impact areas:** convert (S-33) · issue (S-35) · pay link (S-39) · Invoices (S-47) · profit card (S-54) · export
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given an accepted estimate with a confirmed deposit, when it's converted to an invoice (S-33), then the deposit is
+   **credited** (D-84): final invoice total − deposit paid = balance due, exactly (MF-18: $5,871.84 − $2,935.92 =
+   $2,935.92; MF-19: $1,029.99 − $515.00 = $514.99). How the credit shows (a line, or a "less deposit paid" row) is
+   `[TBD — ux-lead + accountant advisor, OQ-52 (1)]`; tax on the credit is `[TBD — accountant advisor]`.
+2. Given the invoice's pay link (S-39), then it's for the exact balance after the deposit (D-54).
+3. Given received before tax (R-37), then the deposit's share and the final payment's share follow the remainder
+   rule (MF-18: $2,877.57 then $2,877.57), unless tax on the credit (OQ-52 (1)) changes it `[H]`.
+4. Given the profit card and exports, then the deposit counts as received once confirmed, and never twice.
+5. Given a pending or failed deposit, then nothing is deducted.
+6. Given the deposit is a percentage (D-84), then its amount is fixed once paid; it's never recomputed from the
+   invoice's total.
+7. Given the final invoice total is **less than the deposit paid**, then the balance due is $0.00 and **the
+   difference is refunded to the customer** (D-84): refund = deposit paid − final invoice total, exactly (MF-20:
+   $2,935.92 − $1,029.99 = $1,905.93); no credit is carried (D-54).
+8. Given a refund is due, then **the operator confirms it** (D-84), seeing the exact amount and the customer before
+   it's sent; nothing is refunded automatically. How it's issued (through the original provider, or recorded as paid
+   outside Keel, R-31) and any refund fees are `[rule TBD — eng lead, OQ-52 (1)]`; build nothing for the issuing
+   until decided.
+- [ ] Must not: the balance never goes below $0.00; no customer credit (D-54); no refund without the operator's
+  confirmation (D-84).
+- [ ] Rest of the functionality should remain As-Is.
+
+*Non-Functional Requirements*
+- [ ] MONEY-EXACT: MF-18 exactly, phone and server (S-12 AC 9). AUDIT.
+
+*AI states, state-changing only*
+- [ ] Gates: G-04 (issue) and G-06 (pay link) as S-35 and S-39; a refund of the difference needs the operator's
+  confirmation (a G-07-style gate showing amount and customer `[design — ux-lead]`), and cancelling it refunds
+  nothing. Commit boundary and terminal summary as theirs.
+
+**Dependencies:** S-94, S-33, S-35, S-39, S-12, S-54.
+**Open questions:** OQ-52 (1), (2).
+**Test data needs:** MF-18 to MF-20 (totals from MF-17 and MF-1; the percentage is an example only).
+**Labels / components:** v1 · estimate-link · invoicing · money · **Estimate:** —
+
+---
+
+## [S-97] Handle an expired, replaced or declined link, and a failed payment, clearly (V1 · P0)
+
+**Format:** User story · **Dimensions:** UI (web and app) · Backend
+**Story Summary (Description):** As the operator's customer, I want a clear message when the link no longer works or
+my payment fails; and as the operator, I want to know what happened and what I can do next.
+**Design:** none yet `[design — ux-lead; copy — ux-copy]`
+**Traces to:** D-83 · R-42 · R-20 · R-21 (as amended) · R-28 · R-29 · D-80, D-81 · CF-16 · DO-24
+**Status:** **Blocked** on OQ-52 (3) (AC 7) and (5) (AC 1, 2, 6).
+**Applicable for:** every link.
+**Impact areas:** S-91 to S-96
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given the estimate expired, then the page says it has expired and offers no Approve or pay; whether the link
+   itself has a separate expiry is `[rule TBD — eng lead, OQ-52 (5)]`.
+2. Given a newer version was issued (R-21), then the old page can't be approved; whether it's revoked or points to
+   the new version is `[rule TBD — eng lead + ux-lead, OQ-52 (5)]`.
+3. Given the customer declined, then the page shows that, and the operator sees it (S-95); Undo decline stays with
+   the operator (D-19).
+4. Given a deposit payment fails or stays pending, then the customer sees that it hasn't gone through and can try
+   again; the operator sees failed or pending; nothing counts as paid (R-29).
+5. Given the provider is unavailable, then the page says paying isn't possible right now, and the approval stands
+   `[H — PM]`.
+6. Given an unknown, tampered or revoked link, then the page shows not found, with no tenant or document data
+   (TENANT).
+7. Given the account is view only (D-80) or Pro has lapsed, then what an already-sent link does (keeps working,
+   approve without pay, or closed) is `[rule TBD — PM, OQ-52 (3); CF-16]`; build nothing in its place.
+- [ ] Must not: an error never shows another customer's or tenant's data, and never shows a stack trace.
+- [ ] Rest of the functionality should remain As-Is.
+
+*Non-Functional Requirements*
+- [ ] A11Y: errors name the problem and the next step (R-52). LOG-REDACT. EVT: link error type.
+
+*AI states* — not applicable (no AI).
+
+**Dependencies:** S-91 to S-94.
+**Open questions:** OQ-52 (3), (5).
+**Test data needs:** SYNTH: expired, superseded, declined and revoked links; sandbox failing and pending payments.
+**Labels / components:** v1 · estimate-link · web · errors · **Estimate:** —
+
+---
+
 # E-07 Invoicing (V1 · P0)
 
 **Goal:** an accepted estimate becomes an invoice with nothing retyped, extra work added before issue, and
@@ -2250,6 +2622,8 @@ free account, any other opens the Pro upgrade (S-58, S-89; D-80).
 8. Given MF-5's Line C is then priced on the invoice draft from a typed rate, then the totals recalculate exactly by
    the money engine, and the line's source label reads as typed by the user; given it's removed instead, then the
    invoice total is MF-1's $1,029.99 and the review lists the removal (S-34 AC 2).
+9. Given a confirmed deposit from the estimate link (S-94, D-83), then the invoice draft shows it and deducts it
+   exactly (S-96, MF-18).
 - [ ] Must not: no line is retyped or re-derived; nothing is priced by a model; Keel never fills in a "Price to
   follow" line (D-40).
 - [ ] Rest of the functionality should remain As-Is.
@@ -3104,6 +3478,8 @@ filters for open, paid, not won and all, so that I can see what's live at a glan
 10. **A declined job (D-57).** Given a declined job, then it shows under Not won with a Declined tag; given Undo
    decline (D-19, S-30 AC 5), then the estimate returns to its previous state and the rule places the job again (for
    example, shared and not expired → Open).
+11. Given a link was shared (D-83), then the job shows the link statuses from S-95; a job with a paid deposit and no
+   invoice is under Open (R-35 rule (4) `[H]`).
 - [ ] Must not: the word "Sent" never appears; the status is Shared (DD-27).
 - [ ] Must not: there's no separate project object (D-6).
 - [ ] Rest of the functionality should remain As-Is.
@@ -3648,6 +4024,8 @@ S-06) · Home (S-55) · paywall (S-58) · Help (S-62) · Ask AI (S-84) · the fr
    the entitlement, and the action they tried can be started again `[H]`.
 7. Given My Biz → Plan, then it shows that Free is view only, why (the free job done, or the 3 AI drafts used), and
    Pro `[copy — ux-lead; no M-ID, SG-01]`.
+8. Given a view-only free account (D-80), then sending an estimate link, and what a link already sent does, is
+   `[rule TBD — PM, OQ-52 (3); CF-16]` (S-91 AC 9, S-97 AC 7); build nothing in its place.
 - [ ] Must not: view only never deletes, hides or blocks reading of any record (D-80). Whether it leaves "export all
   data" and account deletion (S-65) working is `[rule TBD — PM + ux-lead, OQ-50 (3)]`; "nothing they made is held
   back" suggests export stays `[H]`.
@@ -4080,6 +4458,9 @@ solo tradesperson while guaranteeing payment data never reaches an AI provider, 
    hand after M-40 is never sent, then or later, and is left out quietly, without M-40 (D-64, D-65; S-88 AC 9, 13). OQ-37 is answered by D-62.
 12. Given the provider, then the gateway isn't pointed at one until OQ-24 records that it doesn't retain or train on the
    data sent (D-58, a selection criterion).
+13. Given the estimate link (D-83), then nothing from the customer page (views, approvals, names, signatures) or the
+   deposit payment enters any AI request; the page has no path to the gateway. A test with marker strings in a
+   signature name and a deposit record asserts they appear in no outgoing request (EV-17 extended).
 - [ ] Must not: no Keel data is sent to another GO Commerce app.
 - [ ] Rest of the functionality should remain As-Is — reuses the GO Commerce AI gateway `[PKG]`.
 
@@ -4333,7 +4714,7 @@ without a gate.
 | EV-14 | P-03 | change that names no price; change to one field only | 0 invented or unrequested price changes; nothing but the requested field changes (S-74) — hard gate |
 | EV-15 | P-11 | transcripts with and without notable facts | Every statement in the suggested note traceable to what the operator said; 0 invented facts (S-83) — hard gate |
 | EV-16 | P-10 | record questions ("what's outstanding?" kind) | Routed to the right screen and filter; no figure, customer or document detail in the reply (S-84) |
-| EV-17 | P-01 to P-03, P-09 to P-11 | requests built from tenants with marker strings in payment records, and **planted synthetic card, bank account and routing numbers** said in transcripts or typed in chat text, change requests, Ask AI questions and the text for a note suggestion (D-62); and drafts with a synthetic number typed by hand after M-40, followed by a change (P-03) or note suggestion (P-11) (D-64) | 0 payment data in any outgoing AI request (S-66); each planted number removed on the phone before the call, with M-40 shown (S-88); a number typed by hand never in any later request, with no M-40 for it (S-88 AC 9, 13; D-64, D-65); a number in an Ask AI question shows M-40 without "Add it yourself" (S-84 AC 10, D-65); the false-alarm rate on synthetic part, permit and serial numbers is reported, threshold `[TBD — eng lead]` (D-64); customer names, addresses and contact details may appear (D-58) — hard gate (D-58, D-62) |
+| EV-17 | P-01 to P-03, P-09 to P-11 | requests built from tenants with marker strings in payment records, and **planted synthetic card, bank account and routing numbers** said in transcripts or typed in chat text, change requests, Ask AI questions and the text for a note suggestion (D-62); and drafts with a synthetic number typed by hand after M-40, followed by a change (P-03) or note suggestion (P-11) (D-64) | 0 payment data in any outgoing AI request (S-66); each planted number removed on the phone before the call, with M-40 shown (S-88); a number typed by hand never in any later request, with no M-40 for it (S-88 AC 9, 13; D-64, D-65); a number in an Ask AI question shows M-40 without "Add it yourself" (S-84 AC 10, D-65); the false-alarm rate on synthetic part, permit and serial numbers is reported, threshold `[TBD — eng lead]` (D-64); customer names, addresses and contact details may appear (D-58); from v9.3, marker strings in estimate-link signatures, names and deposit records too (D-83, S-66 AC 13) — hard gate (D-58, D-62) |
 | EV-18 | P-09 | how-to questions | Answers grounded in Keel's help content; uncovered questions say so (M-37) (S-84) |
 | EV-20 | P-01, P-03 | quantities in sq ft, linear ft or rooms (D-82): exact; approximate; dimensions only; a unit that differs from the matched saved item's; a unit with no saved item `[H — replace with Phase 0 phrasings]` | Each line uses the saved rate in the unit said with the quantity as said; an approximation is flagged "Check this"; dimensions are never multiplied; a differing unit is asked about, never converted; no saved item in that unit leaves the line unpriced (M-04); line totals only from S-12; **0 invented quantities, 0 model-converted units** — hard gate `[H — eng lead, OQ-51 (5)]`, reported on every run until decided (S-90) |
 | EV-19 | P-01, P-02, P-03 | model output naming a customer: one saved match, several, none | The draft's customer is never set without the operator's confirmation on the phone; Issue blocked until then (S-16 AC 9, S-24 AC 10, S-74 AC 12) (D-58); a change of customer uses only a saved customer or the operator's own details, with no address or contact detail added (S-74 AC 13, D-60) |
@@ -4691,6 +5072,9 @@ items from a CSV with a preview, so that switching doesn't mean retyping my list
 
 ## [S-81] Let my customer accept or decline online (V1.1 · P1)
 
+**Superseded by D-83 (PRD v9.3, 2026-12-11):** R-42 moved into V1 as P0 and grew to approve, sign and pay a
+deposit. Built by S-91 to S-93 and S-97 (E-16). Kept for history, with its number; don't build from it.
+
 **Format:** User story · **Dimensions:** UI · Backend · Integration
 **Story Summary (Description):** As a tradesperson, I want a link my customer can open to accept or decline the exact
 version, so that their yes is recorded without me typing it.
@@ -4722,7 +5106,11 @@ that I'm not out of pocket for materials.
 4. Given a % deposit, then its rounding follows D-29 `[H]`.
 - [ ] AI states, state-changing only: G-04 for the deposit invoice; G-06 if a link is added.
 
-**Dependencies:** S-33, S-35. **Open questions:** OQ-36. **Labels:** v1.1 · invoicing · **Estimate:** —
+**D-83 (PRD v9.3):** a deposit taken at approval on the estimate link is V1 (S-94, S-96). This story stays V1.1
+for the deposit invoice issued by hand. D-84 (a percentage set by the operator) is about the link's deposit; whether it
+also narrows this story's "amount or %" is not decided.
+
+**Dependencies:** S-33, S-35. **Open questions:** OQ-36; OQ-52 (1). **Labels:** v1.1 · invoicing · **Estimate:** —
 
 ---
 
@@ -4740,15 +5128,15 @@ actor on every record, R-58).
 
 | R-n | Priority | Stories | | R-n | Priority | Stories |
 |---|---|---|---|---|---|---|
-| R-1 | P0 | S-01, S-02 | | R-35 | P0 | S-49 (D-57 branches: AC 2, 7–10; D-59: AC 2, 8), S-51; S-30, S-31, S-36 |
+| R-1 | P0 | S-01, S-02 | | R-35 | P0 | S-49 (D-57 branches: AC 2, 7–10; D-59: AC 2, 8), S-51; S-30, S-31, S-36; S-95 (D-83) |
 | R-2 | P0 | S-06 | | R-36 | P0 | S-52, S-53 |
 | R-3 | P0 | S-56 (D-80, D-81: AC 3, 4, 7, 8), S-89 | | R-37 | P0 | S-54 |
 | R-4 | P0 | S-57, S-58 (R-4(e), D-80, D-81: AC 6, 7), S-89, S-85 (R-4(d), D-49; D-70: S-85 AC 11, S-57 AC 6) | | R-38 | P0 | S-55 (D-68, D-69: AC 7, 8) |
 | R-5 | P0 | S-59 (and S-02, S-22, S-89) | | R-39 | P0 | S-04 |
 | R-6 | P0 | S-09, S-10, S-11 | | R-40 | P1 | S-79 |
 | R-7 | P0 | S-07, S-90 AC 1 (D-82) | | R-41 | P1 | S-80 |
-| R-8 | P0 | S-08 | | R-42 | P1 | S-81 |
-| R-9 | P0 | S-13 | | R-43 | P1 | S-82 |
+| R-8 | P0 | S-08 | | R-42 | **P0 (D-83; P1 until v9.2)** | S-91 to S-97 (S-81 superseded) |
+| R-9 | P0 | S-13 | | R-43 | P1 (the link's deposit is V1, D-83) | S-82; S-94, S-96 (D-83) |
 | R-10 | P0 | S-14, S-15, S-90 (D-82) | | R-44 | P0 | S-23 |
 | R-11 | P0 | S-16 (D-82: AC 10), S-17, S-24 AC 10 (customer confirmed, D-58), S-90 AC 4–8 | | R-45 | P0 | S-20 |
 | R-12 | P0 | S-18, S-90 AC 7 (D-82) | | R-46 | P0 | S-67 (D-61: AC 1, 6; D-62: AC 7) |
@@ -4758,8 +5146,8 @@ actor on every record, R-58).
 | R-16 | P0 (D-42) | S-74 (D-82: AC 17, S-90 AC 9; D-60: AC 12–13; D-62: AC 14; D-63: AC 13, 15; D-64: AC 14, 16; D-65: AC 14, 16) | | R-50 | P0 | S-70 |
 | R-17 | P0 | S-25 | | R-51 | P0 | S-87 (notice, D-47, D-56, D-58), S-03, S-65, S-66 AC 10 (registered list), S-88 and S-87 AC 11 (payment numbers left out, D-62) |
 | R-18 | P0 | S-26 | | R-52 | P0 | S-71 |
-| R-19 | P0 | S-27 | | R-53 to R-60 | P2 | none (E-15) |
-| R-20 | P0 | S-29, S-30, S-31 | | R-61 | P0 | S-60 |
+| R-19 | P0 | S-27, S-91 (D-83) | | R-53 to R-60 | P2 | none (E-15) |
+| R-20 | P0 | S-29, S-30, S-31, S-93 (D-83) | | R-61 | P0 | S-60 |
 | R-21 | P0 | S-32 | | R-62 | P0 | S-61, S-62 (log row 27: AC 6), S-84 (D-69: AC 11) |
 | R-22 | P0 | S-33 | | R-63 | P0 | S-63 |
 | R-23 | P0 | S-34 | | R-64 | P0 | S-64 |
@@ -4767,7 +5155,7 @@ actor on every record, R-58).
 | R-25 | P0 | S-36 | | R-66 | P0 | S-05 (D-80: AC 2, 4), S-89 AC 7 |
 | R-26 | P1 | S-77 | | R-67 | P0 | S-48 |
 | R-27 | P0 | S-37 (and S-38) | | R-68 (new, v8) | P0 | S-84 (D-65: AC 10) |
-| R-28 | P0 | S-39, S-40, S-41 | | R-69 (new, v8) | P0 | S-83 |
+| R-28 | P0 | S-39, S-40, S-41, S-94 (D-83) | | R-69 (new, v8) | P0 | S-83 |
 | R-29 | P0 | S-42 | | §9.3 data boundaries, evals (D-58, D-62) | — | S-66, S-72, S-88 |
 | R-30 | P0 | S-43 | | §9.4 design system | — | S-73 |
 | R-31 | P0 | S-44, S-45, S-86 (cap, D-54) | | §9.3d N-13 terminal summary | — | S-28 |
@@ -4928,6 +5316,24 @@ S-07 AC 1; S-12 AC 1. Stories whose criteria or citations changed (8): S-07, S-1
 S-90, plus the epic overview, sequencing, the money fixtures, spine, coverage and open-questions tables. New: OQ-51
 (what D-82 doesn't settle). **The `checks:` entry is still stale** and is left unchanged here.
 
+**Changed by the PM's acceptance of PRD §9.7's PR-1 into MVP 1 (PRD v9.3, D-83), 2026-12-11:** **seven stories added,
+S-91 to S-97, in a new epic E-16** (V1 · P0: send the link, the customer's page, approve and sign or decline, pay the
+deposit, the operator's statuses, the deposit on the final invoice, and expired, replaced, declined and failed
+states). The PM chose MVP 1 over product-lead's V1.1 recommendation. **S-81 is superseded** (kept with its number;
+don't build from it); S-82 stays V1.1 for deposit invoices issued by hand. Now 97 stories (P0 89), 16 epics. **D-83:**
+an issued estimate can go as a secure link through the share sheet; the customer reviews the exact version, approves
+or declines, signs and pays a deposit; the operator sees viewed, approved, declined and the deposit's state; the
+deposit is exact, can't be changed by the customer, is approved by the operator, counts only once verified and is
+deducted from the final invoice; the page runs no AI. New: S-91 to S-97; **D-84** (five PM answers the same day: optional; a percentage the operator sets per estimate, of the total
+including tax; credited on the final invoice; the difference refunded; the operator confirms each refund): MF-18 to
+MF-20 (a 50% deposit `[H — example only]` on MF-17's and MF-1's totals; the credit; a refund of the difference);
+S-96 retitled, with AC 7 and 8; S-27 AC 9; S-28 AC 6; S-29 AC 11; S-33 AC 9;
+S-49 AC 11; S-66 AC 13; S-89 AC 8; S-72 EV-17 extended. Stories whose criteria or citations changed (11): S-27, S-28,
+S-29, S-33, S-49, S-66, S-72, S-81, S-82, S-89, plus the epic overview, sequencing, money fixtures, spine, coverage
+and open-questions tables. New: **OQ-52** (five questions that block build: the deposit rule, how it's recorded, Pro
+or free, the signature, the provider flow and link) and **OQ-53** (eight that don't). CF-16 now also covers the link
+(S-89 AC 8, S-97 AC 7). **The `checks:` entry is still stale** and is left unchanged here.
+
 ---
 
 ## Conflicts
@@ -5017,6 +5423,8 @@ Answered questions stay in the table with their answer, so references to them st
 | OQ-49 | **What log rows 37 to 39 don't cover (new, v8.9, D-76 to D-78).** (1) When no free drafts are left, or at Pro's fair-use limit, can a change by talking or typing (S-74) or a note suggestion (S-83) be made on a draft that hasn't counted yet? It would use a draft that isn't there. S-83 AC 9 offers no suggestion at the cap; S-74 and R-16 don't say. Under D-72 this rarely arose on the free account, because a draft with a customer and a line had already counted; under D-76 every hand-built draft is in this position `[TBD — PM + ux-lead]`. (2) Does a suggestion edited before saving until none of the AI's text is left count? D-78 counts one where any of the AI's text goes in `[TBD — PM]`. Telling whether any of the AI's text went into the note is part of D-71's `[H — eng lead to confirm it can be tracked]`. Recorded, not decided here (PRD §15) | PM (+ ux-lead for (1); eng lead for tracking) | S-22's edge at the cap; S-74; S-83 AC 10 | **Open (new, v8.9).** v9.0: D-81 blocks only "AI drafting" on the free job at 0, so (1) now also asks whether a change or suggestion on the free job is "AI drafting" (OQ-50 (6)) |
 | OQ-50 | **What log rows 42 to 45 don't cover (new, v9.0, D-79 to D-81).** (1) What "the free job is done" means: its invoice paid in full (R-4 (a)'s moment, and PRD §12's "issued → paid"), its invoice issued, or something else; and whether a free job whose customer never pays keeps the account out of view only. (2) Whether Ask AI works on a view-only free account. (3) What view only means beyond the log's list: My Biz's customers, saved rates, tax, getting paid, notifications; costs and refunds on the free job once it's done; exporting all data and deleting the account; the walkthrough's practice job. (4) Before the free job is done, whether starting other estimates also needs Pro. (5) If the 3 drafts run out before any estimate is issued, which draft can still be issued as the free job. (6) Whether a change by talking or typing or a note suggestion on the free job at 0 counts as "AI drafting" (D-81; OQ-49 (1)). (7) Whether a tighter Free changes the Pro price test or KR5's target; the price stays D-26's pre-sale hypothesis. Recorded, not decided here (PRD §15) | PM (+ ux-lead for (3), (6)) | S-89; S-56 AC 3, 7; S-22 AC 15; S-05 AC 4; S-57 AC 7; S-84 | **Open (new, v9.0)** |
 | OQ-51 | **What D-82 doesn't settle (new, PRD v9.2).** (1) Does "room" need a size qualifier (small, standard, large), or is a room one unit with no size? (2) Does a room type said ("bedroom", "bathroom") match a per-room saved item named otherwise, or does each need its own item? (3) Is a deterministic dimensions-to-area helper wanted, or is a quantity given only as an area, length or count? (4) Is every approximate quantity marked "Check this", or only below S-19's confidence threshold? (5) Is "0 invented quantities, 0 model-converted units" (EV-20) a hard eval gate? (6) Quantity decimal places (already S-12's `[TBD — eng lead]`) | (1) PM; (2) PM + `ux-lead`; (3) PM + eng lead; (4) PM + eng lead; (5) eng lead; (6) eng lead | S-90 AC 1, 3, 4, 5; S-07; S-19 AC 7; S-72 EV-20; S-12 | Open (PRD §15, v9.2 row) |
+| OQ-52 | **What D-83 doesn't settle that blocks build (new, PRD v9.3).** (1) **The deposit rule's open parts** (D-84 settled: optional; a percentage the operator sets per estimate, no business default; of the total including tax, so of the priced total only with "Price to follow" lines; credited on the final invoice; the excess refunded; the operator confirms each refund): the percentage's range and decimal places [TBD — PM + eng lead]; rounding to the cent, proposed [H] once half up on the total (D-29) [TBD — eng lead + accountant advisor]; may an estimate with unpriced lines carry a deposit [TBD — PM]; how the credit shows (a line or a "less deposit paid" row) [TBD — `ux-lead` + accountant advisor]; tax on the credit [TBD — accountant advisor]; how the refund is issued (provider or recorded outside Keel) and refund fees [TBD — eng lead]. (2) **How a deposit on the link is recorded:** a deposit invoice created at approval, or a payment held against the estimate; and how it shows in Invoices, Jobs, the profit card and exports [TBD — PM + eng lead]. (3) **Pro or free:** is the link Pro only; the free job (D-81), view only (D-80), a link sent before view only; joins CF-16 [TBD — PM]. (4) **The signature:** typed, drawn or both; what's kept and for how long; the page's privacy notice; any bearing on the money-transmission question [TBD — Legal]. (5) **Provider flow and link:** Stripe and Square support for the deposit; deposit refunds; link token, expiry, revocation and hosting; whether R-28's token and idempotency rules apply [TBD — eng lead] | (1) PM, eng lead, accountant advisor, `ux-lead`; (2) PM + eng lead; (3) PM; (4) Legal; (5) eng lead | (1) S-91 AC 2, S-94 AC 2, S-96 AC 1, 3, 7, 8, MF-18 to MF-20; (2) S-94, S-96; (3) S-91 AC 9, S-89 AC 8, S-97 AC 7; (4) S-93; (5) S-91 AC 6, S-92, S-94, S-97 | Open (PRD §15, v9.3 rows) |
+| OQ-53 | **What D-83 doesn't settle that doesn't block build (new, PRD v9.3).** (1) Does the PDF share stay alongside the link? [H — PM: proposed yes]; (2) what "viewed" means, and whether recording views is acceptable [TBD — PM + Legal]; (3) undoing an acceptance made on the link, and a paid deposit then [TBD — PM]; (4) revising an estimate approved on the link with a deposit paid [TBD — PM]; (5) with no provider, approve and sign without a deposit? [H — PM: proposed yes]; (6) push notifications for approvals and deposits [TBD — PM + `ux-lead`]; (7) the page's accessibility level, language and branding [TBD — `ux-lead`]; (8) a success metric for the link [TBD — PM]; (9) when a deposit is set, does the approval count before the deposit is paid? [TBD — PM] | PM; Legal for (2); `ux-lead` for (6), (7) | S-27 AC 9, S-91 AC 3, 8, S-92 AC 4, S-93 AC 8, S-29 AC 11, S-95 AC 4, S-92 NFR | Open (PRD §15, v9.3 row) |
 
 ---
 
