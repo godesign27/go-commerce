@@ -10,7 +10,7 @@ import { ASK_SUGGESTIONS, ask, askGreeting, type AskAction, type AskRecord } fro
 import { Bubble, RoundButton } from './ChatCapture'
 import { APP_NAME } from './practice'
 import { SheetTitle, Tag, useColors } from './ui'
-import { ChatActions, CHAT_BAR_GUTTER } from './ActionStack'
+import { ChatActions, CHAT_BAR_GUTTER, type StackAction } from './ActionStack'
 
 type Message = { id: number; from: 'agent' | 'person'; text: string; actions?: AskAction[] }
 
@@ -116,7 +116,16 @@ export function AskAI({ records, onAction, onClose, practice = false }: {
   )
 }
 
-/** The "Ask AI" pill used in screen headers (replaces Help). */
+/**
+ * Ask AI as the bottom of the action bar, nearest the thumb (PM, 2026-12-11: "an easier thumb reach, especially when
+ * working in a car"). Any way back stays at the top. Replaces the header pill on the tabs [H — design review].
+ */
+export function askAIAction(onPress: () => void): StackAction {
+  return { key: 'askAI', symbol: 'sparkles', fallback: '✦', label: 'Ask AI',
+    hint: 'Opens a chat. Ask how to do something, or about your jobs.', onPress }
+}
+
+/** The "Ask AI" pill once used in screen headers (replaces Help); the tabs now use askAIAction. */
 export function AskAIButton({ onPress, hint = 'Opens a chat. Ask how to do something, or about your jobs.' }: { onPress: () => void; hint?: string }) {
   const theme = useTheme()
   const c = useColors()

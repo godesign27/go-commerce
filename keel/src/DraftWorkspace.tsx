@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { AccessibilityInfo, Alert, Switch, View } from 'react-native'
 import { Text, XStack, YStack } from 'tamagui'
 import { GoButton, GoCard } from '@go-commerce/mobile-design-system'
-import { AskAI, AskAIButton } from './AskAI'
+import { AskAI, askAIAction } from './AskAI'
 import { TabBar, type Tab } from './TabBar'
 import { CaptureFlow, priceSource, type CaptureResult } from './CaptureFlow'
 import { BusinessProfileScreen } from './BusinessProfileScreen'
@@ -207,12 +207,14 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
   return (
     <YStack flex={1} backgroundColor="$groupedBackground">
       {/* Every way back is the top of the action bar (PM, 2026-12-11) [H — design review]. */}
-      <Screen actions={tab === 'My Biz' && (helpOpen || planOpen) ? <ActionStack actions={[
-        { key: 'back', symbol: 'chevron.backward', fallback: '‹', label: 'Back to My Biz', onPress: () => { setHelpOpen(false); setPlanOpen(false) } },
-      ]} /> : undefined}>
-        <XStack justifyContent="space-between" alignItems="center" gap="$2">
+      {/* Ask AI is the bottom of the bar, nearest the thumb (PM, 2026-12-11). */}
+      <Screen actions={<ActionStack actions={[
+        ...(tab === 'My Biz' && (helpOpen || planOpen) ? [{ key: 'back', symbol: 'chevron.backward' as const, fallback: '‹',
+          label: 'Back to My Biz', onPress: () => { setHelpOpen(false); setPlanOpen(false) } }] : []),
+        askAIAction(() => setAsking(true)),
+      ]} />}>
+        <XStack alignItems="center" minHeight={44}>
           {tab === 'Home' ? <KeelMark size="md" /> : <Title>{tab}</Title>}
-          <AskAIButton onPress={() => setAsking(true)} />
         </XStack>
         {tab === 'Home' && (
           <>

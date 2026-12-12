@@ -4,7 +4,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context'
 import { TamaguiProvider, XStack, YStack } from 'tamagui'
 import { GoButton, GoCard } from '@go-commerce/mobile-design-system'
 import { createGoConfig } from '@go-commerce/mobile-design-system/config'
-import { AskAI, AskAIButton } from './src/AskAI'
+import { AskAI, askAIAction } from './src/AskAI'
 import { TabBar, type Tab } from './src/TabBar'
 import type { AskAction, AskRecord } from './src/askAgent'
 import { CaptureFlow } from './src/CaptureFlow'
@@ -298,10 +298,9 @@ function PracticeApp({ onExit }: { onExit: () => void }) {
     <YStack flex={1} backgroundColor="$groupedBackground">
       {wide && navigation}
       <YStack flex={1}>
-        <Screen actions={<ActionStack actions={[back]} />}>
-          <XStack justifyContent="space-between" alignItems="center" gap="$2">
+        <Screen actions={<ActionStack actions={[back, askAIAction(() => setAsking(true))]} />}>
+          <XStack alignItems="center" minHeight={44}>
             {tab === 'Home' ? <KeelMark size="md" /> : <Title>{tab}</Title>}
-            <AskAIButton onPress={() => setAsking(true)} />
           </XStack>
           {/* No tag: "Leave sample records" in the action bar is the sign (PM, 2026-12-11, Q-104). */}
           {tab === 'Home' && (
