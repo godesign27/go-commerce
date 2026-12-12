@@ -16,6 +16,7 @@ import { newLineKey, totals } from './src/estimate'
 import { cents, money } from './src/money'
 import { EmptyState } from './src/EmptyState'
 import { HowItWorks } from './src/HowItWorks'
+import { JobSummary } from './src/JobSummary'
 import { Badge, ButtonIcon } from './src/icons'
 import { ActionStack, type StackAction } from './src/ActionStack'
 import { APP_NAME, advance, invoiceState, isOwed, practiceJob, sampleJobs, type Job } from './src/practice'
@@ -95,7 +96,6 @@ function JobDetail({ job, profile, update, review, setReview }: {
 
   const estimateStage = job.stage === 'Draft' || job.stage === 'Issued, not shared' || job.stage === 'Shared'
   const issued = job.stage !== 'Draft'
-  const lineCount = `${job.lines.length} ${job.lines.length === 1 ? 'line' : 'lines'}`
   // The practice record's estimate, as the customer sees it (R-18). Issue date is today in practice.
   const estimate = (
     <EstimateDocument profile={profile} number={issued ? estimateNumber(job.id) : null} date={new Date()}
@@ -133,9 +133,7 @@ function JobDetail({ job, profile, update, review, setReview }: {
   // Each stage has exactly one primary action (DESIGN.md principle 2).
   return (
     <GoCard>
-      <SheetTitle>{job.title}</SheetTitle>
-      <Helper>{job.customer} · {job.stage}</Helper>
-      <Body>{money(job.total)} · {lineCount}</Body>
+      <JobSummary job={job} lines={!review} />
       {estimateStage && issued && (
         <Helper>{`Estimate ${estimateNumber(job.id)} · valid until ${formatDate(addDays(new Date(), profile.expiryDays))}`}</Helper>
       )}
