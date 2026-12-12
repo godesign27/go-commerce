@@ -23,6 +23,7 @@ import { HowItWorks } from './HowItWorks'
 import { Badge, ButtonIcon, Icon } from './icons'
 import { FREE_AI_DRAFTS, aiDraftsUsed, aiLeftText, draftCounted, freeJobId, markDraftCounted, useAiDraft, type UpgradeReason } from './plan'
 import { ProUpgrade } from './ProUpgrade'
+import { JobSummary } from './JobSummary'
 import { money } from './money'
 import { APP_NAME } from './practice'
 import {
@@ -604,8 +605,18 @@ function DraftEditor({ profile, saveProfile, existing, start, aiLeft, lastFree, 
         : { key: 'save', symbol: 'save-disk', fallback: '■', label: savedClean ? 'Saved' : 'Save draft', primary: true,
           loading: saving, disabled: !!problem || savedClean, onPress: () => void save() },
     ] as (StackAction | null)[]).filter((action): action is StackAction => action !== null)} />}>
+      {/* The same header as a sample job: who it's for, the total, where it is, what's next (PM, 2026-12-11) [H].
+          Lines are edited below, so the header leaves them out. Issuing isn't in this build, so the next step says so. */}
+      <GoCard>
+        <JobSummary lines={false}
+          job={{ title: title.trim() || 'Untitled job', customer: customer.trim() || 'No customer yet', stage: 'Draft',
+            total: sums.total, lines: parsed.lines, tax: parsed.tax }}
+          tag={savedClean ? 'Draft · saved' : 'Draft · not saved yet'}
+          next={readOnly ? 'Read only on Free. Upgrade to Pro to change it.'
+            : sums.unpriced > 0 ? 'Price the lines marked “Price to follow”, or leave them. Then preview it.'
+            : 'Check each line, then preview it. Issuing isn’t in this test build yet.'} />
+      </GoCard>
       <YStack gap="$1">
-        <Tag label={savedClean ? 'Draft · saved on this device' : 'Draft · not saved yet'} />
         <Title>{readOnly ? 'Estimate draft' : existing ? 'Edit estimate draft' : 'New estimate'}</Title>
         <Helper>{transcript ?
           'Drafted from what you said by Keel’s test drafter (not AI). A line is priced only if you said its price. Check each line; your edits win.' :

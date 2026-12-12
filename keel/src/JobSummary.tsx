@@ -6,7 +6,7 @@ import { Text, View } from 'react-native'
 import { XStack, YStack } from 'tamagui'
 import { SymbolView, type SFSymbol } from 'expo-symbols'
 import { Badge } from './icons'
-import { lineAmount, taxRateText, totals, unitText } from './estimate'
+import { lineAmount, taxRateText, totals, unitSpoken, unitText } from './estimate'
 import { money } from './money'
 import type { Job, Stage } from './practice'
 import { Amount, Body, Helper, MoneyRow, SheetTitle, Tag, useColors } from './ui'
@@ -31,8 +31,11 @@ const STAGE: Record<Stage, { step: number; symbol: SFSymbol; label: string }> = 
   'Paid': { step: 4, symbol: 'checkmark.circle.fill', label: 'Paid' },
 }
 
+/** What the header needs: a sample job, or a real draft being edited. */
+export type JobSummaryJob = Pick<Job, 'title' | 'customer' | 'stage' | 'total' | 'lines' | 'tax'>
+
 /** One line on what to do now [H — copy]. */
-function nextStep(job: Job): string {
+function nextStep(job: JobSummaryJob): string {
   switch (job.stage) {
     case 'Draft': return 'Review the draft, then issue it. Issuing doesn’t send it.'
     case 'Issued, not shared': return `Share the estimate with ${job.customer}.`
@@ -74,11 +77,16 @@ function Progress({ step }: { step: number }) {
   )
 }
 
-/** `lines`: show what's in the job. Off while the estimate itself is open below, so nothing shows twice. */
-export function JobSummary({ job, lines = true }: { job: Job; lines?: boolean }) {
+/**
+ * `lines`: show what's in the job. Off while the estimate itself is open below, or in the editor, so nothing shows twice.
+ * `next` and `tag` replace the stage's own next step and tag, for a real draft whose next step differs in this build.
+ */
+export function JobSummary({ job, lines = true, next, tag }: { job: JobSummaryJob; lines?: boolean; next?: string; tag?: string }) {
   const c = useColors()
   const stage = STAGE[job.stage]
   const sums = totals(job.lines, job.tax)
+  const label = job.stage === 'Paid' ? 'Received' : job.stage === 'Invoice shared' || job.stage === 'Invoiced' ? 'Owed'
+    : sums.unpriced > 0 ? 'Total so far' : 'Total'
   return (
     <YStack gap="$3">
       <XStack gap="$3" alignItems="center">
@@ -94,10 +102,10 @@ export function JobSummary({ job, lines = true }: { job: Job; lines?: boolean })
 
       <XStack justifyContent="space-between" alignItems="flex-end" gap="$2" flexWrap="wrap">
         <YStack gap={2}>
-          <Label>{job.stage === 'Paid' ? 'Received' : job.stage === 'Invoice shared' || job.stage === 'Invoiced' ? 'Owed' : 'Total'}</Label>
+          <Label>{label}</Label>
           <Text style={{ color: c.color, fontSize: 30, lineHeight: 36, fontWeight: '700', fontVariant: ['tabular-nums'] }}>{money(job.total)}</Text>
         </YStack>
-        <Tag label={stage.label} flag />
+        <Tag label={tag ?? stage.label} flag />
       </XStack>
 
       <YStack borderRadius="$3" overflow="hidden" padding="$3" gap="$3" borderWidth={1} borderColor="$borderColor">
@@ -105,7 +113,7 @@ export function JobSummary({ job, lines = true }: { job: Job; lines?: boolean })
         <Progress step={stage.step} />
         <XStack gap="$2" alignItems="flex-start">
           <SymbolView name="arrow.turn.down.right" tintColor={c.action} size={15} weight="semibold" fallback={<View />} />
-          <YStack flex={1} minWidth={0}><Body>{nextStep(job)}</Body></YStack>
+          <YStack flex={1} minWidth={0}><Body>{next ?? nextStep(job)}</Body></YStack>
         </XStack>
       </YStack>
 
@@ -117,8 +125,12 @@ export function JobSummary({ job, lines = true }: { job: Job; lines?: boolean })
             const detail = line.quantity === null ? 'Quantity to add'
               : line.rate === null ? `${unitText(line.quantity, line.unit)} · Price to follow`
               : `${unitText(line.quantity, line.unit)} × ${money(line.rate)}`
+            // Spoken in full ("square feet", not "sq ft"), as DD-75 asks.
+            const spoken = line.quantity === null ? detail
+              : line.rate === null ? `${unitSpoken(line.quantity, line.unit)}, price to follow`
+              : `${unitSpoken(line.quantity, line.unit)} at ${money(line.rate)}`
             return (
-              <XStack key={line.key} accessible accessibilityLabel={`${line.description}, ${detail}${amount === null ? '' : `, ${money(amount)}`}`}
+              <XStack key={line.key} accessible accessibilityLabel={`${line.description}, ${spoken}${amount === null ? '' : `, ${money(amount)}`}`}
                 gap="$2" alignItems="flex-start" paddingVertical={6} borderBottomWidth={1} borderColor="$borderColor">
                 <YStack flex={1} minWidth={0} gap={2}>
                   <Body>{line.description}</Body>
