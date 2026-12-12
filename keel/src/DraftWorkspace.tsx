@@ -304,16 +304,27 @@ function PlanCard({ freeJob, aiLeft, onPro, onOpenFreeJob }: {
 }
 
 /** One line above the Jobs and Invoices lists once the free job exists (test-build wording). */
+/**
+ * Jobs and Invoices on Free, once the free job exists: an insight card, not a loose line (PM, 2026-12-11) [H].
+ * A light accent tint over the surface, a badge, the message, and its one action. Copy unchanged (ux-copy §3.5a).
+ */
 function FreeBanner({ onPro }: { onPro: () => void }) {
+  const c = useColors()
   return (
-    <XStack gap="$3" alignItems="center" flexWrap="wrap">
-      <Icon name="eye" size={18} />
-      <YStack flex={1} minWidth={160}>
-        <Body strong>Free: one estimate.</Body>
-        <Helper>Upgrade to Pro to start another.</Helper>
-      </YStack>
-      <GoButton label="See what Pro adds" variant="ghost" size="md" icon={<ButtonIcon name="star.circle.fill" />} onPress={onPro} />
-    </XStack>
+    <YStack accessibilityRole="summary" borderRadius="$3" borderWidth={1} borderColor="$borderColor" backgroundColor="$surface"
+      overflow="hidden" padding="$3" gap="$2">
+      <View pointerEvents="none" style={{ position: 'absolute', inset: 0, backgroundColor: c.action, opacity: 0.06 }} />
+      <XStack gap="$3" alignItems="center">
+        <Badge name="star.circle.fill" />
+        <YStack flex={1} minWidth={0} gap={2}>
+          <Body strong>Free: one estimate.</Body>
+          <Helper>Upgrade to Pro to start another.</Helper>
+        </YStack>
+      </XStack>
+      <XStack>
+        <GoButton label="See what Pro adds" variant="secondary" size="md" icon={<ButtonIcon name="star.circle.fill" />} onPress={onPro} />
+      </XStack>
+    </YStack>
   )
 }
 

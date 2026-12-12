@@ -292,8 +292,9 @@ function PracticeApp({ onExit }: { onExit: () => void }) {
             <AskAIButton onPress={() => setAsking(true)} />
           </XStack>
           <XStack justifyContent="space-between" alignItems="center" gap="$2" flexWrap="wrap">
-            <Helper>Practice · sample records</Helper>
-            <GoButton label="Back to saved drafts" variant="ghost" size="md" icon={<ButtonIcon name="chevron.left" />} onPress={onExit} />
+            {/* Marks the data as fake and is the only way out, on every tab (PM, 2026-12-11) [H — copy pending design review]. */}
+            <Tag label="Sample records" />
+            <GoButton label="Leave sample records" variant="ghost" size="md" icon={<ButtonIcon name="chevron.left" />} onPress={onExit} />
           </XStack>
           {tab === 'Home' && (
             <>
