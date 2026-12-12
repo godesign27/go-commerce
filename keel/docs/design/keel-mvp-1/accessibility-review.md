@@ -85,9 +85,11 @@ reliance on colour help Jess as much as they help anyone using assistive technol
   moves with the keyboard, and at large text sizes the gutter and bar are Q-108.
 - **Ask AI is the bar's last action on every tab (DD-86, 2026-12-11) [H].** Order in the bar: any way back first, Ask AI
   last, nearest the thumb; the bar still comes after the page content. Name "Ask AI", hint "Opens a chat. Ask how to
-  do something, or about your jobs."; `sparkles` is decorative. **Two actions share the name "Ask AI"** in the draft
-  editor (the editor's change-this-draft action, DD-53); a screen-reader or Voice Control user can't tell them apart
-  by name, which is a WCAG 2.4.6 / 2.5.3 concern until Q-111 is decided.
+  do something, or about your jobs."; `sparkles` is decorative. *Corrected 2026-12-11:* the draft
+  editor's own "Ask AI" (change this draft, DD-53) **never appears on the same screen** as the tabs' Ask AI (the
+  editor is drawn in place of the tab screen), so there are no two same-named controls and **no WCAG 2.4.6 / 2.5.3
+  issue**. One name meaning two jobs on different screens is a consistency question (Q-111), and the hint says which
+  job each does.
 - **The tab bar** is a navigation landmark named "Main";- **The tab bar** is a navigation landmark named "Main"; the current tab is marked as current (R-39).
   "New" is named "New estimate". On iPad the same five items sit at the top, or in the sidebar variant.
 - **Sheets and gates** are modal dialogs with a name ("Record a refund", "Issue confirmation, new
@@ -283,7 +285,7 @@ its main action without scrolling at AX5 (§6).
 | Ways back (DD-78 to DD-80): VoiceOver reaches the bar after the page and its back first; the escape gesture matches the bar's top action; Voice Control reaches "Back to …" by name with names hidden; the bar covering list-row values at a tab's top level in sample records (Q-106) at large text sizes | Needs the built app on a device | Design + eng |
 | Job summary card (DD-81; sample records and, since Q-107, the live draft editor): the track reads as one "Step N of 5" element; milestone labels at AX1 to AX5 (12 pt, one row, truncating); the 30 pt amount at large sizes; the tinted panel's contrast in dark mode | Needs the built app on a device | Design + eng |
 | Chat screens (DD-83): the bar pinned above the message box with the keyboard up, at AX sizes; the gutter matching the bar's real width; VoiceOver order (messages, bar, message box) (Q-108) | Needs the built app on a device | Design + eng |
-| Ask AI in the bar (DD-86): order (back first, Ask AI last); Voice Control with two "Ask AI" names in the editor (Q-111); target size with the phone mounted in a car (Q-112); the bar covering Home's content (Q-106) at large text | Needs the built app on a device, and a car mount for Q-112 | Design + eng |
+| Ask AI in the bar (DD-86): order (back first, Ask AI last); Voice Control reaches "Ask AI" by name on the tabs and in the editor; target size with the phone mounted in a car (Q-112); the bar covering Home's content (Q-106) at large text | Needs the built app on a device, and a car mount for Q-112 | Design + eng |
 | Reading level of the copy deck (target about grade 6 [H]) | Needs a review with real users | Research, Phase 0 |
 
 ## 7. Fixes made in this pass

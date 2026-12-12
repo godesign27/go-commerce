@@ -627,7 +627,7 @@ and shows on a long press. **All [H], pending design-team review; "Back to job" 
 | Pro upgrade screen | **Not now** | `xmark` | Upgrade to Pro stays in the page |
 | Already in the bar, unchanged | **Done** · **Cancel** · **Close** (editor), **Back to edit** (preview), **Cancel** (business profile, capture) | `checkmark` / `xmark` / `chevron.backward` | |
 | Chat screens (*2026-12-11: in the bar, the PM, Q-105; DD-83*) | **Close** (Ask AI) · **Done** (Change this draft) · **Cancel** (typed capture) | `xmark` · `checkmark` · `xmark` | Each the bar's only action, pinned just above the message box; Done's symbol is Q-109 |
-| Every tab, bottom of the bar (*2026-12-11, the PM; DD-86*) | **Ask AI** · hint "Opens a chat. Ask how to do something, or about your jobs." [H] | `sparkles` | Not a way back: the bar's bottom action, nearest the thumb; replaces the header pill. The draft editor's own "Ask AI" (change this draft) shares the label and icon: Q-111 |
+| Every tab, bottom of the bar (*2026-12-11, the PM; DD-86*) | **Ask AI** · hint "Opens a chat. Ask how to do something, or about your jobs." [H] | `sparkles` | Not a way back: the bar's bottom action, nearest the thumb; replaces the header pill. The draft editor's own "Ask AI" (change this draft) uses the same label and icon on its own screen; the two never appear together. Whether one label should mean two jobs is Q-111 (consistency) |
 | Not a back (stays in the page) | **Hide the estimate** / **See the estimate** (Shared stage) | — | A toggle |
 
 ### 3.12 The job summary card, sample records (design doc DD-81; added 2026-12-11) [H]
@@ -800,5 +800,5 @@ These are in the design doc §11 as Q-43 to Q-45.
   measurement variant and M-02's "not exact" line are [H]; they conflict with PRD D-82 / S-90 AC 5 until the PRD is
   updated (Q-110). The sample tag is gone (Q-104 closed); the chat screens' controls are in the bar (Q-105 closed);
   Done's symbol is Q-109.
-- **New, 2026-12-11 (DD-86, Q-111, Q-112; D-87):** Ask AI's bar hint is [H]; two "Ask AI" actions in the draft editor
-  is Q-111. D-87 (PRD v9.6) now matches M-31's measurement variant and M-02's "not exact" line (Q-110 closed).
+- **New, 2026-12-11 (DD-86, Q-111, Q-112; D-87):** Ask AI's bar hint is [H]; the same "Ask AI" label for the tabs' chat and the
+  editor's change-this-draft (on different screens) is Q-111. D-87 (PRD v9.6) now matches M-31's measurement variant and M-02's "not exact" line (Q-110 closed).

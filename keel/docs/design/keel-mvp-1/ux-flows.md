@@ -946,6 +946,6 @@ DD-83); Q-99 to Q-101 answered for this build (DD-84, DD-85). **Not decided here
 Added 2026-12-11 (design doc §11 Q-111, Q-112; Ask AI in the action bar, DD-86). **Q-110 closed** by D-87 (PRD v9.6):
 measurements are multiplied and marked Check this, and any room counts; the "Conflicts with PRD" notes in §7 and §8h
 are resolved. Q-99 to Q-101 fully answered. **Not decided here:**
-- **Q-111** Two "Ask AI" actions in the draft editor: the tabs' question chat and the editor's change-this-draft (DD-86) — PM + design team.
+- **Q-111** One "Ask AI" label and icon for two jobs on different screens: the tabs' question chat and the draft editor's change-this-draft. They never share a screen, so it's a consistency question, not an accessibility one (DD-86) — PM + design team.
 - **Q-112** Whether a 52 pt target is enough with the phone mounted in a car (DD-86) — design team.
 - **Q-106** (widened) The bar now always shows on the real app's tabs and covers more of Home, beside "Try with sample records" — design team.
