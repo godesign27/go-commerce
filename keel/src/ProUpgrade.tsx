@@ -8,6 +8,7 @@ import { Badge, ButtonIcon, Icon, type SFSymbol } from './icons'
 import { APP_NAME } from './practice'
 import type { UpgradeReason } from './plan'
 import { Body, Helper, Overline, Screen, SheetTitle, Title } from './ui'
+import { ActionStack } from './ActionStack'
 
 function reasonLine(reason: UpgradeReason, freeJob: string | null): { title: string; detail: string } | null {
   const kept = 'Everything you’ve made is still here.'
@@ -61,7 +62,10 @@ export function ProUpgrade({ reason, freeJob, onClose }: {
     ['building.2', 'Your business profile and Help'],
   ]
   return (
-    <Screen>
+    // Not now is the way back, at the top of the action bar like every other (PM, 2026-12-11).
+    <Screen actions={<ActionStack actions={[
+      { key: 'close', symbol: 'xmark', fallback: '✕', label: 'Not now', onPress: onClose },
+    ]} />}>
       {line && (
         <YStack gap="$1">
           <SheetTitle>{line.title}</SheetTitle>
@@ -81,7 +85,6 @@ export function ProUpgrade({ reason, freeJob, onClose }: {
       <GoCard>{keeps.map(([symbol, text]) => <Item key={text} symbol={symbol}>{text}</Item>)}</GoCard>
       <YStack gap="$2">
         <GoButton label="Upgrade to Pro" variant="primary" size="lg" icon={<ButtonIcon name="star.circle.fill" primary />} onPress={upgrade} />
-        <GoButton label="Not now" variant="ghost" size="md" icon={<ButtonIcon name="xmark" />} onPress={onClose} />
       </YStack>
       <XStack gap="$2" alignItems="center">
         <Icon name="info.circle" size={16} />

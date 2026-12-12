@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Alert, StatusBar, useColorScheme, useWindowDimensions } from 'react-native'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
 import { TamaguiProvider, XStack, YStack } from 'tamagui'
@@ -17,6 +17,7 @@ import { cents, money } from './src/money'
 import { EmptyState } from './src/EmptyState'
 import { HowItWorks } from './src/HowItWorks'
 import { Badge, ButtonIcon } from './src/icons'
+import { ActionStack, type StackAction } from './src/ActionStack'
 import { APP_NAME, advance, invoiceState, isOwed, practiceJob, sampleJobs, type Job } from './src/practice'
 import { addDays, estimateNumber, formatDate, sampleProfile, type BusinessProfile } from './src/profile'
 import {
@@ -76,9 +77,12 @@ function DraftEditor({ save }: { save: (title: string, customer: string, lines: 
   )
 }
 
-function JobDetail({ job, profile, update }: { job: Job; profile: BusinessProfile; update: (job: Job) => void }) {
+function JobDetail({ job, profile, update, review, setReview }: {
+  job: Job; profile: BusinessProfile; update: (job: Job) => void
+  /** Held by PracticeApp, so the way back from the review sits in the action bar (PM, 2026-12-11). */
+  review: boolean; setReview: (review: boolean) => void
+}) {
   const [cost, setCost] = useState(job.cost === null ? '' : (job.cost / 100).toFixed(2))
-  const [review, setReview] = useState(false)
   const [sharing, setSharing] = useState(false)
   const costValue = cents(cost)
 
@@ -149,7 +153,6 @@ function JobDetail({ job, profile, update }: { job: Job; profile: BusinessProfil
               "Issuing makes it final. Issuing doesn't send it. This is a practice record.",
               `Issue ${document}`,
             )} />
-            <GoButton label="Back to draft" variant="ghost" size="md" icon={<ButtonIcon name="chevron.left" />} onPress={() => setReview(false)} />
           </>
         ) : <GoButton label="Review" size="md" icon={<ButtonIcon name="eye" primary />} onPress={() => setReview(true)} />
       )}
@@ -159,7 +162,6 @@ function JobDetail({ job, profile, update }: { job: Job; profile: BusinessProfil
             {estimate}
             <Helper>This is the page your customer gets. Share sends it as a PDF by text message or email, or to another app. You choose who gets it.</Helper>
             <GoButton label="Share estimate PDF" size="md" icon={<ButtonIcon name="square.and.arrow.up" primary />} loading={sharing} onPress={() => void share()} />
-            <GoButton label="Back" variant="ghost" size="md" icon={<ButtonIcon name="chevron.left" />} onPress={() => setReview(false)} />
           </>
         ) : <GoButton label="Preview and share" size="md" icon={<ButtonIcon name="eye" primary />} onPress={() => setReview(true)} />
       )}
@@ -218,6 +220,8 @@ function PracticeApp({ onExit }: { onExit: () => void }) {
   const [invoiceFilter, setInvoiceFilter] = useState<InvoiceFilter>('Unpaid')
   const [profile, setProfile] = useState<BusinessProfile>(sampleProfile)
   const [profileOpen, setProfileOpen] = useState(false)
+  const [review, setReview] = useState(false)
+  useEffect(() => setReview(false), [jobId])
   const { width, fontScale } = useWindowDimensions()
   const wide = width >= 760 && fontScale < 1.65
   const job = jobs.find((item) => item.id === jobId)
@@ -253,9 +257,19 @@ function PracticeApp({ onExit }: { onExit: () => void }) {
 
   const navigation = <TabBar tab={tab} navigate={navigate} />
 
-  const detail = job && <JobDetail key={job.id} job={job} profile={profile}
+  const detail = job && <JobDetail key={job.id} job={job} profile={profile} review={review} setReview={setReview}
     update={(next) => setJobs((current) => current.map((item) => item.id === next.id ? next : item))} />
   const showingList = tab === 'Jobs' || tab === 'Invoices'
+
+  // Every way back is the top of the action bar, one level at a time (PM, 2026-12-11) [H — design review].
+  // At a tab's top level that's leaving the sample records.
+  const back: StackAction = job && review && job.stage !== 'Shared'
+    ? { key: 'back', symbol: 'chevron.backward', fallback: '‹', label: job.stage === 'Draft' ? 'Back to draft' : 'Back to job', onPress: () => setReview(false) }
+    : job && showingList && !wide
+      ? { key: 'back', symbol: 'chevron.backward', fallback: '‹', label: tab === 'Jobs' ? 'Back to Jobs' : 'Back to Invoices', onPress: () => setJobId(undefined) }
+      : tab === 'My Biz' && settings
+        ? { key: 'back', symbol: 'chevron.backward', fallback: '‹', label: 'Back to My Biz', onPress: () => setSettings(undefined) }
+        : { key: 'leave', symbol: 'rectangle.portrait.and.arrow.right', fallback: '⇥', label: 'Leave sample records', onPress: onExit }
 
   if (profileOpen) {
     return <BusinessProfileScreen practice initial={profile} onClose={() => setProfileOpen(false)}
@@ -286,16 +300,13 @@ function PracticeApp({ onExit }: { onExit: () => void }) {
     <YStack flex={1} backgroundColor="$groupedBackground">
       {wide && navigation}
       <YStack flex={1}>
-        <Screen>
+        <Screen actions={<ActionStack actions={[back]} />}>
           <XStack justifyContent="space-between" alignItems="center" gap="$2">
             {tab === 'Home' ? <KeelMark size="md" /> : <Title>{tab}</Title>}
             <AskAIButton onPress={() => setAsking(true)} />
           </XStack>
-          <XStack justifyContent="space-between" alignItems="center" gap="$2" flexWrap="wrap">
-            {/* Marks the data as fake and is the only way out, on every tab (PM, 2026-12-11) [H — copy pending design review]. */}
-            <Tag label="Sample records" />
-            <GoButton label="Leave sample records" variant="ghost" size="md" icon={<ButtonIcon name="chevron.left" />} onPress={onExit} />
-          </XStack>
+          {/* Marks the data as fake on every tab; leaving is in the action bar (PM, 2026-12-11) [H — copy pending design review, Q-104]. */}
+          <XStack><Tag label="Sample records" /></XStack>
           {tab === 'Home' && (
             <>
               <Greeting>{`Welcome to ${APP_NAME}`}</Greeting>
@@ -357,7 +368,6 @@ function PracticeApp({ onExit }: { onExit: () => void }) {
               )}
               {job && (
                 <YStack flex={1} minWidth={0} gap="$3" width="100%">
-                  {!wide && <GoButton label={tab === 'Jobs' ? 'Back to Jobs' : 'Back to Invoices'} variant="ghost" size="md" icon={<ButtonIcon name="chevron.left" />} onPress={() => setJobId(undefined)} />}
                   {detail}
                 </YStack>
               )}
@@ -367,7 +377,6 @@ function PracticeApp({ onExit }: { onExit: () => void }) {
             settings ? (
               settings === 'Help' ? (
                 <YStack gap="$3">
-                  <GoButton label="Back to My Biz" variant="ghost" size="md" icon={<ButtonIcon name="chevron.left" />} onPress={() => setSettings(undefined)} />
                   <HowItWorks practice title={`How ${APP_NAME} works`} />
                 </YStack>
               ) : (
@@ -376,7 +385,6 @@ function PracticeApp({ onExit }: { onExit: () => void }) {
                   {settings === 'Customers'
                     ? [...new Set(jobs.map((item) => item.customer))].map((customer) => <Body key={customer}>{customer}</Body>)
                     : <Body>Practice: no limits here. Nothing you do here uses your free AI drafts.</Body>}
-                  <GoButton label="Back to My Biz" variant="ghost" size="md" icon={<ButtonIcon name="chevron.left" />} onPress={() => setSettings(undefined)} />
                 </GoCard>
               )
             ) : (

@@ -205,7 +205,10 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
   // The same tab bar as the practice app (DD-50). New opens the talk-first capture screen.
   return (
     <YStack flex={1} backgroundColor="$groupedBackground">
-      <Screen>
+      {/* Every way back is the top of the action bar (PM, 2026-12-11) [H — design review]. */}
+      <Screen actions={tab === 'My Biz' && (helpOpen || planOpen) ? <ActionStack actions={[
+        { key: 'back', symbol: 'chevron.backward', fallback: '‹', label: 'Back to My Biz', onPress: () => { setHelpOpen(false); setPlanOpen(false) } },
+      ]} /> : undefined}>
         <XStack justifyContent="space-between" alignItems="center" gap="$2">
           {tab === 'Home' ? <KeelMark size="md" /> : <Title>{tab}</Title>}
           <AskAIButton onPress={() => setAsking(true)} />
@@ -236,13 +239,11 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
         )}
         {tab === 'My Biz' && helpOpen && (
           <>
-            <GoButton label="Back to My Biz" variant="ghost" size="md" icon={<ButtonIcon name="chevron.left" />} onPress={() => setHelpOpen(false)} />
             <HowItWorks title={`How ${APP_NAME} works`} />
           </>
         )}
         {tab === 'My Biz' && planOpen && (
           <>
-            <GoButton label="Back to My Biz" variant="ghost" size="md" icon={<ButtonIcon name="chevron.left" />} onPress={() => setPlanOpen(false)} />
             <PlanDetail aiLeft={aiLeft} freeJob={freeJob?.title ?? null} onPro={() => setUpgrade('plan')} />
           </>
         )}
