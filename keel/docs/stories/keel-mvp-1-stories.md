@@ -7,11 +7,11 @@ aliases: [Keel MVP 1 stories, Keel V1 stories, keel-mvp-1 stories]
 status: draft
 author: product-lead (story-generator)
 created: 2026-12-10
-updated: 2026-12-12 # PRD v9.13 applied: D-93 (S-101 Pro-only, AC 5, 6; S-107, S-108 open questions; OQ-55 (9), OQ-56 (1) closed, OQ-56 (6)); PRD v9.12 applied: D-92 (S-01, S-02, S-23, S-65 criteria fixed; OQ-56); PRD v9.11 applied: D-91 (S-109, S-110 unblocked from OQ-55 (12); S-110 on OQ-55 (13)); PRD v9.10 applied: D-90 (S-107 to S-110 for R-78; S-101 AC 2; OQ-55 (2) closed, (3), (12) updated); PRD v9.9 applied: D-89 (E-17, S-101 to S-106 for R-72 to R-77; OQ-55); PRD v9.8 applied: D-88 (S-98 to S-100 added for R-70, R-71; S-93, S-95, S-97 edited; OQ-54); PRD v9.6 applied: D-87 (measurements multiplied, always Check this; any room counts as a room; rooms have no size; OQ-51 (1) to (3) closed); PRD v9.5 applied: D-86 (every approximate quantity marked Check this; OQ-51 (4) closed); PRD v9.4 applied: D-85 (the estimate link on the free job too, Pro for every other estimate; CF-16 narrowed; OQ-52 (3) answered); PRD v9.3 applied: D-83 and D-84 (deposit: optional percentage set per estimate, of total with tax; credited on the final invoice; difference refunded, operator confirms) (PR-1 accepted into MVP 1: the estimate as a secure link; new epic E-16, S-91 to S-97; MF-18, MF-19; OQ-52, OQ-53; S-81 superseded); PRD v9.2 applied: D-82 (PR-4 accepted: "room" built-in unit; unit quantities drafted against saved per-unit rates; arithmetic by code only; new story S-90, MF-17, EV-20, OQ-51); PRD v9.0 applied: D-79 (Free gets 3 AI drafts in total, not 10); log row 43 confirms D-2 (one job free, estimate to paid; everything after needs Pro); D-80 (Free is view only once the free job is done or the 3 drafts are used; new story S-89); D-81 (the free job can always be finished by hand; only AI drafting is blocked). Earlier: PRD v8.9 applied: D-76 (only AI work counts on the free account too; the free 10 stay a total); D-77 (D-71's edges apply on the free account: an undone change, an accepted note suggestion and a deleted draft still count and are never given back; a cancelled or failed run doesn't); D-78 (an edited note suggestion counts, a dismissed one doesn't). Earlier: PRD v8.8 applied: D-72 (D-71 applies to Pro's monthly limit only; the free 10 keep D-53's rule, a customer and a line); D-73 to D-75 (an undone AI change, an accepted note suggestion and a deleted draft still count on Pro); log row 35 in D-71 (a cancelled or failed run doesn't count). Earlier: PRD v8.7 applied: log row 27 (My Biz → Help stays, in D-69); row 29 (one dismissal counts once, in D-68); D-70 (the free job's skip doesn't count toward the 3); D-71 (only AI work counts toward the AI drafting limit). Earlier: PRD v8.6 applied: D-65's reading confirmed (log row 21); D-66 ("A new line"); D-67 (draft and void invoices under All only); D-68 (costs card on the job and on Home); D-69 (Ask AI in place of the "?"). Earlier: PRD v8.4 applied: log row 18 (D-64's reading confirmed) and D-65 ("Add to which line?"; M-40 in Ask AI; no repeats)
+updated: 2026-12-12 # PRD v9.14 applied: D-94 (S-111 for R-79; OQ-57); PRD v9.13 applied: D-93 (S-101 Pro-only, AC 5, 6; S-107, S-108 open questions; OQ-55 (9), OQ-56 (1) closed, OQ-56 (6)); PRD v9.12 applied: D-92 (S-01, S-02, S-23, S-65 criteria fixed; OQ-56); PRD v9.11 applied: D-91 (S-109, S-110 unblocked from OQ-55 (12); S-110 on OQ-55 (13)); PRD v9.10 applied: D-90 (S-107 to S-110 for R-78; S-101 AC 2; OQ-55 (2) closed, (3), (12) updated); PRD v9.9 applied: D-89 (E-17, S-101 to S-106 for R-72 to R-77; OQ-55); PRD v9.8 applied: D-88 (S-98 to S-100 added for R-70, R-71; S-93, S-95, S-97 edited; OQ-54); PRD v9.6 applied: D-87 (measurements multiplied, always Check this; any room counts as a room; rooms have no size; OQ-51 (1) to (3) closed); PRD v9.5 applied: D-86 (every approximate quantity marked Check this; OQ-51 (4) closed); PRD v9.4 applied: D-85 (the estimate link on the free job too, Pro for every other estimate; CF-16 narrowed; OQ-52 (3) answered); PRD v9.3 applied: D-83 and D-84 (deposit: optional percentage set per estimate, of total with tax; credited on the final invoice; difference refunded, operator confirms) (PR-1 accepted into MVP 1: the estimate as a secure link; new epic E-16, S-91 to S-97; MF-18, MF-19; OQ-52, OQ-53; S-81 superseded); PRD v9.2 applied: D-82 (PR-4 accepted: "room" built-in unit; unit quantities drafted against saved per-unit rates; arithmetic by code only; new story S-90, MF-17, EV-20, OQ-51); PRD v9.0 applied: D-79 (Free gets 3 AI drafts in total, not 10); log row 43 confirms D-2 (one job free, estimate to paid; everything after needs Pro); D-80 (Free is view only once the free job is done or the 3 drafts are used; new story S-89); D-81 (the free job can always be finished by hand; only AI drafting is blocked). Earlier: PRD v8.9 applied: D-76 (only AI work counts on the free account too; the free 10 stay a total); D-77 (D-71's edges apply on the free account: an undone change, an accepted note suggestion and a deleted draft still count and are never given back; a cancelled or failed run doesn't); D-78 (an edited note suggestion counts, a dismissed one doesn't). Earlier: PRD v8.8 applied: D-72 (D-71 applies to Pro's monthly limit only; the free 10 keep D-53's rule, a customer and a line); D-73 to D-75 (an undone AI change, an accepted note suggestion and a deleted draft still count on Pro); log row 35 in D-71 (a cancelled or failed run doesn't count). Earlier: PRD v8.7 applied: log row 27 (My Biz → Help stays, in D-69); row 29 (one dismissal counts once, in D-68); D-70 (the free job's skip doesn't count toward the 3); D-71 (only AI work counts toward the AI drafting limit). Earlier: PRD v8.6 applied: D-65's reading confirmed (log row 21); D-66 ("A new line"); D-67 (draft and void invoices under All only); D-68 (costs card on the job and on Home); D-69 (Ask AI in place of the "?"). Earlier: PRD v8.4 applied: log row 18 (D-64's reading confirmed) and D-65 ("Add to which line?"; M-40 in Ask AI; no repeats)
 epics: 17
-stories: 110 # P0 89 (S-01 to S-74, S-83 to S-97; S-81 superseded by D-83 but kept) · P1 8 (S-75 to S-82, V1.1) · P2 0 (E-15 placeholder) · priority [TBD — PM] 13 (S-98 to S-100, D-88; S-101 to S-110, D-89, D-90)
+stories: 111 # P0 89 (S-01 to S-74, S-83 to S-97; S-81 superseded by D-83 but kept) · P1 8 (S-75 to S-82, V1.1) · P2 0 (E-15 placeholder) · priority [TBD — PM] 14 (S-98 to S-100, D-88; S-101 to S-110, D-89, D-90; S-111, D-94)
 source:
-  - keel/docs/prd/keel-mvp-1.md (v9.13, updated 2026-12-11; R-1 to R-78, P-01 to P-11, N-01 to N-20, G-01 to G-10, M-01 to M-50, D-1 to D-93; feature_type agentic, side-effect type publish)
+  - keel/docs/prd/keel-mvp-1.md (v9.14, updated 2026-12-11; R-1 to R-79, P-01 to P-11, N-01 to N-20, G-01 to G-10, M-01 to M-56, D-1 to D-94; feature_type agentic, side-effect type publish)
   - keel/docs/prd/keel-mvp-1-pm-decisions-2026-12-10.md (the PM's decision log; rows 1 to 7 recorded in the PRD as D-40 to D-55; "Follow-up decisions" rows 8 to 11 as D-56 to D-58, PRD v8.1; "Follow-up decisions, 2026-12-10 (on PRD v8.1)" rows 12 to 15 as D-59 to D-62, PRD v8.2; "Follow-up decisions, 2026-12-10 (on PRD v8.2's OQ-39, OQ-40)" rows 16 and 17 as D-63 and D-64, PRD v8.3; "Follow-up decisions, 2026-12-10 (on PRD v8.3)" row 18 in D-64 and row 19 as D-65, PRD v8.4; "Follow-up decisions, 2026-12-11 (on PRD v8.4)" row 21 in D-65 and rows 20, 22, 23, 24 as D-66 to D-69, PRD v8.6; "Follow-up decisions, 2026-12-11 (on PRD v8.6)" row 27 in D-69, row 29 in D-68, and rows 28 and 30 as D-70 and D-71, PRD v8.7; "Follow-up decisions, 2026-12-11 (on PRD v8.7)" row 35 in D-71 and rows 31 to 34 as D-72 to D-75, PRD v8.8; row 36 is design copy and app only; "Follow-up decisions, 2026-12-11 (on PRD v8.8)" rows 37 to 39 as D-76 to D-78, PRD v8.9; rows 40 and 41 are app and design copy only)
   - keel/docs/jtbd/keel-jtbd.md (2026-11-28; JS-1 to JS-7, DO-1 to DO-25; read only)
   - keel/docs/design/keel-mvp-1/ux-keel-design.md (2026-12-10; F-0 to F-22, DD-01 to DD-57, Q-1 to Q-79; read only. 2026-12-11: Q-84, Q-89 to Q-91 cited for v8.6's open items)
@@ -87,7 +87,7 @@ P0); Phase 3 V1.1 fast-follow (P1); Later (P2), per PRD §13. There are no hard 
   every number here comes from the PRD.
 - **Estimates are blank.** GO Commerce has no tracker and no estimation scale yet.
 - **Story IDs are durable.** Keep an ID with its story through splits and merges; a new story gets the next
-  unused ID (S-111 onward). Never renumber.
+  unused ID (S-112 onward). Never renumber.
 
 ### Baseline criteria (referenced by name, not repeated)
 
@@ -194,7 +194,7 @@ No fixture asserts them. MF-15 and MF-16 were checked with decimal arithmetic (P
 | E-07 | Invoicing | V1 | P0 | S-33 to S-36 |
 | E-08 | Getting paid: provider, pay links, payments, refunds, Invoices, notifications | V1 | P0 | S-37 to S-48, S-86 |
 | E-09 | Jobs, Home, costs and the job profit card | V1 | P0 | S-49 to S-55, S-85 |
-| E-10 | The free job, the paywall and Pro | V1 | P0 | S-56 to S-59, S-89 |
+| E-10 | The free job, the paywall and Pro | V1 | P0 (S-111: `[TBD — PM]`, D-94) | S-56 to S-59, S-89, S-111 (blocked on OQ-57) |
 | E-11 | Learning: tips, the walkthrough, help and Ask AI | V1 | P0 | S-60 to S-62, S-84 |
 | E-12 | iPad | V1 | P0 | S-63 to S-64 |
 | E-13 | Privacy, trust and platform | V1 | P0 | S-65 to S-73, S-87, S-88 |
@@ -4654,6 +4654,64 @@ drafts used; nothing issued with the 3 drafts used; a lapsed Pro account; a sand
 
 ---
 
+## [S-111] See what Pro gives me, in a short slideshow on Home, when I become Pro (priority [TBD — PM])
+
+**Format:** User story · **Dimensions:** UI
+**Story Summary (Description):** As a solo tradesperson who has just bought Pro, I want a few short messages on Home
+telling me what I can do now, including that I can connect the morning briefing, so that I use what I paid for.
+**Design:** none yet `[design — ux-lead]` (M-51 to M-56 by ID; slideshow form and placement on Home)
+**Traces to:** D-94 · R-79 · R-5 · D-92 · R-38 · R-61, R-62 · R-72 to R-78, D-93 · R-3, R-4, R-42, R-44, R-47 · D-2,
+D-11, D-34, D-85
+**Status:** **Blocked** on OQ-57 (2) which slides, (3) navigation and dismissal, (6) tips and walkthrough, (7)
+accessibility; AC 6 on OQ-57 (1); and on Pro purchase (S-59) and sign-in (S-02) existing.
+**Applicable for:** a user who has just become Pro, on iPhone and iPad (IPAD-BASE). Never on a free account.
+**Impact areas:** Home (S-55) · Pro purchase (S-59) · sign-in and first-sign-in upload (S-02) · briefing opt-in (S-101)
+· tips (S-60) · walkthrough (S-61)
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given a verified new Pro subscription (S-59), then once sign-in and the first-sign-in upload are done (S-02 AC 1b,
+   D-92), Home shows the slideshow (R-79 AC 1) `[placement relative to Needs action — ux-lead]`.
+2. Given the slideshow, then its messages are drawn from M-51 to M-56: welcome (M-51); every job (M-52); AI drafting
+   with no visible cap (M-53); the estimate link on every estimate (M-54); devices, sync and backup (M-55); the
+   morning briefing (M-56). Which ones, how many and their order are `[rule TBD — PM + ux-lead, OQ-57 (2)]`.
+3. Given any message, then it states only what is true for this user when it shows (R-79 AC 2); M-53 never says
+   "unlimited" (D-34's fair-use limit).
+4. Given the briefing message, then it opens the briefing opt-in (S-101) and never turns the briefing on (R-79 AC 3,
+   R-72).
+5. Given the briefing message, then it names only channels live for this user at that moment (R-78; S-107 to S-110).
+6. Given no channel is live (all four are blocked today: the backend; GPT and MCP also on OQ-55 (3); email on
+   OQ-55 (13)), then the briefing message is left out or says what's coming `[rule TBD — PM, OQ-57 (1)]`; build
+   neither until decided.
+7. Given the slideshow, then auto-advance or swipe, and how it's dismissed, are `[rule TBD — ux-lead, OQ-57 (3)]`;
+   whether it can be found again is `[rule TBD — PM + ux-lead, OQ-57 (4)]`.
+8. Given Pro renewal, restore on a new device, or re-subscribing after a lapse, then whether it shows again is
+   `[rule TBD — PM, OQ-57 (5)]`; Pro lapse itself stays OQ-56 (6).
+9. Given first-run tips (S-60) or the walkthrough (S-61) are due, then which shows first is `[rule TBD — ux-lead,
+   OQ-57 (6)]`; they never overlap on screen `[H]`.
+- [ ] Must not: no price in any message (R-79 AC 5); no customer data; never on the paywall, a gate or an approval
+  screen.
+- [ ] Must not: it never blocks Needs action or any other action on Home (R-79 AC 4).
+- [ ] Rest of the functionality should remain As-Is.
+
+*Non-Functional Requirements*
+- [ ] Accessibility: auto-advance timing, pause, reduced motion and slide announcements `[TBD — ux-lead, OQ-57 (7)]`;
+  A11Y-BASE otherwise. IPAD-BASE.
+- [ ] EVT: slideshow shown; slide seen; dismissed or finished; briefing opt-in opened from it (no content).
+
+*AI states* — not applicable.
+
+**Out of scope (this story):** the purchase (S-59); the briefing opt-in itself (S-101); what happens when Pro lapses
+(OQ-56 (6)).
+**Dependencies:** S-59, S-02, S-55, S-101.
+**Open questions:** OQ-57 (1) to (7); OQ-56 (6) (cross-reference).
+**Test data needs:** SYNTH: a sandbox Pro purchase on "Test Painting Co." after its free job; a restore on a second
+device; a state with no briefing channel live, and one with push live.
+**Labels / components:** v-TBD · monetisation · home · **Estimate:** —
+
+---
+
 # E-11 Learning: tips, the walkthrough, help and Ask AI (V1 · P0)
 
 **Goal:** users who aren't confident with technology (D-10) learn the loop on their first job without being
@@ -5769,6 +5827,7 @@ actor on every record, R-58).
 | | | | | R-76 (new, v9.9, D-89) | `[TBD — PM]` | S-105 |
 | | | | | R-77 (new, v9.9, D-89) | `[TBD — PM]` | S-106 |
 | | | | | R-78 (new, v9.10, D-90) | `[TBD — PM]` | S-107, S-108, S-109, S-110 (and S-101 AC 2) |
+| | | | | R-79 (new, v9.14, D-94) | `[TBD — PM]` | S-111 |
 | R-29 | P0 | S-42 | | §9.3 data boundaries, evals (D-58, D-62) | — | S-66, S-72, S-88 |
 | R-30 | P0 | S-43 | | §9.4 design system | — | S-73 |
 | R-31 | P0 | S-44, S-45, S-86 (cap, D-54) | | §9.3d N-13 terminal summary | — | S-28 |
@@ -5782,8 +5841,8 @@ S-21 (§9.3b ambiguity library), S-24 (G-03), S-28 (N-13, M-13), S-38 (D-28, §9
 
 **Counts by epic and priority:** E-01 6 · E-02 5 · E-03 1 · E-04 13 · E-05 5 · E-06 4 · E-07 4 · E-08 13 · E-09 8 ·
 E-10 5 · E-11 4 · E-12 2 · E-13 11 (all P0: 81) · E-14 8 (P1) · E-15 0 (P2). Total 89. (Not updated since v8;
-later additions: S-83 to S-90 (D-42, D-82), E-16's S-91 to S-97 (D-83), and S-98 to S-100, priority `[TBD — PM]` (D-88). E-17's S-101 to S-110, priority `[TBD — PM]` (D-89, D-90). Frontmatter carries
-the current count: 110.)
+later additions: S-83 to S-90 (D-42, D-82), E-16's S-91 to S-97 (D-83), and S-98 to S-100, priority `[TBD — PM]` (D-88). E-17's S-101 to S-110, priority `[TBD — PM]` (D-89, D-90). S-111, priority `[TBD — PM]` (D-94). Frontmatter carries
+the current count: 111.)
 
 **Changed by the PM's decisions of 2026-12-10 (PRD v8, D-40 to D-55):** S-74 moved from E-14 (V1.1 · P1) into E-04
 (V1 · P0), keeping its number (D-42). New: S-83 (R-69, D-52), S-84 (R-68, D-46), S-85 (R-4(d), D-49), S-86 (R-31 cap,
@@ -6021,6 +6080,12 @@ opt-in; hidden or locked "Pro" `[design TBD — ux-lead]`) and AC 6 (Pro lapses:
 `[rule TBD — PM, OQ-56 (6)]`); new must-not (no briefing without an active Pro entitlement); traces, status, open
 questions and test data updated. **S-107, S-108:** OQ-55 (9) removed from open questions. OQ-55 (9) and OQ-56 (1)
 closed; OQ-56 (6) added. **The `checks:` entry is still stale** and is left unchanged here.
+
+**Changed by the PM's welcome-to-Pro request (PRD v9.14, D-94), 2026-12-12:** one story added, none removed or
+renumbered; 111 in all. **S-111** (a slideshow on Home when a user becomes Pro, with one message about connecting the
+morning briefing), at the end of E-10, tracing to new R-79; priority `[TBD — PM]`, blocked on **OQ-57**. Messages
+M-51 to M-56 are cited by ID only. OQ-56 (6) is cross-referenced, not changed. **The `checks:` entry is still stale**
+and is left unchanged here.
 ---
 
 ## Conflicts
@@ -6115,6 +6180,7 @@ Answered questions stay in the table with their answer, so references to them st
 | OQ-54 | **What D-88 doesn't settle (new, PRD v9.8; asking for changes R-70, the thread R-71).** (1) Priority and phase: P0 with the link, or later? [TBD — PM] (2) Where the thread lives: the estimate link only, or the invoice too (which would extend D-83's exception to an invoice page)? [TBD — PM] (3) What a change request does: a "Changes requested" state? starts a revision automatically, or only tells the operator? can the same version still be approved? [TBD — PM] (4) How the operator is told: push (R-67 is payment-only), in-app, or email (Keel sends none, D-36)? [TBD — PM + ux-lead] (5) Photos from the customer? [TBD — PM] (6) Retention, moderation, abuse, payment numbers typed into messages, and whether a thread is ever sent to the AI (D-58, D-62) [TBD — PM + Legal + eng lead] (7) Free or Pro: D-85 parity? [H — PM: proposed parity] (8) Is the customer identified, or is the link anonymous? [TBD — PM + Legal] (9) The thread when a new version is issued: carry over, stay read only, or start fresh? [TBD — PM] | PM; Legal; eng lead; ux-lead | Yes, for S-98 to S-100 (all but (5), which defaults to text only) | Before S-98 is groomed |
 | OQ-55 | **What D-89 doesn't settle (new, PRD v9.9; morning briefing R-72 to R-77).** (1) Release and priority [TBD — PM] (2) ~~Delivery~~ **closed by D-90: every option** (GPT action, MCP, Keel push, Keel email; R-78); still open: scheduling for GPT and MCP [TBD — eng lead], more than one channel at once [TBD — PM] (3) Privacy: (a) names and amounts to OpenAI, (b) counts and statuses only, (c) Keel builds it and the AI only rewords it, or no AI; does D-58 extend to an external assistant? [TBD — PM + Legal]; blocks S-107, S-108; push and email could ship first under (c) or with no AI [TBD — PM] (4) Validate the job first (JTBD §11.1)? [H — PM] (5) Window and time of day, time zones [TBD — PM; eng lead] (6) What counts as "due" [TBD — PM] (7) Payments included? [TBD — PM] (8) Empty day: "nothing changed" or nothing? [TBD — PM + ux-lead] (9) ~~Free or Pro (D-85)?~~ **closed by D-93: Pro-only** (no free allowance, unlike D-85's free-job link) (10) Deep links into the app? [TBD — PM + ux-lead] (11) Stale-data threshold and several devices [TBD — eng lead] (12) ~~Now a live conflict (D-90)~~ **Narrowed by D-91:** R-67 widened for the briefing; one D-36 exception for the briefing email. Left open: (a) PM to confirm the narrow carve-out [H — PM to confirm]; (b) a broader D-36 change [TBD — PM]; no longer blocks S-109 or S-110 (13) **New (D-91):** briefing email sender identity, deliverability, unsubscribe, CAN-SPAM, provider [TBD — eng lead / Legal]; blocks S-110 | PM; Legal; eng lead; ux-lead | Yes, for S-101 to S-106 (all but (4), (7), (8), (10)) | Before S-101 is groomed |
 | OQ-56 | **What D-92 doesn't settle (new, PRD v9.12; sign-in only for Pro and links).** (1) ~~The briefing needs synced data (sync design S-10): Pro-only, or does turning it on ask a free user to sign in?~~ **closed by D-93: Pro-only** (2) Metering without sign-in (S-11): how the free 3 AI drafts, the cost cap (R-47) and the free job (R-3) are counted for a user who isn't signed in (device id, App Attest), across reinstalls [TBD — eng lead] (3) Deleting the account applies only to signed-in users: what a user who isn't signed in sees instead, and whether the wording holds [TBD — PM + ux-lead] (4) Voluntary sign-in for backup before Pro or a link; what Account and sign out show and do [TBD — PM] (5) A free user not signed in on iPhone and iPad has separate records on each (D-11) [H — PM to confirm] (6) **New (D-93):** Pro lapses with the briefing on: it stops; is the user told, and does it resume on renewal? [TBD — PM] | PM; eng lead; ux-lead | Yes: (6) for S-101 AC 6; (2) for free-account AI drafting; (3) for S-65; (4) for S-02 AC 4, 5 | Before those stories are groomed |
+| OQ-57 | **What D-94 doesn't settle (new, PRD v9.14; welcome-to-Pro slideshow, R-79).** (1) The briefing slide while no channel is live: left out, or says what's coming? [TBD — PM] (2) Which slides, how many, what order (the set is derived, [H — PM to confirm]) [TBD — PM + ux-lead] (3) Auto-advance or swipe; dismissal [TBD — ux-lead] (4) Shown once, or findable again? [TBD — PM + ux-lead] (5) Renewal, restore, re-subscribing [TBD — PM] (6) Tips (R-61) and walkthrough (R-62) interaction [TBD — ux-lead] (7) Accessibility: auto-advance, pause, reduced motion, announcements [TBD — ux-lead] | PM; ux-lead | Yes, for S-111 (all but (4), (5)) | Before S-111 is groomed |
 
 ---
 
