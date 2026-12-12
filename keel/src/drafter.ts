@@ -33,6 +33,14 @@ const EXACT = `(?:${DIGITS}|${WORD})(?:\\s+and\\s+a\\s+half)?|half\\s+an?|an?`
 const VAGUE = `a\\s+few|a\\s+couple(?:\\s+of)?|a\\s+bunch\\s+of|some|several|a\\s+lot\\s+of|lots\\s+of`
 const QTY = `(?:${VAGUE}|${EXACT})`
 const FILLER = `(?:(?:about|around|roughly|approximately|maybe|like|probably|say)\\s+)?`
+const APPROX = /^\s*(about|around|roughly|approximately|maybe|like|probably|say)\s+/i
+
+/** "about 400 square feet" → marked Check this, kept exactly as said (D-82, DD-74: every approximation, for now). */
+function approxCheck(matched: string, quantity: number | null): EstimateLine['check'] | undefined {
+  const word = APPROX.exec(matched)
+  if (!word || quantity === null) return undefined
+  return { heard: matched.trim().replace(/\s+of$/i, ''), word: word[1].toLowerCase() }
+}
 
 const UNIT_WORDS: [RegExp, Unit][] = [
   [/^(?:hours?|hrs?)$/, 'hour'],
@@ -122,6 +130,7 @@ function lineFrom(fragment: string): ProposedLine | null {
   let quantityFound = false
   let unit: Unit = 'each'
   let quantityNote: string | undefined
+  let check: EstimateLine['check'] | undefined
 
   // Measurements ("12 by 14", "12 x 14 feet") are never multiplied here: the area is asked for (D-82, S-90 AC 5).
   // Copy: ux-copy §2b, M-02 measurements wording (DD-73) [H — design-team review].
@@ -139,6 +148,7 @@ function lineFrom(fragment: string): ProposedLine | null {
     quantityFound = true
     quantity = isVague(withUnit[1]) ? null : numberValue(withUnit[1])
     unit = unitOf(withUnit[2])
+    check = approxCheck(withUnit[0], quantity)
     rest = rest.replace(withUnit[0], ' ')
   } else if (!dims) {
     // A counted thing ("3 outlets", "a few holes"); never "a"/"an" alone, which is just grammar.
@@ -146,6 +156,7 @@ function lineFrom(fragment: string): ProposedLine | null {
     if (counted && !NOT_ITEMS.has(counted[2].toLowerCase())) {
       quantityFound = true
       quantity = isVague(counted[1]) ? null : numberValue(counted[1])
+      check = approxCheck(counted[0], quantity)
       rest = rest.replace(new RegExp(`\\s${FILLER}${counted[1].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s+`, 'i'), ' ')
     }
   }
@@ -166,7 +177,7 @@ function lineFrom(fragment: string): ProposedLine | null {
   const description = tidy(rest) || (unit === 'hour' || unit === 'day' ? 'Labour' : 'Item')
   return {
     key: newLineKey(), description: description.slice(0, 200), quantity, unit, rate, taxable: true,
-    ...(rate !== null ? { source: 'said' as const } : {}), heard,
+    ...(rate !== null ? { source: 'said' as const } : {}), ...(check ? { check } : {}), heard,
     ...(priceNote || quantityNote ? { priceNote: [quantityNote, priceNote].filter(Boolean).join(' ') } : {}),
   }
 }

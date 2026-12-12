@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
-  blockers, lineAmount, parseQuantity, parseRate, parseTaxRate, taxOn, totals, unitPlural, unitSpoken, unitText,
+  blockers, checkText, lineAmount, parseQuantity, parseRate, parseTaxRate, taxOn, totals, unitPlural, unitSpoken, unitText,
   type EstimateLine, type TaxChoice,
 } from './estimate.ts'
 
@@ -89,4 +89,17 @@ test('room is a unit, and units read in full for VoiceOver', () => {
   assert.equal(unitSpoken(1000, 'linear ft'), '1 linear foot')
   assert.equal(unitPlural('room'), 'rooms')
   assert.equal(unitPlural('sq ft'), 'sq ft')
+})
+
+test('a line to check blocks issue until Looks right (M-31, DD-74)', () => {
+  const checked: EstimateLine = { key: 'k', description: 'Siding', quantity: 400000, unit: 'sq ft', rate: 1005, taxable: false,
+    check: { heard: 'about 400 square feet', word: 'about' } }
+  const list = blockers([checked], { kind: 'none' })
+  assert.deepEqual(list.map((b) => b.key), ['check'])
+  assert.equal(list[0].title, '1 line to check')
+  assert.equal(list[0].detail, 'Heard “about 400 square feet”, set as 400 square feet. Tap Looks right, or fix the line.')
+  assert.equal(checkText(checked, 'line'), 'Heard “about 400 square feet”, set as 400 square feet. Check the number: it was said as “about”.')
+  const { check: _check, ...settled } = checked
+  assert.deepEqual(blockers([settled], { kind: 'none' }), [])
+  assert.equal(lineAmount(checked), 402000) // the money is unchanged by the mark: 400 × $10.05
 })

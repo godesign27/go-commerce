@@ -14,7 +14,7 @@ import { EstimateDocument } from './EstimateDocument'
 import { chooseShareMethod, shareEstimate } from './sharePdf'
 import type { BusinessProfile } from './profile'
 import {
-  UNITS, blankLine, blockers, lineAmount, newLineKey, parseQuantity, parseRate, parseTaxRate,
+  UNITS, blankLine, blockers, checkText, lineAmount, newLineKey, parseQuantity, parseRate, parseTaxRate,
   quantityText, rateInput, taxRateText, totals, unitSpoken, unitSpokenName, unitText,
   type EstimateLine, type TaxChoice, type Totals, type Unit,
 } from './estimate'
@@ -342,7 +342,7 @@ function draftStatus(draft: LocalDraft) {
 
 // ─── Editor (R-9) ─────────────────────────────────────────────────────────────
 
-type LineForm = { key: string; description: string; quantity: string; unit: Unit; rate: string; taxable: boolean; source?: 'said' }
+type LineForm = { key: string; description: string; quantity: string; unit: Unit; rate: string; taxable: boolean; source?: 'said'; check?: EstimateLine['check'] }
 type TaxForm = { kind: TaxChoice['kind']; label: string; rate: string }
 
 function toForm(line: EstimateLine): LineForm {
@@ -350,6 +350,7 @@ function toForm(line: EstimateLine): LineForm {
     key: line.key, description: line.description, unit: line.unit, taxable: line.taxable,
     quantity: line.quantity === null ? '' : quantityText(line.quantity), rate: rateInput(line.rate),
     ...(line.source ? { source: line.source } : {}),
+    ...(line.check ? { check: line.check } : {}),
   }
 }
 
@@ -370,6 +371,7 @@ function parse(forms: LineForm[], tax: TaxForm): Parsed {
     return {
       key: form.key, description: form.description, unit: form.unit, taxable: form.taxable, quantity, rate,
       ...(form.source && rate !== null ? { source: form.source } : {}),
+      ...(form.check && quantity !== null ? { check: form.check } : {}),
     }
   })
   let choice: TaxChoice = { kind: tax.kind === 'rate' ? 'unset' : tax.kind } as TaxChoice
@@ -443,7 +445,9 @@ function DraftEditor({ profile, saveProfile, existing, start, aiLeft, lastFree, 
   function changeLine(key: string, patch: Partial<LineForm>) {
     // Changing the rate makes it the operator's own: the "you said" label no longer describes it.
     const own = 'rate' in patch ? { source: undefined } : {}
-    setLines((rows) => rows.map((row) => row.key === key ? { ...row, ...patch, ...own } : row))
+    // Fixing the quantity or unit by hand settles a Check this mark (M-31: "Tap Looks right, or fix the line").
+    const fixed = 'quantity' in patch || 'unit' in patch ? { check: undefined } : {}
+    setLines((rows) => rows.map((row) => row.key === key ? { ...row, ...patch, ...own, ...fixed } : row))
     setDirty(true)
     setError('')
   }
@@ -691,9 +695,19 @@ function LineEditor({ line, parsed, index, count, changed = false, errors, locke
           <Section>{`Line ${n}`}</Section>
           {changed ? <Tag label="Just changed" /> : null}
         </XStack>
-        {parsed.quantity === null ? <Tag label="Quantity missing" flag /> : parsed.rate === null ? <Tag label="Not priced" flag /> :
+        {parsed.quantity === null ? <Tag label="Quantity missing" flag /> : parsed.check ? <Tag label="Check this" flag /> :
+          parsed.rate === null ? <Tag label="Not priced" flag /> :
           priceSource(parsed) ? <Tag label={priceSource(parsed)!} /> : null}
       </XStack>
+      {parsed.check ? (
+        <YStack gap="$2">
+          <Helper>{checkText(parsed, 'line')}</Helper>
+          {locked ? null : (
+            <GoButton variant="secondary" size="md" icon={<ButtonIcon name="checkmark" />} label="Looks right"
+              onPress={() => change({ check: undefined })} />
+          )}
+        </YStack>
+      ) : null}
       <Field label={`Line ${n} description`} value={line.description} maxLength={200} editable={!locked}
         onChangeText={(description) => change({ description })} multiline />
       <XStack flexWrap="wrap" gap="$3">

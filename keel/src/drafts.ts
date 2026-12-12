@@ -60,6 +60,13 @@ function getDatabase() {
 const isInt = (value: unknown, max: number): value is number =>
   typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 && value <= max
 
+function readCheck(value: unknown): EstimateLine['check'] | null {
+  if (!value || typeof value !== 'object') return null
+  const { heard, word } = value as Record<string, unknown>
+  if (typeof heard !== 'string' || heard.length > 200 || typeof word !== 'string' || word.length > 20) return null
+  return { heard, word }
+}
+
 function readLine(value: unknown): EstimateLine | null {
   if (!value || typeof value !== 'object') return null
   const line = value as Record<string, unknown>
@@ -72,6 +79,7 @@ function readLine(value: unknown): EstimateLine | null {
     unit: line.unit as EstimateLine['unit'], rate: line.rate as number | null, taxable: line.taxable,
     // A source label only stays while the rate it describes is still there.
     ...(line.source === 'said' && line.rate !== null ? { source: 'said' as const } : {}),
+    ...(readCheck(line.check) && line.quantity !== null ? { check: readCheck(line.check)! } : {}),
   }
 }
 

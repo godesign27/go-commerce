@@ -91,3 +91,12 @@ test('D-82: measurements are never multiplied; the square feet are asked for', (
   assert.match(draft.lines[0].priceNote ?? '', /doesn’t work out areas from measurements/)
   assert.ok(questionsFor(draft).some((q) => q.kind === 'quantity'))
 })
+
+test('D-82 / DD-74: every approximate quantity is kept as said and marked Check this', () => {
+  const draft = draftFromDescription('about 400 square feet of siding, around 5 outlets, 12 hours of labour')
+  assert.deepEqual(draft.lines.map(({ quantity, unit, check }) => ({ quantity, unit, check })), [
+    { quantity: 400000, unit: 'sq ft', check: { heard: 'about 400 square feet', word: 'about' } },
+    { quantity: 5000, unit: 'each', check: { heard: 'around 5 outlets', word: 'around' } },
+    { quantity: 12000, unit: 'hour', check: undefined },
+  ])
+})

@@ -243,15 +243,19 @@ function step(draft: EditableDraft, part: string): Step {
   }
 
   // Set a quantity: "make labour 8 hours", "change the lumber to 14 feet", "the quantity of lumber is 14"
-  const quantity = new RegExp(`^(?:(?:make|change|set|update)\\s+(?:the\\s+)?(?:quantity\\s+(?:of|for|on)\\s+)?(.+?)\\s+(?:to\\s+)?|(?:the\\s+)?(?:quantity\\s+(?:of|for|on)\\s+)?(.+?)\\s+(?:is|should\\s+be|will\\s+be|takes?)\\s+)(${NUMBER})(?:\\s+(${UNIT}))?$`, 'i').exec(text)
+  const quantity = new RegExp(`^(?:(?:make|change|set|update)\\s+(?:the\\s+)?(?:quantity\\s+(?:of|for|on)\\s+)?(.+?)\\s+(?:to\\s+)?|(?:the\\s+)?(?:quantity\\s+(?:of|for|on)\\s+)?(.+?)\\s+(?:is|should\\s+be|will\\s+be|takes?)\\s+)(?:(about|around|roughly|approximately)\\s+)?(${NUMBER})(?:\\s+(${UNIT}))?$`, 'i').exec(text)
   if (quantity) {
     const ref = quantity[1] ?? quantity[2]
+    const approx = quantity[3]?.toLowerCase()
+    quantity.splice(3, 1)
     const value = numberValue(quantity[3])
     if (value === null || value <= 0 || value > MAX_QUANTITY) return same('That quantity isn’t one Keel can use. Say a number above zero.')
     const found = findLine(draft.lines, ref)
     if (!found || 'ambiguous' in found) return same(notFound(ref, found, draft.lines))
     const unit = unitOf(quantity[4])
-    const patch: Partial<EstimateLine> = { quantity: value, ...(unit ? { unit } : {}) }
+    // Said as "about": kept as said and marked Check this (D-82, DD-74); an exact number clears an earlier mark.
+    const check = approx ? { heard: `${approx} ${quantity[3]}${quantity[4] ? ` ${quantity[4]}` : ''}`, word: approx } : undefined
+    const patch: Partial<EstimateLine> = { quantity: value, ...(unit ? { unit } : {}), check }
     const next = { ...found.line, ...patch }
     return { draft: replaceLine(draft, found.line.key, patch), reply: `Changed ${name(found.line)} to ${amountText(next)}.`, changedKeys: [found.line.key], applied: true }
   }

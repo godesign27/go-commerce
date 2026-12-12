@@ -17,6 +17,11 @@ export type EstimateLine = {
   taxable: boolean
   /** Where the rate came from on an assisted draft (R-12). Absent when the operator set it in the editor. */
   source?: 'said'
+  /**
+   * A quantity said as approximate ("about 400 square feet"): kept as said and marked Check this until the
+   * operator taps Looks right or fixes the line. Blocks issue (D-17, D-82, M-31, design DD-74) [H].
+   */
+  check?: { heard: string; word: string }
 }
 
 export type TaxChoice =
@@ -121,7 +126,7 @@ export function unitSpoken(quantity: number, unit: Unit): string {
  * An unpriced line doesn't block (DD-54, a change to G-03 and R-12 pending in the PRD, Q-77): it goes out as
  * "Price to follow", left out of the total, and is never given a guessed price.
  */
-export type Blocker = { key: 'empty' | 'quantity' | 'tax'; title: string; detail: string; message: string }
+export type Blocker = { key: 'empty' | 'quantity' | 'check' | 'tax'; title: string; detail: string; message: string }
 
 export function blockers(lines: EstimateLine[], tax: TaxChoice): Blocker[] {
   const list: Blocker[] = []
@@ -135,10 +140,26 @@ export function blockers(lines: EstimateLine[], tax: TaxChoice): Blocker[] {
       message: 'M-04',
     })
   }
+  const toCheck = lines.filter((line) => line.check && line.quantity !== null)
+  if (toCheck.length) {
+    list.push({
+      key: 'check',
+      title: `${toCheck.length} ${toCheck.length === 1 ? 'line' : 'lines'} to check`,
+      detail: toCheck.length === 1 ? checkText(toCheck[0], 'block') : `${names(toCheck)}. Tap Looks right on each, or fix the line.`,
+      message: 'M-31',
+    })
+  }
   if (tax.kind === 'unset') {
     list.push({ key: 'tax', title: "Tax isn't set", detail: 'Keel doesn’t check tax rules. Choose a rate or “no tax”.', message: 'M-05' })
   }
   return list
+}
+
+/** M-31's approximation wording (ux-copy §2b) [H]: on the line, or at G-03 before issuing. */
+export function checkText(line: EstimateLine, where: 'line' | 'block'): string {
+  if (!line.check || line.quantity === null) return ''
+  const heard = `Heard “${line.check.heard}”, set as ${unitSpoken(line.quantity, line.unit)}.`
+  return where === 'line' ? `${heard} Check the number: it was said as “${line.check.word}”.` : `${heard} Tap Looks right, or fix the line.`
 }
 
 function names(lines: EstimateLine[]): string {

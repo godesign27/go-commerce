@@ -103,3 +103,13 @@ test('undo and unknown text', () => {
   assert.equal(out.applied, 0)
   assert.match(out.replies[0], /didn’t catch a change/)
 })
+
+test('an "about" quantity from Ask AI is marked Check this; an exact one clears it (DD-74)', () => {
+  const out = applyEdit(base(), 'make labour about 8 hours')
+  const labour = out.draft.lines.find((l) => l.key === 'b')!
+  assert.equal(labour.quantity, 8000)
+  assert.deepEqual(labour.check, { heard: 'about 8 hours', word: 'about' })
+  const exact = applyEdit(out.draft, 'make labour 9 hours').draft.lines.find((l) => l.key === 'b')!
+  assert.equal(exact.quantity, 9000)
+  assert.equal(exact.check, undefined)
+})
