@@ -3,7 +3,7 @@ title: Keel sync design (phone ↔ CommerceOS)
 status: draft, for the eng lead's review
 author: pm-lead
 created: 2026-12-12
-updated: 2026-12-12
+updated: 2026-12-12 # S-5 decided by the PM: sign-in only for Pro and links
 source:
   - PM, 2026-12-12: "Yes, draft it" (after pm-lead offered to draft the sync design for the eng lead)
   - docs/prd/keel-mvp-1.md v9.11: R-17, R-44, R-48, R-76, D-15, D-19, D-58
@@ -97,7 +97,13 @@ number and freezes the snapshot in one database transaction. This matches the ph
   4. answers;
   5. invoices.
   Sequences are then seeded from the highest number. This one-time import is the only path that writes issued rows without the issue functions. It needs its own function, which refuses anything that would overwrite an existing issued row.
-- **Signed out:** the app keeps working on the phone, as now, and syncs once the user signs in. `[TBD — PM]`: is sign-in required at all in MVP 1, or only for Pro, the links and the briefing?
+- **Who signs in, decided by the PM (2026-12-12):** "Only Pro and links", answering "Should sign-in be required for everyone, or only for Pro, the links and the briefing?". Sign-in is the shared GO Commerce account (D-24). So:
+  - **A free user who never sends a link never signs in.** Their records stay on the phone only, as now: no sync and no backup.
+  - **Sign-in is asked for when the user** subscribes to Pro, or first sends an estimate link or pay link. That includes the free job's link (D-85). The first-sign-in import above runs then.
+  - **Knock-ons, surfaced, not decided:**
+    - **The briefing (R-72 to R-78)** wasn't in the PM's answer, but it can only read synced data, so in practice it needs sign-in. Either it's Pro-only (OQ-55's "Free or Pro" question), or turning it on asks for sign-in. See S-10. `[TBD — PM]`
+    - **AI metering (R-47)** counts the free account's 3 AI drafts per user in the server gateway. A user who isn't signed in has no user id, so the free drafts need another way to count, such as a device id or App Attest. See S-11. `[TBD — eng lead]`
+    - **A free user who loses their phone loses their records.** That's worth saying in Privacy and data or Help. The wording is ux-lead's. `[H]`
 
 ## 7. Pull, deletes and the last-synced time
 
@@ -137,15 +143,17 @@ number and freezes the snapshot in one database transaction. This matches the ph
 | S-2 | Keep losing edits in `sync_conflicts` until R-48 exists, and does the user see a note? (§5) | eng lead; PM for the note |
 | S-3 | Should the server recompute totals at issue, or trust the phone's `totals()`? (§3) | eng lead |
 | S-4 | Two phones with local-only issued numbers signing in to one account (§3, §6) | eng lead |
-| S-5 | Is sign-in required in MVP 1, or only for Pro, links and the briefing? (§6) | PM |
+| S-5 | ~~Is sign-in required in MVP 1?~~ **Decided by the PM, 2026-12-12: "Only Pro and links"** (§6) | PM |
 | S-6 | Retry limits before M-35, tombstone retention (§4, §7) | eng lead |
 | S-7 | A test project or Supabase branch for sync testing, separate from the shared CommerceOS data (§10). Branches cost money, so the PM decides | PM + eng lead |
 | S-8 | Migration history in the shared project: how Keel's and Listly's migrations are kept in one order | eng lead + Listly |
 | S-9 | The stale-data threshold for the briefing (already OQ-55 (11)) | eng lead |
+| S-10 | The briefing needs synced data. Is it Pro-only, or does turning it on ask a free user to sign in? (§6) | PM |
+| S-11 | How the free account's 3 AI drafts are metered (R-47) for a user who isn't signed in (§6) | eng lead |
 
 ## 12. Suggested order of work `[H]`
 
-1. **Sign-in** (Supabase Auth), with `keel` exposed in the Data API.
+1. **Sign-in** (the shared GO Commerce account, D-24, on Supabase Auth), asked for only at Pro or a first link, with `keel` exposed in the Data API.
 2. **Issue functions** and their tests. Issuing moves to the server, and the phone still works signed out.
 3. **Outbox and push** for drafts and the profile.
 4. **Pull,** with tombstones and `devices`.
