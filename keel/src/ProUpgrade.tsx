@@ -10,7 +10,7 @@ import type { UpgradeReason } from './plan'
 import { Body, Helper, Overline, Screen, SheetTitle, Title } from './ui'
 import { ActionStack } from './ActionStack'
 
-function reasonLine(reason: UpgradeReason, freeJob: string | null): { title: string; detail: string } | null {
+function reasonLine(reason: UpgradeReason, freeJob: string | null, subject?: string): { title: string; detail: string } | null {
   const kept = 'Everything you’ve made is still here.'
   switch (reason) {
     case 'new': return {
@@ -18,6 +18,8 @@ function reasonLine(reason: UpgradeReason, freeJob: string | null): { title: str
       detail: freeJob ? `Your free job is “${freeJob}”. ${kept}` : kept,
     }
     case 'share': return { title: 'Sharing this needs Pro', detail: 'Your draft is saved. Nothing was shared.' }
+    // ux-copy, the locked Convert to invoice reason line.
+    case 'convert': return { title: 'Invoicing another job needs Pro', detail: `The estimate “${subject ?? 'this job'}” is saved. No invoice was made.` }
     case 'ai': return {
       title: 'Your 3 free AI drafts are used',
       detail: freeJob ? `${kept} You can still finish “${freeJob}” by hand.` : kept,
@@ -41,13 +43,15 @@ function Item({ symbol, children }: { symbol: SFSymbol; children: string }) {
   )
 }
 
-export function ProUpgrade({ reason, freeJob, onClose }: {
+export function ProUpgrade({ reason, freeJob, subject, onClose }: {
   reason: UpgradeReason
+  /** The job a locked action was tapped on, where the reason line names it ('convert'). */
+  subject?: string
   /** The free job's title, while it exists and isn't finished. */
   freeJob: string | null
   onClose: () => void
 }) {
-  const line = reasonLine(reason, freeJob)
+  const line = reasonLine(reason, freeJob, subject)
   useEffect(() => {
     // The reason is the first thing VoiceOver hears (ux-copy §3.5a).
     AccessibilityInfo.announceForAccessibility(line ? `${line.title}.` : `${APP_NAME} Pro`)

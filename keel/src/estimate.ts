@@ -22,6 +22,8 @@ export type EstimateLine = {
    * operator taps Looks right or fixes the line. Blocks issue (D-17, D-82, M-31, design DD-74) [H].
    */
   check?: { heard: string; word: string; area?: string }
+  /** Added on an invoice draft, beyond the accepted estimate: "additional work" (R-23). Never set on an estimate. */
+  extra?: true
 }
 
 export type TaxChoice =

@@ -19,28 +19,36 @@ export type EstimatePdfInput = {
   notes?: string
   /** A revision's header line: "Version 2 · replaces version 1 of Nov 28, 2026" (R-21) [H]. */
   replaces?: string
+  /** Set when this is an invoice (R-22 to R-24): due date and the estimate version it came from. No pay link yet (R-28). */
+  invoice?: { dueDays: number; dueDate: Date; fromEstimate: string }
+}
+
+/** The payment line on an invoice [H — copy]; the same words as the on-screen document. */
+export function invoicePayment(invoice: NonNullable<EstimatePdfInput['invoice']>): string {
+  return invoice.dueDays === 0 ? 'Payment is due on receipt.' : `Payment is due by ${formatDate(invoice.dueDate)}.`
 }
 
 export function escapeHtml(text: string): string {
   return text.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!)
 }
 
-/** A file name the share sheet shows, e.g. "Estimate E-0001 - Pat Henley.pdf". */
-export function estimateFileName(number: string | null, customer: string): string {
+/** A file name the share sheet shows, e.g. "Estimate E-0001 - Pat Henley.pdf" or "Invoice INV-0001 - Pat Henley.pdf". */
+export function estimateFileName(number: string | null, customer: string, kind: 'Estimate' | 'Invoice' = 'Estimate'): string {
   const safe = (text: string) => text.replace(/[^A-Za-z0-9 .,'-]/g, '').replace(/\s+/g, ' ').trim().slice(0, 60)
-  return `${['Estimate', number ? safe(number) : 'draft', '-', safe(customer) || 'customer'].join(' ')}.pdf`
+  return `${[kind, number ? safe(number) : 'draft', '-', safe(customer) || 'customer'].join(' ')}.pdf`
 }
 
 export function estimateHtml(input: EstimatePdfInput): string {
-  const { profile, number, date, customer, title, lines, tax, draft, notes = '', replaces } = input
+  const { profile, number, date, customer, title, lines, tax, draft, notes = '', replaces, invoice } = input
   const e = escapeHtml
+  const kind = invoice ? 'Invoice' : 'Estimate'
   const sums = totals(lines, tax)
   const validUntil = formatDate(addDays(date, profile.expiryDays))
   const rows = lines.map((line, index) => {
     const amount = lineAmount(line)
     const quantity = line.quantity === null ? 'Quantity missing' : unitText(line.quantity, line.unit)
     return `<tr>
-      <td>${e(line.description.trim() || `Line ${index + 1}`)}</td>
+      <td>${e(line.description.trim() || `Line ${index + 1}`)}${line.extra ? '<div class="muted extra">Additional work</div>' : ''}</td>
       <td class="num">${e(quantity)}</td>
       <td class="num">${line.rate === null ? '—' : e(money(line.rate))}</td>
       <td class="num">${amount === null ? 'Price to follow' : e(money(amount))}</td>
@@ -53,7 +61,7 @@ export function estimateHtml(input: EstimatePdfInput): string {
 
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>${e(estimateFileName(number, customer).replace(/\.pdf$/, ''))}</title>
+<title>${e(estimateFileName(number, customer, kind).replace(/\.pdf$/, ''))}</title>
 <style>
   @page { size: letter; margin: 0.5in; } /* iOS uses the print call's margins instead */
   * { box-sizing: border-box; }
@@ -79,6 +87,7 @@ export function estimateHtml(input: EstimatePdfInput): string {
   .notes { margin-top: 24px; }
   .notes p { margin: 0; white-space: pre-line; }
   .follow { text-align: right; font-size: 9.5pt; color: #4b5563; margin-top: 4px; }
+  .extra { font-size: 9pt; }
   .terms { margin-top: 28px; padding-top: 12px; border-top: 1px solid #e5e7eb; }
   .terms p { margin: 0 0 4px; }
   tr { page-break-inside: avoid; }
@@ -94,15 +103,17 @@ ${draft ? '<div class="watermark">DRAFT</div>' : ''}
     </div>
   </div>
   <div class="doc">
-    <h1>Estimate</h1>
+    <h1>${kind}</h1>
     <div><strong>${number ? e(number) : 'Draft · no number yet'}</strong></div>
     ${replaces ? `<div class="muted">${e(replaces)}</div>` : ''}
+    ${invoice ? `<div class="muted">From estimate ${e(invoice.fromEstimate)}</div>` : ''}
     <div class="muted">Date: ${e(formatDate(date))}</div>
-    <div class="muted">Valid until: ${e(validUntil)}</div>
+    ${invoice ? `<div class="muted">Due: ${invoice.dueDays === 0 ? 'on receipt' : e(formatDate(invoice.dueDate))}</div>`
+      : `<div class="muted">Valid until: ${e(validUntil)}</div>`}
   </div>
 </header>
 <section class="meta">
-  <div><p class="label">Prepared for</p><div><strong>${e(customer.trim() || '—')}</strong></div></div>
+  <div><p class="label">${invoice ? 'Bill to' : 'Prepared for'}</p><div><strong>${e(customer.trim() || '—')}</strong></div></div>
 </section>
 <p class="label">Job</p>
 <p class="job">${e(title.trim() || 'Untitled job')}</p>
@@ -119,8 +130,8 @@ ${sums.unpriced ? `<p class="follow">${e(toFollowNote(sums.unpriced))}</p>` : ''
 ${notes.trim() ? `<section class="notes"><p class="label">Notes</p><p>${e(notes.trim())}</p></section>` : ''}
 <section class="terms">
   <p class="label">Terms</p>
-  <p class="muted">This price is valid until ${e(validUntil)}.</p>
-  <p class="muted">${e(payment)}</p>
+  ${invoice ? `<p class="muted">${e(invoicePayment(invoice))}</p>` : `<p class="muted">This price is valid until ${e(validUntil)}.</p>
+  <p class="muted">${e(payment)}</p>`}
   ${profile.footer ? `<p class="muted">${e(profile.footer)}</p>` : ''}
 </section>
 </body></html>`
@@ -131,11 +142,18 @@ ${notes.trim() ? `<section class="notes"><p class="label">Notes</p><p>${e(notes.
  * Wording is [H] until ux-copy covers sharing.
  */
 export function estimateMessage(input: EstimatePdfInput): { subject: string; body: string } {
-  const { profile, number, customer, title, lines, tax, draft, date } = input
+  const { profile, number, customer, title, lines, tax, draft, date, invoice } = input
   const sums = totals(lines, tax)
   const hello = customer.trim() ? `Hi ${customer.trim()},` : 'Hi,'
   const job = title.trim() || 'the job'
   const total = `${sums.unpriced ? 'Total so far' : 'Total'}: ${money(sums.total)}${sums.unpriced ? ` (${toFollowNote(sums.unpriced).replace(/\.$/, '').toLowerCase()})` : ''}`
+  if (invoice && number && !draft) {
+    // [H — copy] until ux-copy covers sharing an invoice. No pay link in this build (R-28).
+    return {
+      subject: `Invoice ${number} from ${profile.name}`,
+      body: `${hello}\n\nHere is invoice ${number} for ${job}.\n\nTotal: ${money(sums.total)}\n${invoice.dueDays === 0 ? 'Due on receipt' : `Due ${formatDate(invoice.dueDate)}`}\n\nThe PDF is attached.\n\n${profile.name}`,
+    }
+  }
   if (draft || !number) {
     return {
       subject: `Draft estimate from ${profile.name}`,

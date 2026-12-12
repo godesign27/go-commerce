@@ -1,6 +1,6 @@
 // Issuing and the issued estimate (PRD R-17 to R-21, G-04, G-05, G-07; flows F-14 to F-16; copy ux-copy M-06, M-08,
 // M-09, M-13, M-18, M-21, §3.7) [H — copy where marked]. PM, 2026-12-11: "Issue + share the PDF", then "Yes, build it"
-// (accept, decline, expiry and revise). Converting to an invoice isn't built, so the copy never offers it.
+// (accept, decline, expiry and revise), then "Yes, build it" again for invoices: Convert to invoice (R-22).
 import { useEffect, useState } from 'react'
 import { AccessibilityInfo, Alert } from 'react-native'
 import { XStack, YStack } from 'tamagui'
@@ -19,6 +19,7 @@ import {
   ACCEPT_HOW, DECLINE_REASONS, daysBetween, daysLeft, EXPIRES_SOON_DAYS, estimateState, replacesLine, stateLabel,
   type AcceptHow, type DeclineReason,
 } from './versions'
+import type { Invoice } from './invoices'
 import { Body, Choice, Helper, ListGroup, ListRow, MoneyRow, Notice, Overline, Screen, SheetTitle, Title } from './ui'
 import type { Stage } from './practice'
 
@@ -180,8 +181,8 @@ function AnswerScreen({ estimate, kind, onRecorded, onCancel }: {
       <DateStepper value={on} min={estimate.issuedAt} onChange={setOn} />
       <YStack gap="$2">
         {kind === 'accepted' ? (
-          // M-21 also says "It unlocks Convert to invoice"; invoices aren't in this build [H — copy].
-          <Body>{`This only changes your records; ${c} isn’t told. You can undo it until an invoice is issued.`}</Body>
+          // M-21.
+          <Body>{`This only changes your records; ${c} isn’t told. It unlocks Convert to invoice. You can undo it until an invoice is issued.`}</Body>
         ) : (
           <>
             <Body>{`This only changes your records. ${c} isn’t told.`}</Body>
@@ -194,11 +195,18 @@ function AnswerScreen({ estimate, kind, onRecorded, onCancel }: {
 }
 
 /** Which progress step and next step a state shows in the job header [H — copy for accepted, declined, expired]. */
-function header(estimate: IssuedEstimate, now: Date): { stage: Stage; next: string } {
+function header(estimate: IssuedEstimate, now: Date, invoice: Invoice | null): { stage: Stage; next: string } {
   const sharedStage: Stage = estimate.sharedAt !== null ? 'Shared' : 'Issued, not shared'
   const c = estimate.customer
+  // Once an invoice is made from this version, the job has moved on (R-22). Payments aren't in this build yet.
+  if (invoice?.number) {
+    return invoice.sharedAt !== null
+      ? { stage: 'Invoice shared', next: `Invoice ${invoice.number} is shared with ${c}.` }
+      : { stage: 'Invoiced', next: `Invoice ${invoice.number} is issued. Open it to share it with ${c}.` }
+  }
+  if (invoice) return { stage: 'Invoice draft', next: 'Finish the invoice draft, review it, then issue it.' }
   switch (estimateState(expiryOf(estimate), now)) {
-    case 'accepted': return { stage: 'Accepted', next: `${c} said yes. Turning it into an invoice isn’t in this test build yet.` }
+    case 'accepted': return { stage: 'Accepted', next: `${c} said yes. Convert it to an invoice, review it, then issue it.` }
     case 'declined': return { stage: sharedStage, next: 'Declined. Revise it and send a new version, or leave it.' }
     case 'expired': return { stage: sharedStage, next: 'Expired. Extend it with a new date, revise it, or record a yes.' }
     case 'shared': return { stage: 'Shared', next: `Waiting on ${c}. Record it when they say yes.` }
@@ -210,8 +218,12 @@ function header(estimate: IssuedEstimate, now: Date): { stage: Stage; next: stri
  * The issued estimate: read only, exactly as issued (R-17, R-18). Share sends the final PDF (R-19); the customer's
  * answer is recorded on this exact version (R-20); Revise and Extend open the next version (R-21).
  */
-export function IssuedView({ draft, justIssued, locked = false, onUpdate, onRevise, onExtend, onDiscard, onLocked, onClose }: {
+export function IssuedView({ draft, justIssued, locked = false, invoice = null, onConvert, onUpdate, onRevise, onExtend, onDiscard, onLocked, onClose }: {
   draft: LocalDraft
+  /** The invoice made from this version, draft or issued (R-22). */
+  invoice?: Invoice | null
+  /** Convert to invoice, or open the invoice already made from this version (R-22). */
+  onConvert: () => void
   /** Show M-08 once, straight after issuing. */
   justIssued: boolean
   /** On Free, an estimate other than the free job can be read but not revised or shared (DD-71). */
@@ -220,7 +232,7 @@ export function IssuedView({ draft, justIssued, locked = false, onUpdate, onRevi
   onRevise: () => void
   onExtend: () => void
   onDiscard: () => void
-  onLocked: () => void
+  onLocked: (reason?: 'convert') => void
   onClose: () => void
 }) {
   const estimate = draft.issued!
@@ -287,7 +299,7 @@ export function IssuedView({ draft, justIssued, locked = false, onUpdate, onRevi
     const accepted = estimate.answer?.kind === 'accepted'
     // [H — copy] The undo confirmation.
     Alert.alert(accepted ? 'Undo the acceptance?' : 'Undo the decline?',
-      `It goes back to ${estimate.sharedAt !== null ? 'Shared' : 'Issued, not shared'}. Only your records change.`, [
+      `It goes back to ${estimate.sharedAt !== null ? 'Shared' : 'Issued, not shared'}.${accepted && invoice ? ' The invoice draft made from it is deleted.' : ''} Only your records change.`, [
         { text: 'Keep it', style: 'cancel' },
         { text: accepted ? 'Undo acceptance' : 'Undo decline', onPress: async () => {
           try {
@@ -315,18 +327,25 @@ export function IssuedView({ draft, justIssued, locked = false, onUpdate, onRevi
   const label = stateLabel(expiryOf(estimate), now)
   const left = daysLeft(estimate.issuedAt, estimate.profile.expiryDays, now)
   const sums = totals(estimate.lines, estimate.tax)
-  const { stage, next } = header(estimate, now)
+  const { stage, next } = header(estimate, now, invoice)
   const c = estimate.customer
   const nextVersion = estimate.version + 1
   const guard = (fn: () => void) => (locked ? onLocked : fn)
+  const accepted = state === 'accepted'
+  // [H — copy] The invoice action's label: Convert, then the draft, then the issued invoice (R-22).
+  const invoiceAction = invoice === null ? 'Convert to invoice' : invoice.number ? `Open invoice ${invoice.number}` : 'Continue invoice draft'
   const actions: StackAction[] = [
     { key: 'back', symbol: 'chevron.backward', fallback: '‹', label: 'Back to Home', disabled: sharing, onPress: onClose },
-    { key: 'revise', symbol: 'square.and.pencil', fallback: '✎', label: draft.revising ? `Continue version ${nextVersion} draft` : 'Revise',
-      hint: draft.revising ? undefined : 'Makes a new version. This one stays on record.', locked, disabled: sharing, onPress: guard(onRevise) },
+    // Once an invoice is made from this version it can't be revised [H — PM]; see the invoice instead.
+    ...(invoice ? [] : [{ key: 'revise', symbol: 'square.and.pencil', fallback: '✎', label: draft.revising ? `Continue version ${nextVersion} draft` : 'Revise',
+      hint: draft.revising ? undefined : 'Makes a new version. This one stays on record.', locked, disabled: sharing, onPress: guard(onRevise) } as StackAction]),
     ...(estimate.answer === null ? [{ key: 'answer', symbol: 'hand.raised' as const, fallback: '?', label: 'Record their answer',
       hint: 'Only your records change.', disabled: sharing, onPress: askAnswer }] : []),
     { key: 'share', symbol: 'square.and.arrow.up', fallback: '↑', label: estimate.sharedAt !== null ? 'Share again' : 'Share estimate',
-      hint: 'You choose who gets it.', primary: true, loading: sharing, locked, onPress: guard(() => void share()) },
+      hint: 'You choose who gets it.', primary: !accepted, loading: sharing, locked, onPress: guard(() => void share()) },
+    ...(accepted && !draft.revising ? [{ key: 'invoice', symbol: 'doc.text' as const, fallback: '$', label: invoiceAction,
+      hint: invoice ? undefined : 'Every line and the tax come across. Nothing is retyped.', primary: !locked, locked, disabled: sharing,
+      onPress: locked ? () => onLocked('convert') : onConvert }] : []),
   ]
 
   return (
@@ -367,7 +386,11 @@ export function IssuedView({ draft, justIssued, locked = false, onUpdate, onRevi
           <XStack gap="$3" alignItems="center"><Badge name="hand.thumbsup.fill" quiet /><SheetTitle>Accepted</SheetTitle></XStack>
           <Body>{`Accepted on ${dateOf(estimate.answer.on)} (recorded by you · ${estimate.answer.how.toLowerCase()}).`}</Body>
           <Helper>{`Only your records changed. ${c} wasn’t told.`}</Helper>
-          <XStack gap="$2" flexWrap="wrap"><GoButton label="Undo acceptance" variant="secondary" size="md" onPress={undo} /></XStack>
+          {invoice?.number ? <Helper>{`Invoice ${invoice.number} was issued from it, so the acceptance can’t be undone.`}</Helper> : null}
+          <XStack gap="$2" flexWrap="wrap">
+            {!draft.revising && <GoButton label={invoiceAction} variant="primary" size="md" onPress={locked ? () => onLocked('convert') : onConvert} />}
+            {invoice?.number ? null : <GoButton label="Undo acceptance" variant="secondary" size="md" onPress={undo} />}
+          </XStack>
         </GoCard>
       )}
       {state === 'declined' && estimate.answer?.kind === 'declined' && (
@@ -406,7 +429,10 @@ export function IssuedView({ draft, justIssued, locked = false, onUpdate, onRevi
 
       <GoCard>
         <JobSummary lines={false}
-          job={{ title: estimate.title, customer: c, stage, total: sums.total, lines: estimate.lines, tax: estimate.tax }}
+          job={invoice?.number
+            // Once invoiced, the header's "Owed" is the invoice's total, never the estimate's (extra work changes it, R-23).
+            ? { title: estimate.title, customer: c, stage, total: invoice.total, lines: invoice.lines, tax: invoice.tax }
+            : { title: estimate.title, customer: c, stage, total: sums.total, lines: estimate.lines, tax: estimate.tax }}
           tag={`${estimate.number} · ${label}`}
           next={state === 'shared' && estimate.sharedVia
             ? `Shared via ${estimate.sharedVia} · ${when(estimate.sharedAt!)}. Record it when ${c} says yes.` : next} />

@@ -1,25 +1,26 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { AccessibilityInfo, Alert, Switch, View } from 'react-native'
+import { AccessibilityInfo, Alert, View } from 'react-native'
 import { Text, XStack, YStack } from 'tamagui'
 import { GoButton, GoCard } from '@go-commerce/mobile-design-system'
 import { AskAI, askAIAction } from './AskAI'
 import { TabBar, type Tab } from './TabBar'
-import { CaptureFlow, priceSource, type CaptureResult } from './CaptureFlow'
+import { CaptureFlow, type CaptureResult } from './CaptureFlow'
 import { BusinessProfileScreen } from './BusinessProfileScreen'
 import { AlreadyIssued, DraftConflict, discardRevision, issueEstimate, listDrafts, loadDraft, loadProfile, saveDraft, startRevision, storeProfile, validateDraft, type LocalDraft } from './drafts'
-import { changeText, compareVersions, stateLabel, type LineChange } from './versions'
+import { changeText, compareVersions, stateLabel } from './versions'
 import { IssueConfirm, IssuedView } from './IssuedEstimate'
+import { InvoiceDraftScreen, IssuedInvoiceView } from './InvoiceScreens'
+import { convertEstimate, listInvoices, type Invoice } from './invoices'
+import { daysOverdue, dueDate, inFilter, invoiceLabel, type InvoiceFilter } from './invoice'
+import type { IssuedEstimate } from './issue'
 import { ActionStack, type StackAction } from './ActionStack'
 import { EditChat } from './EditChat'
 import { applyEdit } from './editAgent'
 import { EstimateDocument } from './EstimateDocument'
 import { chooseShareMethod, shareEstimate } from './sharePdf'
 import type { BusinessProfile } from './profile'
-import {
-  UNITS, blankLine, blockers, checkText, lineAmount, newLineKey, parseQuantity, parseRate, parseTaxRate,
-  quantityText, rateInput, taxRateText, totals, unitSpoken, unitSpokenName, unitText,
-  type EstimateLine, type TaxChoice, type Totals, type Unit,
-} from './estimate'
+import { blankLine, blockers, newLineKey, taxRateText, totals, type EstimateLine, type TaxChoice, type Totals } from './estimate'
+import { LineEditor, TaxEditor, TotalsBreakdown, parse, taxForm, toForm, type LineForm, type TaxForm } from './LineEditing'
 import { EmptyState } from './EmptyState'
 import { HowItWorks } from './HowItWorks'
 import { FirstRunTips, TipAnchor, resetTips } from './Tips'
@@ -30,8 +31,7 @@ import { JobSummary } from './JobSummary'
 import { money } from './money'
 import { APP_NAME } from './practice'
 import {
-  Actions, Amount, Body, Choice, Field, Greeting, Helper, KeelMark, ListGroup, ListRow, MoneyRow, Notice, Overline,
-  Screen, Section, SheetTitle, Tag, Title, useColors,
+  Amount, Body, Field, Greeting, Helper, KeelMark, ListGroup, ListRow, MoneyRow, Notice, Overline, Screen, SheetTitle, Tag, Title, useColors,
 } from './ui'
 
 // ─── Saved drafts list (Home for this build) ──────────────────────────────────
@@ -58,6 +58,11 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
   const [upgrade, setUpgrade] = useState<UpgradeReason>()
   const [planOpen, setPlanOpen] = useState(false)
   const [lastFree, setLastFree] = useState(false)
+  const [upgradeSubject, setUpgradeSubject] = useState<string>()
+  // Invoices (R-22 to R-24, R-33): the list, the one open, and the Invoices filter (Unpaid by default).
+  const [invoices, setInvoices] = useState<Invoice[]>()
+  const [invoiceView, setInvoiceView] = useState<{ invoice: Invoice; justIssued: boolean; back?: LocalDraft }>()
+  const [invoiceFilter, setInvoiceFilter] = useState<InvoiceFilter>('Unpaid')
 
   useEffect(() => {
     let active = true
@@ -80,6 +85,44 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
 
   async function saveProfile(next: BusinessProfile) {
     setProfile(await storeProfile(next))
+  }
+
+  useEffect(() => {
+    let active = true
+    listInvoices().then((rows) => { if (active) setInvoices(rows) }, () => { if (active) setInvoices([]) })
+    return () => { active = false }
+  }, [loadAttempt])
+
+  async function refreshInvoices() {
+    try { setInvoices(await listInvoices()) } catch { /* the list keeps what it had */ }
+  }
+
+  function putInvoice(invoice: Invoice) {
+    setInvoices((rows) => [invoice, ...(rows ?? []).filter((row) => row.id !== invoice.id)])
+  }
+
+  /** The accepted estimate version an invoice came from. */
+  function estimateOf(invoice: Invoice): IssuedEstimate | undefined {
+    return (drafts ?? []).flatMap((d) => d.versions ?? (d.issued ? [d.issued] : [])).find((e) => e.id === invoice.estimateId)
+  }
+
+  /** Convert to invoice (R-22), or open the invoice already made from this version. */
+  async function convert(draft: LocalDraft) {
+    const estimate = draft.issued!
+    try {
+      const invoice = invoices?.find((i) => i.estimateId === estimate.id) ?? await convertEstimate(estimate, profile?.paymentDays ?? 14)
+      putInvoice(invoice)
+      setViewing(undefined)
+      setInvoiceView({ invoice, justIssued: false, back: draft })
+    } catch (error) {
+      Alert.alert('No invoice was made', `${error instanceof Error ? error.message : 'Try again.'} The estimate didn’t change.`)
+    }
+  }
+
+  function closeInvoice() {
+    const back = invoiceView?.back
+    setInvoiceView(undefined)
+    if (back) setViewing({ draft: drafts?.find((d) => d.id === back.id) ?? back, justIssued: false })
   }
 
   useEffect(() => {
@@ -180,7 +223,8 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
   }
 
   if (upgrade) {
-    return <ProUpgrade reason={upgrade} freeJob={freeJob?.title ?? null} onClose={() => setUpgrade(undefined)} />
+    return <ProUpgrade reason={upgrade} freeJob={freeJob?.title ?? null} subject={upgradeSubject}
+      onClose={() => { setUpgrade(undefined); setUpgradeSubject(undefined) }} />
   }
 
   if (capturing) {
@@ -196,11 +240,43 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
     )
   }
 
+  if (invoiceView) {
+    const { invoice } = invoiceView
+    // On Free, only the free job's invoice can be shared (DD-71) [H].
+    const invoiceLocked = freeId !== null && invoice.draftId !== freeId
+    if (invoice.issuedAt !== null) {
+      return (
+        <IssuedInvoiceView invoice={invoice} justIssued={invoiceView.justIssued} locked={invoiceLocked}
+          onLocked={() => setUpgrade('share')} onClose={closeInvoice}
+          onUpdate={(next) => { putInvoice(next); setInvoiceView({ ...invoiceView, invoice: next, justIssued: false }) }} />
+      )
+    }
+    const estimate = estimateOf(invoice)
+    if (!estimate) {
+      return (
+        <Screen actions={<ActionStack actions={[{ key: 'back', symbol: 'chevron.backward', fallback: '‹', label: 'Back', onPress: closeInvoice }]} />}>
+          <Notice title="This invoice couldn’t be opened" alert>Its estimate didn’t load. Nothing was deleted. Go back and try again.</Notice>
+        </Screen>
+      )
+    }
+    return (
+      <InvoiceDraftScreen key={invoice.id} invoice={invoice} estimate={estimate} profile={profile}
+        onSetUpProfile={() => setProfileOpen(true)}
+        onChange={putInvoice}
+        onClose={() => { void refreshInvoices(); closeInvoice() }}
+        onDeleted={() => { setInvoices((rows) => (rows ?? []).filter((row) => row.id !== invoice.id)); closeInvoice() }}
+        onIssued={(issued) => { putInvoice(issued); setInvoiceView({ ...invoiceView, invoice: issued, justIssued: true }) }} />
+    )
+  }
+
   if (viewing?.draft.issued) {
+    const forThis = invoices?.find((i) => i.estimateId === viewing.draft.issued!.id) ?? null
     return (
       <IssuedView draft={viewing.draft} justIssued={viewing.justIssued} onClose={() => setViewing(undefined)}
-        locked={freeId !== null && viewing.draft.id !== freeId} onLocked={() => setUpgrade('share')}
-        onUpdate={(draft) => { setViewing({ draft, justIssued: false }); replaceDraft(draft) }}
+        locked={freeId !== null && viewing.draft.id !== freeId}
+        onLocked={(reason) => { setUpgradeSubject(viewing.draft.issued!.title); setUpgrade(reason ?? 'share') }}
+        invoice={forThis} onConvert={() => void convert(viewing.draft)}
+        onUpdate={(draft) => { setViewing({ draft, justIssued: false }); replaceDraft(draft); void refreshInvoices() }}
         onRevise={() => void revise(viewing.draft, false)}
         onExtend={() => void revise(viewing.draft, true)}
         onDiscard={() => discard(viewing.draft, (draft) => setViewing({ draft, justIssued: false }))} />
@@ -317,8 +393,8 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
         )}
         {tab === 'Invoices' && newLocked && <FreeBanner onPro={() => setUpgrade('plan')} />}
         {tab === 'Invoices' && (
-          <EmptyState kind="invoice" title="No invoices yet"
-            detail="Invoices aren’t in this version yet. Your estimate drafts are on Home." />
+          <InvoiceList invoices={invoices} filter={invoiceFilter} onFilter={setInvoiceFilter}
+            onOpen={(invoice) => { setNotice(''); setInvoiceView({ invoice, justIssued: false }) }} />
         )}
         {tab === 'My Biz' && helpOpen && (
           <>
@@ -445,48 +521,6 @@ function draftStatus(draft: LocalDraft) {
 }
 
 // ─── Editor (R-9) ─────────────────────────────────────────────────────────────
-
-type LineForm = { key: string; description: string; quantity: string; unit: Unit; rate: string; taxable: boolean; source?: 'said'; check?: EstimateLine['check'] }
-type TaxForm = { kind: TaxChoice['kind']; label: string; rate: string }
-
-function toForm(line: EstimateLine): LineForm {
-  return {
-    key: line.key, description: line.description, unit: line.unit, taxable: line.taxable,
-    quantity: line.quantity === null ? '' : quantityText(line.quantity), rate: rateInput(line.rate),
-    ...(line.source ? { source: line.source } : {}),
-    ...(line.check ? { check: line.check } : {}),
-  }
-}
-
-function taxForm(tax: TaxChoice): TaxForm {
-  return tax.kind === 'rate' ? { kind: 'rate', label: tax.label, rate: taxRateText(tax.rate).slice(0, -1) } :
-    { kind: tax.kind, label: 'Sales tax', rate: '' }
-}
-
-type Parsed = { lines: EstimateLine[]; tax: TaxChoice; errors: Record<string, string> }
-
-function parse(forms: LineForm[], tax: TaxForm): Parsed {
-  const errors: Record<string, string> = {}
-  const lines = forms.map((form) => {
-    const quantity = form.quantity.trim() === '' ? null : parseQuantity(form.quantity)
-    const rate = form.rate.trim() === '' ? null : parseRate(form.rate)
-    if (form.quantity.trim() !== '' && quantity === null) errors[`${form.key}:q`] = 'Use a number, up to 3 decimal places.'
-    if (form.rate.trim() !== '' && rate === null) errors[`${form.key}:r`] = 'Use an amount, up to 2 decimal places.'
-    return {
-      key: form.key, description: form.description, unit: form.unit, taxable: form.taxable, quantity, rate,
-      ...(form.source && rate !== null ? { source: form.source } : {}),
-      ...(form.check && quantity !== null ? { check: form.check } : {}),
-    }
-  })
-  let choice: TaxChoice = { kind: tax.kind === 'rate' ? 'unset' : tax.kind } as TaxChoice
-  if (tax.kind === 'rate') {
-    const rate = parseTaxRate(tax.rate)
-    if (rate === null) {
-      if (tax.rate.trim() !== '') errors['tax:r'] = 'Use a percentage from 0 to 100, up to 3 decimal places.'
-    } else choice = { kind: 'rate', label: tax.label.trim() || 'Tax', rate }
-  }
-  return { lines, tax: choice, errors }
-}
 
 function DraftEditor({ profile, saveProfile, existing, start, aiLeft, lastFree, spendAiDraft, freeJob, readOnly, extend = false, onSaved, onClose, onDone, onConflict, onIssued, onDiscard }: {
   profile: BusinessProfile | null
@@ -863,131 +897,6 @@ function DraftEditor({ profile, saveProfile, existing, start, aiLeft, lastFree, 
   )
 }
 
-function LineEditor({ line, parsed, index, count, changed = false, versionTag = null, errors, locked, change, move, duplicate, remove }: {
-  line: LineForm; parsed: EstimateLine; index: number; count: number; changed?: boolean; errors: Record<string, string>; locked: boolean
-  /** How this line differs from the version being revised (R-21). */
-  versionTag?: LineChange | null
-  change: (patch: Partial<LineForm>) => void; move: (by: -1 | 1) => void; duplicate: () => void; remove: () => void
-}) {
-  const c = useColors()
-  const n = index + 1
-  const amount = lineAmount(parsed)
-  // GoButton has no accessibilityLabel prop yet, so these read as "Move up" etc. inside the "Line n" card.
-  // Raised as a package gap; the old labels named the line ("Move Tile removal up").
-  return (
-    <GoCard>
-      <XStack justifyContent="space-between" alignItems="center" gap="$2" flexWrap="wrap">
-        <XStack gap="$2" alignItems="center">
-          <Section>{`Line ${n}`}</Section>
-          {changed ? <Tag label="Just changed" /> : null}
-          {versionTag?.kind === 'new' ? <Tag label="New" flag /> : null}
-          {versionTag?.kind === 'changed' ? <Tag label="Changed" flag /> : null}
-        </XStack>
-        {parsed.quantity === null ? <Tag label="Quantity missing" flag /> : parsed.check ? <Tag label="Check this" flag /> :
-          parsed.rate === null ? <Tag label="Not priced" flag /> :
-          priceSource(parsed) ? <Tag label={priceSource(parsed)!} /> : null}
-      </XStack>
-      {parsed.check ? (
-        <YStack gap="$2">
-          <Helper>{checkText(parsed, 'line')}</Helper>
-          {locked ? null : (
-            <GoButton variant="secondary" size="md" icon={<ButtonIcon name="checkmark" />} label="Looks right"
-              onPress={() => change({ check: undefined })} />
-          )}
-        </YStack>
-      ) : null}
-      <Field label={`Line ${n} description`} value={line.description} maxLength={200} editable={!locked}
-        onChangeText={(description) => change({ description })} multiline />
-      <XStack flexWrap="wrap" gap="$3">
-        <Field label="Quantity" value={line.quantity} keyboardType="decimal-pad" maxLength={13} editable={!locked}
-          accessibilityLabel={`Line ${n} quantity`} onChangeText={(quantity) => change({ quantity })}
-          error={errors[`${line.key}:q`]} />
-        <Field label="Rate ($)" value={line.rate} keyboardType="decimal-pad" maxLength={12} editable={!locked}
-          accessibilityLabel={`Line ${n} rate in dollars`} onChangeText={(rate) => change({ rate })}
-          error={errors[`${line.key}:r`]} hint={line.rate.trim() === '' ? 'Leave blank if you don’t know yet.' : undefined} />
-      </XStack>
-      <Choice label={`Line ${n} unit`} options={UNITS} value={line.unit} disabled={locked} onChange={(unit) => change({ unit })}
-        speak={(unit) => unit === 'each' ? 'each' : `per ${unitSpokenName(unit, false)}`} />
-      <XStack justifyContent="space-between" alignItems="center" minHeight={44}>
-        <Body strong>Taxable</Body>
-        {/* System switch; only the on colour is the accent (it's the control's own tint). */}
-        <Switch value={line.taxable} disabled={locked} onValueChange={(taxable) => change({ taxable })}
-          accessibilityLabel={`Line ${n} taxable`} trackColor={{ true: c.action }} />
-      </XStack>
-      {amount === null ? (
-        <Helper>{parsed.quantity === null ? 'A quantity is needed before this line can be priced.' :
-          'No rate set, so it isn’t priced. Nothing was guessed.'}</Helper>
-      ) : (
-        <MoneyRow label={`${unitText(parsed.quantity!, parsed.unit)} × ${money(parsed.rate!)}${parsed.taxable ? ' · taxable' : ''}`}
-          spoken={`${unitSpoken(parsed.quantity!, parsed.unit)} at ${money(parsed.rate!)}${parsed.taxable ? ', taxable' : ''}`}
-          value={money(amount)} />
-      )}
-      <Actions>
-        <GoButton variant="ghost" size="md" icon={<ButtonIcon name="arrow.up" />} label="Move up" disabled={locked || index === 0} onPress={() => move(-1)} />
-        <GoButton variant="ghost" size="md" icon={<ButtonIcon name="arrow.down" />} label="Move down" disabled={locked || index === count - 1} onPress={() => move(1)} />
-        <GoButton variant="ghost" size="md" icon={<ButtonIcon name="plus.square.on.square" />} label="Duplicate" disabled={locked} onPress={duplicate} />
-        <GoButton variant="ghost" size="md" icon={<ButtonIcon name="trash" />} label="Remove line" disabled={locked} onPress={remove} />
-      </Actions>
-    </GoCard>
-  )
-}
-
-const TAX_KINDS = ['rate', 'none'] as const
-
-function TaxEditor({ tax, error, locked, change }: {
-  tax: TaxForm; error?: string; locked: boolean; change: (patch: Partial<TaxForm>) => void
-}) {
-  return (
-    <GoCard>
-      <Helper>Set by you. {APP_NAME} doesn’t check tax rules.</Helper>
-      <Choice label="Tax on this estimate" options={TAX_KINDS} value={tax.kind === 'unset' ? null : tax.kind} disabled={locked}
-        describe={(kind) => kind === 'rate' ? 'Use a tax rate' : 'No tax'} onChange={(kind) => change({ kind })} />
-      {tax.kind === 'unset' && <Notice title="Tax isn’t set">{APP_NAME} doesn’t check tax rules. Choose a rate or “no tax”.</Notice>}
-      {tax.kind === 'none' && <Helper>No tax on this job (your choice).</Helper>}
-      {tax.kind === 'rate' && (
-        <XStack flexWrap="wrap" gap="$3">
-          <Field label="Tax name" value={tax.label} maxLength={60} editable={!locked} onChangeText={(label) => change({ label })} />
-          <Field label="Rate (%)" value={tax.rate} keyboardType="decimal-pad" maxLength={7} editable={!locked}
-            accessibilityLabel="Tax rate in percent" onChangeText={(rate) => change({ rate })} error={error}
-            hint={tax.rate.trim() === '' ? 'Enter your rate, for example 7.25.' : undefined} />
-        </XStack>
-      )}
-    </GoCard>
-  )
-}
-
-function taxNote(tax: TaxChoice, sums: Totals) {
-  if (tax.kind === 'unset') return 'Choose a rate or “no tax” before issuing'
-  if (tax.kind === 'none') return 'No tax on this job (your choice)'
-  return `${tax.label} ${taxRateText(tax.rate)} × ${money(sums.taxable)} taxable`
-}
-
-function TotalsBreakdown({ sums, tax }: { sums: Totals; tax: TaxChoice }) {
-  const [open, setOpen] = useState(false)
-  return (
-    <YStack>
-      <MoneyRow label="Subtotal" value={money(sums.subtotal)}
-        note={sums.unpriced ? `${sums.unpriced} ${sums.unpriced === 1 ? 'line' : 'lines'} not priced — not included` : undefined} />
-      <MoneyRow label="Tax" value={tax.kind === 'unset' ? 'Not set' : money(sums.tax)} note={taxNote(tax, sums)} />
-      <MoneyRow label={sums.unpriced ? 'Total so far' : 'Total'} value={money(sums.total)} total />
-      <XStack marginTop="$2">
-        <GoButton variant="ghost" size="md" onPress={() => setOpen(!open)} icon={<ButtonIcon name={open ? 'chevron.up' : 'function'} />}
-          label={open ? 'Hide how this is calculated' : 'How this is calculated'} />
-      </XStack>
-      {open && (
-        <YStack gap="$1" paddingTop="$1">
-          <Helper>Each line: quantity × rate, rounded to the cent (half up).</Helper>
-          <Helper>Subtotal: the sum of priced lines = {money(sums.subtotal)}.</Helper>
-          <Helper>{tax.kind === 'rate' ?
-            `Tax: ${taxRateText(tax.rate)} of the lines marked taxable (${money(sums.taxable)}) = ${money(sums.tax)}, rounded once.` :
-            'Tax: none applied.'} Taxable lines are set by you.</Helper>
-          <Helper>Total: subtotal + tax = {money(sums.total)}. Calculated by {APP_NAME}, not by AI.</Helper>
-        </YStack>
-      )}
-    </YStack>
-  )
-}
-
 // ─── Review / document preview (R-18 draft preview, G-03) ─────────────────────
 
 
@@ -1080,3 +989,61 @@ function DraftPreview({ profile, onSetUpProfile, title, customer, notes, lines, 
   )
 }
 
+
+// ─── Invoices (R-33, D-44, D-67) ──────────────────────────────────────────────
+
+const INVOICE_FILTERS: readonly InvoiceFilter[] = ['Unpaid', 'Paid', 'All']
+
+/**
+ * Who owes me: Unpaid (the default) · Paid · All. A draft is listed under All only, never in Unpaid or its total.
+ * No payments can be recorded in this build, so Paid stays empty until R-29 [H — copy for the empty filters].
+ */
+function InvoiceList({ invoices, filter, onFilter, onOpen }: {
+  invoices: Invoice[] | undefined; filter: InvoiceFilter; onFilter: (filter: InvoiceFilter) => void; onOpen: (invoice: Invoice) => void
+}) {
+  if (!invoices) return <Helper live>Loading invoices…</Helper>
+  if (invoices.length === 0) {
+    return <EmptyState kind="invoice" title="No invoices yet" detail="When a customer accepts an estimate, tap Convert to invoice." />
+  }
+  const now = new Date()
+  const shown = invoices.filter((i) => inFilter(i, filter))
+    .sort((a, b) => filter === 'Unpaid' ? overdueDays(b, now) - overdueDays(a, now) : 0)
+  const owed = invoices.filter((i) => inFilter(i, 'Unpaid'))
+  const outstanding = owed.reduce((sum, i) => sum + i.balance, 0)
+  const overdue = owed.filter((i) => overdueDays(i, now) > 0).reduce((sum, i) => sum + i.balance, 0)
+  return (
+    <YStack gap="$3">
+      <GoCard>
+        <MoneyRow label="Outstanding" value={money(outstanding)} total />
+        <MoneyRow label="Overdue" value={money(overdue)} />
+      </GoCard>
+      <XStack gap="$2" flexWrap="wrap" accessibilityRole="tablist">
+        {INVOICE_FILTERS.map((option) => (
+          <GoButton key={option} label={option} size="md" variant={option === filter ? 'primary' : 'secondary'} onPress={() => onFilter(option)} />
+        ))}
+      </XStack>
+      {shown.length === 0 ? (
+        <Helper>{filter === 'Unpaid' ? 'Nothing is owed right now.' : filter === 'Paid' ? 'No paid invoices yet. Recording payments isn’t in this test build yet.' : 'No invoices yet.'}</Helper>
+      ) : (
+        <ListGroup>
+          {shown.map((invoice, index) => {
+            const label = invoiceLabel(invoice, now)
+            const due = invoice.issuedAt !== null ? `due ${invoice.dueDays === 0 ? 'on receipt' : formatShort(dueDate(invoice.issuedAt, invoice.dueDays))}` : `from ${invoice.fromEstimate}`
+            return (
+              <ListRow key={invoice.id} icon="doc.text" title={invoice.customer} last={index === shown.length - 1}
+                detail={`${invoice.number ?? 'Invoice draft'} · ${invoice.title} · ${due}`}
+                extra={<XStack gap="$2" flexWrap="wrap"><Tag label={label} flag={label.startsWith('Overdue') || invoice.issuedAt === null} /></XStack>}
+                accessibilityLabel={`${invoice.customer}, ${invoice.number ? `invoice ${invoice.number}` : 'invoice draft'}, ${invoice.title}, ${label.toLowerCase()}, ${money(invoice.issuedAt !== null ? invoice.balance : invoice.total)}, ${due}`}
+                onPress={() => onOpen(invoice)}
+                trailing={<Amount strong>{money(invoice.issuedAt !== null ? invoice.balance : invoice.total)}</Amount>} />
+            )
+          })}
+        </ListGroup>
+      )}
+      <Helper>Invoices are saved on this device.</Helper>
+    </YStack>
+  )
+}
+
+const overdueDays = (i: Invoice, now: Date) => (i.issuedAt === null ? -Infinity : daysOverdue(i.issuedAt, i.dueDays, now))
+const formatShort = (date: Date) => date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })

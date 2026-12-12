@@ -39,7 +39,7 @@ export function freeJobId(drafts: { id: number }[]): number | null {
 }
 
 /** Why the upgrade screen opened; each has its own reason line (ux-copy §3.5a). `plan` has none. */
-export type UpgradeReason = 'new' | 'share' | 'ai' | 'plan'
+export type UpgradeReason = 'new' | 'share' | 'ai' | 'plan' | 'convert'
 
 export function aiLeftText(left: number) {
   return left === 0 ? 'No AI drafts left' : `${left} AI ${left === 1 ? 'draft' : 'drafts'} left`

@@ -81,6 +81,33 @@ async function openDraftDatabase() {
         answered_on INTEGER NOT NULL,
         recorded_at INTEGER NOT NULL
       );
+      -- Invoices (R-22 to R-24): one per accepted estimate version (UNIQUE estimate_id, so converting twice opens the
+      -- same one). A draft until issued; issuing takes a number from keel_sequences in the same transaction and freezes a
+      -- snapshot. After that nothing about it can change or be deleted (the triggers), like an issued estimate.
+      CREATE TABLE IF NOT EXISTS invoices (
+        id INTEGER PRIMARY KEY,
+        estimate_id INTEGER NOT NULL UNIQUE REFERENCES issued_estimates (id),
+        draft_id INTEGER NOT NULL,
+        lines_json TEXT NOT NULL,
+        tax_json TEXT NOT NULL,
+        notes TEXT,
+        due_days INTEGER NOT NULL CHECK (due_days BETWEEN 0 AND 365),
+        revision INTEGER NOT NULL DEFAULT 1 CHECK (revision >= 1),
+        created_at INTEGER NOT NULL,
+        updated_at INTEGER NOT NULL,
+        sequence INTEGER UNIQUE CHECK (sequence >= 1),
+        issued_at INTEGER,
+        snapshot_json TEXT,
+        shared_at INTEGER,
+        shared_via TEXT,
+        CHECK ((issued_at IS NULL AND sequence IS NULL AND snapshot_json IS NULL)
+          OR (issued_at IS NOT NULL AND sequence IS NOT NULL AND snapshot_json IS NOT NULL))
+      );
+      CREATE TRIGGER IF NOT EXISTS invoices_fixed BEFORE UPDATE OF estimate_id, draft_id, lines_json, tax_json, notes, due_days,
+        sequence, issued_at, snapshot_json ON invoices WHEN OLD.issued_at IS NOT NULL
+        BEGIN SELECT RAISE(ABORT, 'An issued invoice cannot be changed.'); END;
+      CREATE TRIGGER IF NOT EXISTS invoices_kept BEFORE DELETE ON invoices WHEN OLD.issued_at IS NOT NULL
+        BEGIN SELECT RAISE(ABORT, 'An issued invoice cannot be deleted.'); END;
     `)
     return db
   } catch (error) {
@@ -89,7 +116,7 @@ async function openDraftDatabase() {
   }
 }
 
-function getDatabase() {
+export function getDatabase() {
   database ??= openDraftDatabase().catch((error: unknown) => {
     database = undefined
     throw error
@@ -223,6 +250,9 @@ export async function startRevision(draft: LocalDraft): Promise<LocalDraft> {
     if (row.revising === 1) return
     const latest = await txn.getFirstAsync<IssuedJoinRow>(`${ISSUED_SELECT} WHERE e.draft_id = ? ORDER BY e.version DESC LIMIT 1`, draft.id)
     if (!latest) throw new NotCurrent('Only an issued estimate can be revised.')
+    // An invoice was made from this version [H — PM]: delete the invoice draft first; an issued one stays (void isn't built).
+    const invoice = await txn.getFirstAsync<{ id: number }>('SELECT id FROM invoices WHERE estimate_id = ?', latest.id)
+    if (invoice) throw new NotCurrent('An invoice was made from this version.')
     const current = fromJoin(latest)
     const sums = totals(current.lines, current.tax)
     await txn.runAsync(`
@@ -266,8 +296,8 @@ export async function recordAnswer(estimate: IssuedEstimate, answer: AnswerInput
 }
 
 /**
- * Undo: an acceptance can be undone until an invoice is issued (none exist in this build); a decline until a newer
- * version is issued (D-19).
+ * Undo: an acceptance can be undone until an invoice is issued (M-21); an invoice draft made from it is deleted with
+ * it, since it was never numbered [H]. A decline can be undone until a newer version is issued (D-19).
  */
 export async function clearAnswer(estimate: IssuedEstimate): Promise<IssuedEstimate> {
   const db = await getDatabase()
@@ -275,6 +305,9 @@ export async function clearAnswer(estimate: IssuedEstimate): Promise<IssuedEstim
     const newer = await txn.getFirstAsync<{ id: number }>(
       'SELECT id FROM issued_estimates WHERE draft_id = ? AND version > ?', estimate.draftId, estimate.version)
     if (newer) throw new NotCurrent('A newer version has been issued since, so this can’t be undone.')
+    const invoice = await txn.getFirstAsync<{ issued_at: number | null }>('SELECT issued_at FROM invoices WHERE estimate_id = ?', estimate.id)
+    if (invoice && invoice.issued_at !== null) throw new NotCurrent('An invoice has been issued from it, so this can’t be undone.')
+    if (invoice) await txn.runAsync('DELETE FROM invoices WHERE estimate_id = ? AND issued_at IS NULL', estimate.id)
     await txn.runAsync('DELETE FROM estimate_answers WHERE issued_id = ?', estimate.id)
   })
   return { ...estimate, answer: null }

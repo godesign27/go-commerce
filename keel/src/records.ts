@@ -25,6 +25,7 @@ export function readLine(value: unknown): EstimateLine | null {
     // A source label only stays while the rate it describes is still there.
     ...(line.source === 'said' && line.rate !== null ? { source: 'said' as const } : {}),
     ...(readCheck(line.check) && line.quantity !== null ? { check: readCheck(line.check)! } : {}),
+    ...(line.extra === true ? { extra: true as const } : {}),
   }
 }
 

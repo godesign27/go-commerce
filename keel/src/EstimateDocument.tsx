@@ -27,6 +27,15 @@ export type EstimateDocumentProps = {
   replaces?: string
   /** Shown only when there's no profile yet, to set one up. */
   onSetUpProfile?: () => void
+  /** Set when this is an invoice (R-22 to R-24): its due date and the estimate version it came from [H — layout]. */
+  invoice?: InvoiceTerms
+}
+
+export type InvoiceTerms = { dueDays: number; dueDate: Date; fromEstimate: string }
+
+/** The payment line on an invoice [H — copy]. */
+export function invoicePaymentLine(terms: InvoiceTerms): string {
+  return terms.dueDays === 0 ? 'Payment is due on receipt.' : `Payment is due by ${formatDate(terms.dueDate)}.`
 }
 
 // Fixed document type sizes use plain React Native text: Tamagui reads bare numbers on these props as tokens.
@@ -51,11 +60,11 @@ function Rule() {
   return <YStack height={1} backgroundColor="$borderColor" />
 }
 
-export function EstimateDocument({ profile, number, date, customer, title, lines, tax, notes = '', sums, draft, replaces, onSetUpProfile }: EstimateDocumentProps) {
+export function EstimateDocument({ profile, number, date, customer, title, lines, tax, notes = '', sums, draft, replaces, onSetUpProfile, invoice }: EstimateDocumentProps) {
   const ink = useColors().color
   const validUntil = profile ? formatDate(addDays(date, profile.expiryDays)) : null
   return (
-    <YStack accessibilityLabel={draft ? 'Estimate preview, draft' : `Estimate ${number ?? ''}`} gap="$3" padding="$4"
+    <YStack accessibilityLabel={`${invoice ? 'Invoice' : 'Estimate'} ${draft ? 'preview, draft' : number ?? ''}`} gap="$3" padding="$4"
       overflow="hidden" backgroundColor="$background" borderWidth={1} borderColor="$borderColor" borderRadius="$3">
       {draft && (
         <Text position="absolute" top="40%" left={0} right={0} textAlign="center" fontSize={72} fontWeight="700"
@@ -88,14 +97,16 @@ export function EstimateDocument({ profile, number, date, customer, title, lines
       {/* Identity and for whom */}
       <XStack flexWrap="wrap" gap="$3">
         <YStack flex={1} minWidth={130} gap={2}>
-          <Label>Estimate</Label>
+          <Label>{invoice ? 'Invoice' : 'Estimate'}</Label>
           {number ? <Body strong>{number}</Body> : <Helper>Number given at issue</Helper>}
           {replaces ? <Helper>{replaces}</Helper> : null}
+          {invoice ? <Helper>{`From estimate ${invoice.fromEstimate}`}</Helper> : null}
           <Helper>Date: {formatDate(date)}</Helper>
-          {validUntil && <Helper>Valid until: {validUntil}</Helper>}
+          {invoice ? <Helper>{`Due: ${invoice.dueDays === 0 ? 'on receipt' : formatDate(invoice.dueDate)}`}</Helper>
+            : validUntil && <Helper>Valid until: {validUntil}</Helper>}
         </YStack>
         <YStack flex={1} minWidth={130} gap={2}>
-          <Label>Prepared for</Label>
+          <Label>{invoice ? 'Bill to' : 'Prepared for'}</Label>
           <Body strong>{customer.trim() || '—'}</Body>
         </YStack>
       </XStack>
@@ -122,6 +133,7 @@ export function EstimateDocument({ profile, number, date, customer, title, lines
               accessibilityLabel={`${description}, ${quantity} at ${line.rate === null ? 'no rate' : money(line.rate)}, ${amount === null ? 'price to follow' : money(amount)}`}>
               <YStack flex={1} minWidth={0} gap={2}>
                 <Body>{description}</Body>
+                {line.extra ? <Helper>Additional work</Helper> : null}
                 <Helper>{quantity} × {line.rate === null ? '—' : money(line.rate)}{line.taxable && tax.kind === 'rate' ? ' · taxed' : ''}</Helper>
               </YStack>
               {amount === null ? <Tag label="Price to follow" /> : <Amount>{money(amount)}</Amount>}
@@ -151,9 +163,13 @@ export function EstimateDocument({ profile, number, date, customer, title, lines
       {profile && (
         <YStack gap="$1" paddingTop="$2" borderTopWidth={1} borderColor="$borderColor">
           <Label>Terms</Label>
-          <Helper>{`This price is valid until ${validUntil}.`}</Helper>
-          <Helper>{profile.paymentDays === 0 ? 'Payment is due when the work is done.'
-            : `Payment is due within ${profile.paymentDays} days of the invoice.`}</Helper>
+          {invoice ? <Helper>{invoicePaymentLine(invoice)}</Helper> : (
+            <>
+              <Helper>{`This price is valid until ${validUntil}.`}</Helper>
+              <Helper>{profile.paymentDays === 0 ? 'Payment is due when the work is done.'
+                : `Payment is due within ${profile.paymentDays} days of the invoice.`}</Helper>
+            </>
+          )}
           {profile.footer ? <Helper>{profile.footer}</Helper> : null}
         </YStack>
       )}

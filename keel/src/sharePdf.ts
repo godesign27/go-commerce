@@ -22,7 +22,7 @@ export async function makeEstimatePdf(input: EstimatePdfInput): Promise<string> 
   const margins = { top: 36, right: 36, bottom: 36, left: 36 }
   const { uri } = await printToFileAsync({ html: estimateHtml(input), margins })
   try {
-    const named = new File(Paths.cache, estimateFileName(input.number, input.customer))
+    const named = new File(Paths.cache, estimateFileName(input.number, input.customer, input.invoice ? 'Invoice' : 'Estimate'))
     if (named.exists) named.delete()
     new File(uri).move(named)
     return named.uri
@@ -32,8 +32,8 @@ export async function makeEstimatePdf(input: EstimatePdfInput): Promise<string> 
 }
 
 /** Asks how to send it. Resolves null if the operator backs out. */
-export function chooseShareMethod(draft: boolean): Promise<ShareMethod | null> {
-  const title = draft ? 'Share draft estimate' : 'Share estimate'
+export function chooseShareMethod(draft: boolean, kind: 'estimate' | 'invoice' = 'estimate'): Promise<ShareMethod | null> {
+  const title = draft ? `Share draft ${kind}` : `Share ${kind}`
   const message = 'The PDF is attached. You choose who gets it.'
   const methods: ShareMethod[] = ['text', 'email', 'pdf']
   const labels = ['Text message', 'Email', 'PDF to another app']
@@ -68,7 +68,7 @@ export async function shareEstimate(input: EstimatePdfInput, method: ShareMethod
     return 'unavailable'
   }
   const uri = await makeEstimatePdf(input)
-  const filename = estimateFileName(input.number, input.customer)
+  const filename = estimateFileName(input.number, input.customer, input.invoice ? 'Invoice' : 'Estimate')
   const { subject, body } = estimateMessage(input)
 
   if (method === 'text') {
