@@ -62,9 +62,10 @@ const isInt = (value: unknown, max: number): value is number =>
 
 function readCheck(value: unknown): EstimateLine['check'] | null {
   if (!value || typeof value !== 'object') return null
-  const { heard, word } = value as Record<string, unknown>
+  const { heard, word, area } = value as Record<string, unknown>
   if (typeof heard !== 'string' || heard.length > 200 || typeof word !== 'string' || word.length > 20) return null
-  return { heard, word }
+  if (area !== undefined && (typeof area !== 'string' || area.length > 40)) return null
+  return typeof area === 'string' ? { heard, word, area } : { heard, word }
 }
 
 function readLine(value: unknown): EstimateLine | null {

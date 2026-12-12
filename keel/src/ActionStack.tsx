@@ -209,3 +209,18 @@ function SaveDisk({ ink, paper }: { ink: string; paper: string }) {
     </View>
   )
 }
+
+/**
+ * The action bar on a chat screen (PM, 2026-12-11, Q-105): pinned bottom right of the conversation, just above the
+ * message box, so close sits where every other way back is. Wrap the conversation in a View with flex 1 and put this
+ * after the ScrollView; give the ScrollView's content CHAT_BAR_GUTTER on the right so messages aren't drawn under it.
+ */
+export const CHAT_BAR_GUTTER = SIZE + PAD * 2 + 12
+
+export function ChatActions({ actions }: { actions: StackAction[] }) {
+  return (
+    <View pointerEvents="box-none" style={{ position: 'absolute', right: 12, bottom: 8 }}>
+      <ActionStack actions={actions} />
+    </View>
+  )
+}

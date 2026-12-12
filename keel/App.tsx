@@ -303,8 +303,7 @@ function PracticeApp({ onExit }: { onExit: () => void }) {
             {tab === 'Home' ? <KeelMark size="md" /> : <Title>{tab}</Title>}
             <AskAIButton onPress={() => setAsking(true)} />
           </XStack>
-          {/* Marks the data as fake on every tab; leaving is in the action bar (PM, 2026-12-11) [H — copy pending design review, Q-104]. */}
-          <XStack><Tag label="Sample records" /></XStack>
+          {/* No tag: "Leave sample records" in the action bar is the sign (PM, 2026-12-11, Q-104). */}
           {tab === 'Home' && (
             <>
               <Greeting>{`Welcome to ${APP_NAME}`}</Greeting>

@@ -11,13 +11,16 @@ import { respond, start, type AgentTurn } from './chatAgent'
 import type { DraftProposal } from './drafter'
 import { APP_NAME } from './practice'
 import { useColors } from './ui'
+import { ChatActions, CHAT_BAR_GUTTER, type StackAction } from './ActionStack'
 
 type Message = { id: number; from: 'agent' | 'person'; text: string }
 
 const REPLY_DELAY_MS = 600 // the stand-in answers instantly; a short beat makes the turn-taking readable
 
-export function ChatCapture({ header, onDone, onTalk }: {
+export function ChatCapture({ header, actions, onDone, onTalk }: {
   header: ReactNode
+  /** The action bar: Cancel, at the top like every other way back (Q-105). */
+  actions: StackAction[]
   onDone: (proposal: DraftProposal) => void
   onTalk: () => void
 }) {
@@ -62,21 +65,24 @@ export function ChatCapture({ header, onDone, onTalk }: {
     <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: theme.background?.val as string }}>
       <YStack paddingTop={insets.top + 8} paddingHorizontal="$4" width="100%" maxWidth={640} alignSelf="center">{header}</YStack>
 
-      <ScrollView ref={scroll} keyboardShouldPersistTaps="handled" style={{ flex: 1 }}
-        onContentSizeChange={() => scroll.current?.scrollToEnd({ animated: true })}
-        contentContainerStyle={{ paddingTop: 16, paddingBottom: 16 }}>
-        <YStack width="100%" maxWidth={640} alignSelf="center" paddingHorizontal="$4" gap="$2">
-          {messages.map((message) => <Bubble key={message.id} message={message} />)}
-          {thinking && (
-            <Bubble message={{ id: -1, from: 'agent', text: turn.state.stage === 'describe' ? 'Drafting your estimate…' : '…' }} />
-          )}
-          {done && !thinking && turn.state.stage === 'done' && (
-            <YStack paddingTop="$2">
-              <GoButton label="Open the draft" onPress={() => turn.state.stage === 'done' && onDone(turn.state.proposal)} />
-            </YStack>
-          )}
-        </YStack>
-      </ScrollView>
+      <View style={{ flex: 1 }}>
+        <ScrollView ref={scroll} keyboardShouldPersistTaps="handled" style={{ flex: 1 }}
+          onContentSizeChange={() => scroll.current?.scrollToEnd({ animated: true })}
+          contentContainerStyle={{ paddingTop: 16, paddingBottom: 16, paddingRight: CHAT_BAR_GUTTER }}>
+          <YStack width="100%" maxWidth={640} alignSelf="center" paddingHorizontal="$4" gap="$2">
+            {messages.map((message) => <Bubble key={message.id} message={message} />)}
+            {thinking && (
+              <Bubble message={{ id: -1, from: 'agent', text: turn.state.stage === 'describe' ? 'Drafting your estimate…' : '…' }} />
+            )}
+            {done && !thinking && turn.state.stage === 'done' && (
+              <YStack paddingTop="$2">
+                <GoButton label="Open the draft" onPress={() => turn.state.stage === 'done' && onDone(turn.state.proposal)} />
+              </YStack>
+            )}
+          </YStack>
+        </ScrollView>
+        <ChatActions actions={actions} />
+      </View>
 
       <YStack borderTopWidth={1} borderColor="$borderColor" backgroundColor="$background"
         paddingHorizontal="$4" paddingTop="$2" paddingBottom={Math.max(insets.bottom, 12)} gap="$2">

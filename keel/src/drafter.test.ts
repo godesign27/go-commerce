@@ -83,13 +83,31 @@ test('D-82: rooms and square feet said become per-unit lines; nothing is priced 
   ])
 })
 
-test('D-82: measurements are never multiplied; the square feet are asked for', () => {
+test('PM 2026-12-11: measurements are multiplied to square feet and always marked Check this', () => {
   const draft = draftFromDescription('Refinish the deck, 12 by 14 feet')
   assert.equal(draft.lines.length, 1)
-  assert.equal(draft.lines[0].quantity, null)
+  assert.equal(draft.lines[0].quantity, 168000)
   assert.equal(draft.lines[0].unit, 'sq ft')
-  assert.match(draft.lines[0].priceNote ?? '', /doesn’t work out areas from measurements/)
+  assert.equal(draft.lines[0].rate, null)
+  assert.deepEqual(draft.lines[0].check, { heard: '12 by 14 feet', word: 'measurement', area: '12 × 14' })
+  assert.equal(draftFromDescription('a 12.5 x 10 room').lines[0].quantity, 125000)
+})
+
+test('PM 2026-12-11: a measurement that does not multiply out exactly asks for the square feet', () => {
+  const draft = draftFromDescription('Refinish the deck, 12.25 by 13.33 feet')
+  assert.equal(draft.lines[0].quantity, null)
+  assert.equal(draft.lines[0].check, undefined)
+  assert.match(draft.lines[0].priceNote ?? '', /couldn’t work out the area exactly/)
   assert.ok(questionsFor(draft).some((q) => q.kind === 'quantity'))
+})
+
+test('PM 2026-12-11: any room named with a count or a price is priced per room', () => {
+  assert.deepEqual(shape('Paint 3 bedrooms'), [{ description: 'Paint bedrooms', quantity: 3000, unit: 'room', rate: null, source: undefined }])
+  assert.equal(shape('two living rooms')[0].unit, 'room')
+  assert.equal(shape('Paint the kitchen $400')[0].unit, 'room')
+  assert.equal(shape('Paint the kitchen $400')[0].quantity, 1000)
+  assert.equal(shape('3 outlets')[0].unit, 'each')
+  assert.deepEqual(shape('Redo the bathroom tile'), [{ description: 'Redo the bathroom tile', quantity: null, unit: 'each', rate: null, source: undefined }])
 })
 
 test('D-82 / DD-74: every approximate quantity is kept as said and marked Check this', () => {

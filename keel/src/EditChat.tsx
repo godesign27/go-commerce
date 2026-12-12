@@ -3,16 +3,16 @@
 // Replies come from editAgent.ts: the stand-in, NOT AI, running on this iPhone. Nothing about the customer
 // or the job is sent anywhere (GO Commerce rule; Q-64). Speech is Apple's, as on New estimate.
 import { useEffect, useRef, useState, type ComponentRef } from 'react'
-import { AccessibilityInfo, Alert, KeyboardAvoidingView, Pressable, ScrollView, Text as RNText, TextInput } from 'react-native'
+import { AccessibilityInfo, Alert, KeyboardAvoidingView, Pressable, ScrollView, Text as RNText, TextInput, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { XStack, YStack, useTheme } from 'tamagui'
 import { ExpoSpeechRecognitionModule, useSpeechRecognitionEvent } from 'expo-speech-recognition'
-import { GoButton } from '@go-commerce/mobile-design-system'
 import { Bubble, RoundButton } from './ChatCapture'
 import { readFlag, setFlag } from './drafts'
 import { EDIT_EXAMPLES } from './editAgent'
 import { APP_NAME } from './practice'
 import { SheetTitle, Tag, useColors } from './ui'
+import { ChatActions, CHAT_BAR_GUTTER } from './ActionStack'
 
 type Message = { id: number; from: 'agent' | 'person'; text: string }
 
@@ -154,7 +154,6 @@ export function EditChat({ apply, undo, canUndo, summary, onClose }: {
     <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: theme.background?.val as string }}>
       <YStack paddingTop={insets.top + 8} paddingHorizontal="$4" width="100%" maxWidth={640} alignSelf="center" gap="$1">
         <XStack justifyContent="space-between" alignItems="center" gap="$2">
-          <GoButton variant="ghost" size="md" label="Done" onPress={onClose} />
           <SheetTitle>Change this draft</SheetTitle>
           {/* [H] Says plainly this build's assistant isn't AI (Q-65). */}
           <Tag label="Test · not AI" />
@@ -162,14 +161,17 @@ export function EditChat({ apply, undo, canUndo, summary, onClose }: {
         <RNText accessibilityLiveRegion="polite" style={{ color: c.muted, fontSize: 14, textAlign: 'center' }}>{summary}</RNText>
       </YStack>
 
-      <ScrollView ref={scroll} keyboardShouldPersistTaps="handled" style={{ flex: 1 }}
-        onContentSizeChange={() => scroll.current?.scrollToEnd({ animated: true })}
-        contentContainerStyle={{ paddingTop: 16, paddingBottom: 16 }}>
-        <YStack width="100%" maxWidth={640} alignSelf="center" paddingHorizontal="$4" gap="$2">
-          {messages.map((message) => <Bubble key={message.id} message={message} />)}
-          {thinking && <Bubble message={{ id: -1, from: 'agent', text: '…' }} />}
-        </YStack>
-      </ScrollView>
+      <View style={{ flex: 1 }}>
+        <ScrollView ref={scroll} keyboardShouldPersistTaps="handled" style={{ flex: 1 }}
+          onContentSizeChange={() => scroll.current?.scrollToEnd({ animated: true })}
+          contentContainerStyle={{ paddingTop: 16, paddingBottom: 16, paddingRight: CHAT_BAR_GUTTER }}>
+          <YStack width="100%" maxWidth={640} alignSelf="center" paddingHorizontal="$4" gap="$2">
+            {messages.map((message) => <Bubble key={message.id} message={message} />)}
+            {thinking && <Bubble message={{ id: -1, from: 'agent', text: '…' }} />}
+          </YStack>
+        </ScrollView>
+        <ChatActions actions={[{ key: 'close', symbol: 'checkmark', fallback: '✓', label: 'Done', onPress: onClose }]} />
+      </View>
 
       <YStack borderTopWidth={1} borderColor="$borderColor" backgroundColor="$background"
         paddingHorizontal="$4" paddingTop="$2" paddingBottom={Math.max(insets.bottom, 12)}>

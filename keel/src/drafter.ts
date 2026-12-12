@@ -5,7 +5,7 @@
 //  - a quantity only when one was said; vague amounts ("a few") are asked about, never guessed (R-11);
 //  - tax only when said ("no tax", "7.25% tax"); otherwise asked (R-8, M-02).
 // Saved rates (R-7) aren't built yet, so nothing is priced from a catalog.
-import { newLineKey, type EstimateLine, type TaxChoice, type Unit } from './estimate.ts'
+import { MAX_QUANTITY, newLineKey, quantityText, type EstimateLine, type TaxChoice, type Unit } from './estimate.ts'
 
 export type ProposedLine = EstimateLine & {
   /** The words this line came from, quoted back in questions ("Heard “a few holes”"). */
@@ -40,6 +40,26 @@ function approxCheck(matched: string, quantity: number | null): EstimateLine['ch
   const word = APPROX.exec(matched)
   if (!word || quantity === null) return undefined
   return { heard: matched.trim().replace(/\s+of$/i, ''), word: word[1].toLowerCase() }
+}
+
+/**
+ * Any room named with a count is priced per room (PM, 2026-12-11): "3 bedrooms", "2 bathrooms", "two living rooms".
+ * The room's name stays in the description. Only when a count or a price is said; naming a room alone makes no line.
+ */
+const ROOM_NAME = /^(?:(?:living|dining|family|laundry|guest|spare|utility|rec|mud)\s+rooms?|bedrooms?|bathrooms?|kitchens?|hallways?|offices?|closets?|nurser(?:y|ies)|dens?|studys?|studies)\b/i
+const ROOM_ANYWHERE = /\b(?:(?:living|dining|family|laundry|guest|spare|utility|rec|mud)\s+room|bedroom|bathroom|kitchen|hallway|office|closet|nursery|den|study)\b/i
+
+/** "12 by 14" → 168 square feet, if the product is exact to 3 decimal places and in range; otherwise null. */
+function areaOf(measure: string): { quantity: number; area: string } | null {
+  const sides = measure.replace(/\s*(?:feet|foot|ft\.?)\s*$/i, '').split(/\s*(?:by|x|×)\s*/i)
+  if (sides.length !== 2) return null
+  const [a, b] = sides.map(numberValue)
+  if (a === null || b === null) return null
+  const product = a * b // thousandths × thousandths = millionths
+  if (product % 1000 !== 0) return null
+  const quantity = product / 1000
+  if (quantity <= 0 || quantity > MAX_QUANTITY) return null
+  return { quantity, area: `${quantityText(a)} × ${quantityText(b)}` }
 }
 
 const UNIT_WORDS: [RegExp, Unit][] = [
@@ -132,14 +152,21 @@ function lineFrom(fragment: string): ProposedLine | null {
   let quantityNote: string | undefined
   let check: EstimateLine['check'] | undefined
 
-  // Measurements ("12 by 14", "12 x 14 feet") are never multiplied here: the area is asked for (D-82, S-90 AC 5).
-  // Copy: ux-copy §2b, M-02 measurements wording (DD-73) [H — design-team review].
+  // Measurements ("12 by 14", "12 x 14 feet") are multiplied to square feet and always marked Check this, because the
+  // floor area isn't always the area to price (PM, 2026-12-11, answering D-82's question). If the sum isn't exact to
+  // 3 decimal places, the square feet are asked for instead (M-02 measurements wording, DD-73) [H].
   const dims = new RegExp(`\\s${FILLER}((?:${DIGITS}|${WORD})\\s*(?:by|x|×)\\s*(?:${DIGITS}|${WORD})(?:\\s*(?:feet|foot|ft\\.?))?)(?=[\\s,.;]|$)`, 'i').exec(rest)
   if (dims) {
     quantityFound = true
-    quantity = null
     unit = 'sq ft'
-    quantityNote = `Heard “${dims[1].trim()}”. Keel doesn’t work out areas from measurements. Say or type the square feet.`
+    const worked = areaOf(dims[1].trim())
+    if (worked) {
+      quantity = worked.quantity
+      check = { heard: dims[1].trim().slice(0, 200), word: 'measurement', area: worked.area }
+    } else {
+      quantity = null
+      quantityNote = `Heard “${dims[1].trim()}”. Keel couldn’t work out the area exactly. Say or type the square feet.`
+    }
     rest = rest.replace(dims[0], ' ')
   }
 
@@ -157,6 +184,7 @@ function lineFrom(fragment: string): ProposedLine | null {
       quantityFound = true
       quantity = isVague(counted[1]) ? null : numberValue(counted[1])
       check = approxCheck(counted[0], quantity)
+      if (ROOM_NAME.test(rest.slice(counted.index + counted[0].length - counted[2].length))) unit = 'room'
       rest = rest.replace(new RegExp(`\\s${FILLER}${counted[1].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s+`, 'i'), ' ')
     }
   }
@@ -169,7 +197,7 @@ function lineFrom(fragment: string): ProposedLine | null {
   let priceNote: string | undefined
   if (price) {
     if (price.perUnit) rate = price.cents
-    else if (!quantityFound) { quantity = 1000; rate = price.cents }
+    else if (!quantityFound) { quantity = 1000; rate = price.cents; if (ROOM_ANYWHERE.test(rest)) unit = 'room' }
     else if (quantity === 1000) rate = price.cents
     else priceNote = `Heard “${price.text.trim()}” for the whole line, so the rate per ${unit === 'each' ? 'item' : unit} is left for you to set.`
   }

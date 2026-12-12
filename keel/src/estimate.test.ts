@@ -99,6 +99,8 @@ test('a line to check blocks issue until Looks right (M-31, DD-74)', () => {
   assert.equal(list[0].title, '1 line to check')
   assert.equal(list[0].detail, 'Heard “about 400 square feet”, set as 400 square feet. Tap Looks right, or fix the line.')
   assert.equal(checkText(checked, 'line'), 'Heard “about 400 square feet”, set as 400 square feet. Check the number: it was said as “about”.')
+  const area = { ...checked, quantity: 168000, check: { heard: '12 by 14', word: 'measurement', area: '12 × 14' } }
+  assert.equal(checkText(area, 'line'), 'Heard “12 by 14”, worked out as 168 square feet (12 × 14). Check it’s the area you want to price.')
   const { check: _check, ...settled } = checked
   assert.deepEqual(blockers([settled], { kind: 'none' }), [])
   assert.equal(lineAmount(checked), 402000) // the money is unchanged by the mark: 400 × $10.05

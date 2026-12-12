@@ -21,7 +21,7 @@ export type EstimateLine = {
    * A quantity said as approximate ("about 400 square feet"): kept as said and marked Check this until the
    * operator taps Looks right or fixes the line. Blocks issue (D-17, D-82, M-31, design DD-74) [H].
    */
-  check?: { heard: string; word: string }
+  check?: { heard: string; word: string; area?: string }
 }
 
 export type TaxChoice =
@@ -158,6 +158,11 @@ export function blockers(lines: EstimateLine[], tax: TaxChoice): Blocker[] {
 /** M-31's approximation wording (ux-copy §2b) [H]: on the line, or at G-03 before issuing. */
 export function checkText(line: EstimateLine, where: 'line' | 'block'): string {
   if (!line.check || line.quantity === null) return ''
+  // Worked out from a measurement (PM, 2026-12-11): say the sum, and ask whether that's the area to price [H — copy].
+  if (line.check.area) {
+    const worked = `Heard “${line.check.heard}”, worked out as ${unitSpoken(line.quantity, line.unit)} (${line.check.area}).`
+    return where === 'line' ? `${worked} Check it’s the area you want to price.` : `${worked} Tap Looks right, or fix the line.`
+  }
   const heard = `Heard “${line.check.heard}”, set as ${unitSpoken(line.quantity, line.unit)}.`
   return where === 'line' ? `${heard} Check the number: it was said as “${line.check.word}”.` : `${heard} Tap Looks right, or fix the line.`
 }

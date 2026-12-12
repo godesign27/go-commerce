@@ -243,14 +243,9 @@ export function CaptureFlow({ onDraft, onByHand, onCancel, practice = false, aiL
   }
 
   if (phase === 'chat') {
-    // Chat keeps Cancel at the top: its message box sits where the action stack would go.
-    const chatHeader = (
-      <XStack justifyContent="space-between" alignItems="center" gap="$2" flexWrap="wrap">
-        <GoButton variant="ghost" size="md" label="Cancel" onPress={onCancel} />
-        {header}
-      </XStack>
-    )
-    return <ChatCapture header={chatHeader} onDone={finish} onTalk={() => setPhase('idle')} />
+    // Cancel is in the action bar, above the message box, like every other way back (PM, 2026-12-11, Q-105).
+    return <ChatCapture header={header} actions={[{ key: 'cancel', symbol: 'xmark', fallback: '✕', label: 'Cancel', onPress: onCancel }]}
+      onDone={finish} onTalk={() => setPhase('idle')} />
   }
 
   // Only for fixing the words of what was heard before drafting ("Change the words").

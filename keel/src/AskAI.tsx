@@ -1,7 +1,7 @@
 // Ask AI (DD-49): a takeover chat for anything — how to do something, or what's going on with the jobs.
 // Replies come from askAgent.ts: the stand-in, not AI, in this build, reading only the records on this iPhone.
 import { useEffect, useRef, useState, type ComponentRef } from 'react'
-import { AccessibilityInfo, KeyboardAvoidingView, Pressable, ScrollView, Text as RNText, TextInput } from 'react-native'
+import { AccessibilityInfo, KeyboardAvoidingView, Pressable, ScrollView, Text as RNText, TextInput, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { XStack, YStack, useTheme } from 'tamagui'
 import { SymbolView } from 'expo-symbols'
@@ -10,6 +10,7 @@ import { ASK_SUGGESTIONS, ask, askGreeting, type AskAction, type AskRecord } fro
 import { Bubble, RoundButton } from './ChatCapture'
 import { APP_NAME } from './practice'
 import { SheetTitle, Tag, useColors } from './ui'
+import { ChatActions, CHAT_BAR_GUTTER } from './ActionStack'
 
 type Message = { id: number; from: 'agent' | 'person'; text: string; actions?: AskAction[] }
 
@@ -54,31 +55,33 @@ export function AskAI({ records, onAction, onClose, practice = false }: {
     <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: theme.background?.val as string }}>
       <XStack paddingTop={insets.top + 8} paddingHorizontal="$4" width="100%" maxWidth={640} alignSelf="center"
         justifyContent="space-between" alignItems="center" gap="$2">
-        <GoButton variant="ghost" size="md" label="Close" onPress={onClose} />
         <SheetTitle>Ask AI</SheetTitle>
         {/* [H] Says plainly this build's assistant isn't AI. */}
         <Tag label={practice ? 'Practice · not AI' : 'Test · not AI'} />
       </XStack>
 
-      <ScrollView ref={scroll} keyboardShouldPersistTaps="handled" style={{ flex: 1 }}
-        onContentSizeChange={() => scroll.current?.scrollToEnd({ animated: true })}
-        contentContainerStyle={{ paddingTop: 16, paddingBottom: 16 }}>
-        <YStack width="100%" maxWidth={640} alignSelf="center" paddingHorizontal="$4" gap="$2">
-          {messages.map((message, index) => (
-            <YStack key={message.id} gap="$2">
-              <Bubble message={message} />
-              {message.actions?.length && index === messages.length - 1 ? (
-                <XStack gap="$2" flexWrap="wrap">
-                  {message.actions.map((action) => (
-                    <GoButton key={action.label} label={action.label} variant="secondary" size="md" onPress={() => onAction(action)} />
-                  ))}
-                </XStack>
-              ) : null}
-            </YStack>
-          ))}
-          {thinking && <Bubble message={{ id: -1, from: 'agent', text: '…' }} />}
-        </YStack>
-      </ScrollView>
+      <View style={{ flex: 1 }}>
+        <ScrollView ref={scroll} keyboardShouldPersistTaps="handled" style={{ flex: 1 }}
+          onContentSizeChange={() => scroll.current?.scrollToEnd({ animated: true })}
+          contentContainerStyle={{ paddingTop: 16, paddingBottom: 16, paddingRight: CHAT_BAR_GUTTER }}>
+          <YStack width="100%" maxWidth={640} alignSelf="center" paddingHorizontal="$4" gap="$2">
+            {messages.map((message, index) => (
+              <YStack key={message.id} gap="$2">
+                <Bubble message={message} />
+                {message.actions?.length && index === messages.length - 1 ? (
+                  <XStack gap="$2" flexWrap="wrap">
+                    {message.actions.map((action) => (
+                      <GoButton key={action.label} label={action.label} variant="secondary" size="md" onPress={() => onAction(action)} />
+                    ))}
+                  </XStack>
+                ) : null}
+              </YStack>
+            ))}
+            {thinking && <Bubble message={{ id: -1, from: 'agent', text: '…' }} />}
+          </YStack>
+        </ScrollView>
+        <ChatActions actions={[{ key: 'close', symbol: 'xmark', fallback: '✕', label: 'Close', onPress: onClose }]} />
+      </View>
 
       <YStack borderTopWidth={1} borderColor="$borderColor" backgroundColor="$background"
         paddingHorizontal="$4" paddingTop="$2" paddingBottom={Math.max(insets.bottom, 12)}>
