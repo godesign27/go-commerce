@@ -1,19 +1,26 @@
 import { openDatabaseAsync, type SQLiteDatabase } from 'expo-sqlite'
 import { MAX_TOTAL, newLineKey, totals, type EstimateLine, type TaxChoice } from './estimate'
 import { readLine, readTax } from './records'
-import { issueProblems, issuedFrom, serializeSnapshot, snapshotOf, type IssuedEstimate } from './issue'
+import { issueProblems, issuedFrom, readAnswer, serializeSnapshot, snapshotOf, type AnswerRow, type IssuedEstimate } from './issue'
+import type { AcceptHow, DeclineReason } from './versions'
 import { readProfile, validateProfile, type BusinessProfile } from './profile'
 
 /** `transcript` is what the person said or typed when the draft was assisted (shown as "Heard:"); empty when built by hand. */
 /** Notes to the customer, printed on the estimate. Written by the operator only, never by AI. */
 export const MAX_NOTES = 1000
 export type DraftInput = { title: string; customer: string; lines: EstimateLine[]; tax: TaxChoice; transcript?: string; notes?: string }
-/** `issued`: the estimate issued from this draft. Once issued, the draft can't be edited (R-17, R-25). */
-export type LocalDraft = DraftInput & { id: number; revision: number; total: number; unpriced: number; issued?: IssuedEstimate }
+/**
+ * `issued`: the current (latest) issued version; `versions`: every issued version, oldest first. Once issued, the
+ * draft can't be edited (R-17), except as the next version's draft while `revising` (R-21): one at a time.
+ */
+export type LocalDraft = DraftInput & {
+  id: number; revision: number; total: number; unpriced: number
+  issued?: IssuedEstimate; versions?: IssuedEstimate[]; revising?: boolean
+}
 
 type DraftRow = {
   id: number; title: string; customer: string; total: number; revision: number
-  lines_json: string | null; tax_json: string | null; transcript: string | null; notes?: string | null
+  lines_json: string | null; tax_json: string | null; transcript: string | null; notes?: string | null; revising?: number | null
 }
 
 let database: Promise<SQLiteDatabase> | undefined
@@ -39,6 +46,8 @@ async function openDraftDatabase() {
     if (!names.has('tax_json')) await db.execAsync('ALTER TABLE estimate_drafts ADD COLUMN tax_json TEXT')
     if (!names.has('transcript')) await db.execAsync('ALTER TABLE estimate_drafts ADD COLUMN transcript TEXT')
     if (!names.has('notes')) await db.execAsync('ALTER TABLE estimate_drafts ADD COLUMN notes TEXT')
+    // 1 while the next version's draft is open (R-21). The issued versions stay as they are.
+    if (!names.has('revising')) await db.execAsync('ALTER TABLE estimate_drafts ADD COLUMN revising INTEGER NOT NULL DEFAULT 0')
     await db.execAsync('CREATE TABLE IF NOT EXISTS keel_flags (name TEXT PRIMARY KEY NOT NULL, value INTEGER NOT NULL)')
     // One row: the business profile (R-2), stored as JSON and checked again on every read.
     await db.execAsync('CREATE TABLE IF NOT EXISTS business_profile (id INTEGER PRIMARY KEY CHECK (id = 1), profile_json TEXT NOT NULL)')
@@ -62,6 +71,16 @@ async function openDraftDatabase() {
         ON issued_estimates BEGIN SELECT RAISE(ABORT, 'An issued estimate cannot be changed.'); END;
       CREATE TRIGGER IF NOT EXISTS issued_estimates_kept BEFORE DELETE ON issued_estimates
         BEGIN SELECT RAISE(ABORT, 'An issued estimate cannot be deleted.'); END;
+      -- The customer's answer on one exact version (R-20). Only Keel's records; undo deletes it (D-19).
+      -- [H — eng lead] R-48's audit trail isn't built in this device-only build, so an undo leaves no record.
+      CREATE TABLE IF NOT EXISTS estimate_answers (
+        issued_id INTEGER PRIMARY KEY NOT NULL REFERENCES issued_estimates (id),
+        kind TEXT NOT NULL CHECK (kind IN ('accepted', 'declined')),
+        how TEXT,
+        reason TEXT,
+        answered_on INTEGER NOT NULL,
+        recorded_at INTEGER NOT NULL
+      );
     `)
     return db
   } catch (error) {
@@ -96,31 +115,52 @@ export function fromRow(row: DraftRow): LocalDraft {
   return {
     id: row.id, title: row.title, customer: row.customer, revision: row.revision, lines, tax,
     transcript: row.transcript ?? '', notes: (row.notes ?? '').slice(0, MAX_NOTES), total: sums.total, unpriced: sums.unpriced,
+    revising: row.revising === 1,
   }
 }
 
 export async function listDrafts(): Promise<LocalDraft[]> {
   const db = await getDatabase()
   const rows = await db.getAllAsync<DraftRow>(`
-    SELECT id, title, customer, total, revision, lines_json, tax_json, transcript, notes FROM estimate_drafts
+    SELECT id, title, customer, total, revision, lines_json, tax_json, transcript, notes, revising FROM estimate_drafts
     ORDER BY updated_at DESC, id DESC
   `)
   const issued = await listIssued(db)
-  return rows.map((row) => {
-    const draft = fromRow(row)
-    const estimate = issued.get(row.id)
-    return estimate ? { ...draft, issued: estimate } : draft
-  })
+  return rows.map((row) => withVersions(fromRow(row), issued.get(row.id)))
 }
 
-/** The latest issued version for each draft. */
-async function listIssued(db: SQLiteDatabase): Promise<Map<number, IssuedEstimate>> {
-  const rows = await db.getAllAsync<IssuedRow>(`
-    SELECT id, draft_id, sequence, version, snapshot_json, shared_at, shared_via FROM issued_estimates ORDER BY version
-  `)
-  const map = new Map<number, IssuedEstimate>()
-  for (const row of rows) map.set(row.draft_id, issuedFrom(row))
+function withVersions(draft: LocalDraft, versions: IssuedEstimate[] | undefined): LocalDraft {
+  if (!versions?.length) return { ...draft, revising: false }
+  return { ...draft, versions, issued: versions[versions.length - 1] }
+}
+
+const ISSUED_SELECT = `
+  SELECT e.id, e.draft_id, e.sequence, e.version, e.snapshot_json, e.shared_at, e.shared_via,
+    a.kind, a.how, a.reason, a.answered_on, a.recorded_at
+  FROM issued_estimates e LEFT JOIN estimate_answers a ON a.issued_id = e.id`
+
+type IssuedJoinRow = IssuedRow & { kind: string | null; how: string | null; reason: string | null; answered_on: number | null; recorded_at: number | null }
+
+function fromJoin(row: IssuedJoinRow): IssuedEstimate {
+  return issuedFrom(row, row.kind === null ? null : readAnswer(row as AnswerRow))
+}
+
+/** Every issued version for each draft, oldest first. */
+async function listIssued(db: SQLiteDatabase): Promise<Map<number, IssuedEstimate[]>> {
+  const rows = await db.getAllAsync<IssuedJoinRow>(`${ISSUED_SELECT} ORDER BY e.draft_id, e.version`)
+  const map = new Map<number, IssuedEstimate[]>()
+  for (const row of rows) map.set(row.draft_id, [...(map.get(row.draft_id) ?? []), fromJoin(row)])
   return map
+}
+
+/** One draft, as stored now, with its versions. */
+export async function loadDraft(id: number): Promise<LocalDraft | null> {
+  const db = await getDatabase()
+  const row = await db.getFirstAsync<DraftRow>(
+    'SELECT id, title, customer, total, revision, lines_json, tax_json, transcript, notes, revising FROM estimate_drafts WHERE id = ?', id)
+  if (!row) return null
+  const versions = (await db.getAllAsync<IssuedJoinRow>(`${ISSUED_SELECT} WHERE e.draft_id = ? ORDER BY e.version`, id)).map(fromJoin)
+  return withVersions(fromRow(row), versions)
 }
 
 type IssuedRow = {
@@ -131,9 +171,10 @@ type IssuedRow = {
 export class AlreadyIssued extends Error {}
 
 /**
- * Issues the saved draft as estimate version 1 (R-17, G-04). The draft must be saved and unchanged since it was read
- * (its revision), and pass G-03 again here. Numbering and the insert are one exclusive transaction: if anything
- * fails, nothing is issued and no number is used.
+ * Issues the saved draft (R-17, G-04): version 1 with a new number, or, while revising, the next version under the
+ * same number (D-15), which makes the previous version superseded (R-21). The draft must be saved and unchanged since
+ * it was read (its revision), and pass G-03 again here. Numbering and the insert are one exclusive transaction: if
+ * anything fails, nothing is issued and no number is used.
  */
 export async function issueEstimate(draft: LocalDraft, profile: BusinessProfile | null, now = Date.now()): Promise<IssuedEstimate> {
   const problems = issueProblems(draft, profile)
@@ -142,10 +183,19 @@ export async function issueEstimate(draft: LocalDraft, profile: BusinessProfile 
   const db = await getDatabase()
   let issuedId = 0
   await db.withExclusiveTransactionAsync(async (txn) => {
-    const current = await txn.getFirstAsync<{ revision: number }>('SELECT revision FROM estimate_drafts WHERE id = ?', draft.id)
+    const current = await txn.getFirstAsync<{ revision: number; revising: number }>('SELECT revision, revising FROM estimate_drafts WHERE id = ?', draft.id)
     if (!current || current.revision !== draft.revision) throw new DraftConflict('This draft changed since you opened it.')
-    const already = await txn.getFirstAsync<{ id: number }>('SELECT id FROM issued_estimates WHERE draft_id = ?', draft.id)
-    if (already) throw new AlreadyIssued('This estimate is already issued.')
+    const latest = await txn.getFirstAsync<{ sequence: number; version: number }>(
+      'SELECT sequence, version FROM issued_estimates WHERE draft_id = ? ORDER BY version DESC LIMIT 1', draft.id)
+    if (latest) {
+      if (current.revising !== 1) throw new AlreadyIssued('This estimate is already issued.')
+      const result = await txn.runAsync(
+        'INSERT INTO issued_estimates (draft_id, sequence, version, issued_at, snapshot_json) VALUES (?, ?, ?, ?, ?)',
+        draft.id, latest.sequence, latest.version + 1, now, snapshot)
+      issuedId = result.lastInsertRowId
+      await txn.runAsync('UPDATE estimate_drafts SET revising = 0, revision = revision + 1, updated_at = ? WHERE id = ?', now, draft.id)
+      return
+    }
     const last = (await txn.getFirstAsync<{ last: number }>("SELECT last FROM keel_sequences WHERE name = 'estimate'"))?.last ?? 0
     const sequence = last + 1
     await txn.runAsync("INSERT INTO keel_sequences (name, last) VALUES ('estimate', ?) ON CONFLICT(name) DO UPDATE SET last = excluded.last", sequence)
@@ -154,9 +204,80 @@ export async function issueEstimate(draft: LocalDraft, profile: BusinessProfile 
       draft.id, sequence, now, snapshot)
     issuedId = result.lastInsertRowId
   })
-  const row = await db.getFirstAsync<IssuedRow>(
-    'SELECT id, draft_id, sequence, version, snapshot_json, shared_at, shared_via FROM issued_estimates WHERE id = ?', issuedId)
-  return issuedFrom(row!)
+  const row = await db.getFirstAsync<IssuedJoinRow>(`${ISSUED_SELECT} WHERE e.id = ?`, issuedId)
+  return fromJoin(row!)
+}
+
+/** Thrown when an answer or a revision is asked of a version that's no longer the current one. */
+export class NotCurrent extends Error {}
+
+/**
+ * Revise (R-21): opens the next version's draft, every line copied from the current version. Only one draft version
+ * exists at a time, so if one is open already it's returned as it is (Revise reopens it).
+ */
+export async function startRevision(draft: LocalDraft): Promise<LocalDraft> {
+  const db = await getDatabase()
+  await db.withExclusiveTransactionAsync(async (txn) => {
+    const row = await txn.getFirstAsync<{ revising: number }>('SELECT revising FROM estimate_drafts WHERE id = ?', draft.id)
+    if (!row) throw new DraftConflict('This estimate is no longer on this device.')
+    if (row.revising === 1) return
+    const latest = await txn.getFirstAsync<IssuedJoinRow>(`${ISSUED_SELECT} WHERE e.draft_id = ? ORDER BY e.version DESC LIMIT 1`, draft.id)
+    if (!latest) throw new NotCurrent('Only an issued estimate can be revised.')
+    const current = fromJoin(latest)
+    const sums = totals(current.lines, current.tax)
+    await txn.runAsync(`
+      UPDATE estimate_drafts SET title = ?, customer = ?, total = ?, lines_json = ?, tax_json = ?, notes = ?, revising = 1,
+        revision = revision + 1, updated_at = ? WHERE id = ?
+    `, current.title, current.customer, sums.total, JSON.stringify(current.lines.map(({ key: _key, ...line }) => line)),
+      JSON.stringify(current.tax), current.notes || null, Date.now(), draft.id)
+  })
+  return (await loadDraft(draft.id))!
+}
+
+/** Discard draft (R-21, M-18): the version draft is dropped, never numbered; the current version stays current. */
+export async function discardRevision(draft: LocalDraft): Promise<LocalDraft> {
+  const db = await getDatabase()
+  await db.runAsync('UPDATE estimate_drafts SET revising = 0, revision = revision + 1, updated_at = ? WHERE id = ?', Date.now(), draft.id)
+  return (await loadDraft(draft.id))!
+}
+
+export type AnswerInput =
+  | { kind: 'accepted'; how: AcceptHow; on: number }
+  | { kind: 'declined'; reason: DeclineReason | null; on: number }
+
+/**
+ * Records the customer's answer on the current version (R-20, G-07). Only Keel's records change. Accept and decline
+ * each need no answer yet (decline isn't offered on an accepted estimate: undo the acceptance first).
+ */
+export async function recordAnswer(estimate: IssuedEstimate, answer: AnswerInput, now = Date.now()): Promise<IssuedEstimate> {
+  const db = await getDatabase()
+  await db.withExclusiveTransactionAsync(async (txn) => {
+    const newer = await txn.getFirstAsync<{ id: number }>(
+      'SELECT id FROM issued_estimates WHERE draft_id = ? AND version > ?', estimate.draftId, estimate.version)
+    if (newer) throw new NotCurrent('A newer version has been issued since.')
+    const existing = await txn.getFirstAsync<{ kind: string }>('SELECT kind FROM estimate_answers WHERE issued_id = ?', estimate.id)
+    if (existing) throw new NotCurrent(existing.kind === 'accepted' ? 'An acceptance is already recorded.' : 'A decline is already recorded.')
+    await txn.runAsync('INSERT INTO estimate_answers (issued_id, kind, how, reason, answered_on, recorded_at) VALUES (?, ?, ?, ?, ?, ?)',
+      estimate.id, answer.kind, answer.kind === 'accepted' ? answer.how : null, answer.kind === 'declined' ? answer.reason : null,
+      answer.on, now)
+  })
+  const row = await db.getFirstAsync<IssuedJoinRow>(`${ISSUED_SELECT} WHERE e.id = ?`, estimate.id)
+  return fromJoin(row!)
+}
+
+/**
+ * Undo: an acceptance can be undone until an invoice is issued (none exist in this build); a decline until a newer
+ * version is issued (D-19).
+ */
+export async function clearAnswer(estimate: IssuedEstimate): Promise<IssuedEstimate> {
+  const db = await getDatabase()
+  await db.withExclusiveTransactionAsync(async (txn) => {
+    const newer = await txn.getFirstAsync<{ id: number }>(
+      'SELECT id FROM issued_estimates WHERE draft_id = ? AND version > ?', estimate.draftId, estimate.version)
+    if (newer) throw new NotCurrent('A newer version has been issued since, so this can’t be undone.')
+    await txn.runAsync('DELETE FROM estimate_answers WHERE issued_id = ?', estimate.id)
+  })
+  return { ...estimate, answer: null }
 }
 
 /** Records "shared via … at …" when the share screen reported it sent (R-19, M-09). Sharing again updates it. */
@@ -197,10 +318,11 @@ export async function saveDraft(input: DraftInput, existing?: LocalDraft): Promi
     const result = await db.runAsync(`
       UPDATE estimate_drafts
       SET title = ?, customer = ?, total = ?, lines_json = ?, tax_json = ?, transcript = ?, notes = ?, revision = revision + 1, updated_at = ?
-      WHERE id = ? AND revision = ? AND NOT EXISTS (SELECT 1 FROM issued_estimates WHERE draft_id = estimate_drafts.id)
+      WHERE id = ? AND revision = ?
+        AND (revising = 1 OR NOT EXISTS (SELECT 1 FROM issued_estimates WHERE draft_id = estimate_drafts.id))
     `, title, customer, sums.total, linesJson, taxJson, transcript || null, notes || null, Date.now(), existing.id, existing.revision)
     if (result.changes !== 1) throw new DraftConflict('This draft changed since you opened it.')
-    return { id: existing.id, title, customer, lines, tax: input.tax, transcript, notes, total: sums.total, unpriced: sums.unpriced, revision: existing.revision + 1 }
+    return { ...existing, id: existing.id, title, customer, lines, tax: input.tax, transcript, notes, total: sums.total, unpriced: sums.unpriced, revision: existing.revision + 1 }
   }
   const result = await db.runAsync(`
     INSERT INTO estimate_drafts (title, customer, total, lines_json, tax_json, transcript, notes, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)

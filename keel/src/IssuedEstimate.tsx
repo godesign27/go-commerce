@@ -1,65 +1,96 @@
-// Issuing and the issued estimate (PRD R-17 to R-19, G-04, G-05; copy ux-copy M-06, M-08, M-09, M-13) [H — copy where
-// marked]. PM, 2026-12-11: "Issue + share the PDF". Revise, accept or decline, and expiry aren't built yet, so the copy
-// never offers them.
+// Issuing and the issued estimate (PRD R-17 to R-21, G-04, G-05, G-07; flows F-14 to F-16; copy ux-copy M-06, M-08,
+// M-09, M-13, M-18, M-21, §3.7) [H — copy where marked]. PM, 2026-12-11: "Issue + share the PDF", then "Yes, build it"
+// (accept, decline, expiry and revise). Converting to an invoice isn't built, so the copy never offers it.
 import { useEffect, useState } from 'react'
 import { AccessibilityInfo, Alert } from 'react-native'
 import { XStack, YStack } from 'tamagui'
-import { GoCard } from '@go-commerce/mobile-design-system'
-import { ActionStack } from './ActionStack'
+import { GoButton, GoCard } from '@go-commerce/mobile-design-system'
+import { ActionStack, type StackAction } from './ActionStack'
 import { EstimateDocument } from './EstimateDocument'
 import { JobSummary } from './JobSummary'
 import { SHARED_VIA, validUntil, type IssuedEstimate } from './issue'
 import { estimateNumber, formatDate, addDays, type BusinessProfile } from './profile'
 import { chooseShareMethod, shareEstimate } from './sharePdf'
-import { recordShared, nextEstimateSequence, type LocalDraft } from './drafts'
+import { clearAnswer, recordAnswer, recordShared, nextEstimateSequence, NotCurrent, type LocalDraft } from './drafts'
 import { totals, toFollowNote } from './estimate'
 import { money } from './money'
 import { Badge } from './icons'
-import { Body, Helper, MoneyRow, Notice, Screen, SheetTitle, Title } from './ui'
+import {
+  ACCEPT_HOW, DECLINE_REASONS, daysBetween, daysLeft, EXPIRES_SOON_DAYS, estimateState, replacesLine, stateLabel,
+  type AcceptHow, type DeclineReason,
+} from './versions'
+import { Body, Choice, Helper, ListGroup, ListRow, MoneyRow, Notice, Overline, Screen, SheetTitle, Title } from './ui'
+import type { Stage } from './practice'
 
-/** "Dec 11, 4:12 PM" */
+/** "Dec 11, 2026, 4:12 PM" */
 function when(at: number): string {
   const date = new Date(at)
   const time = date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
   return `${formatDate(date)}, ${time}`
 }
 
+const dateOf = (at: number) => formatDate(new Date(at))
+const expiryOf = (e: IssuedEstimate) => ({ issuedAt: e.issuedAt, expiryDays: e.profile.expiryDays, sharedAt: e.sharedAt, answer: e.answer })
+
 /**
- * G-04: the issue confirmation (M-06). Nothing is issued until Issue estimate is tapped. The number shown is the next
- * one; storage takes it for real in the same step that saves the estimate.
+ * G-04: the issue confirmation (M-06). Nothing is issued until Issue is tapped. For version 1 the number shown is the
+ * next one; storage takes it for real in the same step that saves the estimate. For a revision (`previous`, R-21) it
+ * keeps the estimate's number with the next version (D-15). `extend`: the only change is the date (F-15).
  */
-export function IssueConfirm({ draft, profile, issuing, onIssue, onEdit, onCancel }: {
+export function IssueConfirm({ draft, profile, issuing, previous, extend = false, onIssue, onEdit, onCancel }: {
   draft: LocalDraft; profile: BusinessProfile; issuing: boolean
+  previous?: IssuedEstimate; extend?: boolean
   onIssue: () => void; onEdit: () => void; onCancel: () => void
 }) {
-  const [sequence, setSequence] = useState<number>()
-  useEffect(() => { void nextEstimateSequence().then(setSequence, () => undefined) }, [])
-  const number = sequence ? estimateNumber(sequence) : 'the next number'
+  const [sequence, setSequence] = useState<number | undefined>(previous?.sequence)
+  useEffect(() => { if (!previous) void nextEstimateSequence().then(setSequence, () => undefined) }, [])
+  const version = previous ? previous.version + 1 : 1
+  const number = sequence ? estimateNumber(sequence, version) : 'the next number'
+  const base = sequence ? estimateNumber(sequence) : number
+  const title = previous ? `Issue version ${version} of estimate ${base}?` : `Issue estimate ${number}?`
   const sums = totals(draft.lines, draft.tax)
   const said = draft.lines.filter((line) => line.rate !== null && line.source === 'said').length
   const yours = draft.lines.filter((line) => line.rate !== null && line.source !== 'said').length
-  useEffect(() => { AccessibilityInfo.announceForAccessibility(`Issue estimate ${number}?`) }, [sequence])
+  const newUntil = addDays(new Date(), profile.expiryDays)
+  useEffect(() => { AccessibilityInfo.announceForAccessibility(title) }, [sequence])
   return (
     <Screen actions={<ActionStack actions={[
       { key: 'cancel', symbol: 'xmark', fallback: '✕', label: 'Cancel', disabled: issuing, onPress: onCancel },
       { key: 'edit', symbol: 'square.and.pencil', fallback: '✎', label: 'Edit', disabled: issuing, onPress: onEdit },
-      { key: 'issue', symbol: 'checkmark.seal', fallback: '✓', label: 'Issue estimate', primary: true, loading: issuing,
-        disabled: !sequence, onPress: onIssue },
+      { key: 'issue', symbol: 'checkmark.seal', fallback: '✓', label: previous ? `Issue version ${version}` : 'Issue estimate',
+        primary: true, loading: issuing, disabled: !sequence, onPress: onIssue },
     ]} />}>
       <YStack gap="$1">
-        <Title>{`Issue estimate ${number}?`}</Title>
+        <Title>{title}</Title>
         <Helper>Issuing makes it final: it gets a number and can’t be edited after.</Helper>
       </YStack>
+      {previous?.answer?.kind === 'accepted' && (
+        <Notice title={`${previous.customer} accepted version ${previous.version}`} icon="exclamationmark.circle.fill">
+          {`A yes applies to one exact version, so you’ll record ${previous.customer}’s answer again for version ${version}.`}
+        </Notice>
+      )}
       <GoCard>
         <MoneyRow label="To" value={draft.customer} />
         <MoneyRow label={sums.unpriced ? 'Total so far' : 'Total'} value={money(sums.total)} total
           note={sums.unpriced ? toFollowNote(sums.unpriced) : undefined} />
-        <MoneyRow label="Valid until" value={formatDate(addDays(new Date(), profile.expiryDays))} />
+        <MoneyRow label="Valid until" value={formatDate(newUntil)} />
       </GoCard>
       <YStack gap="$2">
-        <Body>{`This version is fixed and numbered ${number}. The number is never reused.`}</Body>
-        {/* M-06 says "To change it later, you revise it…"; Revise isn't in this build, so it says so [H — copy]. */}
-        <Body>Revising an issued estimate isn’t in this test build yet, so check it now. Tap Edit to change anything.</Body>
+        {extend && previous && (
+          // ux-copy §3.7, the extend wording on the confirmation [H — placement].
+          <Body>{`Only the date changes. Every line is the same as version ${previous.version}. Valid until: ${formatDate(validUntil(previous))} → ${formatDate(newUntil)} (today + ${profile.expiryDays} days, from your profile).`}</Body>
+        )}
+        {previous ? (
+          <>
+            <Body>{`It keeps the estimate’s number: ${number}.`}</Body>
+            <Body>{`Version ${previous.version} will show as replaced (superseded). It stays on record${previous.sharedAt !== null ? `, and ${previous.customer} still has the copy you shared` : ''}.`}</Body>
+          </>
+        ) : (
+          <>
+            <Body>{`This version is fixed and numbered ${number}. The number is never reused.`}</Body>
+            <Body>{`To change it later, you revise it into a new version; ${number} stays on record.`}</Body>
+          </>
+        )}
         <Body>Issuing doesn’t send it. You choose who gets it next.</Body>
       </YStack>
       {/* M-06's "Where the prices came from", without saved rates (not in this build) [H — copy]. */}
@@ -71,19 +102,141 @@ export function IssueConfirm({ draft, profile, issuing, onIssue, onEdit, onCance
   )
 }
 
-/** The issued estimate: read only, exactly as issued (R-17, R-18). Share sends the final PDF (R-19). */
-export function IssuedView({ estimate, justIssued, onShared, onClose }: {
-  estimate: IssuedEstimate
+/** One day earlier or later, kept between the issue date and today (G-07's date) [H — control]. */
+function DateStepper({ value, min, onChange }: { value: number; min: number; onChange: (value: number) => void }) {
+  const today = Date.now()
+  const step = (by: number) => {
+    const d = new Date(value)
+    onChange(new Date(d.getFullYear(), d.getMonth(), d.getDate() + by, 12).getTime())
+  }
+  const label = daysBetween(value, today) === 0 ? `Today, ${dateOf(value)}` : daysBetween(value, today) === 1 ? `Yesterday, ${dateOf(value)}` : dateOf(value)
+  return (
+    <YStack gap="$1">
+      <SheetTitle>Date</SheetTitle>
+      <XStack gap="$2" alignItems="center" flexWrap="wrap">
+        <GoButton label="Day before" variant="secondary" size="md" disabled={daysBetween(min, value) <= 0} onPress={() => step(-1)} />
+        <YStack flex={1} minWidth={120} accessible accessibilityLabel={`Date, ${label}`}><Body strong>{label}</Body></YStack>
+        <GoButton label="Day after" variant="secondary" size="md" disabled={daysBetween(value, today) <= 0} onPress={() => step(1)} />
+      </XStack>
+    </YStack>
+  )
+}
+
+/** G-07: record that the customer said yes or no (M-21). Only Keel's records change. */
+function AnswerScreen({ estimate, kind, onRecorded, onCancel }: {
+  estimate: IssuedEstimate; kind: 'accepted' | 'declined'
+  onRecorded: (estimate: IssuedEstimate) => void; onCancel: () => void
+}) {
+  const noon = () => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12).getTime() }
+  const [on, setOn] = useState(noon)
+  const [how, setHow] = useState<AcceptHow | null>(null)
+  const [reason, setReason] = useState<DeclineReason | null>(null)
+  const [saving, setSaving] = useState(false)
+  const c = estimate.customer
+  const sums = totals(estimate.lines, estimate.tax)
+  const left = daysLeft(estimate.issuedAt, estimate.profile.expiryDays, new Date())
+  const title = kind === 'accepted' ? `Record that ${c} accepted?` : `Record that ${c} declined?`
+  useEffect(() => { AccessibilityInfo.announceForAccessibility(title) }, [])
+
+  async function record() {
+    if (saving || (kind === 'accepted' && !how)) return
+    setSaving(true)
+    try {
+      const next = await recordAnswer(estimate, kind === 'accepted' ? { kind, how: how!, on } : { kind, reason, on })
+      AccessibilityInfo.announceForAccessibility(kind === 'accepted' ? 'Acceptance recorded.' : 'Decline recorded.')
+      onRecorded(next)
+    } catch (error) {
+      setSaving(false)
+      Alert.alert('It wasn’t recorded', `${error instanceof Error ? error.message : 'Try again.'} Nothing changed.`)
+    }
+  }
+
+  return (
+    <Screen actions={<ActionStack actions={[
+      { key: 'cancel', symbol: 'xmark', fallback: '✕', label: 'Cancel', disabled: saving, onPress: onCancel },
+      { key: 'record', symbol: kind === 'accepted' ? 'hand.thumbsup.fill' : 'hand.thumbsdown.fill', fallback: '✓',
+        label: kind === 'accepted' ? 'Record acceptance' : 'Record decline', primary: true, loading: saving,
+        disabled: kind === 'accepted' && !how, hint: kind === 'accepted' && !how ? 'Choose how they accepted first.' : undefined,
+        onPress: () => void record() },
+    ]} />}>
+      <Title>{title}</Title>
+      {kind === 'accepted' && left < 0 && (
+        <Notice title={`Expired ${-left} ${-left === 1 ? 'day' : 'days'} ago`} icon="exclamationmark.circle.fill" alert>
+          {`This estimate expired on ${formatDate(validUntil(estimate))}. Recording a yes means you’ll honour its price.`}
+        </Notice>
+      )}
+      <GoCard>
+        <MoneyRow label="Estimate" value={`${estimate.number} · version ${estimate.version}`} />
+        <MoneyRow label={sums.unpriced ? 'Total so far' : 'Total'} value={money(sums.total)} total
+          note={sums.unpriced ? toFollowNote(sums.unpriced) : undefined} />
+      </GoCard>
+      {kind === 'accepted' ? (
+        <Choice label="How did they accept?" options={ACCEPT_HOW} value={how} onChange={setHow} disabled={saving} />
+      ) : (
+        // Optional (D-19): tapping the chosen reason again clears it.
+        <Choice label="Why did they say no? (optional)" options={DECLINE_REASONS} value={reason} disabled={saving}
+          onChange={(next) => setReason(next === reason ? null : next)} />
+      )}
+      <DateStepper value={on} min={estimate.issuedAt} onChange={setOn} />
+      <YStack gap="$2">
+        {kind === 'accepted' ? (
+          // M-21 also says "It unlocks Convert to invoice"; invoices aren't in this build [H — copy].
+          <Body>{`This only changes your records; ${c} isn’t told. You can undo it until an invoice is issued.`}</Body>
+        ) : (
+          <>
+            <Body>{`This only changes your records. ${c} isn’t told.`}</Body>
+            <Body>You can undo this until you issue a newer version.</Body>
+          </>
+        )}
+      </YStack>
+    </Screen>
+  )
+}
+
+/** Which progress step and next step a state shows in the job header [H — copy for accepted, declined, expired]. */
+function header(estimate: IssuedEstimate, now: Date): { stage: Stage; next: string } {
+  const sharedStage: Stage = estimate.sharedAt !== null ? 'Shared' : 'Issued, not shared'
+  const c = estimate.customer
+  switch (estimateState(expiryOf(estimate), now)) {
+    case 'accepted': return { stage: 'Accepted', next: `${c} said yes. Turning it into an invoice isn’t in this test build yet.` }
+    case 'declined': return { stage: sharedStage, next: 'Declined. Revise it and send a new version, or leave it.' }
+    case 'expired': return { stage: sharedStage, next: 'Expired. Extend it with a new date, revise it, or record a yes.' }
+    case 'shared': return { stage: 'Shared', next: `Waiting on ${c}. Record it when they say yes.` }
+    case 'issued': return { stage: 'Issued, not shared', next: `Share the estimate with ${c}.` }
+  }
+}
+
+/**
+ * The issued estimate: read only, exactly as issued (R-17, R-18). Share sends the final PDF (R-19); the customer's
+ * answer is recorded on this exact version (R-20); Revise and Extend open the next version (R-21).
+ */
+export function IssuedView({ draft, justIssued, locked = false, onUpdate, onRevise, onExtend, onDiscard, onLocked, onClose }: {
+  draft: LocalDraft
   /** Show M-08 once, straight after issuing. */
   justIssued: boolean
-  onShared: (estimate: IssuedEstimate) => void
+  /** On Free, an estimate other than the free job can be read but not revised or shared (DD-71). */
+  locked?: boolean
+  onUpdate: (draft: LocalDraft) => void
+  onRevise: () => void
+  onExtend: () => void
+  onDiscard: () => void
+  onLocked: () => void
   onClose: () => void
 }) {
+  const estimate = draft.issued!
+  const versions = draft.versions ?? [estimate]
+  const previous = versions.length > 1 ? versions[versions.length - 2] : undefined
   const [sharing, setSharing] = useState(false)
   const [notice, setNotice] = useState(justIssued ? 'issued' : '')
+  const [answering, setAnswering] = useState<'accepted' | 'declined'>()
+  const [older, setOlder] = useState<IssuedEstimate>()
+  const now = new Date()
   useEffect(() => {
     if (justIssued) AccessibilityInfo.announceForAccessibility(`Estimate ${estimate.number} issued. Not shared yet.`)
   }, [])
+
+  const update = (next: IssuedEstimate) =>
+    onUpdate({ ...draft, issued: next, versions: versions.map((v) => (v.id === next.id ? next : v)) })
 
   async function share() {
     const method = await chooseShareMethod(false)
@@ -93,6 +246,7 @@ export function IssuedView({ estimate, justIssued, onShared, onClose }: {
       const outcome = await shareEstimate({
         profile: estimate.profile, number: estimate.number, date: new Date(estimate.issuedAt), customer: estimate.customer,
         title: estimate.title, lines: estimate.lines, tax: estimate.tax, notes: estimate.notes, draft: false,
+        replaces: previous ? replacesLine(estimate.version, previous.issuedAt) : undefined,
       }, method)
       if (outcome === 'sent') return await shared(SHARED_VIA[method])
       if (outcome === 'unknown') {
@@ -115,23 +269,73 @@ export function IssuedView({ estimate, justIssued, onShared, onClose }: {
   }
 
   async function shared(via: string) {
-    const next = await recordShared(estimate, via)
-    onShared(next)
+    update(await recordShared(estimate, via))
     setNotice('shared')
     AccessibilityInfo.announceForAccessibility(`Shared via ${via}. Shown as shared, not delivered.`)
   }
 
-  const isShared = estimate.sharedAt !== null
+  function askAnswer() {
+    // [H — copy] Which answer to record, before M-21.
+    Alert.alert('Record their answer', `Only your records change. ${estimate.customer} isn’t told.`, [
+      { text: 'They said yes', onPress: () => setAnswering('accepted') },
+      { text: 'They said no', onPress: () => setAnswering('declined') },
+      { text: 'Cancel', style: 'cancel' },
+    ])
+  }
+
+  function undo() {
+    const accepted = estimate.answer?.kind === 'accepted'
+    // [H — copy] The undo confirmation.
+    Alert.alert(accepted ? 'Undo the acceptance?' : 'Undo the decline?',
+      `It goes back to ${estimate.sharedAt !== null ? 'Shared' : 'Issued, not shared'}. Only your records change.`, [
+        { text: 'Keep it', style: 'cancel' },
+        { text: accepted ? 'Undo acceptance' : 'Undo decline', onPress: async () => {
+          try {
+            update(await clearAnswer(estimate))
+            setNotice('')
+            AccessibilityInfo.announceForAccessibility(accepted ? 'Acceptance undone.' : 'Decline undone.')
+          } catch (error) {
+            Alert.alert('It wasn’t undone', error instanceof NotCurrent ? error.message : 'Try again.')
+          }
+        } },
+      ])
+  }
+
+  if (answering) {
+    return (
+      <AnswerScreen estimate={estimate} kind={answering} onCancel={() => setAnswering(undefined)}
+        onRecorded={(next) => { update(next); setAnswering(undefined); setNotice(answering) }} />
+    )
+  }
+
+  if (older) return <SupersededView estimate={older} replacedAt={versions.find((v) => v.version === older.version + 1)?.issuedAt}
+    replaces={versions.find((v) => v.version === older.version - 1)} onClose={() => setOlder(undefined)} />
+
+  const state = estimateState(expiryOf(estimate), now)
+  const label = stateLabel(expiryOf(estimate), now)
+  const left = daysLeft(estimate.issuedAt, estimate.profile.expiryDays, now)
   const sums = totals(estimate.lines, estimate.tax)
+  const { stage, next } = header(estimate, now)
+  const c = estimate.customer
+  const nextVersion = estimate.version + 1
+  const guard = (fn: () => void) => (locked ? onLocked : fn)
+  const actions: StackAction[] = [
+    { key: 'back', symbol: 'chevron.backward', fallback: '‹', label: 'Back to Home', disabled: sharing, onPress: onClose },
+    { key: 'revise', symbol: 'square.and.pencil', fallback: '✎', label: draft.revising ? `Continue version ${nextVersion} draft` : 'Revise',
+      hint: draft.revising ? undefined : 'Makes a new version. This one stays on record.', locked, disabled: sharing, onPress: guard(onRevise) },
+    ...(estimate.answer === null ? [{ key: 'answer', symbol: 'hand.raised' as const, fallback: '?', label: 'Record their answer',
+      hint: 'Only your records change.', disabled: sharing, onPress: askAnswer }] : []),
+    { key: 'share', symbol: 'square.and.arrow.up', fallback: '↑', label: estimate.sharedAt !== null ? 'Share again' : 'Share estimate',
+      hint: 'You choose who gets it.', primary: true, loading: sharing, locked, onPress: guard(() => void share()) },
+  ]
+
   return (
-    <Screen actions={<ActionStack actions={[
-      { key: 'back', symbol: 'chevron.backward', fallback: '‹', label: 'Back to Home', disabled: sharing, onPress: onClose },
-      { key: 'share', symbol: 'square.and.arrow.up', fallback: '↑', label: isShared ? 'Share again' : 'Share estimate',
-        hint: 'You choose who gets it.', primary: true, loading: sharing, onPress: () => void share() },
-    ]} />}>
+    <Screen actions={<ActionStack actions={actions} />}>
       {notice === 'issued' && (
         <Notice title={`Estimate ${estimate.number} issued`} icon="checkmark.seal.fill">
-          Version 1 is fixed and numbered. It hasn’t been shared yet.
+          {previous
+            ? `Version ${estimate.version} is fixed and numbered. It hasn’t been shared yet. Version ${previous.version} now shows as superseded.`
+            : 'Version 1 is fixed and numbered. It hasn’t been shared yet.'}
         </Notice>
       )}
       {notice === 'cancelled' && (
@@ -144,14 +348,68 @@ export function IssuedView({ estimate, justIssued, onShared, onClose }: {
           {`${when(estimate.sharedAt)}. Shown as shared, not delivered.`}
         </Notice>
       )}
+
+      {draft.revising && (
+        // [H — copy] The open version draft, seen from the current version.
+        <GoCard>
+          <SheetTitle>{`Version ${nextVersion} (draft) is open`}</SheetTitle>
+          <Helper>{`Version ${estimate.version} stays current until you issue version ${nextVersion}. Nothing was issued or shared.`}</Helper>
+          <XStack gap="$2" flexWrap="wrap">
+            <GoButton label="Continue" variant="primary" size="md" onPress={guard(onRevise)} />
+            <GoButton label="Discard draft" variant="secondary" size="md" onPress={onDiscard} />
+          </XStack>
+        </GoCard>
+      )}
+
+      {state === 'accepted' && estimate.answer?.kind === 'accepted' && (
+        // [H — copy] The accepted card, in the pattern of the Declined card (ux-copy §3.7).
+        <GoCard>
+          <XStack gap="$3" alignItems="center"><Badge name="hand.thumbsup.fill" quiet /><SheetTitle>Accepted</SheetTitle></XStack>
+          <Body>{`Accepted on ${dateOf(estimate.answer.on)} (recorded by you · ${estimate.answer.how.toLowerCase()}).`}</Body>
+          <Helper>{`Only your records changed. ${c} wasn’t told.`}</Helper>
+          <XStack gap="$2" flexWrap="wrap"><GoButton label="Undo acceptance" variant="secondary" size="md" onPress={undo} /></XStack>
+        </GoCard>
+      )}
+      {state === 'declined' && estimate.answer?.kind === 'declined' && (
+        <GoCard>
+          <XStack gap="$3" alignItems="center"><Badge name="hand.thumbsdown.fill" quiet /><SheetTitle>Declined</SheetTitle></XStack>
+          <Body>{`Declined on ${dateOf(estimate.answer.on)} (recorded by you · ${estimate.answer.reason ? `reason: ${estimate.answer.reason.toLowerCase()}` : 'no reason recorded'}).`}</Body>
+          <Helper>{`Only your records changed. ${c} wasn’t told.`}</Helper>
+          <XStack gap="$2" flexWrap="wrap">
+            {!draft.revising && <GoButton label="Revise and send a new version" variant="primary" size="md" onPress={guard(onRevise)} />}
+            <GoButton label="Undo decline" variant="secondary" size="md" onPress={undo} />
+          </XStack>
+        </GoCard>
+      )}
+      {state === 'expired' && (
+        <GoCard>
+          <XStack gap="$3" alignItems="center"><Badge name="clock.badge.exclamationmark" quiet /><SheetTitle>Expired</SheetTitle></XStack>
+          <Body>{`Expired on ${formatDate(addDays(validUntil(estimate), 1))}. The price was valid until ${formatDate(validUntil(estimate))}. Nothing was sent to ${c}.`}</Body>
+          <Helper>To keep the price open, extend it with a new date. You can also revise it, or record a yes and honour this price.</Helper>
+          {!draft.revising && (
+            <XStack gap="$2" flexWrap="wrap">
+              <GoButton label="Extend with a new date" variant="primary" size="md" onPress={guard(onExtend)} />
+              <GoButton label="Revise" variant="secondary" size="md" onPress={guard(onRevise)} />
+            </XStack>
+          )}
+        </GoCard>
+      )}
+      {(state === 'issued' || state === 'shared') && left <= EXPIRES_SOON_DAYS && (
+        <GoCard>
+          <XStack gap="$3" alignItems="center"><Badge name="clock" quiet /><SheetTitle>{label}</SheetTitle></XStack>
+          <Body>{`This estimate is valid until ${formatDate(validUntil(estimate))}. To keep the price open, extend it with a new date.`}</Body>
+          {!draft.revising && (
+            <XStack gap="$2" flexWrap="wrap"><GoButton label="Extend with a new date" variant="secondary" size="md" onPress={guard(onExtend)} /></XStack>
+          )}
+        </GoCard>
+      )}
+
       <GoCard>
         <JobSummary lines={false}
-          job={{ title: estimate.title, customer: estimate.customer, stage: isShared ? 'Shared' : 'Issued, not shared',
-            total: sums.total, lines: estimate.lines, tax: estimate.tax }}
-          tag={`${estimate.number} · ${isShared ? 'Shared' : 'Issued, not shared'}`}
-          next={isShared
-            ? `Shared via ${estimate.sharedVia} · ${when(estimate.sharedAt!)}. Recording their answer isn’t in this test build yet.`
-            : `Share the estimate with ${estimate.customer}.`} />
+          job={{ title: estimate.title, customer: c, stage, total: sums.total, lines: estimate.lines, tax: estimate.tax }}
+          tag={`${estimate.number} · ${label}`}
+          next={state === 'shared' && estimate.sharedVia
+            ? `Shared via ${estimate.sharedVia} · ${when(estimate.sharedAt!)}. Record it when ${c} says yes.` : next} />
       </GoCard>
       <XStack gap="$3" alignItems="center">
         <Badge name="lock.fill" quiet />
@@ -161,7 +419,61 @@ export function IssuedView({ estimate, justIssued, onShared, onClose }: {
         </YStack>
       </XStack>
       <EstimateDocument profile={estimate.profile} number={estimate.number} date={new Date(estimate.issuedAt)}
+        customer={c} title={estimate.title} notes={estimate.notes} lines={estimate.lines} tax={estimate.tax}
+        replaces={previous ? replacesLine(estimate.version, previous.issuedAt) : undefined}
+        sums={sums} draft={false} onSetUpProfile={() => undefined} />
+
+      {versions.length > 1 && (
+        <YStack gap="$2">
+          <Overline>Versions</Overline>
+          <ListGroup>
+            {[...versions].reverse().map((v, i, all) => {
+              const current = v.id === estimate.id
+              const replaced = versions.find((x) => x.version === v.version + 1)
+              return (
+                <ListRow key={v.id} icon={current ? 'checkmark.seal' : 'doc.text'} last={i === all.length - 1}
+                  title={`v${v.version} · ${current ? 'current' : 'Superseded'}`}
+                  detail={current
+                    ? `Issued ${dateOf(v.issuedAt)} · valid until ${formatDate(validUntil(v))}`
+                    : `Issued ${dateOf(v.issuedAt)} · ${money(v.total)} · replaced ${replaced ? dateOf(replaced.issuedAt) : ''}. Read only`}
+                  onPress={current ? undefined : () => setOlder(v)} />
+              )
+            })}
+          </ListGroup>
+        </YStack>
+      )}
+    </Screen>
+  )
+}
+
+/** A superseded version: on record, readable, with its number and date (R-21). Nothing can be done to it. */
+function SupersededView({ estimate, replacedAt, replaces, onClose }: {
+  estimate: IssuedEstimate; replacedAt?: number; replaces?: IssuedEstimate; onClose: () => void
+}) {
+  const sums = totals(estimate.lines, estimate.tax)
+  useEffect(() => { AccessibilityInfo.announceForAccessibility(`Version ${estimate.version}, superseded. Read only.`) }, [])
+  return (
+    <Screen actions={<ActionStack actions={[
+      { key: 'back', symbol: 'chevron.backward', fallback: '‹', label: 'Back to the current version', onPress: onClose },
+    ]} />}>
+      <Notice title="Superseded" icon="lock.fill">
+        {`Replaced by a newer version${replacedAt ? ` on ${dateOf(replacedAt)}` : ''}. It stays on record.`}
+      </Notice>
+      {estimate.answer && (
+        <Helper>{estimate.answer.kind === 'accepted'
+          ? `Accepted on ${dateOf(estimate.answer.on)} (recorded by you). A yes applies only to this version.`
+          : `Declined on ${dateOf(estimate.answer.on)} (recorded by you).`}</Helper>
+      )}
+      <XStack gap="$3" alignItems="center">
+        <Badge name="lock.fill" quiet />
+        <YStack flex={1}>
+          <SheetTitle>{`Estimate ${estimate.number}`}</SheetTitle>
+          <Helper>{`Issued ${when(estimate.issuedAt)} · valid until ${formatDate(validUntil(estimate))}. Read only.`}</Helper>
+        </YStack>
+      </XStack>
+      <EstimateDocument profile={estimate.profile} number={estimate.number} date={new Date(estimate.issuedAt)}
         customer={estimate.customer} title={estimate.title} notes={estimate.notes} lines={estimate.lines} tax={estimate.tax}
+        replaces={replaces ? replacesLine(estimate.version, replaces.issuedAt) : undefined}
         sums={sums} draft={false} onSetUpProfile={() => undefined} />
     </Screen>
   )

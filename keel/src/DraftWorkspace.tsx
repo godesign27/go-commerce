@@ -6,7 +6,8 @@ import { AskAI, askAIAction } from './AskAI'
 import { TabBar, type Tab } from './TabBar'
 import { CaptureFlow, priceSource, type CaptureResult } from './CaptureFlow'
 import { BusinessProfileScreen } from './BusinessProfileScreen'
-import { AlreadyIssued, DraftConflict, issueEstimate, listDrafts, loadProfile, saveDraft, storeProfile, validateDraft, type LocalDraft } from './drafts'
+import { AlreadyIssued, DraftConflict, discardRevision, issueEstimate, listDrafts, loadDraft, loadProfile, saveDraft, startRevision, storeProfile, validateDraft, type LocalDraft } from './drafts'
+import { changeText, compareVersions, stateLabel, type LineChange } from './versions'
 import { IssueConfirm, IssuedView } from './IssuedEstimate'
 import { ActionStack, type StackAction } from './ActionStack'
 import { EditChat } from './EditChat'
@@ -40,6 +41,8 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
   const [editing, setEditing] = useState<LocalDraft | 'new'>()
   // An issued estimate opens read only (R-17); justIssued shows M-08 once.
   const [viewing, setViewing] = useState<{ draft: LocalDraft; justIssued: boolean }>()
+  // Extend (F-15): the next version with only the date changed, straight to the confirmation.
+  const [extending, setExtending] = useState(false)
   const [capturing, setCapturing] = useState(false)
   const [start, setStart] = useState<CaptureResult>()
   const [loadAttempt, setLoadAttempt] = useState(0)
@@ -106,11 +109,47 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
     else setCapturing(true)
   }
 
-  /** A draft opens in the editor; once issued, it opens read only. */
+  /** A draft opens in the editor; once issued, it opens read only (with its open version draft, if any). */
   function open(draft: LocalDraft) {
     setNotice('')
     if (draft.issued) setViewing({ draft, justIssued: false })
     else setEditing(draft)
+  }
+
+  function replaceDraft(draft: LocalDraft) {
+    setDrafts((rows) => (rows ?? []).map((row) => (row.id === draft.id ? draft : row)))
+  }
+
+  /** Revise or Extend (R-21): opens the next version's draft; one at a time, so an open one is reopened. */
+  async function revise(draft: LocalDraft, extend: boolean) {
+    try {
+      const next = await startRevision(draft)
+      replaceDraft(next)
+      setViewing(undefined)
+      setExtending(extend)
+      setEditing(next)
+    } catch (error) {
+      Alert.alert('It couldn’t be opened', `${error instanceof Error ? error.message : 'Try again.'} Nothing changed.`)
+    }
+  }
+
+  /** Discard draft (M-18): never numbered; the current version stays current. */
+  function discard(draft: LocalDraft, after: (draft: LocalDraft) => void) {
+    const n = (draft.issued?.version ?? 1) + 1
+    Alert.alert(`Discard the version ${n} draft?`, `Version ${n - 1} stays current. The draft can’t be brought back.`, [
+      { text: 'Keep it', style: 'cancel' },
+      { text: 'Discard draft', style: 'destructive', onPress: async () => {
+        try {
+          const next = await discardRevision(draft)
+          replaceDraft(next)
+          after(next)
+          AccessibilityInfo.announceForAccessibility(`Version ${n} discarded. Version ${n - 1} is still current.`)
+          Alert.alert(`Version ${n} discarded`, `Version ${n - 1} is still current. Nothing was issued or shared.`)
+        } catch (error) {
+          Alert.alert('It wasn’t discarded', error instanceof Error ? error.message : 'Try again.')
+        }
+      } },
+    ])
   }
 
   // Ask AI takes over the screen (DD-49). Here it reads only the drafts saved on this iPhone.
@@ -118,7 +157,8 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
     return (
       <AskAI onClose={() => setAsking(false)}
         records={(drafts ?? []).map((d) => ({ id: d.id, title: d.title, customer: d.customer,
-          stage: d.issued ? (d.issued.sharedAt !== null ? 'Shared' : 'Issued, not shared') : 'Draft', total: d.total, invoice: null }))}
+          stage: d.issued ? (d.issued.answer?.kind === 'accepted' ? 'Accepted' : d.issued.sharedAt !== null ? 'Shared' : 'Issued, not shared') : 'Draft',
+          total: d.issued?.total ?? d.total, invoice: null }))}
         onAction={(action) => {
           setAsking(false)
           if (action.kind === 'newEstimate') startNew()
@@ -158,12 +198,12 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
 
   if (viewing?.draft.issued) {
     return (
-      <IssuedView estimate={viewing.draft.issued} justIssued={viewing.justIssued} onClose={() => setViewing(undefined)}
-        onShared={(issued) => {
-          const draft = { ...viewing.draft, issued }
-          setViewing({ draft, justIssued: false })
-          setDrafts((rows) => (rows ?? []).map((row) => (row.id === draft.id ? draft : row)))
-        }} />
+      <IssuedView draft={viewing.draft} justIssued={viewing.justIssued} onClose={() => setViewing(undefined)}
+        locked={freeId !== null && viewing.draft.id !== freeId} onLocked={() => setUpgrade('share')}
+        onUpdate={(draft) => { setViewing({ draft, justIssued: false }); replaceDraft(draft) }}
+        onRevise={() => void revise(viewing.draft, false)}
+        onExtend={() => void revise(viewing.draft, true)}
+        onDiscard={() => discard(viewing.draft, (draft) => setViewing({ draft, justIssued: false }))} />
     )
   }
 
@@ -179,16 +219,18 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
         spendAiDraft={spendAiDraft}
         freeJob={freeJob?.title ?? null}
         readOnly={editing !== 'new' && freeId !== null && editing.id !== freeId}
-        onClose={() => { setEditing(undefined); setStart(undefined) }}
+        extend={extending}
+        onDiscard={(draft) => discard(draft, (next) => { setEditing(undefined); setExtending(false); setViewing({ draft: next, justIssued: false }) })}
+        onClose={() => { setEditing(undefined); setStart(undefined); setExtending(false) }}
         onConflict={reload}
         onSaved={(draft) => {
           setDrafts((rows) => [draft, ...(rows ?? []).filter((row) => row.id !== draft.id)])
           setEditing(draft)
         }}
-        onDone={(message) => { setEditing(undefined); setStart(undefined); setNotice(message) }}
+        onDone={(message) => { setEditing(undefined); setStart(undefined); setExtending(false); setNotice(message) }}
         onIssued={(draft) => {
           setDrafts((rows) => [draft, ...(rows ?? []).filter((row) => row.id !== draft.id)])
-          setEditing(undefined); setStart(undefined)
+          setEditing(undefined); setStart(undefined); setExtending(false)
           setViewing({ draft, justIssued: true })
         }}
       />
@@ -212,19 +254,20 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
               detail={`${draft.customer} · ${draft.lines.length} ${draft.lines.length === 1 ? 'line' : 'lines'}`}
               extra={draft.issued || draft.id === freeId || draft.unpriced > 0 ? (
                 <XStack gap="$2" flexWrap="wrap">
-                  {draft.issued ? <Tag label={`${draft.issued.number} · ${draft.issued.sharedAt !== null ? 'Shared' : 'Issued, not shared'}`} flag /> : null}
+                  {draft.issued ? <Tag label={`${draft.issued.number} · ${issuedLabel(draft.issued)}`} flag /> : null}
+                  {draft.revising ? <Tag label={`Version ${(draft.issued?.version ?? 1) + 1} draft`} /> : null}
                   {draft.id === freeId ? <Tag label="Free job" /> : null}
                   {draft.unpriced > 0 ? <Tag label={`${draft.unpriced} ${draft.issued ? 'price to follow' : 'not priced'}`} flag={!draft.issued} /> : null}
                 </XStack>
               ) : undefined}
               accessibilityLabel={`${draft.title}${draft.id === freeId ? ', free job' : ''}, ${draft.customer}, ${draft.issued
-                ? `estimate ${draft.issued.number}, ${draft.issued.sharedAt !== null ? 'shared' : 'issued, not shared'}, ${money(draft.issued.total)}`
+                ? `estimate ${draft.issued.number}, ${issuedLabel(draft.issued).toLowerCase()}, ${money(draft.issued.total)}${draft.revising ? ', a new version draft is open' : ''}`
                 : draftStatus(draft)}`}
               onPress={() => open(draft)}
               trailing={
                 <YStack>
-                  <Amount strong>{money(draft.total)}</Amount>
-                  {draft.unpriced > 0 ? <Amount small>so far</Amount> : null}
+                  <Amount strong>{money(draft.issued?.total ?? draft.total)}</Amount>
+                  {(draft.issued?.unpriced ?? draft.unpriced) > 0 ? <Amount small>so far</Amount> : null}
                 </YStack>
               } />
           ))}
@@ -391,6 +434,11 @@ function PlanDetail({ aiLeft, freeJob, onPro }: { aiLeft?: number; freeJob: stri
   )
 }
 
+/** The issued estimate's status words on Home: Shared, Accepted, Expires in 3 days… (R-20) */
+function issuedLabel(issued: NonNullable<LocalDraft['issued']>): string {
+  return stateLabel({ issuedAt: issued.issuedAt, expiryDays: issued.profile.expiryDays, sharedAt: issued.sharedAt, answer: issued.answer }, new Date())
+}
+
 function draftStatus(draft: LocalDraft) {
   const total = `${draft.unpriced ? 'total so far' : 'total'} ${money(draft.total)}`
   return draft.unpriced ? `${total}, ${draft.unpriced} not priced` : total
@@ -440,7 +488,7 @@ function parse(forms: LineForm[], tax: TaxForm): Parsed {
   return { lines, tax: choice, errors }
 }
 
-function DraftEditor({ profile, saveProfile, existing, start, aiLeft, lastFree, spendAiDraft, freeJob, readOnly, onSaved, onClose, onDone, onConflict, onIssued }: {
+function DraftEditor({ profile, saveProfile, existing, start, aiLeft, lastFree, spendAiDraft, freeJob, readOnly, extend = false, onSaved, onClose, onDone, onConflict, onIssued, onDiscard }: {
   profile: BusinessProfile | null
   saveProfile: (profile: BusinessProfile) => Promise<void>
   existing?: LocalDraft
@@ -460,6 +508,10 @@ function DraftEditor({ profile, saveProfile, existing, start, aiLeft, lastFree, 
   onConflict: () => void
   /** Issued (R-17): the draft, now carrying its issued estimate. */
   onIssued: (draft: LocalDraft) => void
+  /** Extend (F-15): opens straight on the confirmation; Cancel there discards the unchanged version draft. */
+  extend?: boolean
+  /** Discard draft (R-21, M-18), for a version draft. */
+  onDiscard: (draft: LocalDraft) => void
 }) {
   const source = existing ?? start
   const [title, setTitle] = useState(source?.title ?? '')
@@ -473,7 +525,11 @@ function DraftEditor({ profile, saveProfile, existing, start, aiLeft, lastFree, 
   const [error, setError] = useState('')
   const [conflict, setConflict] = useState(false)
   const [preview, setPreview] = useState(false)
-  const [confirming, setConfirming] = useState(false)
+  const [confirming, setConfirming] = useState(extend)
+  const [extendMode, setExtendMode] = useState(extend) // off once the operator taps Edit
+  // A version draft (R-21): copied from the current version, changes shown against it.
+  const revisingFrom = existing?.revising ? existing.issued : undefined
+  const nextVersion = (revisingFrom?.version ?? 0) + 1
   const [issuing, setIssuing] = useState(false)
   const [profileOpen, setProfileOpen] = useState(false)
   const [changing, setChanging] = useState(false) // the "Change this draft" chat (R-16)
@@ -495,6 +551,7 @@ function DraftEditor({ profile, saveProfile, existing, start, aiLeft, lastFree, 
 
   const parsed = useMemo(() => parse(lines, tax), [lines, tax])
   const sums = totals(parsed.lines, parsed.tax)
+  const versionDiff = useMemo(() => (revisingFrom ? compareVersions(revisingFrom.lines, parsed.lines) : null), [revisingFrom, parsed.lines])
   const hasErrors = Object.keys(parsed.errors).length > 0
   const input = { title, customer, lines: parsed.lines, tax: parsed.tax, transcript, notes }
   const problem = hasErrors ? 'Fix the highlighted fields first.' : validateDraft(input)
@@ -629,7 +686,8 @@ function DraftEditor({ profile, saveProfile, existing, start, aiLeft, lastFree, 
     if (!existing || !profile || issuing) return
     setIssuing(true)
     try {
-      onIssued({ ...existing, issued: await issueEstimate(existing, profile) })
+      const issued = await issueEstimate(existing, profile)
+      onIssued((await loadDraft(existing.id)) ?? { ...existing, issued, revising: false })
     } catch (error) {
       setIssuing(false)
       if (error instanceof DraftConflict) {
@@ -645,7 +703,9 @@ function DraftEditor({ profile, saveProfile, existing, start, aiLeft, lastFree, 
   if (confirming && existing && profile) {
     return (
       <IssueConfirm draft={existing} profile={profile} issuing={issuing} onIssue={() => void issue()}
-        onCancel={() => setConfirming(false)} onEdit={() => { setConfirming(false); setPreview(false) }} />
+        previous={revisingFrom} extend={extendMode && !dirty}
+        onCancel={extendMode && !dirty ? () => onDiscard(existing) : () => setConfirming(false)}
+        onEdit={() => { setConfirming(false); setPreview(false); setExtendMode(false) }} />
     )
   }
 
@@ -674,6 +734,10 @@ function DraftEditor({ profile, saveProfile, existing, start, aiLeft, lastFree, 
       conflict
         ? { key: 'save', symbol: 'arrow.clockwise', fallback: '↻', label: 'Reload drafts', primary: true, onPress: onConflict }
         : readOnly ? null
+        : revisingFrom && existing ? { key: 'discard', symbol: 'trash', fallback: '🗑', label: 'Discard draft',
+          hint: `Version ${revisingFrom.version} stays current.`, disabled: saving, onPress: () => onDiscard(existing) }
+        : null,
+      conflict || readOnly ? null
         : { key: 'save', symbol: 'save-disk', fallback: '■', label: savedClean ? 'Saved' : 'Save draft', primary: true,
           loading: saving, disabled: !!problem || savedClean, onPress: () => void save() },
     ] as (StackAction | null)[]).filter((action): action is StackAction => action !== null)} />}>
@@ -683,14 +747,16 @@ function DraftEditor({ profile, saveProfile, existing, start, aiLeft, lastFree, 
         <JobSummary lines={false}
           job={{ title: title.trim() || 'Untitled job', customer: customer.trim() || 'No customer yet', stage: 'Draft',
             total: sums.total, lines: parsed.lines, tax: parsed.tax }}
-          tag={savedClean ? 'Draft · saved' : 'Draft · not saved yet'}
+          tag={revisingFrom ? `Version ${nextVersion} (draft) · from version ${revisingFrom.version}`
+            : savedClean ? 'Draft · saved' : 'Draft · not saved yet'}
           next={readOnly ? 'Read only on Free. Upgrade to Pro to change it.'
             : sums.unpriced > 0 ? 'Price the lines marked “Price to follow”, or leave them. Then preview it.'
             : 'Check each line, then preview it and issue it. Issuing doesn’t send it.'} />
       </GoCard>
       <YStack gap="$1">
-        <Title>{readOnly ? 'Estimate draft' : existing ? 'Edit estimate draft' : 'New estimate'}</Title>
-        <Helper>{transcript ?
+        <Title>{revisingFrom ? `Version ${nextVersion} (draft) · from version ${revisingFrom.version}`
+          : readOnly ? 'Estimate draft' : existing ? 'Edit estimate draft' : 'New estimate'}</Title>
+        <Helper>{revisingFrom ? `Every line is copied from version ${revisingFrom.version}. Change what you need; changed lines are marked.` : transcript ?
           'Drafted from what you said by Keel’s test drafter (not AI). A line is priced only if you said its price. Check each line; your edits win.' :
           'Built by hand. You set every quantity and rate.'}{readOnly ? '' : ' Tap Ask AI to change it by talking or typing.'}</Helper>
         {lastFree ? <Helper>That was your last free AI draft.</Helper> : null}
@@ -750,7 +816,7 @@ function DraftEditor({ profile, saveProfile, existing, start, aiLeft, lastFree, 
       ]} />
       {lines.map((line, index) => (
         <LineEditor key={line.key} line={line} parsed={parsed.lines[index]} index={index} count={lines.length}
-          changed={changed.includes(line.key)}
+          changed={changed.includes(line.key)} versionTag={versionDiff?.lines[index] ?? null}
           errors={parsed.errors} locked={saving || readOnly}
           change={(patch) => changeLine(line.key, patch)}
           move={(by) => moveLine(index, by)} duplicate={() => duplicateLine(index)} remove={() => removeLine(index)} />
@@ -761,6 +827,21 @@ function DraftEditor({ profile, saveProfile, existing, start, aiLeft, lastFree, 
       <Overline>Tax</Overline>
       <TaxEditor tax={tax} error={parsed.errors['tax:r']} locked={saving || readOnly}
         change={(patch) => { setTax((current) => ({ ...current, ...patch })); setDirty(true); setError('') }} />
+
+      {revisingFrom && versionDiff && (
+        // ux-copy §3.7: the Changes list above the totals.
+        <>
+          <Overline>{`Changes from version ${revisingFrom.version}`}</Overline>
+          <GoCard>
+            {versionDiff.changes.length
+              ? versionDiff.changes.map((item, i) => <Body key={i}>{changeText(item)}</Body>)
+              : <Helper>{`No line changes yet. Every line is the same as version ${revisingFrom.version}.`}</Helper>}
+            <MoneyRow label={`Version ${revisingFrom.version} total`} value={money(revisingFrom.total)} />
+            <MoneyRow label={`Version ${nextVersion} total`} value={money(sums.total)} />
+            <MoneyRow label="Difference" value={`${sums.total - revisingFrom.total < 0 ? '−' : '+'}${money(Math.abs(sums.total - revisingFrom.total))}`} total />
+          </GoCard>
+        </>
+      )}
 
       <Overline>Totals</Overline>
       <GoCard>
@@ -782,8 +863,10 @@ function DraftEditor({ profile, saveProfile, existing, start, aiLeft, lastFree, 
   )
 }
 
-function LineEditor({ line, parsed, index, count, changed = false, errors, locked, change, move, duplicate, remove }: {
+function LineEditor({ line, parsed, index, count, changed = false, versionTag = null, errors, locked, change, move, duplicate, remove }: {
   line: LineForm; parsed: EstimateLine; index: number; count: number; changed?: boolean; errors: Record<string, string>; locked: boolean
+  /** How this line differs from the version being revised (R-21). */
+  versionTag?: LineChange | null
   change: (patch: Partial<LineForm>) => void; move: (by: -1 | 1) => void; duplicate: () => void; remove: () => void
 }) {
   const c = useColors()
@@ -797,6 +880,8 @@ function LineEditor({ line, parsed, index, count, changed = false, errors, locke
         <XStack gap="$2" alignItems="center">
           <Section>{`Line ${n}`}</Section>
           {changed ? <Tag label="Just changed" /> : null}
+          {versionTag?.kind === 'new' ? <Tag label="New" flag /> : null}
+          {versionTag?.kind === 'changed' ? <Tag label="Changed" flag /> : null}
         </XStack>
         {parsed.quantity === null ? <Tag label="Quantity missing" flag /> : parsed.check ? <Tag label="Check this" flag /> :
           parsed.rate === null ? <Tag label="Not priced" flag /> :

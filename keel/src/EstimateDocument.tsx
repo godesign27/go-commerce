@@ -23,6 +23,8 @@ export type EstimateDocumentProps = {
   sums: Totals
   /** Draft previews are watermarked (R-18). */
   draft: boolean
+  /** A revision names the version it replaces: "Version 2 · replaces version 1 of Nov 28, 2026" (R-21) [H]. */
+  replaces?: string
   /** Shown only when there's no profile yet, to set one up. */
   onSetUpProfile?: () => void
 }
@@ -49,7 +51,7 @@ function Rule() {
   return <YStack height={1} backgroundColor="$borderColor" />
 }
 
-export function EstimateDocument({ profile, number, date, customer, title, lines, tax, notes = '', sums, draft, onSetUpProfile }: EstimateDocumentProps) {
+export function EstimateDocument({ profile, number, date, customer, title, lines, tax, notes = '', sums, draft, replaces, onSetUpProfile }: EstimateDocumentProps) {
   const ink = useColors().color
   const validUntil = profile ? formatDate(addDays(date, profile.expiryDays)) : null
   return (
@@ -88,6 +90,7 @@ export function EstimateDocument({ profile, number, date, customer, title, lines
         <YStack flex={1} minWidth={130} gap={2}>
           <Label>Estimate</Label>
           {number ? <Body strong>{number}</Body> : <Helper>Number given at issue</Helper>}
+          {replaces ? <Helper>{replaces}</Helper> : null}
           <Helper>Date: {formatDate(date)}</Helper>
           {validUntil && <Helper>Valid until: {validUntil}</Helper>}
         </YStack>

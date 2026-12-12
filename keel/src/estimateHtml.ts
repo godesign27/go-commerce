@@ -17,6 +17,8 @@ export type EstimatePdfInput = {
   draft: boolean
   /** The operator's notes to the customer, printed as written. */
   notes?: string
+  /** A revision's header line: "Version 2 · replaces version 1 of Nov 28, 2026" (R-21) [H]. */
+  replaces?: string
 }
 
 export function escapeHtml(text: string): string {
@@ -30,7 +32,7 @@ export function estimateFileName(number: string | null, customer: string): strin
 }
 
 export function estimateHtml(input: EstimatePdfInput): string {
-  const { profile, number, date, customer, title, lines, tax, draft, notes = '' } = input
+  const { profile, number, date, customer, title, lines, tax, draft, notes = '', replaces } = input
   const e = escapeHtml
   const sums = totals(lines, tax)
   const validUntil = formatDate(addDays(date, profile.expiryDays))
@@ -94,6 +96,7 @@ ${draft ? '<div class="watermark">DRAFT</div>' : ''}
   <div class="doc">
     <h1>Estimate</h1>
     <div><strong>${number ? e(number) : 'Draft · no number yet'}</strong></div>
+    ${replaces ? `<div class="muted">${e(replaces)}</div>` : ''}
     <div class="muted">Date: ${e(formatDate(date))}</div>
     <div class="muted">Valid until: ${e(validUntil)}</div>
   </div>

@@ -6,6 +6,7 @@
 import { blockers, totals, type EstimateLine, type TaxChoice } from './estimate.ts'
 import { addDays, estimateNumber, readProfile, validateProfile, type BusinessProfile } from './profile.ts'
 import { isInt, readLine, readTax } from './records.ts'
+import { ACCEPT_HOW, DECLINE_REASONS, type AcceptHow, type Answer, type DeclineReason } from './versions.ts'
 
 export type IssueInput = { title: string; customer: string; lines: EstimateLine[]; tax: TaxChoice; notes?: string }
 
@@ -30,6 +31,8 @@ export type IssuedEstimate = IssuedSnapshot & {
   /** When the share screen reported it sent (R-19: "shared", never "delivered"). */
   sharedAt: number | null
   sharedVia: string | null
+  /** The customer's answer recorded on this exact version (R-20); it never carries over to a new version (R-21). */
+  answer: Answer | null
 }
 
 /**
@@ -79,16 +82,30 @@ export function parseSnapshot(json: string): IssuedSnapshot {
 }
 
 /** The stored row, turned back into an estimate. Totals come from the money engine, from the snapshot. */
+export type AnswerRow = { kind: string; how: string | null; reason: string | null; answered_on: number; recorded_at: number }
+
+/** A stored answer, checked; anything unexpected reads as no answer rather than a wrong one. */
+export function readAnswer(row: AnswerRow | null | undefined): Answer | null {
+  if (!row || !isInt(row.answered_on, Number.MAX_SAFE_INTEGER) || !isInt(row.recorded_at, Number.MAX_SAFE_INTEGER)) return null
+  if (row.kind === 'accepted' && (ACCEPT_HOW as readonly string[]).includes(row.how ?? '')) {
+    return { kind: 'accepted', how: row.how as AcceptHow, on: row.answered_on, recordedAt: row.recorded_at }
+  }
+  if (row.kind === 'declined' && (row.reason === null || (DECLINE_REASONS as readonly string[]).includes(row.reason))) {
+    return { kind: 'declined', reason: row.reason as DeclineReason | null, on: row.answered_on, recordedAt: row.recorded_at }
+  }
+  return null
+}
+
 export function issuedFrom(row: {
   id: number; draft_id: number; sequence: number; version: number; snapshot_json: string
   shared_at: number | null; shared_via: string | null
-}): IssuedEstimate {
+}, answer: Answer | null = null): IssuedEstimate {
   const snapshot = parseSnapshot(row.snapshot_json)
   const sums = totals(snapshot.lines, snapshot.tax)
   return {
     ...snapshot, id: row.id, draftId: row.draft_id, sequence: row.sequence, version: row.version,
     number: estimateNumber(row.sequence, row.version), total: sums.total, unpriced: sums.unpriced,
-    sharedAt: row.shared_at, sharedVia: row.shared_via,
+    sharedAt: row.shared_at, sharedVia: row.shared_via, answer,
   }
 }
 
