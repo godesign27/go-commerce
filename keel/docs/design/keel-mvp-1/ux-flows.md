@@ -6,7 +6,7 @@ aliases: [Keel MVP 1, Keel V1, keel-mvp-1]
 status: draft
 author: ux-lead (ux-design)
 created: 2026-11-28
-updated: 2026-12-11 # Four PM decisions (commit 82f221f; design doc DD-82 to DD-85): the chat screens' controls move into the action bar (conventions); §8h a room is flat, any room, and measurements are multiplied and marked Check this; §7 measurements become a Check this trigger; §10 Q-108 to Q-110 (Q-110: conflict with PRD D-82 / S-90 AC 5). Earlier the same day: PM: every way back or close is the top of the action bar, one level at a time (design doc DD-78 to DD-80; commit 1c3b6c9): conventions gain the navigation rule; chat screens excepted (Q-105); §10 Q-105, Q-106. Earlier the same day: D-86 (PRD v9.5): every approximate quantity is marked Check this; §7 and §8h cite it, Q-102 closed in §10. Earlier the same day: PRD v9.2, D-82 (per-unit rates, quantities said in a unit): new §8h F-28, the unit question when the unit said differs from the saved rate's and the quantity question when only measurements are said (DD-73), with room-type matching as a design option only (Q-100); §7 F-19 gains approximate quantities as a Check this trigger (S-19 AC 7, DD-74); §1 index row; §10 Q-99 to Q-103. All [H]; no prices or rates added. Earlier the same day: Free plan tightened (log rows 42 to 45): new §8g F-27, the Pro upgrade and the view-only Free state, with this test build's steps (DD-69 to DD-71) [H]; §8b moved to 3 free AI drafts, the cap now opens the upgrade; §8.2 step 4; §10 Q-92 to Q-98. Earlier the same day: PM decisions on PRD v8.8 (log rows 37 to 39): §8b's "What counts" now applies only-AI-work-counts to both plans, with the undo, delete, failed-run and note-suggestion cases [H]. Earlier the same day: PM decisions on PRD v8.6 (log rows 27 to 30): My Biz → Help stays and opens the written steps (conventions, F-24); the PRD-conflict notes on the "?" cleared (R-62 rewritten in v8.6, D-69); Q-84 closed (rows 28, 29); Q-89, Q-91 narrowed; §8b and F-25 note that only AI work uses up the AI limit (row 30 [H]). Earlier the same day: PM follow-up decisions (decision log rows 20 to 24): F-25 gains "A new line" (Q-80 closed) and the quiet rule for a hand-typed number (Q-81 closed); Ask AI replaces the "?" on each screen (decided by the PM 2026-12-11; PRD R-62 not yet changed): conventions and F-24 noted, Q-85 closed, new Q-89 to Q-91; Q-83 closed; Q-84 narrowed. Earlier, 2026-12-10: aligned with PRD v8.4 (D-40 to D-65): §9 marks C-1 to C-24 against the PRD decisions; F-14, F-15, F-16, F-17, F-19, F-20, F-21 fixed where the PRD changed them (Not won, Invoices, refund and payment caps, R-16 in P0); new F-23 to F-26 (change a draft by talking or typing, Ask AI, a payment number left out with Add to which line?, the suggested note); §10 adds Q-80 to Q-88. Earlier: 2026-11-29 (detailed design: C-20 to C-24 proposed; F-14 to F-22 prototyped in detailed-prototype.html)
+updated: 2026-12-11 # Ask AI is the bottom of the action bar on every tab (DD-86, commit fb8a2c3): conventions, F-24 step 1; §10 Q-111, Q-112, Q-106 widened; D-87 (PRD v9.6) closes Q-110, §8h's conflict notes resolved. Earlier the same day: Four PM decisions (commit 82f221f; design doc DD-82 to DD-85): the chat screens' controls move into the action bar (conventions); §8h a room is flat, any room, and measurements are multiplied and marked Check this; §7 measurements become a Check this trigger; §10 Q-108 to Q-110 (Q-110: conflict with PRD D-82 / S-90 AC 5). Earlier the same day: PM: every way back or close is the top of the action bar, one level at a time (design doc DD-78 to DD-80; commit 1c3b6c9): conventions gain the navigation rule; chat screens excepted (Q-105); §10 Q-105, Q-106. Earlier the same day: D-86 (PRD v9.5): every approximate quantity is marked Check this; §7 and §8h cite it, Q-102 closed in §10. Earlier the same day: PRD v9.2, D-82 (per-unit rates, quantities said in a unit): new §8h F-28, the unit question when the unit said differs from the saved rate's and the quantity question when only measurements are said (DD-73), with room-type matching as a design option only (Q-100); §7 F-19 gains approximate quantities as a Check this trigger (S-19 AC 7, DD-74); §1 index row; §10 Q-99 to Q-103. All [H]; no prices or rates added. Earlier the same day: Free plan tightened (log rows 42 to 45): new §8g F-27, the Pro upgrade and the view-only Free state, with this test build's steps (DD-69 to DD-71) [H]; §8b moved to 3 free AI drafts, the cap now opens the upgrade; §8.2 step 4; §10 Q-92 to Q-98. Earlier the same day: PM decisions on PRD v8.8 (log rows 37 to 39): §8b's "What counts" now applies only-AI-work-counts to both plans, with the undo, delete, failed-run and note-suggestion cases [H]. Earlier the same day: PM decisions on PRD v8.6 (log rows 27 to 30): My Biz → Help stays and opens the written steps (conventions, F-24); the PRD-conflict notes on the "?" cleared (R-62 rewritten in v8.6, D-69); Q-84 closed (rows 28, 29); Q-89, Q-91 narrowed; §8b and F-25 note that only AI work uses up the AI limit (row 30 [H]). Earlier the same day: PM follow-up decisions (decision log rows 20 to 24): F-25 gains "A new line" (Q-80 closed) and the quiet rule for a hand-typed number (Q-81 closed); Ask AI replaces the "?" on each screen (decided by the PM 2026-12-11; PRD R-62 not yet changed): conventions and F-24 noted, Q-85 closed, new Q-89 to Q-91; Q-83 closed; Q-84 narrowed. Earlier, 2026-12-10: aligned with PRD v8.4 (D-40 to D-65): §9 marks C-1 to C-24 against the PRD decisions; F-14, F-15, F-16, F-17, F-19, F-20, F-21 fixed where the PRD changed them (Not won, Invoices, refund and payment caps, R-16 in P0); new F-23 to F-26 (change a draft by talking or typing, Ask AI, a payment number left out with Add to which line?, the suggested note); §10 adds Q-80 to Q-88. Earlier: 2026-11-29 (detailed design: C-20 to C-24 proposed; F-14 to F-22 prototyped in detailed-prototype.html)
 source:
   - keel/docs/prd/keel-mvp-1.md v9.2 and keel/docs/stories/keel-mvp-1-stories.md v9.2 (commit e61570d, 2026-12-11; read only, for D-82, R-7, R-10 to R-13, S-90, S-19 AC 7 and OQ-51)
   - keel/docs/prd/keel-mvp-1.md v8.4 (2026-12-10; D-38 to D-65; R-11, R-16, R-20, R-30, R-31, R-33, R-35, R-51, R-68, R-69; M-36 to M-40; §15)
@@ -50,7 +50,7 @@ in **§9 PRD changes needed**. Message IDs proposed here (**M-31 to M-35**) are 
   estimate" / "See the estimate" stay in the page. ~~**Exception:** the chat screens keep Close / Done / Cancel at the top left~~ *2026-12-11 (the PM, Q-105 closed;
   DD-83):* the chat screens (Ask AI, Change this draft, typed capture; F-23, F-24) have their **Close** / **Done** /
   **Cancel** as the bar's only action, pinned at the bottom right just above the message box and moving up with the
-  keyboard; messages keep a right gutter so none sits under the bar (Q-108, Q-109 open). Sample records show no tag;
+  keyboard; messages keep a right gutter so none sits under the bar (Q-108, Q-109 open). *Ask AI (`sparkles`) is the bar's bottom action on every tab, and the bar always shows on the real app's tabs (DD-86).* Sample records show no tag;
   "Leave sample records" is the only sign (DD-82). Where a flow below says "Back" or "Close", read it as this bar action.
 
 ## 1. Already designed (index only — not redone here)
@@ -358,7 +358,7 @@ item it maps to. It's different from an **unpriced** line, which has no saved ra
 
 - **measurements worked out by code** (*added 2026-12-11; the PM, "Multiply and mark Check this"; DD-85*) [H]: "12 by
   14" sets 168 sq ft, always marked Check this with the sum: "Heard “12 by 14”, worked out as 168 square feet (12 ×
-  14). Check it's the area you want to price." (`ux-copy.md` §2b). Conflicts with PRD D-82 and S-90 AC 5 (design Q-110).
+  14). Check it's the area you want to price." (`ux-copy.md` §2b). *Matched by D-87 (PRD v9.6; Q-110 closed).*
 
 Not a trigger: a missing quantity, a measurement that doesn't multiply out exactly, or a unit that differs from the
 saved rate's. Those are questions (M-02, F-28), and the line has no total until they're answered.
@@ -599,7 +599,7 @@ visible cap**, with a fair-use limit of **300 a month** handled server-side. The
 design doc DD-49 · copy `ux-copy.md` §2a.1, §2a.2
 
 **Steps**
-1. **Ask AI** (one entry, D-46; DD-49 places it in the header and in My Biz, and on each screen in place of the
+1. **Ask AI** (one entry, D-46; *2026-12-11: on every tab it's the bottom button of the action bar, nearest the thumb, not a header pill; DD-86*; DD-49 placed it in the header and in My Biz, and on each screen in place of the
    "?": decided by the PM 2026-12-11; in PRD R-62 since v8.6, D-69) → a full-screen chat with suggested questions.
    **My Biz keeps Help beside it** (log row 27): Help opens the written how-to steps, not Ask AI.
    Whether it opens with the current screen's how-to steps is open (Q-90).
@@ -783,7 +783,7 @@ no area is worked out from measurements, and no quantity or rate is ever filled 
   it*) [H]: code multiplies them ("12 by 14" → 168 sq ft), the line keeps "12 × 14" with the sum and is **always
   marked Check this** (F-19); unchecked, it blocks Issue. If the product isn't exact to 3 decimal places, nothing is
   set and the square feet are asked for ("Keel couldn't work out the area exactly. Say or type the square feet."). A
-  rate is never set from a measurement. **Conflicts with PRD D-82 and S-90 AC 5** (design Q-110). *Superseded
+  rate is never set from a measurement. *Matched by D-87 (PRD v9.6; Q-110 closed).* *Superseded
   (DD-73 (b)):* ~~("twelve by fourteen"; S-90 AC 5; DD-73 (b)). Keel never multiplies them. The line's
   quantity stays missing and Keel asks for it in the saved item's unit: **"How many square feet for the bedroom
   floor?"**, repeating the measurements heard and saying it doesn't work out areas. **Continue** with a number, or
@@ -800,7 +800,7 @@ no area is worked out from measurements, and no quantity or rate is ever filled 
   (bedrooms, bathrooms, kitchen, living / dining / family room, hallway, office, closet, nursery, den, study) sets the
   unit to **room**; so does a whole-line price said with a room name (1 room at that price). The room's name stays in
   the description. A room named alone ("Redo the bathroom tile") makes no priced line. This answers the option
-  question below for this build; the PRD still lists OQ-51 (1), (2) as open (design Q-110).
+  question below for this build; D-87 (PRD v9.6) records it (Q-110 closed).
 - *Earlier (kept for history):* **A room type is said ("three bedrooms") — OQ-51 (2), undecided (design Q-100).** Until the PM and ux-lead decide,
   a room type matches only through the existing saved-item match (S-90 AC 3). **Design options, not a decision
   [H]:**
@@ -942,3 +942,10 @@ DD-83); Q-99 to Q-101 answered for this build (DD-84, DD-85). **Not decided here
 - **Q-108** The chat bar and its gutter at large text sizes (DD-83) — design team.
 - **Q-109** Change this draft's Done as `xmark` rather than `checkmark` (DD-83) — PM + design team.
 - **Q-110** Conflict: PRD D-82 and S-90 AC 5 say measurements are never multiplied; the PM chose to multiply and mark Check this (DD-85), and "Flat per room, any room" answers OQ-51 (1), (2) (DD-84) — PM; product-lead for the PRD.
+
+Added 2026-12-11 (design doc §11 Q-111, Q-112; Ask AI in the action bar, DD-86). **Q-110 closed** by D-87 (PRD v9.6):
+measurements are multiplied and marked Check this, and any room counts; the "Conflicts with PRD" notes in §7 and §8h
+are resolved. Q-99 to Q-101 fully answered. **Not decided here:**
+- **Q-111** Two "Ask AI" actions in the draft editor: the tabs' question chat and the editor's change-this-draft (DD-86) — PM + design team.
+- **Q-112** Whether a 52 pt target is enough with the phone mounted in a car (DD-86) — design team.
+- **Q-106** (widened) The bar now always shows on the real app's tabs and covers more of Home, beside "Try with sample records" — design team.
