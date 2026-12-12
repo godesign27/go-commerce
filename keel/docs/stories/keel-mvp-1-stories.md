@@ -7,11 +7,11 @@ aliases: [Keel MVP 1 stories, Keel V1 stories, keel-mvp-1 stories]
 status: draft
 author: product-lead (story-generator)
 created: 2026-12-10
-updated: 2026-12-11 # PRD v9.6 applied: D-87 (measurements multiplied, always Check this; any room counts as a room; rooms have no size; OQ-51 (1) to (3) closed); PRD v9.5 applied: D-86 (every approximate quantity marked Check this; OQ-51 (4) closed); PRD v9.4 applied: D-85 (the estimate link on the free job too, Pro for every other estimate; CF-16 narrowed; OQ-52 (3) answered); PRD v9.3 applied: D-83 and D-84 (deposit: optional percentage set per estimate, of total with tax; credited on the final invoice; difference refunded, operator confirms) (PR-1 accepted into MVP 1: the estimate as a secure link; new epic E-16, S-91 to S-97; MF-18, MF-19; OQ-52, OQ-53; S-81 superseded); PRD v9.2 applied: D-82 (PR-4 accepted: "room" built-in unit; unit quantities drafted against saved per-unit rates; arithmetic by code only; new story S-90, MF-17, EV-20, OQ-51); PRD v9.0 applied: D-79 (Free gets 3 AI drafts in total, not 10); log row 43 confirms D-2 (one job free, estimate to paid; everything after needs Pro); D-80 (Free is view only once the free job is done or the 3 drafts are used; new story S-89); D-81 (the free job can always be finished by hand; only AI drafting is blocked). Earlier: PRD v8.9 applied: D-76 (only AI work counts on the free account too; the free 10 stay a total); D-77 (D-71's edges apply on the free account: an undone change, an accepted note suggestion and a deleted draft still count and are never given back; a cancelled or failed run doesn't); D-78 (an edited note suggestion counts, a dismissed one doesn't). Earlier: PRD v8.8 applied: D-72 (D-71 applies to Pro's monthly limit only; the free 10 keep D-53's rule, a customer and a line); D-73 to D-75 (an undone AI change, an accepted note suggestion and a deleted draft still count on Pro); log row 35 in D-71 (a cancelled or failed run doesn't count). Earlier: PRD v8.7 applied: log row 27 (My Biz → Help stays, in D-69); row 29 (one dismissal counts once, in D-68); D-70 (the free job's skip doesn't count toward the 3); D-71 (only AI work counts toward the AI drafting limit). Earlier: PRD v8.6 applied: D-65's reading confirmed (log row 21); D-66 ("A new line"); D-67 (draft and void invoices under All only); D-68 (costs card on the job and on Home); D-69 (Ask AI in place of the "?"). Earlier: PRD v8.4 applied: log row 18 (D-64's reading confirmed) and D-65 ("Add to which line?"; M-40 in Ask AI; no repeats)
+updated: 2026-12-11 # PRD v9.8 applied: D-88 (S-98 to S-100 added for R-70, R-71; S-93, S-95, S-97 edited; OQ-54); PRD v9.6 applied: D-87 (measurements multiplied, always Check this; any room counts as a room; rooms have no size; OQ-51 (1) to (3) closed); PRD v9.5 applied: D-86 (every approximate quantity marked Check this; OQ-51 (4) closed); PRD v9.4 applied: D-85 (the estimate link on the free job too, Pro for every other estimate; CF-16 narrowed; OQ-52 (3) answered); PRD v9.3 applied: D-83 and D-84 (deposit: optional percentage set per estimate, of total with tax; credited on the final invoice; difference refunded, operator confirms) (PR-1 accepted into MVP 1: the estimate as a secure link; new epic E-16, S-91 to S-97; MF-18, MF-19; OQ-52, OQ-53; S-81 superseded); PRD v9.2 applied: D-82 (PR-4 accepted: "room" built-in unit; unit quantities drafted against saved per-unit rates; arithmetic by code only; new story S-90, MF-17, EV-20, OQ-51); PRD v9.0 applied: D-79 (Free gets 3 AI drafts in total, not 10); log row 43 confirms D-2 (one job free, estimate to paid; everything after needs Pro); D-80 (Free is view only once the free job is done or the 3 drafts are used; new story S-89); D-81 (the free job can always be finished by hand; only AI drafting is blocked). Earlier: PRD v8.9 applied: D-76 (only AI work counts on the free account too; the free 10 stay a total); D-77 (D-71's edges apply on the free account: an undone change, an accepted note suggestion and a deleted draft still count and are never given back; a cancelled or failed run doesn't); D-78 (an edited note suggestion counts, a dismissed one doesn't). Earlier: PRD v8.8 applied: D-72 (D-71 applies to Pro's monthly limit only; the free 10 keep D-53's rule, a customer and a line); D-73 to D-75 (an undone AI change, an accepted note suggestion and a deleted draft still count on Pro); log row 35 in D-71 (a cancelled or failed run doesn't count). Earlier: PRD v8.7 applied: log row 27 (My Biz → Help stays, in D-69); row 29 (one dismissal counts once, in D-68); D-70 (the free job's skip doesn't count toward the 3); D-71 (only AI work counts toward the AI drafting limit). Earlier: PRD v8.6 applied: D-65's reading confirmed (log row 21); D-66 ("A new line"); D-67 (draft and void invoices under All only); D-68 (costs card on the job and on Home); D-69 (Ask AI in place of the "?"). Earlier: PRD v8.4 applied: log row 18 (D-64's reading confirmed) and D-65 ("Add to which line?"; M-40 in Ask AI; no repeats)
 epics: 16
-stories: 97 # P0 89 (S-01 to S-74, S-83 to S-97; S-81 superseded by D-83 but kept) · P1 8 (S-75 to S-82, V1.1) · P2 0 (E-15 placeholder)
+stories: 100 # P0 89 (S-01 to S-74, S-83 to S-97; S-81 superseded by D-83 but kept) · P1 8 (S-75 to S-82, V1.1) · P2 0 (E-15 placeholder) · priority [TBD — PM] 3 (S-98 to S-100, D-88)
 source:
-  - keel/docs/prd/keel-mvp-1.md (v9.4, updated 2026-12-11; R-1 to R-69, P-01 to P-11, N-01 to N-20, G-01 to G-10, M-01 to M-40, D-1 to D-87; feature_type agentic, side-effect type publish)
+  - keel/docs/prd/keel-mvp-1.md (v9.8, updated 2026-12-11; R-1 to R-71, P-01 to P-11, N-01 to N-20, G-01 to G-10, M-01 to M-45, D-1 to D-88; feature_type agentic, side-effect type publish)
   - keel/docs/prd/keel-mvp-1-pm-decisions-2026-12-10.md (the PM's decision log; rows 1 to 7 recorded in the PRD as D-40 to D-55; "Follow-up decisions" rows 8 to 11 as D-56 to D-58, PRD v8.1; "Follow-up decisions, 2026-12-10 (on PRD v8.1)" rows 12 to 15 as D-59 to D-62, PRD v8.2; "Follow-up decisions, 2026-12-10 (on PRD v8.2's OQ-39, OQ-40)" rows 16 and 17 as D-63 and D-64, PRD v8.3; "Follow-up decisions, 2026-12-10 (on PRD v8.3)" row 18 in D-64 and row 19 as D-65, PRD v8.4; "Follow-up decisions, 2026-12-11 (on PRD v8.4)" row 21 in D-65 and rows 20, 22, 23, 24 as D-66 to D-69, PRD v8.6; "Follow-up decisions, 2026-12-11 (on PRD v8.6)" row 27 in D-69, row 29 in D-68, and rows 28 and 30 as D-70 and D-71, PRD v8.7; "Follow-up decisions, 2026-12-11 (on PRD v8.7)" row 35 in D-71 and rows 31 to 34 as D-72 to D-75, PRD v8.8; row 36 is design copy and app only; "Follow-up decisions, 2026-12-11 (on PRD v8.8)" rows 37 to 39 as D-76 to D-78, PRD v8.9; rows 40 and 41 are app and design copy only)
   - keel/docs/jtbd/keel-jtbd.md (2026-11-28; JS-1 to JS-7, DO-1 to DO-25; read only)
   - keel/docs/design/keel-mvp-1/ux-keel-design.md (2026-12-10; F-0 to F-22, DD-01 to DD-57, Q-1 to Q-79; read only. 2026-12-11: Q-84, Q-89 to Q-91 cited for v8.6's open items)
@@ -87,7 +87,7 @@ P0); Phase 3 V1.1 fast-follow (P1); Later (P2), per PRD §13. There are no hard 
   every number here comes from the PRD.
 - **Estimates are blank.** GO Commerce has no tracker and no estimation scale yet.
 - **Story IDs are durable.** Keep an ID with its story through splits and merges; a new story gets the next
-  unused ID (S-98 onward). Never renumber.
+  unused ID (S-101 onward). Never renumber.
 
 ### Baseline criteria (referenced by name, not repeated)
 
@@ -189,7 +189,7 @@ No fixture asserts them. MF-15 and MF-16 were checked with decimal arithmetic (P
 | E-04 | Drafting an estimate (by hand, by voice, by text) | V1 | P0 | S-13 to S-23, S-74, S-83, S-90 |
 | E-05 | Issue, PDF and share | V1 | P0 | S-24 to S-28 |
 | E-06 | Estimate answers: accept, decline, expire, revise | V1 | P0 | S-29 to S-32 |
-| E-16 | The estimate link: review, approve, sign, pay a deposit (D-83) | V1 | P0 | S-91 to S-97 (blocked on OQ-52 (1), (2), (4), (5)) |
+| E-16 | The estimate link: review, approve, sign, pay a deposit (D-83); ask for changes and a thread (D-88) | V1 | P0 (S-91 to S-97); `[TBD — PM]` (S-98 to S-100) | S-91 to S-97 (blocked on OQ-52 (1), (2), (4), (5)); S-98 to S-100 (blocked on OQ-54) |
 | E-07 | Invoicing | V1 | P0 | S-33 to S-36 |
 | E-08 | Getting paid: provider, pay links, payments, refunds, Invoices, notifications | V1 | P0 | S-37 to S-48, S-86 |
 | E-09 | Jobs, Home, costs and the job profit card | V1 | P0 | S-49 to S-55, S-85 |
@@ -2381,7 +2381,7 @@ DO-9, DO-10
 **Story Summary (Description):** As the operator's customer, I want to approve and sign the estimate, or decline
 it, on the page, so that my answer is on record for that exact version.
 **Design:** none yet `[design — ux-lead]`
-**Traces to:** D-83 · R-42 · R-20 (as amended) · R-21 · D-15 · D-19 · R-48 · DO-10, DO-24
+**Traces to:** D-83 · R-42 · R-20 (as amended) · R-21 · D-15 · D-19 · R-48 · R-70 (D-88) · DO-10, DO-24
 **Status:** **Blocked** on OQ-52 (4) (the signature) and (5) (the link).
 **Applicable for:** the current issued version only.
 **Impact areas:** acceptance (S-29) · decline (S-30) · statuses (S-95) · jobs (S-49) · convert (S-33)
@@ -2405,6 +2405,8 @@ it, on the page, so that my answer is on record for that exact version.
 7. Given a deposit is set, then Approve leads to paying it (S-94); whether an approval counts before the deposit is
    paid is `[rule TBD — PM, OQ-53 (9)]`.
 8. Given the operator later undoes an acceptance made on the link, then that's `[rule TBD — PM, OQ-53 (3)]`.
+9. Given the page offers Approve and Decline, then it also offers **Ask for changes** (S-98, D-88); its
+   priority and what it does to the estimate are `[rule TBD — PM, OQ-54 (1), (3)]`.
 - [ ] Must not: an approval never applies to any version but the one shown (D-15, R-21).
 - [ ] Must not: nothing the customer types goes to the AI (AI-DATA).
 - [ ] Rest of the functionality should remain As-Is (recording by hand, S-29, S-30).
@@ -2478,7 +2480,7 @@ D-29 · R-32 · JS-10 · DO-16, DO-17
 **Story Summary (Description):** As a solo tradesperson, I want to see on the job whether my customer opened the
 link, approved or declined, and paid the deposit, so that I know where each quote stands without ringing them.
 **Design:** none yet `[design — ux-lead]` (where "viewed" sits: status or timeline, R-35 as amended)
-**Traces to:** D-83 · D-36 (as amended) · R-35 (as amended) · R-20 · R-38 · R-67 · DO-10, DO-19
+**Traces to:** D-83 · D-36 (as amended) · R-35 (as amended) · R-20 · R-38 · R-67 · R-70, R-71 (D-88) · DO-10, DO-19
 **Status:** Ready to groom once S-91 to S-94 are; AC 4 is blocked on OQ-53 (6).
 **Applicable for:** jobs with a link sent.
 **Impact areas:** jobs (S-49) · job detail (S-51) · Home (S-55) · notifications (S-48)
@@ -2495,6 +2497,8 @@ link, approved or declined, and paid the deposit, so that I know where each quot
    OQ-53 (6)]`; R-67 sends only payment notifications today, and a confirmed deposit is a payment `[H]`.
 5. Given Home, then an estimate awaiting an answer stops being "awaiting" once approved or declined on the link
    (R-38).
+6. Given a change request or a customer message (D-88), then it shows on the job (S-99, S-100); whether
+   the job's status shows "Changes requested" is `[rule TBD — PM, OQ-54 (3)]`.
 - [ ] Must not: no status claims delivery; "shared" still never means "delivered" (D-36).
 - [ ] Rest of the functionality should remain As-Is.
 
@@ -2568,7 +2572,7 @@ final invoice exactly, so that I never overcharge them or lose track of what the
 **Story Summary (Description):** As the operator's customer, I want a clear message when the link no longer works or
 my payment fails; and as the operator, I want to know what happened and what I can do next.
 **Design:** none yet `[design — ux-lead; copy — ux-copy]`
-**Traces to:** D-83 · D-85 · R-42 · R-20 · R-21 (as amended) · R-28 · R-29 · D-80, D-81 · CF-16, CF-17 · DO-24
+**Traces to:** D-83 · D-85 · R-42 · R-20 · R-21 (as amended) · R-28 · R-29 · D-80, D-81 · CF-16, CF-17 · R-70, R-71 (D-88) · DO-24
 **Status:** **Blocked** on OQ-52 (5) (AC 1, 2, 6); AC 7's view-only and lapsed parts on CF-16 and CF-17.
 **Applicable for:** every link.
 **Impact areas:** S-91 to S-96
@@ -2592,6 +2596,8 @@ my payment fails; and as the operator, I want to know what happened and what I c
    working in full (D-85, D-81). Given the free job is done and the account is view only, then what the free job's
    link shows is `[rule TBD — PM, CF-16]`; given Pro has lapsed, then what an already-sent link does (keeps working,
    approve without pay, or closed) is `[rule TBD — PM, CF-17]`; build nothing in their place.
+8. Given the link no longer takes changes or messages (newer version, expired, declined, invoiced), then
+   the page says why (M-44, D-88); what happens to an existing thread is `[rule TBD — PM, OQ-54 (9)]`.
 - [ ] Must not: an error never shows another customer's or tenant's data, and never shows a stack trace.
 - [ ] Rest of the functionality should remain As-Is.
 
@@ -2604,6 +2610,146 @@ my payment fails; and as the operator, I want to know what happened and what I c
 **Open questions:** OQ-52 (5); CF-16; CF-17. OQ-52 (3) answered by D-85.
 **Test data needs:** SYNTH: expired, superseded, declined and revoked links; sandbox failing and pending payments.
 **Labels / components:** v1 · estimate-link · web · errors · **Estimate:** —
+
+---
+
+## [S-98] As the customer, ask for changes with a comment (priority [TBD — PM])
+
+**Format:** User story · **Dimensions:** UI (web) · Backend
+**Story Summary (Description):** As the operator's customer, I want to ask for changes and say what I'd like changed
+(the "Can you drop the haul-away?" kind `[H — synthetic example]`), so that I don't have to decline a quote I'd
+accept with a small change.
+**Design:** none yet `[design — ux-lead]` (flow 3c in PRD §9.1; M-41, M-43 to M-45 by ID)
+**Traces to:** D-88 · R-70 · R-42 · R-17 · R-21 · D-58 · R-46, R-50 · DO-10, DO-24
+**Status:** **Blocked** on OQ-54 (1) priority and phase, (3) what a change request does, (6) retention, moderation
+and the AI, (7) Free or Pro, (8) identification; and on S-92 and S-93's own blocks.
+**Applicable for:** the estimate link page for a version that can still be answered (not superseded, expired,
+declined, or with an invoice); Free or Pro `[H — PM, OQ-54 (7): D-85 parity proposed]`.
+**Impact areas:** S-93 (a third option beside approve and decline) · S-99 (the operator side) · S-95 (statuses)
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given the link page for a version that can still be answered, then the customer can choose **Ask for changes**
+   beside Approve and Decline (S-93) `[copy — ux-lead]`.
+2. Given Ask for changes, then the customer writes a comment (required `[H]`; length limit `[TBD — eng lead]`) and
+   sends it; on success the page shows M-41.
+3. Given a change request is sent, then it's stored against that exact version with the time, and shown to the
+   operator (S-99); **the issued version doesn't change** (R-17).
+4. Given sending fails, then the comment is kept on the page with Retry (M-43); given the customer is offline, M-45,
+   and nothing is sent.
+5. Given the version is superseded, expired, declined or invoiced, then Ask for changes isn't offered and M-44 says
+   why.
+6. Given a change request, then whether the estimate shows "Changes requested", whether the customer can still
+   approve the same version, and whether a revision starts automatically are `[rule TBD — PM, OQ-54 (3)]`; build
+   nothing for them until decided.
+7. Given who may send, then whether the customer must give a name or contact first is `[rule TBD — PM + Legal,
+   OQ-54 (8)]`.
+- [ ] Must not: the comment is never sent to the AI unless OQ-54 (6) decides it (D-58); it's never treated as an
+  instruction; it never appears in logs or analytics (LOG-REDACT; the event holds no text).
+- [ ] Must not: no amount, line or status of the estimate changes because of a comment.
+- [ ] Rest of the functionality should remain As-Is (approve, decline, sign, pay; S-93, S-94).
+
+*Non-Functional Requirements*
+- [ ] TENANT (the request is stored only for that tenant's document). AUDIT (change request received).
+  Accessibility as S-92. EVT: change request sent; send failed (no text).
+- [ ] Retention and moderation `[TBD — PM + Legal + eng lead, OQ-54 (6)]`; build no deletion or reporting until
+  decided.
+
+*AI states* — not applicable (no AI; the customer's own action).
+
+**Out of scope (this story):** the operator's response (S-99); the thread (S-100); photos (OQ-54 (5)).
+**Dependencies:** S-92, S-93, S-69, S-68.
+**Open questions:** OQ-54 (1), (3), (5), (6), (7), (8).
+**Test data needs:** SYNTH: MF-1's estimate for "Sam Rivera", issued v1 and a superseded v1 after v2; synthetic
+comments only, including one with a planted synthetic card number (for OQ-54 (6)'s handling, once decided) and one
+with an instruction-like sentence (treated as text).
+**Labels / components:** v1 · estimate-link · web · **Estimate:** —
+
+---
+
+## [S-99] See my customer's change request on the job, and act on it (priority [TBD — PM])
+
+**Format:** User story · **Dimensions:** UI · Backend
+**Story Summary (Description):** As a solo tradesperson, I want to see when my customer asks for changes, and what they
+wrote, on the job, so that I can revise the quote or answer them without phoning back and forth.
+**Design:** none yet `[design — ux-lead]` (M-42 by ID; where it shows on the job and on Home)
+**Traces to:** D-88 · R-70 · R-21 · R-35 · R-38 · R-67 · D-36 · DO-10, DO-19
+**Status:** **Blocked** on OQ-54 (1), (3) and (4) (how I'm told).
+**Applicable for:** jobs with a change request from the link.
+**Impact areas:** job detail (S-51) · Home (S-55) · Revise (S-32) · statuses (S-95) · notifications (S-48)
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given a change request, then the job shows it with the comment, the version it refers to and the time (M-42),
+   on the job timeline (S-28 AC 6).
+2. Given the request, then the operator can open Revise (S-32, R-21) from it, or reply in the thread (S-100), or do
+   nothing; none is required.
+3. Given how the operator is told (push, in-app only, or email), then that's `[rule TBD — PM + ux-lead,
+   OQ-54 (4)]`; R-67 sends only payment notifications today and Keel sends no email (D-36). Until decided, the
+   request shows on the job and as a Home needs-action item `[H]`.
+4. Given the job's status, then whether it shows "Changes requested" (R-35) is `[rule TBD — PM, OQ-54 (3)]`.
+5. Given offline, then the last synced requests show, marked as such (OFFLINE).
+- [ ] Must not: the comment never goes to the AI (including Ask AI, S-84) unless OQ-54 (6) decides it; it never
+  appears in logs (LOG-REDACT).
+- [ ] Rest of the functionality should remain As-Is.
+
+*Non-Functional Requirements*
+- [ ] A11Y-BASE; IPAD-BASE. EVT: change request seen; time to first response (no text).
+
+*AI states* — not applicable.
+
+**Dependencies:** S-98, S-51, S-55, S-32.
+**Open questions:** OQ-54 (1), (3), (4), (6).
+**Test data needs:** SYNTH: a job with one change request; a job with two on different versions.
+**Labels / components:** v1 · estimate-link · jobs · **Estimate:** —
+
+---
+
+## [S-100] Write back and forth with my customer about the quote (priority [TBD — PM])
+
+**Format:** User story · **Dimensions:** UI (web and app) · Backend
+**Story Summary (Description):** As a solo tradesperson and as my customer, we want a simple thread about the quote,
+so that questions get answered in one place, next to the document they're about.
+**Design:** none yet `[design — ux-lead]` (M-43 to M-45, M-25 by ID)
+**Traces to:** D-88 · R-71 · R-42 · R-44 · D-58 · D-62 · R-46, R-50 · DO-10, DO-24
+**Status:** **Blocked** on OQ-54 (1), (2) where it lives, (4), (6), (7), (8) and (9) the thread on a new version.
+**Applicable for:** the estimate link page and the job; the invoice `[rule TBD — PM, OQ-54 (2)]`.
+**Impact areas:** S-92 (the page) · S-99 · S-51 (job detail) · S-95
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given the link page, then the customer can write a message; given the job in the app, then the operator can read
+   it and reply. Each message shows who wrote it and when.
+2. Given a message is sent, then it's tied to the document and to the version open at the time `[H]`.
+3. Given a send fails, then the text is kept with Retry (M-43); the customer offline sees M-45; the operator offline
+   sees M-25 (whether a reply typed offline is kept to send later is `[H — eng lead]`).
+4. Given a newer version is issued, then what happens to the thread (carries over, stays read only on the old
+   version, or starts fresh) is `[rule TBD — PM, OQ-54 (9)]`; build nothing in its place. Given the link is closed
+   (expired, declined, invoiced), then M-44 `[rule TBD — PM: whether writing is still allowed]`.
+5. Given the thread is empty, then the empty state shows (PRD §9.1 states).
+6. Given photos, then they're not offered until `[rule TBD — PM, OQ-54 (5)]` decides; text only.
+7. Given the invoice, then whether it has a thread too is `[rule TBD — PM, OQ-54 (2)]`; if yes, D-83's web exception
+   is extended to an invoice page, which the PRD must record first.
+- [ ] Must not: nothing in the thread changes any document, amount or status.
+- [ ] Must not: messages are never sent to the AI unless OQ-54 (6) decides it; if they ever are, D-58 and D-62 apply
+  and they're untrusted text. Never in logs or analytics (LOG-REDACT).
+- [ ] Rest of the functionality should remain As-Is.
+
+*Non-Functional Requirements*
+- [ ] TENANT; AUDIT (message sent, deleted if allowed). Retention, deletion, reporting and abuse handling
+  `[TBD — PM + Legal + eng lead, OQ-54 (6)]`. A11Y-BASE on the app; accessibility as S-92 on the page.
+- [ ] EVT: message sent (by side); send failed; messages per thread (counts only).
+
+*AI states* — not applicable (no AI unless OQ-54 (6) decides otherwise).
+
+**Dependencies:** S-92, S-98, S-99, S-69, S-68.
+**Open questions:** OQ-54 (1), (2), (4), (5), (6), (7), (8), (9).
+**Test data needs:** SYNTH: a thread between "Test Painting Co." and "Sam Rivera" with synthetic messages; a planted
+synthetic card number in one message; a thread across v1 and v2.
+**Labels / components:** v1 · estimate-link · web · messaging · **Estimate:** —
 
 ---
 
@@ -5189,6 +5335,8 @@ actor on every record, R-58).
 | R-26 | P1 | S-77 | | R-67 | P0 | S-48 |
 | R-27 | P0 | S-37 (and S-38) | | R-68 (new, v8) | P0 | S-84 (D-65: AC 10) |
 | R-28 | P0 | S-39, S-40, S-41, S-94 (D-83) | | R-69 (new, v8) | P0 | S-83 |
+| | | | | R-70 (new, v9.8, D-88) | `[TBD — PM]` | S-98, S-99 (and S-93 AC, S-95 AC, S-97 AC) |
+| | | | | R-71 (new, v9.8, D-88) | `[TBD — PM]` | S-100 (and S-95 AC, S-97 AC) |
 | R-29 | P0 | S-42 | | §9.3 data boundaries, evals (D-58, D-62) | — | S-66, S-72, S-88 |
 | R-30 | P0 | S-43 | | §9.4 design system | — | S-73 |
 | R-31 | P0 | S-44, S-45, S-86 (cap, D-54) | | §9.3d N-13 terminal summary | — | S-28 |
@@ -5201,7 +5349,9 @@ S-21 (§9.3b ambiguity library), S-24 (G-03), S-28 (N-13, M-13), S-38 (D-28, §9
 (§9.3 evaluation), S-73 (§9.4), S-88 (§9.3 data boundaries, D-62). Each is a PRD section, not an invention.
 
 **Counts by epic and priority:** E-01 6 · E-02 5 · E-03 1 · E-04 13 · E-05 5 · E-06 4 · E-07 4 · E-08 13 · E-09 8 ·
-E-10 5 · E-11 4 · E-12 2 · E-13 11 (all P0: 81) · E-14 8 (P1) · E-15 0 (P2). Total 89.
+E-10 5 · E-11 4 · E-12 2 · E-13 11 (all P0: 81) · E-14 8 (P1) · E-15 0 (P2). Total 89. (Not updated since v8;
+later additions: S-83 to S-90 (D-42, D-82), E-16's S-91 to S-97 (D-83), and S-98 to S-100, priority `[TBD — PM]` (D-88). Frontmatter carries
+the current count: 100.)
 
 **Changed by the PM's decisions of 2026-12-10 (PRD v8, D-40 to D-55):** S-74 moved from E-14 (V1.1 · P1) into E-04
 (V1 · P0), keeping its number (D-42). New: S-83 (R-69, D-52), S-84 (R-68, D-46), S-85 (R-4(d), D-49), S-86 (R-31 cap,
@@ -5394,6 +5544,14 @@ and open questions; S-72 EV-20. Stories whose criteria or citations changed (4):
 ((1) to (3) closed). New wording that isn't validated is marked `[H]`. **The `checks:` entry is still stale** and is
 left unchanged here.
 
+
+**Changed by the PM's "can we add these" (PRD v9.8, D-88), 2026-12-11:** three stories added in E-16, none removed or
+renumbered; 100 in all. **S-98** (the customer asks for changes with a comment), **S-99** (the operator sees it on
+the job and acts on it) and **S-100** (the customer and operator thread), all priority `[TBD — PM]` and blocked on
+**OQ-54** (nine open questions; none decided here). Edited: S-93 (Ask for changes beside Approve and Decline), S-95
+(requests and messages on the job), S-97 (link closed to changes or messages, M-44); traces added to each. New
+message IDs M-41 to M-45 are cited by ID only. Coverage gains R-70 and R-71. **The `checks:` entry is still stale**
+and is left unchanged here.
 ---
 
 ## Conflicts
@@ -5485,6 +5643,7 @@ Answered questions stay in the table with their answer, so references to them st
 | OQ-51 | **What D-82 doesn't settle (new, PRD v9.2).** (1) ~~Does "room" need a size qualifier?~~ **Closed by D-87 (v9.6):** rooms have no size. (2) ~~Room types?~~ **Closed by D-87:** any room counts as a room. (3) ~~A dimensions helper?~~ **Closed by D-87:** measurements are multiplied by code and always marked "Check this", or asked for when not exact to 3 places or out of range. (4) ~~Is every approximate quantity marked "Check this"?~~ **Closed by D-86 (v9.5):** yes, every one (the app already does it, commit 6a3ffbe); non-blocking note: whether a confidence threshold is needed later [eng lead]. (5) Is "0 invented quantities, 0 model-converted units" (EV-20) a hard eval gate? (6) Quantity decimal places (already S-12's `[TBD — eng lead]`) | (1) to (4) closed (D-86, D-87); (5) eng lead; (6) eng lead | (5) S-72 EV-20, S-90 NFR; (6) S-12 | (1) to (4) closed; (5), (6) open (PRD §15) |
 | OQ-52 | **What D-83 doesn't settle that blocks build (new, PRD v9.3).** (1) **The deposit rule's open parts** (D-84 settled: optional; a percentage the operator sets per estimate, no business default; of the total including tax, so of the priced total only with "Price to follow" lines; credited on the final invoice; the excess refunded; the operator confirms each refund): the percentage's range and decimal places [TBD — PM + eng lead]; rounding to the cent, proposed [H] once half up on the total (D-29) [TBD — eng lead + accountant advisor]; may an estimate with unpriced lines carry a deposit [TBD — PM]; how the credit shows (a line or a "less deposit paid" row) [TBD — `ux-lead` + accountant advisor]; tax on the credit [TBD — accountant advisor]; how the refund is issued (provider or recorded outside Keel) and refund fees [TBD — eng lead]. (2) **How a deposit on the link is recorded:** a deposit invoice created at approval, or a payment held against the estimate; and how it shows in Invoices, Jobs, the profit card and exports [TBD — PM + eng lead]. (3) ~~Pro or free~~ **Answered by D-85 (v9.4):** the free job too, Pro for every other estimate; the free job's link after the job is done stays in CF-16, a sent link after Pro lapses in CF-17. (4) **The signature:** typed, drawn or both; what's kept and for how long; the page's privacy notice; any bearing on the money-transmission question [TBD — Legal]. (5) **Provider flow and link:** Stripe and Square support for the deposit; deposit refunds; link token, expiry, revocation and hosting; whether R-28's token and idempotency rules apply [TBD — eng lead] | (1) PM, eng lead, accountant advisor, `ux-lead`; (2) PM + eng lead; (3) PM; (4) Legal; (5) eng lead | (1) S-91 AC 2, S-94 AC 2, S-96 AC 1, 3, 7, 8, MF-18 to MF-20; (2) S-94, S-96; (3) answered (S-91 AC 9 to 12, S-56, S-58, S-89 AC 8, S-97 AC 7); (4) S-93; (5) S-91 AC 6, S-92, S-94, S-97 | Open (PRD §15, v9.3 rows) |
 | OQ-53 | **What D-83 doesn't settle that doesn't block build (new, PRD v9.3).** (1) Does the PDF share stay alongside the link? [H — PM: proposed yes]; (2) what "viewed" means, and whether recording views is acceptable [TBD — PM + Legal]; (3) undoing an acceptance made on the link, and a paid deposit then [TBD — PM]; (4) revising an estimate approved on the link with a deposit paid [TBD — PM]; (5) with no provider, approve and sign without a deposit? [H — PM: proposed yes]; (6) push notifications for approvals and deposits [TBD — PM + `ux-lead`]; (7) the page's accessibility level, language and branding [TBD — `ux-lead`]; (8) a success metric for the link [TBD — PM]; (9) when a deposit is set, does the approval count before the deposit is paid? [TBD — PM] | PM; Legal for (2); `ux-lead` for (6), (7) | S-27 AC 9, S-91 AC 3, 8, S-92 AC 4, S-93 AC 8, S-29 AC 11, S-95 AC 4, S-92 NFR | Open (PRD §15, v9.3 row) |
+| OQ-54 | **What D-88 doesn't settle (new, PRD v9.8; asking for changes R-70, the thread R-71).** (1) Priority and phase: P0 with the link, or later? [TBD — PM] (2) Where the thread lives: the estimate link only, or the invoice too (which would extend D-83's exception to an invoice page)? [TBD — PM] (3) What a change request does: a "Changes requested" state? starts a revision automatically, or only tells the operator? can the same version still be approved? [TBD — PM] (4) How the operator is told: push (R-67 is payment-only), in-app, or email (Keel sends none, D-36)? [TBD — PM + ux-lead] (5) Photos from the customer? [TBD — PM] (6) Retention, moderation, abuse, payment numbers typed into messages, and whether a thread is ever sent to the AI (D-58, D-62) [TBD — PM + Legal + eng lead] (7) Free or Pro: D-85 parity? [H — PM: proposed parity] (8) Is the customer identified, or is the link anonymous? [TBD — PM + Legal] (9) The thread when a new version is issued: carry over, stay read only, or start fresh? [TBD — PM] | PM; Legal; eng lead; ux-lead | Yes, for S-98 to S-100 (all but (5), which defaults to text only) | Before S-98 is groomed |
 
 ---
 
