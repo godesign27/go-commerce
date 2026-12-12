@@ -10,6 +10,7 @@ import { GlassView, isLiquidGlassAvailable } from 'expo-glass-effect'
 import { useTheme } from 'tamagui'
 import { SymbolView, type SFSymbol } from 'expo-symbols'
 import { readFlag, writeFlag } from './drafts'
+import { TipAnchor } from './Tips'
 import { useColors } from './ui'
 
 export type StackAction = {
@@ -97,9 +98,14 @@ export function ActionStack({ actions }: { actions: StackAction[] }) {
     ? { key: 'expand', symbol: 'arrow.down.right.and.arrow.up.left', fallback: '›', label: 'Hide names', onPress: toggle }
     : { key: 'expand', symbol: 'arrow.up.left.and.arrow.down.right', fallback: '‹', label: 'Show names', hint: 'Shows each action with its name.', onPress: toggle }
   const all = [toggleAction, ...actions]
-  const buttons = all.map((action) => action.key === 'expand'
-    ? <ActionButton key="expand" action={action} expanded={expanded} quiet onLongPress={() => showName('expand')} />
-    : <ActionButton key={action.key} action={action} expanded={expanded} onLongPress={() => showName(action.key)} />)
+  // Each button is a place a first-run tip can point (R-61): `bar:<key>`; the whole bar is `bar`.
+  const buttons = all.map((action) => (
+    <TipAnchor key={action.key} id={`bar:${action.key}`}>
+      {action.key === 'expand'
+        ? <ActionButton action={action} expanded={expanded} quiet onLongPress={() => showName('expand')} />
+        : <ActionButton action={action} expanded={expanded} onLongPress={() => showName(action.key)} />}
+    </TipAnchor>
+  ))
   // Closed: one button wide, and the names pop out to the left. Open: across the screen, a name beside each icon.
   const width = expanded ? Math.min(window.width - 24, 640) : SIZE + PAD * 2
   const shape = { borderRadius: SIZE / 2 + PAD, padding: PAD, gap: 10, width, alignItems: expanded ? 'stretch' as const : 'center' as const }
@@ -116,6 +122,7 @@ export function ActionStack({ actions }: { actions: StackAction[] }) {
   )
   return (
     <View pointerEvents="box-none">
+      <TipAnchor id="bar">
       {glass ? <GlassView glassEffectStyle="regular" style={shape}>{buttons}</GlassView> : (
         // Solid fallback: older iOS, Android, or Reduce Transparency.
         <View style={{ ...shape, backgroundColor: c.surface, borderWidth: 1, borderColor: c.border,
@@ -123,6 +130,7 @@ export function ActionStack({ actions }: { actions: StackAction[] }) {
           {buttons}
         </View>
       )}
+      </TipAnchor>
       {label}
     </View>
   )

@@ -16,6 +16,7 @@ import { readFlag, setFlag } from './drafts'
 import { ChatCapture } from './ChatCapture'
 import { APP_NAME } from './practice'
 import { ActionStack, type StackAction } from './ActionStack'
+import { FirstRunTips, TipAnchor } from './Tips'
 import { Body, Field, Helper, Notice, Overline, Screen, Tag, Title, useColors } from './ui'
 
 export type CaptureResult = {
@@ -316,7 +317,14 @@ export function CaptureFlow({ onDraft, onByHand, onCancel, practice = false, aiL
         )}
       </YStack>
 
-      <MicButton listening={listening} onPressIn={micPressIn} onPressOut={micPressOut} onPress={micPress} />
+      <TipAnchor id="mic">
+        <MicButton listening={listening} onPressIn={micPressIn} onPressOut={micPressOut} onPress={micPress} />
+      </TipAnchor>
+      {/* First-run tips (R-61; copy ux-copy §4). Real app only, and not when talking needs Pro. */}
+      <FirstRunTips screen="new" enabled={!practice && !listening && !aiLocked} tips={[
+        { id: 'mic', text: 'Tap here and say what the job is. Keel writes it down and drafts the estimate for you.' },
+        { id: 'bar:type', text: 'Rather type? Tap here to type the job instead.' },
+      ]} />
       <Helper>{listening ? 'Tap to stop when you’re done.' : aiLocked ? 'Talking or typing a job needs Pro. You can still build it by hand.' :
         'Hold to talk, or tap to start and tap again to stop.'}</Helper>
       {/* Always shown on Free (ux-copy §3.5a, DD-21). */}

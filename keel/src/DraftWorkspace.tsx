@@ -20,6 +20,7 @@ import {
 } from './estimate'
 import { EmptyState } from './EmptyState'
 import { HowItWorks } from './HowItWorks'
+import { FirstRunTips, TipAnchor, resetTips } from './Tips'
 import { Badge, ButtonIcon, Icon } from './icons'
 import { FREE_AI_DRAFTS, aiDraftsUsed, aiLeftText, draftCounted, freeJobId, markDraftCounted, useAiDraft, type UpgradeReason } from './plan'
 import { ProUpgrade } from './ProUpgrade'
@@ -216,6 +217,12 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
         <XStack alignItems="center" minHeight={44}>
           {tab === 'Home' ? <KeelMark size="md" /> : <Title>{tab}</Title>}
         </XStack>
+        {/* First-run tips on Home (R-61). New: ux-copy §4. The action bar tip is new copy [H — design review]:
+            the bar is where back and Ask AI live since 2026-12-11 (DD-86). "Needs action" isn't in this build. */}
+        <FirstRunTips screen="home" enabled={tab === 'Home' && drafts !== null} tips={[
+          ...(newLocked ? [] : [{ id: 'tab:New', text: 'Tap New to start an estimate. You can talk, type or build it by hand.' }]),
+          { id: 'bar', text: 'Your buttons for each screen are here, near your thumb. The top one takes you back. Ask AI is at the bottom.' },
+        ]} />
         {tab === 'Home' && (
           <>
             {/* [H] Greeting wording follows DESIGN.md; Keel's copy deck has no Home greeting yet. */}
@@ -243,6 +250,10 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
         {tab === 'My Biz' && helpOpen && (
           <>
             <HowItWorks title={`How ${APP_NAME} works`} />
+            {/* R-61: My Biz → Help → Show tips again. Confirmation copy [H]. */}
+            {notice ? <Helper live>{notice}</Helper> : null}
+            <GoButton label="Show tips again" variant="secondary" size="md" icon={<ButtonIcon name="lightbulb" />}
+              onPress={() => void resetTips().then(() => setNotice('Tips will show again as you open each screen.'))} />
           </>
         )}
         {tab === 'My Biz' && planOpen && (
@@ -666,10 +677,18 @@ function DraftEditor({ profile, saveProfile, existing, start, aiLeft, lastFree, 
 
       <Overline>{`Lines (${lines.length})`}</Overline>
       {sums.unpriced > 0 && (
-        <Notice title={`${sums.unpriced} ${sums.unpriced === 1 ? 'line isn’t' : 'lines aren’t'} priced`}>
-          Nothing was guessed. You can set a rate now, or leave it: the estimate shows “Price to follow” and the total doesn’t include it.
-        </Notice>
+        <TipAnchor id="unpriced">
+          <Notice title={`${sums.unpriced} ${sums.unpriced === 1 ? 'line isn’t' : 'lines aren’t'} priced`}>
+            Nothing was guessed. You can set a rate now, or leave it: the estimate shows “Price to follow” and the total doesn’t include it.
+          </Notice>
+        </TipAnchor>
       )}
+      {/* First-run tips on the draft (R-61). ux-copy §4's draft tips name saved prices and Set rate, which this build
+          doesn't have yet, so these two say what the build does [H — copy, design review]. */}
+      <FirstRunTips screen="draft" enabled={!readOnly} tips={[
+        ...(sums.unpriced > 0 ? [{ id: 'unpriced', text: 'Keel leaves a price blank when you didn’t say one. Type your rate in the line, or leave it to show “Price to follow”.' }] : []),
+        { id: 'bar:preview', text: 'Tap Preview to see the estimate as your customer will.' },
+      ]} />
       {lines.map((line, index) => (
         <LineEditor key={line.key} line={line} parsed={parsed.lines[index]} index={index} count={lines.length}
           changed={changed.includes(line.key)}
@@ -876,8 +895,13 @@ function DraftPreview({ profile, onSetUpProfile, title, customer, notes, lines, 
         <Helper>This is what your customer will see. Issue makes it final and gives it a number — after that you change it by making a new version. Issuing doesn’t send it.</Helper>
       </YStack>
 
-      <EstimateDocument profile={profile} number={null} date={new Date()} customer={customer} title={title} notes={notes}
-        lines={lines} tax={tax} sums={sums} draft onSetUpProfile={onSetUpProfile} />
+      <TipAnchor id="preview">
+        <EstimateDocument profile={profile} number={null} date={new Date()} customer={customer} title={title} notes={notes}
+          lines={lines} tax={tax} sums={sums} draft onSetUpProfile={onSetUpProfile} />
+      </TipAnchor>
+      {/* First-run tip on review (R-61; ux-copy §4), on the preview before Issue. */}
+      <FirstRunTips screen="review" tips={[{ id: 'preview',
+        text: 'This is what your customer will see. Issue makes it final and gives it a number — after that you change it by making a new version. Issuing doesn’t send it.' }]} />
       {profile && (
         <Helper>Share draft PDF sends a copy marked DRAFT, with no number, to check the details with your customer. It isn’t the final estimate.</Helper>
       )}

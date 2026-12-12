@@ -3,6 +3,7 @@ import { Pressable } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Text, XStack, YStack, useTheme } from 'tamagui'
 import { SparkleIcon } from './AskAI'
+import { TipAnchor } from './Tips'
 import { Icon, type SFSymbol } from './icons'
 
 export const tabs = ['Home', 'Jobs', 'New', 'Invoices', 'My Biz'] as const
@@ -27,7 +28,11 @@ export function TabBar({ tab, navigate, newLocked = false }: { tab: Tab; navigat
     <XStack backgroundColor="$surface" borderTopWidth={1} borderColor="$borderColor" paddingBottom={insets.bottom} alignItems="center">
       {tabs.map((name) => {
         const selected = name === tab
-        if (name === 'New') return <NewPill key={name} selected={selected} locked={newLocked} onPress={() => navigate(name)} />
+        if (name === 'New') return (
+          <TipAnchor key={name} id="tab:New" flex={1.2}>
+            <NewPill selected={selected} locked={newLocked} onPress={() => navigate(name)} />
+          </TipAnchor>
+        )
         return (
           <Pressable key={name} accessibilityRole="tab" accessibilityState={{ selected }} style={{ flex: 1 }}
             accessibilityLabel={name === 'My Biz' ? 'My Biz: business profile and settings' : name} onPress={() => navigate(name)}>
@@ -57,7 +62,7 @@ function NewPill({ selected, locked, onPress }: { selected: boolean; locked: boo
   return (
     <Pressable accessibilityRole="tab" accessibilityState={{ selected }} accessibilityLabel={locked ? 'New estimate, needs Pro' : 'New estimate'}
       accessibilityHint={locked ? 'Opens what Pro adds.' : 'Talk or type the job, and it\'s drafted for you.'} onPress={onPress}
-      style={{ flex: 1.2, alignItems: 'center', justifyContent: 'center', minHeight: 56 }}>
+      style={{ alignItems: 'center', justifyContent: 'center', minHeight: 56 }}>
       {({ pressed }) => (
         <XStack alignItems="center" gap={6} paddingHorizontal={14} height={40} borderRadius={999}
           backgroundColor={pressed ? '$actionPressed' : '$actionBackground'}
