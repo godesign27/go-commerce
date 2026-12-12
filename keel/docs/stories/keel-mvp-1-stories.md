@@ -7,11 +7,11 @@ aliases: [Keel MVP 1 stories, Keel V1 stories, keel-mvp-1 stories]
 status: draft
 author: product-lead (story-generator)
 created: 2026-12-10
-updated: 2026-12-12 # PRD v9.11 applied: D-91 (S-109, S-110 unblocked from OQ-55 (12); S-110 on OQ-55 (13)); PRD v9.10 applied: D-90 (S-107 to S-110 for R-78; S-101 AC 2; OQ-55 (2) closed, (3), (12) updated); PRD v9.9 applied: D-89 (E-17, S-101 to S-106 for R-72 to R-77; OQ-55); PRD v9.8 applied: D-88 (S-98 to S-100 added for R-70, R-71; S-93, S-95, S-97 edited; OQ-54); PRD v9.6 applied: D-87 (measurements multiplied, always Check this; any room counts as a room; rooms have no size; OQ-51 (1) to (3) closed); PRD v9.5 applied: D-86 (every approximate quantity marked Check this; OQ-51 (4) closed); PRD v9.4 applied: D-85 (the estimate link on the free job too, Pro for every other estimate; CF-16 narrowed; OQ-52 (3) answered); PRD v9.3 applied: D-83 and D-84 (deposit: optional percentage set per estimate, of total with tax; credited on the final invoice; difference refunded, operator confirms) (PR-1 accepted into MVP 1: the estimate as a secure link; new epic E-16, S-91 to S-97; MF-18, MF-19; OQ-52, OQ-53; S-81 superseded); PRD v9.2 applied: D-82 (PR-4 accepted: "room" built-in unit; unit quantities drafted against saved per-unit rates; arithmetic by code only; new story S-90, MF-17, EV-20, OQ-51); PRD v9.0 applied: D-79 (Free gets 3 AI drafts in total, not 10); log row 43 confirms D-2 (one job free, estimate to paid; everything after needs Pro); D-80 (Free is view only once the free job is done or the 3 drafts are used; new story S-89); D-81 (the free job can always be finished by hand; only AI drafting is blocked). Earlier: PRD v8.9 applied: D-76 (only AI work counts on the free account too; the free 10 stay a total); D-77 (D-71's edges apply on the free account: an undone change, an accepted note suggestion and a deleted draft still count and are never given back; a cancelled or failed run doesn't); D-78 (an edited note suggestion counts, a dismissed one doesn't). Earlier: PRD v8.8 applied: D-72 (D-71 applies to Pro's monthly limit only; the free 10 keep D-53's rule, a customer and a line); D-73 to D-75 (an undone AI change, an accepted note suggestion and a deleted draft still count on Pro); log row 35 in D-71 (a cancelled or failed run doesn't count). Earlier: PRD v8.7 applied: log row 27 (My Biz → Help stays, in D-69); row 29 (one dismissal counts once, in D-68); D-70 (the free job's skip doesn't count toward the 3); D-71 (only AI work counts toward the AI drafting limit). Earlier: PRD v8.6 applied: D-65's reading confirmed (log row 21); D-66 ("A new line"); D-67 (draft and void invoices under All only); D-68 (costs card on the job and on Home); D-69 (Ask AI in place of the "?"). Earlier: PRD v8.4 applied: log row 18 (D-64's reading confirmed) and D-65 ("Add to which line?"; M-40 in Ask AI; no repeats)
+updated: 2026-12-12 # PRD v9.12 applied: D-92 (S-01, S-02, S-23, S-65 criteria fixed; OQ-56); PRD v9.11 applied: D-91 (S-109, S-110 unblocked from OQ-55 (12); S-110 on OQ-55 (13)); PRD v9.10 applied: D-90 (S-107 to S-110 for R-78; S-101 AC 2; OQ-55 (2) closed, (3), (12) updated); PRD v9.9 applied: D-89 (E-17, S-101 to S-106 for R-72 to R-77; OQ-55); PRD v9.8 applied: D-88 (S-98 to S-100 added for R-70, R-71; S-93, S-95, S-97 edited; OQ-54); PRD v9.6 applied: D-87 (measurements multiplied, always Check this; any room counts as a room; rooms have no size; OQ-51 (1) to (3) closed); PRD v9.5 applied: D-86 (every approximate quantity marked Check this; OQ-51 (4) closed); PRD v9.4 applied: D-85 (the estimate link on the free job too, Pro for every other estimate; CF-16 narrowed; OQ-52 (3) answered); PRD v9.3 applied: D-83 and D-84 (deposit: optional percentage set per estimate, of total with tax; credited on the final invoice; difference refunded, operator confirms) (PR-1 accepted into MVP 1: the estimate as a secure link; new epic E-16, S-91 to S-97; MF-18, MF-19; OQ-52, OQ-53; S-81 superseded); PRD v9.2 applied: D-82 (PR-4 accepted: "room" built-in unit; unit quantities drafted against saved per-unit rates; arithmetic by code only; new story S-90, MF-17, EV-20, OQ-51); PRD v9.0 applied: D-79 (Free gets 3 AI drafts in total, not 10); log row 43 confirms D-2 (one job free, estimate to paid; everything after needs Pro); D-80 (Free is view only once the free job is done or the 3 drafts are used; new story S-89); D-81 (the free job can always be finished by hand; only AI drafting is blocked). Earlier: PRD v8.9 applied: D-76 (only AI work counts on the free account too; the free 10 stay a total); D-77 (D-71's edges apply on the free account: an undone change, an accepted note suggestion and a deleted draft still count and are never given back; a cancelled or failed run doesn't); D-78 (an edited note suggestion counts, a dismissed one doesn't). Earlier: PRD v8.8 applied: D-72 (D-71 applies to Pro's monthly limit only; the free 10 keep D-53's rule, a customer and a line); D-73 to D-75 (an undone AI change, an accepted note suggestion and a deleted draft still count on Pro); log row 35 in D-71 (a cancelled or failed run doesn't count). Earlier: PRD v8.7 applied: log row 27 (My Biz → Help stays, in D-69); row 29 (one dismissal counts once, in D-68); D-70 (the free job's skip doesn't count toward the 3); D-71 (only AI work counts toward the AI drafting limit). Earlier: PRD v8.6 applied: D-65's reading confirmed (log row 21); D-66 ("A new line"); D-67 (draft and void invoices under All only); D-68 (costs card on the job and on Home); D-69 (Ask AI in place of the "?"). Earlier: PRD v8.4 applied: log row 18 (D-64's reading confirmed) and D-65 ("Add to which line?"; M-40 in Ask AI; no repeats)
 epics: 17
 stories: 110 # P0 89 (S-01 to S-74, S-83 to S-97; S-81 superseded by D-83 but kept) · P1 8 (S-75 to S-82, V1.1) · P2 0 (E-15 placeholder) · priority [TBD — PM] 13 (S-98 to S-100, D-88; S-101 to S-110, D-89, D-90)
 source:
-  - keel/docs/prd/keel-mvp-1.md (v9.11, updated 2026-12-11; R-1 to R-78, P-01 to P-11, N-01 to N-20, G-01 to G-10, M-01 to M-50, D-1 to D-91; feature_type agentic, side-effect type publish)
+  - keel/docs/prd/keel-mvp-1.md (v9.12, updated 2026-12-11; R-1 to R-78, P-01 to P-11, N-01 to N-20, G-01 to G-10, M-01 to M-50, D-1 to D-92; feature_type agentic, side-effect type publish)
   - keel/docs/prd/keel-mvp-1-pm-decisions-2026-12-10.md (the PM's decision log; rows 1 to 7 recorded in the PRD as D-40 to D-55; "Follow-up decisions" rows 8 to 11 as D-56 to D-58, PRD v8.1; "Follow-up decisions, 2026-12-10 (on PRD v8.1)" rows 12 to 15 as D-59 to D-62, PRD v8.2; "Follow-up decisions, 2026-12-10 (on PRD v8.2's OQ-39, OQ-40)" rows 16 and 17 as D-63 and D-64, PRD v8.3; "Follow-up decisions, 2026-12-10 (on PRD v8.3)" row 18 in D-64 and row 19 as D-65, PRD v8.4; "Follow-up decisions, 2026-12-11 (on PRD v8.4)" row 21 in D-65 and rows 20, 22, 23, 24 as D-66 to D-69, PRD v8.6; "Follow-up decisions, 2026-12-11 (on PRD v8.6)" row 27 in D-69, row 29 in D-68, and rows 28 and 30 as D-70 and D-71, PRD v8.7; "Follow-up decisions, 2026-12-11 (on PRD v8.7)" row 35 in D-71 and rows 31 to 34 as D-72 to D-75, PRD v8.8; row 36 is design copy and app only; "Follow-up decisions, 2026-12-11 (on PRD v8.8)" rows 37 to 39 as D-76 to D-78, PRD v8.9; rows 40 and 41 are app and design copy only)
   - keel/docs/jtbd/keel-jtbd.md (2026-11-28; JS-1 to JS-7, DO-1 to DO-25; read only)
   - keel/docs/design/keel-mvp-1/ux-keel-design.md (2026-12-10; F-0 to F-22, DD-01 to DD-57, Q-1 to Q-79; read only. 2026-12-11: Q-84, Q-89 to Q-91 cited for v8.6's open items)
@@ -183,7 +183,7 @@ No fixture asserts them. MF-15 and MF-16 were checked with decimal arithmetic (P
 
 | Epic | Name | Release | Priority | Stories |
 |---|---|---|---|---|
-| E-01 | Onboarding, sign-in, navigation and My Biz | V1 | P0 | S-01 to S-06 |
+| E-01 | Onboarding, sign-in (at Pro or a first link, D-92), navigation and My Biz | V1 | P0 | S-01 to S-06 |
 | E-02 | Saved rates, tax and customers | V1 | P0 | S-07 to S-11 |
 | E-03 | The money engine | V1 | P0 | S-12 |
 | E-04 | Drafting an estimate (by hand, by voice, by text) | V1 | P0 | S-13 to S-23, S-74, S-83, S-90 |
@@ -339,7 +339,7 @@ estimate issued within 5 minutes of install) depends on this epic.
 set-up that asks only for my business basics and lets me skip the rest, so that I can quote my first job
 within minutes without paying.
 **Design:** F-0 (ux-keel-design §8); detailed-prototype onboarding states ending at [wtOffer]
-**Traces to:** R-1 · R-2, R-7, R-8, R-27, R-51, R-62 · D-2, D-23, D-24 · JS-1, JS-3 · DO-1, DO-3 · KR2
+**Traces to:** R-1 (as amended by D-92) · R-2, R-7, R-8, R-27, R-51, R-62 · D-2, D-23, D-24, D-92 · JS-1, JS-3 · DO-1, DO-3 · KR2
 **Applicable for:** iPhone and iPad (IPAD-BASE); new accounts only. A returning user lands on Home (S-55).
 **Impact areas:** account (S-02) · business profile (S-06) · tax (S-08) · saved rates (S-07) · getting paid (S-37) · AI notice (S-03) · walkthrough offer (S-61) · tips (S-60) · events (S-70)
 
@@ -347,9 +347,10 @@ within minutes without paying.
 
 *Functional Requirements*
 1. Given a first launch, when onboarding starts, then the steps appear in this order: Welcome (states the
-   first job is free with no card needed) → account sign-in (S-02) → Business basics → Default tax → Saved
-   rates → Getting paid → Microphone and AI notice (S-03), with a progress indicator "step n of 6" on the six
-   numbered steps (R-1).
+   first job is free with no card needed) → Business basics → Default tax → Saved rates → Getting paid →
+   Microphone and AI notice (S-03), with a progress indicator "step n of 6" on the six numbered steps (R-1).
+   **Amended by D-92:** there's no sign-in step; sign-in is asked for later, only at Pro or a first estimate or pay
+   link (S-02). *Until v9.12:* "Welcome → account sign-in (S-02) → Business basics → …".
 2. Given Business basics, then it asks for business name (required), trade (a short trades list plus "other"),
    contact email and phone, timezone, currency fixed to USD, and an optional logo.
 3. Given Default tax, then the user sets a rate (S-08) or chooses "I'll set it per job"; given Saved rates, the
@@ -363,6 +364,7 @@ within minutes without paying.
 - [ ] Validation: business name empty → the step can't advance, and the error names the field and the fix
   `[copy — ux-lead]`; email and phone formats are checked on Continue.
 - [ ] Must not: no step asks for payment or card details (R-1, D-2).
+- [ ] Must not: no step asks the user to sign in or create an account (D-92).
 - [ ] Must not: the Welcome screen doesn't say "from GO Commerce" (D-23, D-24).
 - [ ] Must not: notification permission isn't asked during onboarding (R-67).
 - [ ] Rest of the functionality should remain As-Is — this is a new app; nothing else changes.
@@ -377,35 +379,47 @@ within minutes without paying.
 *AI states* — not applicable: onboarding has no AI behaviour. No gate, commit boundary or terminal summary of its own.
 
 **Out of scope (this story):** sign-in mechanics (S-02); the notice wording (S-03); tips (S-60).
-**Optional engineering subtasks:** persist onboarding progress server-side so it resumes on another device `[H]`.
-**Dependencies:** S-02, S-06, S-07, S-08, S-37, S-03, S-73.
+**Optional engineering subtasks:** ~~persist onboarding progress server-side so it resumes on another device `[H]`~~
+(not possible before sign-in, D-92; onboarding progress stays on the phone).
+**Dependencies:** S-06, S-07, S-08, S-37, S-03, S-73 (S-02 no longer, D-92).
 **Open questions:** step order is [H], tested in the prototype (R-1 notes).
 **Test data needs:** a fresh synthetic account; "Test Painting Co."
 **Labels / components:** v1 · onboarding · **Estimate:** —
 
 ---
 
-## [S-02] Sign in once with my GO Commerce account
+## [S-02] Sign in once with my GO Commerce account, when Pro or a link needs it
 
 **Format:** User story · **Dimensions:** UI · Backend · Integration
 **Story Summary (Description):** As a solo tradesperson, I want to sign in with Apple, Google or email using
 one GO Commerce account, so that if I already use another GO Commerce app I don't make a second account.
-**Design:** F-0 (account step); R-66's Account row
-**Traces to:** R-1 (sign-in before step 2) · R-5 (separate subscription) · R-66 (Account row) · D-24
-**Applicable for:** all devices; new and returning users.
+**Design:** F-0's account step, moved out of onboarding by D-92 `[design — ux-lead: where the sign-in prompt sits]`; R-66's
+Account row
+**Traces to:** D-92 · R-1 (as amended: no sign-in in onboarding) · R-5 · R-28 · R-42 · R-44 · R-66 (Account row) · D-24
+**Applicable for:** all devices; users who subscribe to Pro or send a first estimate or pay link (D-92). A free user who
+never does either never signs in.
 **Impact areas:** shared GO Commerce identity · entitlements (S-59) · My Biz Account row (S-05) · account deletion (S-65)
 
 **Acceptance Criteria**
 
 *Functional Requirements*
-1. Given a new user, when they choose Apple, Google or email, then a GO Commerce account is created and Keel's
-   onboarding continues at Business basics.
+1. Given a user who isn't signed in, when they subscribe to Pro (S-59), first send an estimate link (S-91), or first
+   create a pay link (S-39), including on the free job (D-85), then they're asked to sign in with Apple, Google or
+   email, and a new user gets a GO Commerce account (D-92). **Amended by D-92:** sign-in is no longer an onboarding
+   step. *Until v9.12:* "… then a GO Commerce account is created and Keel's onboarding continues at Business basics."
+1a. Given they decline to sign in, then the purchase, link or pay link doesn't go ahead, and nothing on the phone
+   changes; the invoice or estimate stays issued and can still be shared as a PDF `[H]`.
+1b. Given the first sign-in succeeds, then the phone's records are uploaded once (the first-sign-in import, sync design
+   §6), and they sync from then on (S-23); an issued estimate or invoice keeps its number and contents exactly.
 2. Given someone who already uses another GO Commerce app (for example Listly) signs in with that account, then
    they're signed in, and a screen says one sign-in covers both `[copy — ux-lead, per the app-identity guideline
    row 6]`.
 3. Given a signed-in user, when they open My Biz → Account, then it shows "Your GO Commerce account", the email,
    the GO Commerce apps the account is used in, and each app's plan separately (R-66, D-24).
-4. Given sign out, then local data stays protected and the next launch asks for sign-in.
+4. Given sign out, then local data stays protected; whether the next launch asks for sign-in or continues as a free
+   user who isn't signed in is `[rule TBD — PM, OQ-56 (4)]`. *Until v9.12:* "… and the next launch asks for sign-in."
+5. Given a free user who isn't signed in, then whether they can sign in from My Biz → Account voluntarily (for backup),
+   and what Account shows them, is `[rule TBD — PM, OQ-56 (4)]`; build nothing for it until decided.
 - [ ] Must not: Keel's data (customers, documents, payments, costs) is never readable by another GO Commerce
   app on the shared account; only identity is shared (D-24, GO Commerce rule).
 - [ ] Must not: a Keel Pro purchase never grants another app's plan, or the reverse (R-5).
@@ -421,8 +435,10 @@ one GO Commerce account, so that if I already use another GO Commerce app I don'
 
 **Out of scope (this story):** account deletion (S-65); subscriptions (S-59).
 **Dependencies:** the shared GO Commerce account service `[PKG]`.
-**Open questions:** none beyond §15's name clearance (not blocking design).
-**Test data needs:** synthetic accounts: one new, one already used in a Listly test environment.
+**Open questions:** OQ-56 (4); two phones with records only on the phone signing in to one account (sync design S-4,
+eng lead).
+**Test data needs:** synthetic accounts: one new, one already used in a Listly test environment; a phone with a free
+job's records and no account, signing in at its first link.
 **Labels / components:** v1 · account · **Estimate:** —
 
 ---
@@ -1459,8 +1475,11 @@ my work.
    or force-quit loses nothing beyond the last 2 seconds of input [H].
 2. Given offline, then the user can edit drafts by hand (including clearing "Check this" flags), record costs,
    manual payments, a manual refund, a decline, and add or edit customers; each shows that it's saved on this
-   phone and syncs when back online `[copy — ux-lead; no M-ID, SG-01]`.
-3. Given connection returns, then queued changes sync in the order they were made.
+   phone and, **for a signed-in user (D-92)**, that it syncs when back online `[copy — ux-lead; no M-ID, SG-01]`.
+   A user who isn't signed in sees no "syncs" marker: their records stay on this phone only, with no backup (R-44,
+   R-51).
+3. Given connection returns and the user is signed in, then queued changes sync in the order they were made; a user
+   who isn't signed in has nothing to sync (D-92).
 4. Given a sync fails, then M-35 shows and the change stays on the phone, with retry; it also retries when back online.
 5. Given the same record edited offline on two devices, then the newer edit wins and the older is kept in the
    audit trail `[H — eng lead]`.
@@ -4932,8 +4951,9 @@ assistant is measured before it ships. KR4. §9.3, §9.4, §10.
 **Story Summary (Description):** As a tradesperson, I want to export my data and to delete my account, told first
 what's kept for tax and what's deleted, so that I stay in control of my business records.
 **Design:** F-20c (ux-flows §8.3); DD-40; ux-copy §3.10
-**Traces to:** R-51 · D-24, D-30 · C-24 [H] · §10 retention · R-44 (needs a connection)
-**Applicable for:** all devices; with or without Pro.
+**Traces to:** R-51 · D-24, D-30, D-92 · C-24 [H] · §10 retention · R-44 (needs a connection)
+**Applicable for:** all devices; with or without Pro; **Delete account only for signed-in users** (D-92). What a user
+who isn't signed in is offered instead is `[rule TBD — PM + ux-lead, OQ-56 (3)]`.
 **Impact areas:** shared GO Commerce account (S-02) · audit retention
 
 **Acceptance Criteria**
@@ -4950,6 +4970,10 @@ what's kept for tax and what's deleted, so that I stay in control of my business
 5. Given confirmation, then deletion is pending, then the user is signed out with a confirmation.
 6. Given Cancel at any step, then nothing is deleted.
 7. Given offline, then export and deletion say they need a connection (M-25).
+8. Given a user who isn't signed in, then Delete account isn't shown, since they have no account (D-92); what they see
+   instead (for example, delete Keel's data on this phone), whether export works for them, and the wording are
+   `[rule TBD — PM + ux-lead, OQ-56 (3)]`. Privacy and data tells them their records are only on this phone and aren't
+   backed up (R-51) `[copy — ux-lead]`.
 - [ ] Must not: kept financial records are archived, never silently deleted; deleted data isn't recoverable by Keel
   `[TBD — Legal: retention confirmed, §15]`.
 - [ ] Must not: deleting Keel only never touches another GO Commerce app's data.
@@ -4971,7 +4995,7 @@ what's kept for tax and what's deleted, so that I stay in control of my business
 
 **Out of scope (this story):** the accountant export (S-79, P1).
 **Dependencies:** S-02, S-68.
-**Open questions:** SG-12, SG-17; Legal on retention and receipt photos (§15).
+**Open questions:** SG-12, SG-17; Legal on retention and receipt photos (§15); OQ-56 (3).
 **Test data needs:** a synthetic account with issued invoices, payments and receipt photos; a second GO Commerce app on the account.
 **Labels / components:** v1 · privacy · **Estimate:** —
 
@@ -5974,6 +5998,14 @@ eng lead's stale-data threshold, and S-110 also on the new **OQ-55 (13)** (email
 they don't depend on OQ-55 (3) if they ship with no third-party AI (`[TBD — PM]`). S-107 and S-108 stay blocked on
 OQ-55 (3). Edited: S-109 (status, AC 5, must-not), S-110 (status, AC 1, 3, 4, must-not). **The `checks:` entry is
 still stale** and is left unchanged here.
+
+**Changed by the PM's sign-in decision (PRD v9.12, D-92), 2026-12-12:** no story added, removed or renumbered; still
+110. Criteria that contradicted D-92 are fixed, with the old text quoted: **S-01** (no sign-in step in onboarding: AC 1,
+a new must-not, traces, dependencies, the server-side progress subtask struck); **S-02** (sign-in asked only at Pro or
+a first estimate or pay link: title, design, traces, applicability, AC 1 rewritten, new AC 1a and 1b (decline; first-
+sign-in upload), AC 4 and new AC 5 open on OQ-56 (4)); **S-23** (sync only for signed-in users: AC 2, 3); **S-65**
+(Delete account only for signed-in users: applicability, new AC 8 on OQ-56 (3)). New **OQ-56** (1) to (5). **The
+`checks:` entry is still stale** and is left unchanged here.
 ---
 
 ## Conflicts
@@ -6067,6 +6099,7 @@ Answered questions stay in the table with their answer, so references to them st
 | OQ-53 | **What D-83 doesn't settle that doesn't block build (new, PRD v9.3).** (1) Does the PDF share stay alongside the link? [H — PM: proposed yes]; (2) what "viewed" means, and whether recording views is acceptable [TBD — PM + Legal]; (3) undoing an acceptance made on the link, and a paid deposit then [TBD — PM]; (4) revising an estimate approved on the link with a deposit paid [TBD — PM]; (5) with no provider, approve and sign without a deposit? [H — PM: proposed yes]; (6) push notifications for approvals and deposits [TBD — PM + `ux-lead`]; (7) the page's accessibility level, language and branding [TBD — `ux-lead`]; (8) a success metric for the link [TBD — PM]; (9) when a deposit is set, does the approval count before the deposit is paid? [TBD — PM] | PM; Legal for (2); `ux-lead` for (6), (7) | S-27 AC 9, S-91 AC 3, 8, S-92 AC 4, S-93 AC 8, S-29 AC 11, S-95 AC 4, S-92 NFR | Open (PRD §15, v9.3 row) |
 | OQ-54 | **What D-88 doesn't settle (new, PRD v9.8; asking for changes R-70, the thread R-71).** (1) Priority and phase: P0 with the link, or later? [TBD — PM] (2) Where the thread lives: the estimate link only, or the invoice too (which would extend D-83's exception to an invoice page)? [TBD — PM] (3) What a change request does: a "Changes requested" state? starts a revision automatically, or only tells the operator? can the same version still be approved? [TBD — PM] (4) How the operator is told: push (R-67 is payment-only), in-app, or email (Keel sends none, D-36)? [TBD — PM + ux-lead] (5) Photos from the customer? [TBD — PM] (6) Retention, moderation, abuse, payment numbers typed into messages, and whether a thread is ever sent to the AI (D-58, D-62) [TBD — PM + Legal + eng lead] (7) Free or Pro: D-85 parity? [H — PM: proposed parity] (8) Is the customer identified, or is the link anonymous? [TBD — PM + Legal] (9) The thread when a new version is issued: carry over, stay read only, or start fresh? [TBD — PM] | PM; Legal; eng lead; ux-lead | Yes, for S-98 to S-100 (all but (5), which defaults to text only) | Before S-98 is groomed |
 | OQ-55 | **What D-89 doesn't settle (new, PRD v9.9; morning briefing R-72 to R-77).** (1) Release and priority [TBD — PM] (2) ~~Delivery~~ **closed by D-90: every option** (GPT action, MCP, Keel push, Keel email; R-78); still open: scheduling for GPT and MCP [TBD — eng lead], more than one channel at once [TBD — PM] (3) Privacy: (a) names and amounts to OpenAI, (b) counts and statuses only, (c) Keel builds it and the AI only rewords it, or no AI; does D-58 extend to an external assistant? [TBD — PM + Legal]; blocks S-107, S-108; push and email could ship first under (c) or with no AI [TBD — PM] (4) Validate the job first (JTBD §11.1)? [H — PM] (5) Window and time of day, time zones [TBD — PM; eng lead] (6) What counts as "due" [TBD — PM] (7) Payments included? [TBD — PM] (8) Empty day: "nothing changed" or nothing? [TBD — PM + ux-lead] (9) Free or Pro (D-85)? [TBD — PM] (10) Deep links into the app? [TBD — PM + ux-lead] (11) Stale-data threshold and several devices [TBD — eng lead] (12) ~~Now a live conflict (D-90)~~ **Narrowed by D-91:** R-67 widened for the briefing; one D-36 exception for the briefing email. Left open: (a) PM to confirm the narrow carve-out [H — PM to confirm]; (b) a broader D-36 change [TBD — PM]; no longer blocks S-109 or S-110 (13) **New (D-91):** briefing email sender identity, deliverability, unsubscribe, CAN-SPAM, provider [TBD — eng lead / Legal]; blocks S-110 | PM; Legal; eng lead; ux-lead | Yes, for S-101 to S-106 (all but (4), (7), (8), (10)) | Before S-101 is groomed |
+| OQ-56 | **What D-92 doesn't settle (new, PRD v9.12; sign-in only for Pro and links).** (1) The briefing needs synced data (sync design S-10): Pro-only (OQ-55 (9)), or does turning it on ask a free user to sign in? [TBD — PM] (2) Metering without sign-in (S-11): how the free 3 AI drafts, the cost cap (R-47) and the free job (R-3) are counted for a user who isn't signed in (device id, App Attest), across reinstalls [TBD — eng lead] (3) Deleting the account applies only to signed-in users: what a user who isn't signed in sees instead, and whether the wording holds [TBD — PM + ux-lead] (4) Voluntary sign-in for backup before Pro or a link; what Account and sign out show and do [TBD — PM] (5) A free user not signed in on iPhone and iPad has separate records on each (D-11) [H — PM to confirm] | PM; eng lead; ux-lead | Yes: (1) for S-101 to S-110; (2) for free-account AI drafting; (3) for S-65; (4) for S-02 AC 4, 5 | Before those stories are groomed |
 
 ---
 
