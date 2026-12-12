@@ -6,7 +6,7 @@ aliases: [Keel MVP 1, Keel V1, keel-mvp-1]
 status: draft
 author: ux-lead (accessibility-review)
 created: 2026-11-29
-updated: 2026-12-11 # Free plan tightened (log rows 42 to 45): new §2.4, locked actions and the Pro upgrade screen (DD-69 to DD-71) [H]; §8 build notes. Earlier the same day, notes only: icons are decorative and every control keeps a text label (DD-68, commit de209a4; §2.1, §6). Earlier the same day, notes only: PM decisions on PRD v8.6 (log row 27): My Biz → Help stays and opens the written steps offline (§2.1, §5); the PRD-conflict notes cleared (R-62 rewritten in v8.6, D-69); empty-state drawings (DD-67) added to §2.1 and §6. Earlier the same day, notes only: the "?" is replaced by Ask AI on each screen (PM decision log row 24; decided by the PM 2026-12-11, PRD R-62 not yet changed); the dark accent's [H] is cleared (log row 25, PRD v8.5), still not checked as rendered. Earlier, 2026-12-10, note only: the accent is now plum #8E2C8A (PRD D-45, design DD-45); the #1F4FB8 rows below are history, recomputed plum figures are in ux-keel-design.md DD-45. The review itself wasn't re-run
+updated: 2026-12-11 # PRD v9.2, D-82: new §2.5, units read in full, the unit question and the "Quantity missing" line state (DD-72 to DD-75) [H]; §6 device checks; §8 build note. Earlier the same day: Free plan tightened (log rows 42 to 45): new §2.4, locked actions and the Pro upgrade screen (DD-69 to DD-71) [H]; §8 build notes. Earlier the same day, notes only: icons are decorative and every control keeps a text label (DD-68, commit de209a4; §2.1, §6). Earlier the same day, notes only: PM decisions on PRD v8.6 (log row 27): My Biz → Help stays and opens the written steps offline (§2.1, §5); the PRD-conflict notes cleared (R-62 rewritten in v8.6, D-69); empty-state drawings (DD-67) added to §2.1 and §6. Earlier the same day, notes only: the "?" is replaced by Ask AI on each screen (PM decision log row 24; decided by the PM 2026-12-11, PRD R-62 not yet changed); the dark accent's [H] is cleared (log row 25, PRD v8.5), still not checked as rendered. Earlier, 2026-12-10, note only: the accent is now plum #8E2C8A (PRD D-45, design DD-45); the #1F4FB8 rows below are history, recomputed plum figures are in ux-keel-design.md DD-45. The review itself wasn't re-run
 source:
   - keel/docs/prd/keel-mvp-1.md v6 (R-52, R-61, R-63, R-64, R-67; D-10, D-11, D-33)
   - keel/docs/design/keel-mvp-1/detailed-prototype.html (2026-11-29)
@@ -137,6 +137,28 @@ Not yet run on a device or in the built app (§6).
   "Needs Pro" wraps, never truncates.
 - **Counts are read in full:** "2 free AI drafts left", not "2/3".
 
+### 2.5 Quantities said in a unit (D-82, S-90; DD-72 to DD-75; added 2026-12-11) [H]
+
+- **Units are read in full** (S-90 A11Y-BASE; DD-75; `ux-copy.md` §2b.2). The screen shows "400 sq ft", "36.75
+  linear ft", "3 rooms"; the line's accessible label reads "400 square feet", "36.75 linear feet", "3 rooms", and
+  rates read "per square foot", "per linear foot", "per room". A custom unit is read as typed. Commit c27d6cb already
+  does this through `unitSpoken` and `unitSpokenName` (`src/estimate.ts`).
+- **The unit pills** (DD-72) are a radio group named for the field ("Line 1 unit"); each option's name is the rate
+  form ("per square foot", "per room"), with the selected state, as built. **WCAG 2.5.3 (label in name):** the visible
+  text "sq ft" isn't a substring of "per square foot". VoiceOver users hear the clearer words; Voice Control users
+  saying "sq ft" may not reach the pill. Not decided by desk review: §6 lists the Voice Control check, and if it
+  fails, the name becomes "sq ft, per square foot" [H].
+- **Eight unit options wrap** (DD-72); at accessibility sizes they stack, one per row (DD-41), never scroll sideways.
+- **The unit question** (M-02 variants, DD-73) is announced like the other questions ("A few questions before the
+  draft."); focus moves to its title. Each answer is a button named by its visible label ("Say how many rooms", "Set a
+  rate per sq ft" read as "Set a rate per square foot" [H], "Skip, add it before issuing").
+- **"Quantity missing"** is a text tag, read with the line ("Line 2, Interior painting, quantity missing. Rooms or
+  square feet? Answer to price this line."), never shown by colour alone (DD-09). The line has no total, so no
+  amount is read.
+- **Check this on an approximation** (DD-74) reads like any Check this: the tag, then M-31's heard / set reason, with
+  units in full ("Heard about 400 square feet, set as 400 square feet").
+- Not yet run on a device or in the built app (§6).
+
 ## 3. Contrast
 
 GO Mobile light roles plus Keel's accent (DD-18). Ratios computed with the WCAG formula.
@@ -211,6 +233,7 @@ its main action without scrolling at AX5 (§6).
 | Reduced transparency and Increase contrast | System settings | Eng |
 | Empty-state cards (DD-67): VoiceOver reads one element, title then detail, and skips the drawing; the drawing in dark mode and at large text sizes | Needs the built app on a device | Design + eng |
 | Icons (DD-68): VoiceOver skips every SF Symbol and reads each label once; the "How Keel works" steps read in order; symbols at the largest text sizes and in dark mode; Voice Control reaches each control by its visible name | Needs the built app on a device | Design + eng |
+| Units (DD-72, DD-75): VoiceOver reads "square feet", "linear feet", "rooms" on lines, totals and pills; Voice Control reaches the "sq ft" pill by saying "sq ft" (WCAG 2.5.3); eight pills wrapping and stacking at AX sizes | Needs the built app on a device with VoiceOver and Voice Control | Design + eng |
 | Reading level of the copy deck (target about grade 6 [H]) | Needs a review with real users | Research, Phase 0 |
 
 ## 7. Fixes made in this pass
@@ -235,3 +258,6 @@ its main action without scrolling at AX5 (§6).
 - **Locked actions (§2.4, DD-70):** add a `locked` prop to the GoButton call site, the ActionStack item and the New
   pill that swaps the leading symbol for `lock.fill`, appends ", needs Pro" to `accessibilityLabel`, sets the hint
   "Opens what Pro adds." and routes the press to the upgrade screen. Never pass `disabled` for a lock.
+- **Units (§2.5, DD-75):** keep using `unitSpoken` / `unitSpokenName` for every line, total and rate label that
+  shows a unit, including the unit question's text and the "Quantity missing" tag; if the Voice Control check (§6)
+  fails, make the pill's name "sq ft, per square foot" (visible text first).

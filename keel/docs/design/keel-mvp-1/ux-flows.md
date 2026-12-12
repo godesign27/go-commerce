@@ -6,8 +6,9 @@ aliases: [Keel MVP 1, Keel V1, keel-mvp-1]
 status: draft
 author: ux-lead (ux-design)
 created: 2026-11-28
-updated: 2026-12-11 # Free plan tightened (log rows 42 to 45): new §8g F-27, the Pro upgrade and the view-only Free state, with this test build's steps (DD-69 to DD-71) [H]; §8b moved to 3 free AI drafts, the cap now opens the upgrade; §8.2 step 4; §10 Q-92 to Q-98. Earlier the same day: PM decisions on PRD v8.8 (log rows 37 to 39): §8b's "What counts" now applies only-AI-work-counts to both plans, with the undo, delete, failed-run and note-suggestion cases [H]. Earlier the same day: PM decisions on PRD v8.6 (log rows 27 to 30): My Biz → Help stays and opens the written steps (conventions, F-24); the PRD-conflict notes on the "?" cleared (R-62 rewritten in v8.6, D-69); Q-84 closed (rows 28, 29); Q-89, Q-91 narrowed; §8b and F-25 note that only AI work uses up the AI limit (row 30 [H]). Earlier the same day: PM follow-up decisions (decision log rows 20 to 24): F-25 gains "A new line" (Q-80 closed) and the quiet rule for a hand-typed number (Q-81 closed); Ask AI replaces the "?" on each screen (decided by the PM 2026-12-11; PRD R-62 not yet changed): conventions and F-24 noted, Q-85 closed, new Q-89 to Q-91; Q-83 closed; Q-84 narrowed. Earlier, 2026-12-10: aligned with PRD v8.4 (D-40 to D-65): §9 marks C-1 to C-24 against the PRD decisions; F-14, F-15, F-16, F-17, F-19, F-20, F-21 fixed where the PRD changed them (Not won, Invoices, refund and payment caps, R-16 in P0); new F-23 to F-26 (change a draft by talking or typing, Ask AI, a payment number left out with Add to which line?, the suggested note); §10 adds Q-80 to Q-88. Earlier: 2026-11-29 (detailed design: C-20 to C-24 proposed; F-14 to F-22 prototyped in detailed-prototype.html)
+updated: 2026-12-11 # PRD v9.2, D-82 (per-unit rates, quantities said in a unit): new §8h F-28, the unit question when the unit said differs from the saved rate's and the quantity question when only measurements are said (DD-73), with room-type matching as a design option only (Q-100); §7 F-19 gains approximate quantities as a Check this trigger (S-19 AC 7, DD-74); §1 index row; §10 Q-99 to Q-103. All [H]; no prices or rates added. Earlier the same day: Free plan tightened (log rows 42 to 45): new §8g F-27, the Pro upgrade and the view-only Free state, with this test build's steps (DD-69 to DD-71) [H]; §8b moved to 3 free AI drafts, the cap now opens the upgrade; §8.2 step 4; §10 Q-92 to Q-98. Earlier the same day: PM decisions on PRD v8.8 (log rows 37 to 39): §8b's "What counts" now applies only-AI-work-counts to both plans, with the undo, delete, failed-run and note-suggestion cases [H]. Earlier the same day: PM decisions on PRD v8.6 (log rows 27 to 30): My Biz → Help stays and opens the written steps (conventions, F-24); the PRD-conflict notes on the "?" cleared (R-62 rewritten in v8.6, D-69); Q-84 closed (rows 28, 29); Q-89, Q-91 narrowed; §8b and F-25 note that only AI work uses up the AI limit (row 30 [H]). Earlier the same day: PM follow-up decisions (decision log rows 20 to 24): F-25 gains "A new line" (Q-80 closed) and the quiet rule for a hand-typed number (Q-81 closed); Ask AI replaces the "?" on each screen (decided by the PM 2026-12-11; PRD R-62 not yet changed): conventions and F-24 noted, Q-85 closed, new Q-89 to Q-91; Q-83 closed; Q-84 narrowed. Earlier, 2026-12-10: aligned with PRD v8.4 (D-40 to D-65): §9 marks C-1 to C-24 against the PRD decisions; F-14, F-15, F-16, F-17, F-19, F-20, F-21 fixed where the PRD changed them (Not won, Invoices, refund and payment caps, R-16 in P0); new F-23 to F-26 (change a draft by talking or typing, Ask AI, a payment number left out with Add to which line?, the suggested note); §10 adds Q-80 to Q-88. Earlier: 2026-11-29 (detailed design: C-20 to C-24 proposed; F-14 to F-22 prototyped in detailed-prototype.html)
 source:
+  - keel/docs/prd/keel-mvp-1.md v9.2 and keel/docs/stories/keel-mvp-1-stories.md v9.2 (commit e61570d, 2026-12-11; read only, for D-82, R-7, R-10 to R-13, S-90, S-19 AC 7 and OQ-51)
   - keel/docs/prd/keel-mvp-1.md v8.4 (2026-12-10; D-38 to D-65; R-11, R-16, R-20, R-30, R-31, R-33, R-35, R-51, R-68, R-69; M-36 to M-40; §15)
   - keel/docs/prd/keel-mvp-1-pm-decisions-2026-12-10.md (rows 1 to 19; and "Follow-up decisions, 2026-12-11", rows 20 to 26)
   - PM decisions D-33 to D-37 (2026-11-29), cited by ID as recorded in keel/docs/prd/keel-mvp-1.md v6 §9.6; design consequences in ux-keel-design.md §9 DD-20 to DD-29
@@ -62,6 +63,7 @@ The new flows below are **F-14 to F-20**, plus **F-21** (refunds) and **F-22** (
 | F-20 | Other P0 gaps: an unassigned cost (R-36), Pro lapsed (R-5), privacy and data (R-51) | Not yet raised; found in this pass | P0 |
 | F-21 | Refunds: verified and recorded by hand; Refunded and Partly refunded (§8a) | D-35; Q-13 (R-30, R-31) | P0 |
 | F-22 | AI drafting allowance: free drafts left, free cap reached, Pro fair use reached (§8b) | D-34 [H] (R-47) | P0 |
+| F-28 | Quantities said in a unit: the unit question, measurements only, approximations, several per-room items (§8h; added 2026-12-11) | D-82; S-90 AC 3 to 8 (OQ-51 (2) to (4) stay open) | P0 |
 
 ---
 
@@ -334,6 +336,18 @@ this follows the same pattern.
 **What it is.** A drafted line where the **interpretation** is uncertain — the quantity, the unit, or which saved
 item it maps to. It's different from an **unpriced** line, which has no saved rate (M-04). A line can be both.
 
+**What triggers it** (*list added 2026-12-11*):
+- low confidence on the quantity, the unit or the saved-item mapping (S-19 AC 1);
+- **an approximate quantity** ("about 400 square feet" [H — placeholder phrasing; replace with Phase 0's]), **added
+  2026-12-11 (D-82; S-19 AC 7, S-90 AC 4; DD-74) [H]:** the number is kept exactly as said (400 sq ft, never rounded
+  or adjusted) and the line carries Check this with M-31's approximation variant: "Heard “about 400 square feet”, set
+  as 400 square feet. Check the number: it was said as “about”." (`ux-copy.md` §2b). **Every approximation is marked**
+  until OQ-51 (4) decides whether only those below a confidence threshold are (design Q-102). The quantity, the saved
+  rate and the line total are still the money engine's (R-13); the flag changes nothing but the review.
+
+Not a trigger: a missing quantity, measurements only, or a unit that differs from the saved rate's. Those are
+questions (M-02, F-28), and the line has no total until they're answered.
+
 **Steps**
 1. The draft (F-1) shows the line with a **"Check this"** tag, a plain reason, and two actions (**M-31** [H, PRD gap]):
    - the reason: "Heard 'a couple of coats' — set as 2 coats" · "Heard 'the trim' — matched to Painting labour";
@@ -351,6 +365,7 @@ item it maps to. It's different from an **unpriced** line, which has no saved ra
 - **Several candidates for one line:** the saved-item list (M-03, G-02) rather than "check this".
 - **A change by talking or typing (R-16, P0 since D-42):** a changed line shows the highlighted-edit pattern ("Just changed") with Undo (M-39). Not "check this". See F-23.
 - **Unpriced and uncertain:** both tags show. Set rate and Looks right are separate actions.
+- **Approximate and several candidates** (*2026-12-11*): the M-03 list comes first; once an item is picked, the line keeps the approximate number and its Check this (F-28).
 
 **Screen states**
 
@@ -713,6 +728,93 @@ first focus is the reason line; Not now returns focus.
 
 ---
 
+## 8h. F-28 Quantities said in a unit: sq ft, linear ft, room (added 2026-12-11)
+
+**Traces to:** **D-82** (PR-4, accepted 2026-12-11) · R-7, R-10, R-11, R-12, R-13, R-16 · P-01, P-03 · G-01, G-02,
+G-03 · M-02, M-03, M-04, M-31 · D-17, D-38 · **S-90** AC 2 to 9, S-16, S-17, S-19 AC 7 · **OQ-51** (2) to (4) ·
+design doc DD-72 to DD-75, Q-99 to Q-103 · copy `ux-copy.md` §2b. All [H] until Phase 0. **No prices or rates are
+added;** every rate is the operator's own saved rate. The phrasings below are S-90's placeholders
+[H — replace with Phase 0's].
+
+**The rule the flow keeps (D-82).** The model only extracts the number and the unit as said, and the saved-item
+candidates. Code (the money engine, R-13) does every multiplication. Nothing is converted from one unit to another,
+no area is worked out from measurements, and no quantity or rate is ever filled in.
+
+**Steps: a quantity in a unit that matches a saved item**
+1. On New, the operator talks or types the job (F-1; P-01): "about 400 square feet of wall, three bedrooms".
+2. Drafting (M-01). Each line whose unit matches one of the operator's saved items in that unit is drafted with the
+   **quantity exactly as said** (number and unit), the saved item's rate and the source **saved rate**; the line
+   total comes from the money engine (S-90 AC 2). The line shows the short unit ("400 sq ft", "3 rooms", "per room");
+   VoiceOver reads it in full ("400 square feet", "3 rooms", "per room"; DD-75).
+3. An **approximate** quantity ("about 400") keeps the number as said and carries **Check this** with M-31's
+   approximation variant (F-19, DD-74). A count of rooms ("three bedrooms") with one per-room saved item is 3 rooms.
+4. The draft summary counts lines to check, lines with a quantity missing and unpriced lines together:
+   "1 line to check · 1 line needs a quantity · 1 line with no price" [H].
+5. **At Issue (G-03):** an unchecked Check this line and a missing quantity both block; an unpriced line doesn't
+   (D-38, "Price to follow").
+
+**Branches**
+- **The unit said differs from the saved item's unit** (square feet said; the saved item is per room; S-90 AC 6;
+  DD-73 (a)). Nothing is converted. Keel asks, as an M-02 question (the clarify step on a talk draft; the next
+  message in the thread on a chat draft, D-53): **"Rooms or square feet for Interior painting?"** with what was
+  heard. Answers [H, Q-103]:
+  - **Say how many rooms** → the number field, in the saved item's unit (rooms); the line is priced from the saved
+    rate; nothing from the square feet is used;
+  - **Set a rate per sq ft** → the existing Set rate (M-04 pattern), in the unit said, with Save for next time
+    ticked; the line keeps the square feet as said;
+  - **Skip — add it before issuing** → the line shows **"Quantity missing"** and no total, and blocks Issue.
+  Until answered, the line has no quantity and no total (S-90 AC 6).
+- **Only measurements are said** ("twelve by fourteen"; S-90 AC 5; DD-73 (b)). Keel never multiplies them. The line's
+  quantity stays missing and Keel asks for it in the saved item's unit: **"How many square feet for the bedroom
+  floor?"**, repeating the measurements heard and saying it doesn't work out areas. **Continue** with a number, or
+  **Skip — add it before issuing**. A measurements-to-area helper is **OQ-51 (3), undecided** (design Q-101); build
+  none.
+- **No saved item in the unit said** (S-90 AC 7): not a question. The line is **unpriced and flagged** as any line
+  with no saved rate (M-04): Set rate (in the unit said, optionally saved) · Remove · leave it as "Price to follow".
+  No rate is borrowed from an item in another unit.
+- **A missing or unclear quantity** (S-90 AC 8): asked for (M-02 quantity, as today), never filled in; it blocks
+  Issue (G-03; D-38 keeps a missing quantity blocking).
+- **Several saved items could fit** (S-90 AC 3; S-17): the candidates are listed (M-03 item variant,
+  `ux-copy.md` §2b), never picked. A pick drafts the line; Skip leaves it unpriced (M-04).
+- **A room type is said ("three bedrooms") — OQ-51 (2), undecided (design Q-100).** Until the PM and ux-lead decide,
+  a room type matches only through the existing saved-item match (S-90 AC 3). **Design options, not a decision
+  [H]:**
+  - *Option A, a room type is a count of rooms:* every per-room saved item is a candidate, listed with M-03's item
+    variant ("Which saved item for “three bedrooms”?"; each row the item's name and "per room"); the operator
+    picks one, or skips and the line is unpriced (M-04).
+  - *Option B, room types are their own items:* "bedroom" matches only a saved item with "bedroom" in its name;
+    otherwise the line is unpriced (M-04), with Set rate in rooms.
+  Phase 0's phrasings should show which operators say and which they set up.
+- **A change by talking or typing** (P-03; S-90 AC 9; F-23): the same branches apply; a changed quantity is
+  highlighted with Undo (M-39), and a unit question comes in the edit chat.
+- **Room size** ("a large bedroom"): no size is kept or asked about; a room is one unit until OQ-51 (1) decides
+  (design Q-99). The size words stay in the transcript only [H].
+
+**Screen states**
+
+| State | What shows |
+|---|---|
+| Working | M-01, unchanged |
+| Partial data | Answers already given stay on the draft (S-16); a skipped unit or quantity question leaves "Quantity missing" on the line and in the summary |
+| Offline | Answering with a number, Set rate and clearing Check this work offline (draft edits, R-44); drafting needs a connection (M-25) |
+| Error | Drafting fails → M-11, transcript kept; the manual editor has the room unit (DD-72) |
+| Test build | Commit c27d6cb already never multiplies measurements and reads units in full; approximations aren't marked and there's no unit question (no saved rates in this build). See design doc §13.1 |
+
+**What the client sees:** the quantity and unit as set ("400 sq ft", "3 rooms") and the engine's line total. Never
+Check this, the heard words, or a question.
+
+**iPad.** The questions sit in the clarify sheet or the chat column, as F-1; the editor column shows the line's
+"Quantity missing" state live.
+
+**Tips and help.** No new tip (R-61 caps the draft screen's tips). The written steps for the draft (R-62, via
+My Biz → Help and Ask AI) gain one sentence [H]: *"Say areas, lengths or rooms in the unit you saved the rate in.
+Keel doesn't convert units or work out areas, so it asks when they don't match."*
+
+**Accessibility.** `accessibility-review.md` §2.5: units read in full; the unit question's answers are buttons with
+their visible labels as names; "Quantity missing" is read with the line.
+
+---
+
 ## 9. PRD changes needed
 
 Proposals for `product-lead`. The PRD isn't edited here. **Status, 2026-12-10 (PRD v8.4):** every change below
@@ -797,3 +899,11 @@ carries a recommendation in the design doc, marked as one:
 - **Q-96** Pro's price, shown nowhere: [Price TBD — PM]; conflicts with PRD R-5 and D-26 — PM, product-lead.
 - **Q-97** This test build's free-job rule (first saved draft; a second New opens the upgrade), stricter than R-3 and row 44 — PM.
 - **Q-98** Whether lapsed Pro is view only like Free (F-20.2, F-27) — PM.
+
+Added 2026-12-11 (design doc §11 Q-99 to Q-103; PRD v9.2, D-82, OQ-51). **Not decided here;** Q-100 lists two design
+options without choosing:
+- **Q-99** Does "room" need a size qualifier (OQ-51 (1); DD-72 shows no size field until decided) — PM.
+- **Q-100** Does a room type said ("bedroom") match a per-room saved item named otherwise, or need its own (OQ-51 (2); F-28 options A and B) — PM + `ux-lead`.
+- **Q-101** A measurements-to-area helper, or quantities only as an area or count (OQ-51 (3); F-28 asks until decided) — PM + eng lead.
+- **Q-102** Every approximation marked Check this, or only below a confidence threshold (OQ-51 (4); F-19 marks every one until decided) — PM + eng lead.
+- **Q-103** Whether the unit question's answers (Say how many rooms · Set a rate per sq ft · Skip) are the right set (F-28; DD-73) — `ux-lead`, Phase 0.
