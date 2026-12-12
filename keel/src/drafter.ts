@@ -40,11 +40,12 @@ const UNIT_WORDS: [RegExp, Unit][] = [
   [/^(?:gallons?|gals?)$/, 'gallon'],
   [/^(?:square\s+(?:feet|foot)|sq\.?\s*ft\.?)$/, 'sq ft'],
   [/^(?:linear\s+(?:feet|foot)|lin(?:ear)?\.?\s*ft\.?|feet|foot|ft\.?)$/, 'linear ft'],
+  [/^rooms?$/, 'room'],
 ]
-const UNIT = `(?:hours?|hrs?|days?|gallons?|gals?|square\\s+(?:feet|foot)|sq\\.?\\s*ft\\.?|linear\\s+(?:feet|foot)|lin(?:ear)?\\.?\\s*ft\\.?|feet|foot|ft\\.?)`
+const UNIT = `(?:hours?|hrs?|days?|gallons?|gals?|square\\s+(?:feet|foot)|sq\\.?\\s*ft\\.?|linear\\s+(?:feet|foot)|lin(?:ear)?\\.?\\s*ft\\.?|feet|foot|ft\\.?|rooms?)`
 
 /** Nouns that describe the work rather than something to price per piece ("two coats"). */
-const NOT_ITEMS = new Set(['coats', 'coat', 'rooms', 'room', 'sides', 'side', 'layers', 'layer', 'times', 'weeks', 'week',
+const NOT_ITEMS = new Set(['coats', 'coat', 'sides', 'side', 'layers', 'layer', 'times', 'weeks', 'week',
   'months', 'month', 'minutes', 'minute', 'people', 'guys', 'men', 'of', 'dollars', 'bucks', 'percent', 'and', 'or'])
 
 /** "three", "6", "two and a half" → thousandths; null if it isn't one exact number. */
@@ -120,14 +121,26 @@ function lineFrom(fragment: string): ProposedLine | null {
   let quantity: number | null = null
   let quantityFound = false
   let unit: Unit = 'each'
+  let quantityNote: string | undefined
 
-  const withUnit = new RegExp(`\\s${FILLER}(${QTY})\\s+(${UNIT})(?:\\s+of)?(?=[\\s,.;]|$)`, 'i').exec(rest)
+  // Measurements ("12 by 14", "12 x 14 feet") are never multiplied here: the area is asked for (D-82, S-90 AC 5).
+  // Copy [H] — pending the design team's wording (ux-copy, D-82).
+  const dims = new RegExp(`\\s${FILLER}((?:${DIGITS}|${WORD})\\s*(?:by|x|×)\\s*(?:${DIGITS}|${WORD})(?:\\s*(?:feet|foot|ft\\.?))?)(?=[\\s,.;]|$)`, 'i').exec(rest)
+  if (dims) {
+    quantityFound = true
+    quantity = null
+    unit = 'sq ft'
+    quantityNote = `Heard “${dims[1].trim()}”. Keel doesn’t multiply measurements, so the square feet are left for you to say.`
+    rest = rest.replace(dims[0], ' ')
+  }
+
+  const withUnit = dims ? null : new RegExp(`\\s${FILLER}(${QTY})\\s+(${UNIT})(?:\\s+of)?(?=[\\s,.;]|$)`, 'i').exec(rest)
   if (withUnit) {
     quantityFound = true
     quantity = isVague(withUnit[1]) ? null : numberValue(withUnit[1])
     unit = unitOf(withUnit[2])
     rest = rest.replace(withUnit[0], ' ')
-  } else {
+  } else if (!dims) {
     // A counted thing ("3 outlets", "a few holes"); never "a"/"an" alone, which is just grammar.
     const counted = new RegExp(`\\s${FILLER}(${VAGUE}|(?:${DIGITS}|${WORD})(?:\\s+and\\s+a\\s+half)?)\\s+([a-z][a-z'-]*)`, 'i').exec(rest)
     if (counted && !NOT_ITEMS.has(counted[2].toLowerCase())) {
@@ -153,7 +166,8 @@ function lineFrom(fragment: string): ProposedLine | null {
   const description = tidy(rest) || (unit === 'hour' || unit === 'day' ? 'Labour' : 'Item')
   return {
     key: newLineKey(), description: description.slice(0, 200), quantity, unit, rate, taxable: true,
-    ...(rate !== null ? { source: 'said' as const } : {}), heard, ...(priceNote ? { priceNote } : {}),
+    ...(rate !== null ? { source: 'said' as const } : {}), heard,
+    ...(priceNote || quantityNote ? { priceNote: [quantityNote, priceNote].filter(Boolean).join(' ') } : {}),
   }
 }
 

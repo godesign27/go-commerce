@@ -4,7 +4,8 @@
 // Each line is rounded to the cent, half up; tax is computed once on the
 // taxable subtotal and rounded once. BigInt keeps the products exact.
 
-export const UNITS = ['each', 'hour', 'day', 'sq ft', 'linear ft', 'gallon'] as const
+// 'room' added by D-82 (PRD v9.2). Whether a room needs a size qualifier is open (OQ-51 (1)) [TBD — PM].
+export const UNITS = ['each', 'hour', 'day', 'sq ft', 'linear ft', 'room', 'gallon'] as const
 export type Unit = typeof UNITS[number]
 
 export type EstimateLine = {
@@ -89,10 +90,30 @@ export const quantityText = (quantity: number) => trimZeros(quantity, 3)
 export const taxRateText = (rate: number) => `${trimZeros(rate, 3)}%`
 export const rateInput = (rate: number | null) => rate === null ? '' : (rate / 100).toFixed(2)
 
+const PLURAL_S = new Set<Unit>(['hour', 'day', 'room', 'gallon'])
+
 export function unitText(quantity: number, unit: Unit): string {
   if (unit === 'each') return quantityText(quantity)
-  const plural = quantity !== 1000 && (unit === 'hour' || unit === 'day' || unit === 'gallon')
+  const plural = quantity !== 1000 && PLURAL_S.has(unit)
   return `${quantityText(quantity)} ${unit}${plural ? 's' : ''}`
+}
+
+/** The unit as written for "how many?" questions: "hours", "sq ft", "rooms". */
+export const unitPlural = (unit: Unit) => PLURAL_S.has(unit) ? `${unit}s` : unit
+
+const SPOKEN: Partial<Record<Unit, [string, string]>> = { 'sq ft': ['square foot', 'square feet'], 'linear ft': ['linear foot', 'linear feet'] }
+
+/** The unit spoken in full for VoiceOver (D-82): "square feet", not "sq ft". */
+export function unitSpokenName(unit: Unit, plural = true): string {
+  const words = SPOKEN[unit]
+  if (words) return words[plural ? 1 : 0]
+  return plural ? unitPlural(unit) : unit
+}
+
+/** A quantity and unit as VoiceOver should read it: "412.5 square feet". */
+export function unitSpoken(quantity: number, unit: Unit): string {
+  if (unit === 'each') return quantityText(quantity)
+  return `${quantityText(quantity)} ${unitSpokenName(unit, quantity !== 1000)}`
 }
 
 /**

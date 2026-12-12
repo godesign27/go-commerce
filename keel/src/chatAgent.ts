@@ -6,7 +6,7 @@
 // It follows the rules the AI must: it never guesses a quantity, price or tax rate (R-10, R-11, R-12),
 // and a reply it can't understand is asked again rather than filled in.
 import { draftFromDescription, numberValue, questionsFor, type DraftProposal, type Question } from './drafter.ts'
-import { parseQuantity, parseTaxRate, taxRateText, unitText } from './estimate.ts'
+import { parseQuantity, parseTaxRate, taxRateText, unitPlural, unitText } from './estimate.ts'
 import { money } from './money.ts'
 
 export type ChatState =
@@ -74,7 +74,7 @@ function ask(state: Extract<ChatState, { stage: 'asking' }>, before: string[] = 
       { state, replies: [...before, 'Who’s the customer?'], quickReplies: ['Skip for now'], keyboard: 'text' }
   }
   if (question.kind === 'quantity') {
-    const unit = question.unit === 'each' ? '' : ` (in ${question.unit}s)`
+    const unit = question.unit === 'each' ? '' : ` (in ${unitPlural(question.unit)})`
     return { state, replies: [...before, `You said “${question.heard}”. How many for ${question.description}${unit}? I won’t guess.`], quickReplies: ['Skip for now'], keyboard: 'number' }
   }
   return { state, replies: [...before, 'Any tax on this job? Send the rate, like 7.25. I don’t check tax rules.'], quickReplies: ['No tax', 'Skip for now'], keyboard: 'number' }

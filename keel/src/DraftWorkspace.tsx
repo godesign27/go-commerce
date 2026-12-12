@@ -15,7 +15,7 @@ import { chooseShareMethod, shareEstimate } from './sharePdf'
 import type { BusinessProfile } from './profile'
 import {
   UNITS, blankLine, blockers, lineAmount, newLineKey, parseQuantity, parseRate, parseTaxRate,
-  quantityText, rateInput, taxRateText, totals, unitText,
+  quantityText, rateInput, taxRateText, totals, unitSpoken, unitSpokenName, unitText,
   type EstimateLine, type TaxChoice, type Totals, type Unit,
 } from './estimate'
 import { EmptyState } from './EmptyState'
@@ -704,7 +704,8 @@ function LineEditor({ line, parsed, index, count, changed = false, errors, locke
           accessibilityLabel={`Line ${n} rate in dollars`} onChangeText={(rate) => change({ rate })}
           error={errors[`${line.key}:r`]} hint={line.rate.trim() === '' ? 'Leave blank if you don’t know yet.' : undefined} />
       </XStack>
-      <Choice label={`Line ${n} unit`} options={UNITS} value={line.unit} disabled={locked} onChange={(unit) => change({ unit })} />
+      <Choice label={`Line ${n} unit`} options={UNITS} value={line.unit} disabled={locked} onChange={(unit) => change({ unit })}
+        speak={(unit) => unit === 'each' ? 'each' : `per ${unitSpokenName(unit, false)}`} />
       <XStack justifyContent="space-between" alignItems="center" minHeight={44}>
         <Body strong>Taxable</Body>
         {/* System switch; only the on colour is the accent (it's the control's own tint). */}
@@ -716,6 +717,7 @@ function LineEditor({ line, parsed, index, count, changed = false, errors, locke
           'No rate set, so it isn’t priced. Nothing was guessed.'}</Helper>
       ) : (
         <MoneyRow label={`${unitText(parsed.quantity!, parsed.unit)} × ${money(parsed.rate!)}${parsed.taxable ? ' · taxable' : ''}`}
+          spoken={`${unitSpoken(parsed.quantity!, parsed.unit)} at ${money(parsed.rate!)}${parsed.taxable ? ', taxable' : ''}`}
           value={money(amount)} />
       )}
       <Actions>

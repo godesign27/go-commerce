@@ -72,3 +72,22 @@ test('tax rates said out loud are kept exactly', () => {
 test('a curly apostrophe from the iPhone keyboard still finds the customer', () => {
   assert.equal(draftFromDescription('Paint the Hendersons\u2019 living room, about twelve hours').customer, 'Henderson')
 })
+
+test('D-82: rooms and square feet said become per-unit lines; nothing is priced without a said rate', () => {
+  assert.deepEqual(shape('Paint three rooms, and 412.5 square feet of siding'), [
+    { description: 'Paint', quantity: 3000, unit: 'room', rate: null, source: undefined },
+    { description: 'Siding', quantity: 412500, unit: 'sq ft', rate: null, source: undefined },
+  ])
+  assert.deepEqual(shape('two rooms at $65 a room'), [
+    { description: 'Item', quantity: 2000, unit: 'room', rate: 6500, source: 'said' },
+  ])
+})
+
+test('D-82: measurements are never multiplied; the square feet are asked for', () => {
+  const draft = draftFromDescription('Refinish the deck, 12 by 14 feet')
+  assert.equal(draft.lines.length, 1)
+  assert.equal(draft.lines[0].quantity, null)
+  assert.equal(draft.lines[0].unit, 'sq ft')
+  assert.match(draft.lines[0].priceNote ?? '', /doesn’t multiply/)
+  assert.ok(questionsFor(draft).some((q) => q.kind === 'quantity'))
+})

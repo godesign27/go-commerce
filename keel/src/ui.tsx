@@ -260,8 +260,10 @@ export function Field({ label, hint, error, style, ...input }: TextInputProps & 
  * Pick one of a few options. Selected is shown by a check mark, a heavier outline and bold text,
  * never by colour alone; the accent stays reserved for actions. [Design-system gap: no chip or segmented control.]
  */
-export function Choice<T extends string>({ label, options, value, onChange, disabled = false, describe = (o) => o }: {
+export function Choice<T extends string>({ label, options, value, onChange, disabled = false, describe = (o) => o, speak }: {
   label: string; options: readonly T[]; value: T | null; onChange: (value: T) => void; disabled?: boolean; describe?: (option: T) => string
+  /** What VoiceOver reads for an option, when it differs from the text shown ("square feet" for "sq ft"). */
+  speak?: (option: T) => string
 }) {
   return (
     <YStack gap="$1">
@@ -270,7 +272,7 @@ export function Choice<T extends string>({ label, options, value, onChange, disa
         {options.map((option) => {
           const selected = option === value
           return (
-            <ChoiceOption key={option} label={describe(option)} selected={selected} disabled={disabled} onPress={() => onChange(option)} />
+            <ChoiceOption key={option} label={describe(option)} spoken={speak?.(option)} selected={selected} disabled={disabled} onPress={() => onChange(option)} />
           )
         })}
       </XStack>
@@ -278,9 +280,9 @@ export function Choice<T extends string>({ label, options, value, onChange, disa
   )
 }
 
-function ChoiceOption({ label, selected, disabled, onPress }: { label: string; selected: boolean; disabled: boolean; onPress: () => void }) {
+function ChoiceOption({ label, spoken, selected, disabled, onPress }: { label: string; spoken?: string; selected: boolean; disabled: boolean; onPress: () => void }) {
   return (
-    <Pressable accessibilityRole="radio" accessibilityLabel={label} accessibilityState={{ selected, checked: selected, disabled }}
+    <Pressable accessibilityRole="radio" accessibilityLabel={spoken ?? label} accessibilityState={{ selected, checked: selected, disabled }}
       disabled={disabled} onPress={onPress}>
       {({ pressed }) => (
         <XStack minHeight={44} minWidth={44} paddingHorizontal="$3" alignItems="center" justifyContent="center"
@@ -332,9 +334,9 @@ export function ListRow({ title, detail, trailing, extra, onPress, accessibility
   )
 }
 
-export function MoneyRow({ label, value, note, total = false }: { label: string; value: string; note?: string; total?: boolean }) {
+export function MoneyRow({ label, value, note, total = false, spoken }: { label: string; value: string; note?: string; total?: boolean; spoken?: string }) {
   return (
-    <XStack accessible accessibilityLabel={`${label}, ${value}${note ? `. ${note}` : ''}`} justifyContent="space-between"
+    <XStack accessible accessibilityLabel={`${spoken ?? label}, ${value}${note ? `. ${note}` : ''}`} justifyContent="space-between"
       alignItems="flex-start" gap="$2" paddingVertical={6} borderTopWidth={total ? 1 : 0} borderColor="$color" paddingTop={total ? '$2' : 6}>
       <YStack flex={1} minWidth={0} gap={2}>
         <Body strong={total}>{label}</Body>

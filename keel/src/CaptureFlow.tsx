@@ -11,7 +11,7 @@ import { SymbolView } from 'expo-symbols'
 import { ExpoSpeechRecognitionModule, useSpeechRecognitionEvent } from 'expo-speech-recognition'
 import { GoButton, GoCard } from '@go-commerce/mobile-design-system'
 import { draftFromDescription, questionsFor, type DraftProposal, type Question } from './drafter'
-import { parseQuantity, parseTaxRate, unitText, type EstimateLine, type TaxChoice } from './estimate'
+import { parseQuantity, parseTaxRate, unitPlural, type EstimateLine, type TaxChoice } from './estimate'
 import { readFlag, setFlag } from './drafts'
 import { ChatCapture } from './ChatCapture'
 import { APP_NAME } from './practice'
@@ -425,7 +425,7 @@ function ClarifyStep({ question, index, count, header, stack, answer }: {
   if (question.kind === 'quantity') {
     const quantity = value.trim() ? parseQuantity(value) : null
     const bad = value.trim() !== '' && quantity === null
-    const unitWord = question.unit === 'each' ? '' : ` (${unitText(2000, question.unit).replace(/^2\s*/, '')})`
+    const unitWord = question.unit === 'each' ? '' : ` (${unitPlural(question.unit)})`
     return (
       <Screen grouped={false} actions={stack(
         { key: 'skip', symbol: 'forward.end', fallback: '»', label: 'Skip — leave it unpriced for now', onPress: () => answer((p) => p) },

@@ -38,7 +38,7 @@ const HELP = `I didn’t catch a change there. Try something like “${EDIT_EXAM
 // ─── Words ────────────────────────────────────────────────────────────────────
 
 const NUMBER = `(?:\\d+(?:\\.\\d+)?|(?:twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(?:[-\\s](?:one|two|three|four|five|six|seven|eight|nine))?|zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen)(?:\\s+and\\s+a\\s+half)?|an?|half\\s+an?`
-const UNIT = `(?:hours?|hrs?|days?|gallons?|gals?|square\\s+(?:feet|foot)|sq\\.?\\s*ft\\.?|linear\\s+(?:feet|foot)|feet|foot|ft\\.?|each|items?|pieces?)`
+const UNIT = `(?:hours?|hrs?|days?|gallons?|gals?|square\\s+(?:feet|foot)|sq\\.?\\s*ft\\.?|linear\\s+(?:feet|foot)|feet|foot|ft\\.?|rooms?|each|items?|pieces?)`
 const PRICE = `\\$\\s?(\\d[\\d,]*(?:\\.\\d{1,2})?)|(\\d[\\d,]*(?:\\.\\d{1,2})?)\\s*(?:dollars|bucks)`
 const PER = `\\s*(?:per|an?|each|/|a\\s+piece)\\b(?:\\s*(${UNIT}))?|\\s+each\\b`
 
@@ -50,6 +50,7 @@ function unitOf(text: string | undefined): Unit | null {
   if (/^(?:gallons?|gals?)$/.test(t)) return 'gallon'
   if (/^(?:square\s+(?:feet|foot)|sq\.?\s*ft\.?)$/.test(t)) return 'sq ft'
   if (/^(?:linear\s+(?:feet|foot)|feet|foot|ft\.?)$/.test(t)) return 'linear ft'
+  if (/^rooms?$/.test(t)) return 'room'
   if (/^(?:each|items?|pieces?)$/.test(t)) return 'each'
   return null
 }

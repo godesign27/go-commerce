@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
-  blockers, lineAmount, parseQuantity, parseRate, parseTaxRate, taxOn, totals, unitText,
+  blockers, lineAmount, parseQuantity, parseRate, parseTaxRate, taxOn, totals, unitPlural, unitSpoken, unitText,
   type EstimateLine, type TaxChoice,
 } from './estimate.ts'
 
@@ -68,4 +68,25 @@ test('quantities read naturally', () => {
   assert.equal(unitText(2500, 'hour'), '2.5 hours')
   assert.equal(unitText(3000, 'each'), '3')
   assert.equal(unitText(120000, 'sq ft'), '120 sq ft')
+})
+
+test('MF-17 (D-82, S-90): per-unit lines — sq ft, linear ft and rooms — priced by code', () => {
+  // Rates reused from MF-1 ($65.00, $38.49) and MF-3 ($10.05); no new rates.
+  const unitLine = (quantity: number, unit: EstimateLine['unit'], r: number, taxable: boolean): EstimateLine =>
+    ({ key: String(Math.random()), description: 'Line', quantity, unit, rate: r, taxable })
+  const lines = [unitLine(412500, 'sq ft', 1005, false), unitLine(36750, 'linear ft', 3849, true), unitLine(3000, 'room', 6500, false)]
+  assert.deepEqual(lines.map(lineAmount), [414563, 141451, 19500]) // $4,145.63 · $1,414.51 · $195.00
+  const sums = totals(lines, rate(8250))
+  assert.equal(sums.subtotal, 575514) // $5,755.14
+  assert.equal(sums.tax, 11670) // 8.25% of $1,414.51 = $116.697 → $116.70
+  assert.equal(sums.total, 587184) // $5,871.84
+})
+
+test('room is a unit, and units read in full for VoiceOver', () => {
+  assert.equal(unitText(3000, 'room'), '3 rooms')
+  assert.equal(unitText(1000, 'room'), '1 room')
+  assert.equal(unitSpoken(412500, 'sq ft'), '412.5 square feet')
+  assert.equal(unitSpoken(1000, 'linear ft'), '1 linear foot')
+  assert.equal(unitPlural('room'), 'rooms')
+  assert.equal(unitPlural('sq ft'), 'sq ft')
 })
