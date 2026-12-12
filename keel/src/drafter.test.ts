@@ -88,6 +88,6 @@ test('D-82: measurements are never multiplied; the square feet are asked for', (
   assert.equal(draft.lines.length, 1)
   assert.equal(draft.lines[0].quantity, null)
   assert.equal(draft.lines[0].unit, 'sq ft')
-  assert.match(draft.lines[0].priceNote ?? '', /doesn’t multiply/)
+  assert.match(draft.lines[0].priceNote ?? '', /doesn’t work out areas from measurements/)
   assert.ok(questionsFor(draft).some((q) => q.kind === 'quantity'))
 })

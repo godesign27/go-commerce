@@ -124,13 +124,13 @@ function lineFrom(fragment: string): ProposedLine | null {
   let quantityNote: string | undefined
 
   // Measurements ("12 by 14", "12 x 14 feet") are never multiplied here: the area is asked for (D-82, S-90 AC 5).
-  // Copy [H] — pending the design team's wording (ux-copy, D-82).
+  // Copy: ux-copy §2b, M-02 measurements wording (DD-73) [H — design-team review].
   const dims = new RegExp(`\\s${FILLER}((?:${DIGITS}|${WORD})\\s*(?:by|x|×)\\s*(?:${DIGITS}|${WORD})(?:\\s*(?:feet|foot|ft\\.?))?)(?=[\\s,.;]|$)`, 'i').exec(rest)
   if (dims) {
     quantityFound = true
     quantity = null
     unit = 'sq ft'
-    quantityNote = `Heard “${dims[1].trim()}”. Keel doesn’t multiply measurements, so the square feet are left for you to say.`
+    quantityNote = `Heard “${dims[1].trim()}”. Keel doesn’t work out areas from measurements. Say or type the square feet.`
     rest = rest.replace(dims[0], ' ')
   }
 
