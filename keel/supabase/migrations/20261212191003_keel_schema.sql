@@ -1,5 +1,5 @@
 -- Keel's records in the shared CommerceOS project (Supabase kkypjbwkcjecrhetawlm), schema `keel` only.
--- DRAFT, NOT APPLIED. PM, 2026-12-12: CommerceOS is "Shared with Listly". So nothing here touches `public` or any
+-- Applied 2026-12-12 on the PM's "Apply now". PM, 2026-12-12: CommerceOS is "Shared with Listly". So nothing here touches `public` or any
 -- table Listly could use; shared tables (accounts, organisations) belong in their own PR, agreed with Listly.
 -- Owners are Supabase's built-in auth.users, which this migration only references.
 --

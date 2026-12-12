@@ -1,6 +1,6 @@
 #!/bin/bash
 # Tests the draft keel schema in a throwaway local Postgres with Supabase-like stubs. Nothing remote is touched.
-# Run: LC_ALL=en_US.UTF-8 bash supabase/test-keel-schema.sh supabase/migrations/20261212000000_keel_schema.sql
+# Run: LC_ALL=en_US.UTF-8 bash supabase/test-keel-schema.sh supabase/migrations/20261212191003_keel_schema.sql
 S=$(mktemp -d); B=/opt/homebrew/bin
 $B/initdb -D $S/data -U postgres -A trust >/dev/null || exit 1
 $B/pg_ctl -D $S/data -o "-p 54329 -k $S -c listen_addresses=''" -l $S/log start -w >/dev/null || exit 1
