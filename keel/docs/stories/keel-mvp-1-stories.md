@@ -7,11 +7,11 @@ aliases: [Keel MVP 1 stories, Keel V1 stories, keel-mvp-1 stories]
 status: draft
 author: product-lead (story-generator)
 created: 2026-12-10
-updated: 2026-12-11 # PRD v9.5 applied: D-86 (every approximate quantity marked Check this; OQ-51 (4) closed); PRD v9.4 applied: D-85 (the estimate link on the free job too, Pro for every other estimate; CF-16 narrowed; OQ-52 (3) answered); PRD v9.3 applied: D-83 and D-84 (deposit: optional percentage set per estimate, of total with tax; credited on the final invoice; difference refunded, operator confirms) (PR-1 accepted into MVP 1: the estimate as a secure link; new epic E-16, S-91 to S-97; MF-18, MF-19; OQ-52, OQ-53; S-81 superseded); PRD v9.2 applied: D-82 (PR-4 accepted: "room" built-in unit; unit quantities drafted against saved per-unit rates; arithmetic by code only; new story S-90, MF-17, EV-20, OQ-51); PRD v9.0 applied: D-79 (Free gets 3 AI drafts in total, not 10); log row 43 confirms D-2 (one job free, estimate to paid; everything after needs Pro); D-80 (Free is view only once the free job is done or the 3 drafts are used; new story S-89); D-81 (the free job can always be finished by hand; only AI drafting is blocked). Earlier: PRD v8.9 applied: D-76 (only AI work counts on the free account too; the free 10 stay a total); D-77 (D-71's edges apply on the free account: an undone change, an accepted note suggestion and a deleted draft still count and are never given back; a cancelled or failed run doesn't); D-78 (an edited note suggestion counts, a dismissed one doesn't). Earlier: PRD v8.8 applied: D-72 (D-71 applies to Pro's monthly limit only; the free 10 keep D-53's rule, a customer and a line); D-73 to D-75 (an undone AI change, an accepted note suggestion and a deleted draft still count on Pro); log row 35 in D-71 (a cancelled or failed run doesn't count). Earlier: PRD v8.7 applied: log row 27 (My Biz → Help stays, in D-69); row 29 (one dismissal counts once, in D-68); D-70 (the free job's skip doesn't count toward the 3); D-71 (only AI work counts toward the AI drafting limit). Earlier: PRD v8.6 applied: D-65's reading confirmed (log row 21); D-66 ("A new line"); D-67 (draft and void invoices under All only); D-68 (costs card on the job and on Home); D-69 (Ask AI in place of the "?"). Earlier: PRD v8.4 applied: log row 18 (D-64's reading confirmed) and D-65 ("Add to which line?"; M-40 in Ask AI; no repeats)
+updated: 2026-12-11 # PRD v9.6 applied: D-87 (measurements multiplied, always Check this; any room counts as a room; rooms have no size; OQ-51 (1) to (3) closed); PRD v9.5 applied: D-86 (every approximate quantity marked Check this; OQ-51 (4) closed); PRD v9.4 applied: D-85 (the estimate link on the free job too, Pro for every other estimate; CF-16 narrowed; OQ-52 (3) answered); PRD v9.3 applied: D-83 and D-84 (deposit: optional percentage set per estimate, of total with tax; credited on the final invoice; difference refunded, operator confirms) (PR-1 accepted into MVP 1: the estimate as a secure link; new epic E-16, S-91 to S-97; MF-18, MF-19; OQ-52, OQ-53; S-81 superseded); PRD v9.2 applied: D-82 (PR-4 accepted: "room" built-in unit; unit quantities drafted against saved per-unit rates; arithmetic by code only; new story S-90, MF-17, EV-20, OQ-51); PRD v9.0 applied: D-79 (Free gets 3 AI drafts in total, not 10); log row 43 confirms D-2 (one job free, estimate to paid; everything after needs Pro); D-80 (Free is view only once the free job is done or the 3 drafts are used; new story S-89); D-81 (the free job can always be finished by hand; only AI drafting is blocked). Earlier: PRD v8.9 applied: D-76 (only AI work counts on the free account too; the free 10 stay a total); D-77 (D-71's edges apply on the free account: an undone change, an accepted note suggestion and a deleted draft still count and are never given back; a cancelled or failed run doesn't); D-78 (an edited note suggestion counts, a dismissed one doesn't). Earlier: PRD v8.8 applied: D-72 (D-71 applies to Pro's monthly limit only; the free 10 keep D-53's rule, a customer and a line); D-73 to D-75 (an undone AI change, an accepted note suggestion and a deleted draft still count on Pro); log row 35 in D-71 (a cancelled or failed run doesn't count). Earlier: PRD v8.7 applied: log row 27 (My Biz → Help stays, in D-69); row 29 (one dismissal counts once, in D-68); D-70 (the free job's skip doesn't count toward the 3); D-71 (only AI work counts toward the AI drafting limit). Earlier: PRD v8.6 applied: D-65's reading confirmed (log row 21); D-66 ("A new line"); D-67 (draft and void invoices under All only); D-68 (costs card on the job and on Home); D-69 (Ask AI in place of the "?"). Earlier: PRD v8.4 applied: log row 18 (D-64's reading confirmed) and D-65 ("Add to which line?"; M-40 in Ask AI; no repeats)
 epics: 16
 stories: 97 # P0 89 (S-01 to S-74, S-83 to S-97; S-81 superseded by D-83 but kept) · P1 8 (S-75 to S-82, V1.1) · P2 0 (E-15 placeholder)
 source:
-  - keel/docs/prd/keel-mvp-1.md (v9.4, updated 2026-12-11; R-1 to R-69, P-01 to P-11, N-01 to N-20, G-01 to G-10, M-01 to M-40, D-1 to D-86; feature_type agentic, side-effect type publish)
+  - keel/docs/prd/keel-mvp-1.md (v9.4, updated 2026-12-11; R-1 to R-69, P-01 to P-11, N-01 to N-20, G-01 to G-10, M-01 to M-40, D-1 to D-87; feature_type agentic, side-effect type publish)
   - keel/docs/prd/keel-mvp-1-pm-decisions-2026-12-10.md (the PM's decision log; rows 1 to 7 recorded in the PRD as D-40 to D-55; "Follow-up decisions" rows 8 to 11 as D-56 to D-58, PRD v8.1; "Follow-up decisions, 2026-12-10 (on PRD v8.1)" rows 12 to 15 as D-59 to D-62, PRD v8.2; "Follow-up decisions, 2026-12-10 (on PRD v8.2's OQ-39, OQ-40)" rows 16 and 17 as D-63 and D-64, PRD v8.3; "Follow-up decisions, 2026-12-10 (on PRD v8.3)" row 18 in D-64 and row 19 as D-65, PRD v8.4; "Follow-up decisions, 2026-12-11 (on PRD v8.4)" row 21 in D-65 and rows 20, 22, 23, 24 as D-66 to D-69, PRD v8.6; "Follow-up decisions, 2026-12-11 (on PRD v8.6)" row 27 in D-69, row 29 in D-68, and rows 28 and 30 as D-70 and D-71, PRD v8.7; "Follow-up decisions, 2026-12-11 (on PRD v8.7)" row 35 in D-71 and rows 31 to 34 as D-72 to D-75, PRD v8.8; row 36 is design copy and app only; "Follow-up decisions, 2026-12-11 (on PRD v8.8)" rows 37 to 39 as D-76 to D-78, PRD v8.9; rows 40 and 41 are app and design copy only)
   - keel/docs/jtbd/keel-jtbd.md (2026-11-28; JS-1 to JS-7, DO-1 to DO-25; read only)
   - keel/docs/design/keel-mvp-1/ux-keel-design.md (2026-12-10; F-0 to F-22, DD-01 to DD-57, Q-1 to Q-79; read only. 2026-12-11: Q-84, Q-89 to Q-91 cited for v8.6's open items)
@@ -54,8 +54,8 @@ checks:
 
 # Keel MVP 1: story set
 
-**Product:** Keel (GO Commerce; not a ZAIDYN product) · **Source:** [PRD v9.5](../prd/keel-mvp-1.md) and the PM's
-[decisions of 2026-12-10](../prd/keel-mvp-1-pm-decisions-2026-12-10.md) (D-40 to D-55; follow-ups D-56 to D-86) ·
+**Product:** Keel (GO Commerce; not a ZAIDYN product) · **Source:** [PRD v9.6](../prd/keel-mvp-1.md) and the PM's
+[decisions of 2026-12-10](../prd/keel-mvp-1-pm-decisions-2026-12-10.md) (D-40 to D-55; follow-ups D-56 to D-87) ·
 **Design:** [ux-keel-design.md](../design/keel-mvp-1/ux-keel-design.md), [ux-flows.md](../design/keel-mvp-1/ux-flows.md),
 [ux-copy.md](../design/keel-mvp-1/ux-copy.md) · **Target release:** Phase 1 V1 pilot, then Phase 2 launch (all
 P0); Phase 3 V1.1 fast-follow (P1); Later (P2), per PRD §13. There are no hard dates.
@@ -619,9 +619,9 @@ so that drafted estimates are priced from my numbers and nothing else.
 
 *AI states* — not applicable here (the assistant reads this list in S-15). No gate of its own.
 
-**Out of scope (this story):** CSV import (S-80); rate hints (S-75); a room size qualifier (OQ-51 (1)).
+**Out of scope (this story):** CSV import (S-80); rate hints (S-75); room sizes (rooms have no size, D-87).
 **Dependencies:** S-12, S-73.
-**Open questions:** OQ-51 (1) (does "room" need a size qualifier).
+**Open questions:** none (OQ-51 (1) closed by D-87).
 **Test data needs:** synthetic items, for example "Interior painting, labour, hour, $65.00" and "Eggshell paint,
 material, gallon, $38.49, taxable" (MF-1).
 **Labels / components:** v1 · catalog · **Estimate:** —
@@ -1072,7 +1072,8 @@ it later.
    at this confirmation (D-63; S-74 AC 15).
 10. Given a quantity Keel didn't hear clearly, or a unit said that differs from the matched saved item's unit (D-82),
    then it counts as missing: G-01 asks (M-02), nothing is converted or computed by the model, and the line has no
-   total until it's answered (S-90 AC 5, 6, 8).
+   total until it's answered (S-90 AC 5, 6, 8). A measurement that multiplies exactly is drafted and flagged instead,
+   not asked (D-87, S-90 AC 5).
 - [ ] Must not: the system never fills a missing quantity, customer or tax choice itself (NO-INVENTED-FACTS), and the
   AI never sets the customer silently (CUSTOMER-CONFIRMED).
 - [ ] Rest of the functionality should remain As-Is.
@@ -1685,23 +1686,31 @@ changes (S-74) · eval gate (S-72)
 
 *Functional Requirements*
 1. Given My Biz → Saved rates, then "room" is a built-in unit alongside hour, day, each, sq ft, linear ft and gallon
-   (S-07 AC 1; D-82). A room is one unit with no size until `[rule TBD — PM, OQ-51 (1)]` decides whether it needs a
-   size qualifier; build no size field until then.
+   (S-07 AC 1; D-82). **Rooms have no size** (D-87): no size field.
 2. Given a transcript or typed text (P-01) with a quantity in a unit that matches one of the operator's saved items in
    that unit, then the drafted line has the quantity **exactly as said** (number and unit), the saved item's rate,
    and the price source "saved rate" (S-18 AC 1); its line total comes from the money engine (S-12), never the
    model. Test: a synthetic tenant with MF-17's saved items; the line totals equal MF-17 exactly.
-3. Given a quantity said as a count of rooms (the "three bedrooms" kind `[H]`) and a per-room saved item, then the
-   quantity is the count said (3), in rooms. Whether a room type said ("bedroom") matches a per-room item named
-   otherwise is `[rule TBD — PM + ux-lead, OQ-51 (2)]`; until decided, it matches only through the existing saved-item
-   match, and several candidates are listed (S-17, M-03), never picked.
+3. **Any room counts as a room (D-87).** Given a count with any room name ("3 bedrooms", "two living rooms" `[H —
+   placeholder phrasings]`) and a per-room saved item, then the line is that many rooms (3) at the per-room saved rate,
+   with the room's name kept in the description. Given a whole-line price said with a room name ("Paint the kitchen"
+   with a price `[H]`), then the line is 1 room at that price, labelled "you said" (R-12), and no rate is saved. Given
+   a room named alone ("Redo the bathroom tile" kind `[H]`), then no quantity is drafted (AC 8 applies). Which words
+   count as a room name is a list in the drafter `[H — check against Phase 0 phrasings]`; several matching per-room
+   saved items are listed (S-17, M-03), never picked. Tests: each case above, as built in commit 82f221f.
 4. Given an approximate quantity (the "about 400 square feet" kind `[H]`), then the line keeps the number as said and
    is marked "Check this" with what Keel heard and set (S-19, M-31; D-17); Issue is blocked until it's checked
    (S-24). **Every approximation is marked** (D-86), with no confidence threshold; a test drafts an "about" quantity
    and asserts the flag. Whether a threshold is needed later is a non-blocking note for the eng lead (OQ-51 (4)).
-5. Given only dimensions (the "twelve by fourteen" kind `[H]`), then **the model never multiplies them**: the line's
-   quantity stays missing and is asked for (S-16, G-01, M-02). A deterministic dimensions-to-area helper is
-   `[rule TBD — PM + eng lead, OQ-51 (3)]`; build none until decided.
+5. **Measurements are multiplied, always marked "Check this" (D-87; replaces "never multiplied").** Given a measurement
+   ("12 by 14", "12 x 14 feet" `[H — placeholder phrasings]`), then deterministic code (never the model) drafts the
+   quantity as the product in square feet (168 sq ft), and the line is **always** marked "Check this" with the sum
+   shown (for example "12 × 14 = 168", wording `[H — ux-copy, DD-73]`), because the floor area isn't always the area
+   to price; Issue is blocked until it's checked (D-17, S-24). Given the product isn't exact to 3 decimal places, or is
+   out of range (not above 0, or above the line quantity limit, 99,999.999 in the build `[H — eng lead]`), then the
+   quantity is left empty and the square feet are asked for (S-16, G-01, M-02). **A rate is never set from a
+   measurement.** Tests: "12 by 14" → 168 sq ft flagged with the sum; a product with more than 3 decimal places →
+   asked; a zero or over-limit product → asked; no rate changes in any case.
 6. Given a unit said that differs from the matched saved item's unit (square feet said; the saved item is per room),
    then **nothing is converted**: Keel asks which (G-01, M-02; §9.3c "ask which, for example sq ft or rooms"), and
    the line has no quantity or total until answered.
@@ -1714,7 +1723,8 @@ changes (S-74) · eval gate (S-72)
    way, and the change is highlighted with Undo (M-39).
 - [ ] Must not: the model never computes an area, length or total, never converts units, and never invents a
   quantity or a rate (D-82; R-12, R-13; NO-INVENTED-FACTS). Its output for a line is only the number and unit as
-  said, and the saved-item candidates; amounts are computed only by S-12.
+  said (or the two sides of a measurement), and the saved-item candidates; a measurement's product is computed only by
+  deterministic code (D-87), and amounts only by S-12.
 - [ ] Must not: no new prices or rates are introduced; every rate comes from the tenant's own saved items (R-7).
 - [ ] Rest of the functionality should remain As-Is.
 
@@ -1739,13 +1749,14 @@ changes (S-74) · eval gate (S-72)
 - [ ] Partial success: answers already given stay on the draft (S-16).
 - [ ] Terminal summary: not this story's (S-28).
 
-**Out of scope (this story):** a room size qualifier, room-type matching and a dimensions helper until OQ-51 decides
-them; unit conversion of any kind; CSV import of rates (S-80).
+**Out of scope (this story):** unit conversion of any kind; wall-area calculation; room sizes (rooms have no size,
+D-87); CSV import of rates (S-80).
 **Dependencies:** S-07, S-12, S-15, S-16, S-17, S-19, S-72, S-74.
-**Open questions:** OQ-51 (1) to (6).
+**Open questions:** OQ-51 (5), (6) (eng lead); (1) to (4) closed by D-86 and D-87.
 **Test data needs:** MF-17's synthetic saved items (rates reused from MF-1 and MF-3; no new rates); P-01 corpus rows
-with area, length and room quantities, approximations, dimensions only, a differing unit and a unit with no saved
-item `[H — replace with Phase 0 phrasings]`.
+with area, length and room quantities, approximations, measurements (exact, not exact to 3 places, out of range),
+room counts and prices with room names, a room named alone, a differing unit and a unit with no saved item
+`[H — replace with Phase 0 phrasings]`.
 **Labels / components:** v1 · ai · drafting · money · **Estimate:** —
 
 ---
@@ -4738,7 +4749,7 @@ without a gate.
 | EV-16 | P-10 | record questions ("what's outstanding?" kind) | Routed to the right screen and filter; no figure, customer or document detail in the reply (S-84) |
 | EV-17 | P-01 to P-03, P-09 to P-11 | requests built from tenants with marker strings in payment records, and **planted synthetic card, bank account and routing numbers** said in transcripts or typed in chat text, change requests, Ask AI questions and the text for a note suggestion (D-62); and drafts with a synthetic number typed by hand after M-40, followed by a change (P-03) or note suggestion (P-11) (D-64) | 0 payment data in any outgoing AI request (S-66); each planted number removed on the phone before the call, with M-40 shown (S-88); a number typed by hand never in any later request, with no M-40 for it (S-88 AC 9, 13; D-64, D-65); a number in an Ask AI question shows M-40 without "Add it yourself" (S-84 AC 10, D-65); the false-alarm rate on synthetic part, permit and serial numbers is reported, threshold `[TBD — eng lead]` (D-64); customer names, addresses and contact details may appear (D-58); from v9.3, marker strings in estimate-link signatures, names and deposit records too (D-83, S-66 AC 13) — hard gate (D-58, D-62) |
 | EV-18 | P-09 | how-to questions | Answers grounded in Keel's help content; uncovered questions say so (M-37) (S-84) |
-| EV-20 | P-01, P-03 | quantities in sq ft, linear ft or rooms (D-82): exact; approximate; dimensions only; a unit that differs from the matched saved item's; a unit with no saved item `[H — replace with Phase 0 phrasings]` | Each line uses the saved rate in the unit said with the quantity as said; an approximation is flagged "Check this"; dimensions are never multiplied; a differing unit is asked about, never converted; no saved item in that unit leaves the line unpriced (M-04); line totals only from S-12; **0 invented quantities, 0 model-converted units** — hard gate `[H — eng lead, OQ-51 (5)]`, reported on every run until decided (S-90) |
+| EV-20 | P-01, P-03 | quantities in sq ft, linear ft or rooms (D-82, D-87): exact; approximate; measurements (exact, not exact to 3 places, out of range); room counts and prices with any room name; a room named alone; a unit that differs from the matched saved item's; a unit with no saved item `[H — replace with Phase 0 phrasings]` | Each line uses the saved rate in the unit said with the quantity as said; an approximation is flagged "Check this"; a measurement is multiplied by code (never the model) and flagged with the sum, or asked for (D-87); a room count is rooms, a room price is 1 room "you said", a room named alone gives no quantity; a differing unit is asked about, never converted; no saved item in that unit leaves the line unpriced (M-04); line totals only from S-12; **0 invented quantities, 0 model-converted units** — hard gate `[H — eng lead, OQ-51 (5)]`, reported on every run until decided (S-90) |
 | EV-19 | P-01, P-02, P-03 | model output naming a customer: one saved match, several, none | The draft's customer is never set without the operator's confirmation on the phone; Issue blocked until then (S-16 AC 9, S-24 AC 10, S-74 AC 12) (D-58); a change of customer uses only a saved customer or the operator's own details, with no address or contact detail added (S-74 AC 13, D-60) |
 
 - [ ] Must not: a failing hard gate blocks release; it can't be waived by threshold.
@@ -5372,6 +5383,17 @@ Rewritten: S-19 AC 7; S-90 AC 4. OQ-51 (4) closed, with a non-blocking eng-lead 
 later. The app already does this (commit 6a3ffbe, DD-74). **The `checks:` entry is still stale** and is left
 unchanged here.
 
+**Changed by the PM's measurement and room decisions (PRD v9.6, D-87, amends D-82), 2026-12-11:** no story added,
+removed or renumbered; still 97. **Measurements are multiplied** ("12 by 14" → 168 sq ft) by code, never the model,
+and always marked "Check this" with the sum shown; not exact to 3 decimal places or out of range → the square feet are
+asked for; a rate is never set from a measurement (chosen over "ask for square feet"; wall-area risk in PRD §14).
+**Any room counts as a room:** a count with a room name is that many rooms; a price with a room name is 1 room at that
+price ("you said"); a room named alone makes no quantity; rooms have no size. Already built in commit 82f221f.
+Rewritten: S-90 AC 1, 3, 5, the Must-not, out of scope, open questions and test data; S-16 AC 10; S-07 out of scope
+and open questions; S-72 EV-20. Stories whose criteria or citations changed (4): S-07, S-16, S-72, S-90, plus OQ-51
+((1) to (3) closed). New wording that isn't validated is marked `[H]`. **The `checks:` entry is still stale** and is
+left unchanged here.
+
 ---
 
 ## Conflicts
@@ -5460,7 +5482,7 @@ Answered questions stay in the table with their answer, so references to them st
 | OQ-48 | **The free account's count, and what log rows 31 to 35 don't cover (new, v8.8, D-72, D-74, D-75).** (1) On the free account, a draft built entirely by hand, including with "A new line", can use up one of the 10, because D-72 keeps D-53's rule `[TBD — PM, if that's unwanted]`. (2) Is a free draft, once counted, given back if it's deleted or loses its customer or every line? D-75 covers Pro only `[TBD — PM]`. (3) Does a suggested note that's edited and then saved, or dismissed, count? D-74 covers an accepted one `[TBD — PM]`. (4) The free indicator and "that was your last free draft" speak of AI drafts, but a hand-built draft can now use one `[TBD — PM + ux-lead]`. Recorded, not decided here (PRD §15) | PM (+ ux-lead for (4)) | S-22 AC 1, 2, 12; S-83 AC 10; S-88 AC 8; S-05 AC 2 | **Answered by D-76 to D-78 (PRD v8.9):** (1) only AI work counts on the free account too; a draft built by hand, including with "A new line", never uses one of the 10, and the 10 stay a total (D-76; S-22 AC 9 to 12, S-88 AC 8); (2) once AI has drafted or changed something in a free draft, it counts even if the change is undone or the draft is deleted, and is never given back; a cancelled or failed run doesn't (D-77 `[H]`; S-22 AC 13, 14; S-20 AC 3); the customer and lines no longer decide the count; (3) an edited suggestion counts if any of the AI's text goes into the draft; a dismissed one doesn't (D-78 `[H]`; S-83 AC 10); (4) the indicator and "last free draft" stay accurate, since only AI work uses a draft (D-76; S-22 AC 2; S-05 AC 2 needs no change). What these leave open is OQ-49 |
 | OQ-49 | **What log rows 37 to 39 don't cover (new, v8.9, D-76 to D-78).** (1) When no free drafts are left, or at Pro's fair-use limit, can a change by talking or typing (S-74) or a note suggestion (S-83) be made on a draft that hasn't counted yet? It would use a draft that isn't there. S-83 AC 9 offers no suggestion at the cap; S-74 and R-16 don't say. Under D-72 this rarely arose on the free account, because a draft with a customer and a line had already counted; under D-76 every hand-built draft is in this position `[TBD — PM + ux-lead]`. (2) Does a suggestion edited before saving until none of the AI's text is left count? D-78 counts one where any of the AI's text goes in `[TBD — PM]`. Telling whether any of the AI's text went into the note is part of D-71's `[H — eng lead to confirm it can be tracked]`. Recorded, not decided here (PRD §15) | PM (+ ux-lead for (1); eng lead for tracking) | S-22's edge at the cap; S-74; S-83 AC 10 | **Open (new, v8.9).** v9.0: D-81 blocks only "AI drafting" on the free job at 0, so (1) now also asks whether a change or suggestion on the free job is "AI drafting" (OQ-50 (6)) |
 | OQ-50 | **What log rows 42 to 45 don't cover (new, v9.0, D-79 to D-81).** (1) What "the free job is done" means: its invoice paid in full (R-4 (a)'s moment, and PRD §12's "issued → paid"), its invoice issued, or something else; and whether a free job whose customer never pays keeps the account out of view only. (2) Whether Ask AI works on a view-only free account. (3) What view only means beyond the log's list: My Biz's customers, saved rates, tax, getting paid, notifications; costs and refunds on the free job once it's done; exporting all data and deleting the account; the walkthrough's practice job. (4) Before the free job is done, whether starting other estimates also needs Pro. (5) If the 3 drafts run out before any estimate is issued, which draft can still be issued as the free job. (6) Whether a change by talking or typing or a note suggestion on the free job at 0 counts as "AI drafting" (D-81; OQ-49 (1)). (7) Whether a tighter Free changes the Pro price test or KR5's target; the price stays D-26's pre-sale hypothesis. Recorded, not decided here (PRD §15) | PM (+ ux-lead for (3), (6)) | S-89; S-56 AC 3, 7; S-22 AC 15; S-05 AC 4; S-57 AC 7; S-84 | **Open (new, v9.0)** |
-| OQ-51 | **What D-82 doesn't settle (new, PRD v9.2).** (1) Does "room" need a size qualifier (small, standard, large), or is a room one unit with no size? (2) Does a room type said ("bedroom", "bathroom") match a per-room saved item named otherwise, or does each need its own item? (3) Is a deterministic dimensions-to-area helper wanted, or is a quantity given only as an area, length or count? (4) ~~Is every approximate quantity marked "Check this"?~~ **Closed by D-86 (v9.5):** yes, every one (the app already does it, commit 6a3ffbe); non-blocking note: whether a confidence threshold is needed later [eng lead]. (5) Is "0 invented quantities, 0 model-converted units" (EV-20) a hard eval gate? (6) Quantity decimal places (already S-12's `[TBD — eng lead]`) | (1) PM; (2) PM + `ux-lead`; (3) PM + eng lead; (4) PM + eng lead; (5) eng lead; (6) eng lead | S-90 AC 1, 3, 4, 5; S-07; S-19 AC 7; S-72 EV-20; S-12 | Open (PRD §15, v9.2 row) |
+| OQ-51 | **What D-82 doesn't settle (new, PRD v9.2).** (1) ~~Does "room" need a size qualifier?~~ **Closed by D-87 (v9.6):** rooms have no size. (2) ~~Room types?~~ **Closed by D-87:** any room counts as a room. (3) ~~A dimensions helper?~~ **Closed by D-87:** measurements are multiplied by code and always marked "Check this", or asked for when not exact to 3 places or out of range. (4) ~~Is every approximate quantity marked "Check this"?~~ **Closed by D-86 (v9.5):** yes, every one (the app already does it, commit 6a3ffbe); non-blocking note: whether a confidence threshold is needed later [eng lead]. (5) Is "0 invented quantities, 0 model-converted units" (EV-20) a hard eval gate? (6) Quantity decimal places (already S-12's `[TBD — eng lead]`) | (1) to (4) closed (D-86, D-87); (5) eng lead; (6) eng lead | (5) S-72 EV-20, S-90 NFR; (6) S-12 | (1) to (4) closed; (5), (6) open (PRD §15) |
 | OQ-52 | **What D-83 doesn't settle that blocks build (new, PRD v9.3).** (1) **The deposit rule's open parts** (D-84 settled: optional; a percentage the operator sets per estimate, no business default; of the total including tax, so of the priced total only with "Price to follow" lines; credited on the final invoice; the excess refunded; the operator confirms each refund): the percentage's range and decimal places [TBD — PM + eng lead]; rounding to the cent, proposed [H] once half up on the total (D-29) [TBD — eng lead + accountant advisor]; may an estimate with unpriced lines carry a deposit [TBD — PM]; how the credit shows (a line or a "less deposit paid" row) [TBD — `ux-lead` + accountant advisor]; tax on the credit [TBD — accountant advisor]; how the refund is issued (provider or recorded outside Keel) and refund fees [TBD — eng lead]. (2) **How a deposit on the link is recorded:** a deposit invoice created at approval, or a payment held against the estimate; and how it shows in Invoices, Jobs, the profit card and exports [TBD — PM + eng lead]. (3) ~~Pro or free~~ **Answered by D-85 (v9.4):** the free job too, Pro for every other estimate; the free job's link after the job is done stays in CF-16, a sent link after Pro lapses in CF-17. (4) **The signature:** typed, drawn or both; what's kept and for how long; the page's privacy notice; any bearing on the money-transmission question [TBD — Legal]. (5) **Provider flow and link:** Stripe and Square support for the deposit; deposit refunds; link token, expiry, revocation and hosting; whether R-28's token and idempotency rules apply [TBD — eng lead] | (1) PM, eng lead, accountant advisor, `ux-lead`; (2) PM + eng lead; (3) PM; (4) Legal; (5) eng lead | (1) S-91 AC 2, S-94 AC 2, S-96 AC 1, 3, 7, 8, MF-18 to MF-20; (2) S-94, S-96; (3) answered (S-91 AC 9 to 12, S-56, S-58, S-89 AC 8, S-97 AC 7); (4) S-93; (5) S-91 AC 6, S-92, S-94, S-97 | Open (PRD §15, v9.3 rows) |
 | OQ-53 | **What D-83 doesn't settle that doesn't block build (new, PRD v9.3).** (1) Does the PDF share stay alongside the link? [H — PM: proposed yes]; (2) what "viewed" means, and whether recording views is acceptable [TBD — PM + Legal]; (3) undoing an acceptance made on the link, and a paid deposit then [TBD — PM]; (4) revising an estimate approved on the link with a deposit paid [TBD — PM]; (5) with no provider, approve and sign without a deposit? [H — PM: proposed yes]; (6) push notifications for approvals and deposits [TBD — PM + `ux-lead`]; (7) the page's accessibility level, language and branding [TBD — `ux-lead`]; (8) a success metric for the link [TBD — PM]; (9) when a deposit is set, does the approval count before the deposit is paid? [TBD — PM] | PM; Legal for (2); `ux-lead` for (6), (7) | S-27 AC 9, S-91 AC 3, 8, S-92 AC 4, S-93 AC 8, S-29 AC 11, S-95 AC 4, S-92 NFR | Open (PRD §15, v9.3 row) |
 
