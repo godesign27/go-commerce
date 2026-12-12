@@ -7,11 +7,11 @@ aliases: [Keel MVP 1 stories, Keel V1 stories, keel-mvp-1 stories]
 status: draft
 author: product-lead (story-generator)
 created: 2026-12-10
-updated: 2026-12-11 # PRD v9.8 applied: D-88 (S-98 to S-100 added for R-70, R-71; S-93, S-95, S-97 edited; OQ-54); PRD v9.6 applied: D-87 (measurements multiplied, always Check this; any room counts as a room; rooms have no size; OQ-51 (1) to (3) closed); PRD v9.5 applied: D-86 (every approximate quantity marked Check this; OQ-51 (4) closed); PRD v9.4 applied: D-85 (the estimate link on the free job too, Pro for every other estimate; CF-16 narrowed; OQ-52 (3) answered); PRD v9.3 applied: D-83 and D-84 (deposit: optional percentage set per estimate, of total with tax; credited on the final invoice; difference refunded, operator confirms) (PR-1 accepted into MVP 1: the estimate as a secure link; new epic E-16, S-91 to S-97; MF-18, MF-19; OQ-52, OQ-53; S-81 superseded); PRD v9.2 applied: D-82 (PR-4 accepted: "room" built-in unit; unit quantities drafted against saved per-unit rates; arithmetic by code only; new story S-90, MF-17, EV-20, OQ-51); PRD v9.0 applied: D-79 (Free gets 3 AI drafts in total, not 10); log row 43 confirms D-2 (one job free, estimate to paid; everything after needs Pro); D-80 (Free is view only once the free job is done or the 3 drafts are used; new story S-89); D-81 (the free job can always be finished by hand; only AI drafting is blocked). Earlier: PRD v8.9 applied: D-76 (only AI work counts on the free account too; the free 10 stay a total); D-77 (D-71's edges apply on the free account: an undone change, an accepted note suggestion and a deleted draft still count and are never given back; a cancelled or failed run doesn't); D-78 (an edited note suggestion counts, a dismissed one doesn't). Earlier: PRD v8.8 applied: D-72 (D-71 applies to Pro's monthly limit only; the free 10 keep D-53's rule, a customer and a line); D-73 to D-75 (an undone AI change, an accepted note suggestion and a deleted draft still count on Pro); log row 35 in D-71 (a cancelled or failed run doesn't count). Earlier: PRD v8.7 applied: log row 27 (My Biz → Help stays, in D-69); row 29 (one dismissal counts once, in D-68); D-70 (the free job's skip doesn't count toward the 3); D-71 (only AI work counts toward the AI drafting limit). Earlier: PRD v8.6 applied: D-65's reading confirmed (log row 21); D-66 ("A new line"); D-67 (draft and void invoices under All only); D-68 (costs card on the job and on Home); D-69 (Ask AI in place of the "?"). Earlier: PRD v8.4 applied: log row 18 (D-64's reading confirmed) and D-65 ("Add to which line?"; M-40 in Ask AI; no repeats)
-epics: 16
-stories: 100 # P0 89 (S-01 to S-74, S-83 to S-97; S-81 superseded by D-83 but kept) · P1 8 (S-75 to S-82, V1.1) · P2 0 (E-15 placeholder) · priority [TBD — PM] 3 (S-98 to S-100, D-88)
+updated: 2026-12-12 # PRD v9.9 applied: D-89 (E-17, S-101 to S-106 for R-72 to R-77; OQ-55); PRD v9.8 applied: D-88 (S-98 to S-100 added for R-70, R-71; S-93, S-95, S-97 edited; OQ-54); PRD v9.6 applied: D-87 (measurements multiplied, always Check this; any room counts as a room; rooms have no size; OQ-51 (1) to (3) closed); PRD v9.5 applied: D-86 (every approximate quantity marked Check this; OQ-51 (4) closed); PRD v9.4 applied: D-85 (the estimate link on the free job too, Pro for every other estimate; CF-16 narrowed; OQ-52 (3) answered); PRD v9.3 applied: D-83 and D-84 (deposit: optional percentage set per estimate, of total with tax; credited on the final invoice; difference refunded, operator confirms) (PR-1 accepted into MVP 1: the estimate as a secure link; new epic E-16, S-91 to S-97; MF-18, MF-19; OQ-52, OQ-53; S-81 superseded); PRD v9.2 applied: D-82 (PR-4 accepted: "room" built-in unit; unit quantities drafted against saved per-unit rates; arithmetic by code only; new story S-90, MF-17, EV-20, OQ-51); PRD v9.0 applied: D-79 (Free gets 3 AI drafts in total, not 10); log row 43 confirms D-2 (one job free, estimate to paid; everything after needs Pro); D-80 (Free is view only once the free job is done or the 3 drafts are used; new story S-89); D-81 (the free job can always be finished by hand; only AI drafting is blocked). Earlier: PRD v8.9 applied: D-76 (only AI work counts on the free account too; the free 10 stay a total); D-77 (D-71's edges apply on the free account: an undone change, an accepted note suggestion and a deleted draft still count and are never given back; a cancelled or failed run doesn't); D-78 (an edited note suggestion counts, a dismissed one doesn't). Earlier: PRD v8.8 applied: D-72 (D-71 applies to Pro's monthly limit only; the free 10 keep D-53's rule, a customer and a line); D-73 to D-75 (an undone AI change, an accepted note suggestion and a deleted draft still count on Pro); log row 35 in D-71 (a cancelled or failed run doesn't count). Earlier: PRD v8.7 applied: log row 27 (My Biz → Help stays, in D-69); row 29 (one dismissal counts once, in D-68); D-70 (the free job's skip doesn't count toward the 3); D-71 (only AI work counts toward the AI drafting limit). Earlier: PRD v8.6 applied: D-65's reading confirmed (log row 21); D-66 ("A new line"); D-67 (draft and void invoices under All only); D-68 (costs card on the job and on Home); D-69 (Ask AI in place of the "?"). Earlier: PRD v8.4 applied: log row 18 (D-64's reading confirmed) and D-65 ("Add to which line?"; M-40 in Ask AI; no repeats)
+epics: 17
+stories: 106 # P0 89 (S-01 to S-74, S-83 to S-97; S-81 superseded by D-83 but kept) · P1 8 (S-75 to S-82, V1.1) · P2 0 (E-15 placeholder) · priority [TBD — PM] 9 (S-98 to S-100, D-88; S-101 to S-106, D-89)
 source:
-  - keel/docs/prd/keel-mvp-1.md (v9.8, updated 2026-12-11; R-1 to R-71, P-01 to P-11, N-01 to N-20, G-01 to G-10, M-01 to M-45, D-1 to D-88; feature_type agentic, side-effect type publish)
+  - keel/docs/prd/keel-mvp-1.md (v9.9, updated 2026-12-11; R-1 to R-77, P-01 to P-11, N-01 to N-20, G-01 to G-10, M-01 to M-50, D-1 to D-89; feature_type agentic, side-effect type publish)
   - keel/docs/prd/keel-mvp-1-pm-decisions-2026-12-10.md (the PM's decision log; rows 1 to 7 recorded in the PRD as D-40 to D-55; "Follow-up decisions" rows 8 to 11 as D-56 to D-58, PRD v8.1; "Follow-up decisions, 2026-12-10 (on PRD v8.1)" rows 12 to 15 as D-59 to D-62, PRD v8.2; "Follow-up decisions, 2026-12-10 (on PRD v8.2's OQ-39, OQ-40)" rows 16 and 17 as D-63 and D-64, PRD v8.3; "Follow-up decisions, 2026-12-10 (on PRD v8.3)" row 18 in D-64 and row 19 as D-65, PRD v8.4; "Follow-up decisions, 2026-12-11 (on PRD v8.4)" row 21 in D-65 and rows 20, 22, 23, 24 as D-66 to D-69, PRD v8.6; "Follow-up decisions, 2026-12-11 (on PRD v8.6)" row 27 in D-69, row 29 in D-68, and rows 28 and 30 as D-70 and D-71, PRD v8.7; "Follow-up decisions, 2026-12-11 (on PRD v8.7)" row 35 in D-71 and rows 31 to 34 as D-72 to D-75, PRD v8.8; row 36 is design copy and app only; "Follow-up decisions, 2026-12-11 (on PRD v8.8)" rows 37 to 39 as D-76 to D-78, PRD v8.9; rows 40 and 41 are app and design copy only)
   - keel/docs/jtbd/keel-jtbd.md (2026-11-28; JS-1 to JS-7, DO-1 to DO-25; read only)
   - keel/docs/design/keel-mvp-1/ux-keel-design.md (2026-12-10; F-0 to F-22, DD-01 to DD-57, Q-1 to Q-79; read only. 2026-12-11: Q-84, Q-89 to Q-91 cited for v8.6's open items)
@@ -87,7 +87,7 @@ P0); Phase 3 V1.1 fast-follow (P1); Later (P2), per PRD §13. There are no hard 
   every number here comes from the PRD.
 - **Estimates are blank.** GO Commerce has no tracker and no estimation scale yet.
 - **Story IDs are durable.** Keep an ID with its story through splits and merges; a new story gets the next
-  unused ID (S-101 onward). Never renumber.
+  unused ID (S-107 onward). Never renumber.
 
 ### Baseline criteria (referenced by name, not repeated)
 
@@ -190,6 +190,7 @@ No fixture asserts them. MF-15 and MF-16 were checked with decimal arithmetic (P
 | E-05 | Issue, PDF and share | V1 | P0 | S-24 to S-28 |
 | E-06 | Estimate answers: accept, decline, expire, revise | V1 | P0 | S-29 to S-32 |
 | E-16 | The estimate link: review, approve, sign, pay a deposit (D-83); ask for changes and a thread (D-88) | V1 | P0 (S-91 to S-97); `[TBD — PM]` (S-98 to S-100) | S-91 to S-97 (blocked on OQ-52 (1), (2), (4), (5)); S-98 to S-100 (blocked on OQ-54) |
+| E-17 | Morning briefing, read only and opt in (D-89) | TBD | `[TBD — PM]` | S-101 to S-106 (blocked on the backend and OQ-55; S-105 on the eng lead's stale-data threshold) |
 | E-07 | Invoicing | V1 | P0 | S-33 to S-36 |
 | E-08 | Getting paid: provider, pay links, payments, refunds, Invoices, notifications | V1 | P0 | S-37 to S-48, S-86 |
 | E-09 | Jobs, Home, costs and the job profit card | V1 | P0 | S-49 to S-55, S-85 |
@@ -2750,6 +2751,238 @@ so that questions get answered in one place, next to the document they're about.
 **Test data needs:** SYNTH: a thread between "Test Painting Co." and "Sam Rivera" with synthetic messages; a planted
 synthetic card number in one message; a thread across v1 and v2.
 **Labels / components:** v1 · estimate-link · web · messaging · **Estimate:** —
+
+---
+
+# E-17 Morning briefing (priority [TBD — PM], D-89)
+
+Read-only, opt-in daily summary delivered outside the app (PRD R-72 to R-77). **Every story is blocked** on the
+shared backend (no records leave the phone today) and on OQ-55; S-105 also on the eng lead's stale-data threshold
+(OQ-55 (11)). Delivery channel (OQ-55 (2)) and privacy option (OQ-55 (3), `[TBD — PM + Legal]`) are not chosen, so
+the stories describe behaviour common to every option and build nothing channel-specific until decided.
+
+---
+
+## [S-101] Turn the morning briefing on or off, knowing what's sent (priority [TBD — PM])
+
+**Format:** User story · **Dimensions:** UI · Backend
+**Story Summary (Description):** As a solo tradesperson, I want to choose whether I get a morning briefing, and see
+what it sends and to whom before I turn it on, so that nothing about my customers leaves Keel without my say.
+**Design:** none yet `[design — ux-lead]` (M-46 by ID; where it sits in My Biz)
+**Traces to:** D-89 · R-72 · R-77 · D-58 · D-85 · DO-24
+**Status:** **Blocked** on the backend; OQ-55 (1) release and priority, (2) delivery, (3) privacy, (5) time of day,
+(9) Free or Pro.
+**Applicable for:** every operator; Free or Pro `[rule TBD — PM, OQ-55 (9)]`.
+**Impact areas:** My Biz settings · S-102 to S-106
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given a new operator, then the briefing is off and nothing is sent until they turn it on (R-72 AC 1).
+2. Given turning it on, then M-46 shows which data goes where for the delivery option chosen, before it's on
+   (R-72 AC 2); the options offered are only those the PM approves (OQ-55 (2)).
+3. Given turning it on, then the operator picks a time `[rule TBD — PM, OQ-55 (5)]`.
+4. Given turning it off, then no further briefing is sent, and a GPT action or MCP connection loses access at once
+   (R-72 AC 3) `[H — eng lead]`.
+- [ ] Must not: the briefing is never on by default, and never turns itself on.
+- [ ] Rest of the functionality should remain As-Is.
+
+*Non-Functional Requirements*
+- [ ] A11Y-BASE; IPAD-BASE; AUDIT (turned on or off, with option); EVT: briefing on or off by option (no content).
+
+*AI states* — not applicable (a setting).
+
+**Dependencies:** the backend; account linking for options 1 and 2 `[TBD — eng lead]`.
+**Open questions:** OQ-55 (1), (2), (3), (5), (9).
+**Test data needs:** SYNTH: "Test Painting Co." with the briefing off, on, and turned off again.
+**Labels / components:** v-TBD · briefing · settings · **Estimate:** —
+
+---
+
+## [S-102] Get a daily summary of what changed (priority [TBD — PM])
+
+**Format:** User story · **Dimensions:** Backend · Integration
+**Story Summary (Description):** As a solo tradesperson, I want a short summary each morning of answered estimates,
+due and overdue invoices, and customer requests and messages, so that I know who to chase before I open the app.
+**Design:** none yet `[design — ux-lead]` (M-47 by ID)
+**Traces to:** D-89 · R-73 · R-38 · R-24 · R-42 · D-88, R-70, R-71 · D-44 · JS-5, JS-4 · DO-10, DO-16, DO-18, DO-19
+**Status:** **Blocked** on the backend; OQ-55 (5) window, (6) "due", (7) payments, (8) empty days.
+**Applicable for:** operators who turned it on (S-101).
+**Impact areas:** Home (R-38, same facts) · Invoices → Unpaid (S-46) · S-95, S-99
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given an estimate approved, declined or approved on the link in the window `[rule TBD — PM, OQ-55 (5)]`, then
+   it's listed under estimates answered (R-73 AC 1).
+2. Given an invoice past its due date with a balance, then it's listed as overdue with days overdue and amount owed,
+   as on Invoices → Unpaid (R-73 AC 2); which invoices count as "due" is `[rule TBD — PM, OQ-55 (6)]`.
+3. Given change requests or new customer messages (D-88), then they're counted with who sent them; message text is
+   excluded unless OQ-55 (3) and OQ-54 (6) allow it (R-73 AC 3).
+4. Given confirmed payments, then whether they're listed is `[rule TBD — PM, OQ-55 (7)]`; build nothing for them
+   until decided.
+5. Given nothing changed, then M-47 or nothing is sent `[rule TBD — PM, OQ-55 (8)]` (R-73 AC 4); never filler.
+6. Given a declined job, then it never appears as needing action (as R-38).
+- [ ] Must not: no figure is computed here; every amount comes from S-103.
+- [ ] Rest of the functionality should remain As-Is.
+
+*Non-Functional Requirements*
+- [ ] TENANT (one operator's data only). EVT: briefing sent; opened where the channel can tell (counts only).
+
+*AI states* — depends on OQ-55 (3): with option (b) or no AI, not applicable; with AI wording, see S-103 AC 3.
+
+**Dependencies:** the backend; S-101; S-103; S-105.
+**Open questions:** OQ-55 (3), (5), (6), (7), (8), (10).
+**Test data needs:** SYNTH: MF-1's estimate approved on the link for "Sam Rivera"; one overdue and one due invoice;
+one change request; an empty day.
+**Labels / components:** v-TBD · briefing · **Estimate:** —
+
+---
+
+## [S-103] Every figure in the briefing matches Keel exactly (priority [TBD — PM])
+
+**Format:** Technical story · **Dimensions:** Backend · AI (if used)
+**Story Summary (Description):** As a solo tradesperson, I want every amount in the briefing to be the same as in
+the app, so that I can act on it without checking.
+**Design:** not applicable
+**Traces to:** D-89 · R-74 · R-13 · D-38 · D-42 · MONEY-EXACT · NO-INVENTED-FACTS
+**Status:** **Blocked** on the backend; AC 3 on OQ-55 (3).
+**Applicable for:** every briefing.
+**Impact areas:** money engine (S-12) · eval set (S-72)
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given any amount, then it equals the app's figure from `totals()` and the balance rules for the same record at the
+   same sync point, in integer minor units, with no rounding difference (R-74 AC 1).
+2. Given an invoice with an unpriced line, then no total treats it as zero; it's named as unpriced (R-74 AC 2, D-38).
+3. Given the AI rewords the briefing (if OQ-55 (3) allows AI wording), then every figure in the output matches one
+   Keel supplied, character for character, or the reworded text is discarded and Keel's plain version is sent
+   (R-74 AC 3) `[H — eng lead]`.
+4. Given the eval set, then it gains briefing rows on the existing synthetic fixtures (MF-n), with targets 0 invented
+   and 0 mismatched figures (R-74 AC 4).
+- [ ] Must not: the AI never computes, rounds or restates a figure on its own.
+- [ ] Rest of the functionality should remain As-Is.
+
+*Non-Functional Requirements*
+- [ ] MONEY-EXACT. EVT: reworded text discarded (no content).
+
+*AI states* — reworded or discarded (AC 3), only if AI wording is chosen.
+
+**Dependencies:** the backend; S-12; S-72.
+**Open questions:** OQ-55 (3).
+**Test data needs:** SYNTH: MF-1, MF-17 to MF-20 amounts (reused, no new figures); an invoice with an unpriced line; a
+reworded output with one altered figure (must be discarded).
+**Labels / components:** v-TBD · briefing · money · eval · **Estimate:** —
+
+---
+
+## [S-104] The briefing can only read (priority [TBD — PM])
+
+**Format:** Technical story · **Dimensions:** Backend · Integration
+**Story Summary (Description):** As a solo tradesperson, I want the briefing bot to be unable to change or send
+anything, so that nothing reaches a customer or my records that I didn't do myself.
+**Design:** none yet `[copy — ux-lead]` (M-48 by ID)
+**Traces to:** D-89 · R-75 · §8 non-goal (a bot that acts) · DO-24 · CUSTOMER-CONFIRMED
+**Status:** **Blocked** on the backend; OQ-55 (2) (which channel's API this applies to).
+**Applicable for:** every delivery option.
+**Impact areas:** the backend API · S-101
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given any call through the briefing's connector, then it can't change a record: the API exposes read scopes only
+   (R-75 AC 1).
+2. Given the operator asks the bot to act ("send the reminder"), then it replies with M-48 and makes no write call
+   (R-75 AC 2).
+3. Given a deep link into the app, then whether it's allowed is `[rule TBD — PM, OQ-55 (10)]`; a deep link only opens
+   the app and never acts.
+- [ ] Must not: no endpoint, tool or action can create, change, send or delete anything.
+- [ ] Rest of the functionality should remain As-Is.
+
+*Non-Functional Requirements*
+- [ ] TENANT; security test that write calls are rejected. EVT: asked to act (no content).
+
+*AI states* — not applicable beyond M-48.
+
+**Dependencies:** the backend.
+**Open questions:** OQ-55 (2), (10).
+**Test data needs:** SYNTH: attempted write calls with a valid briefing token (all rejected).
+**Labels / components:** v-TBD · briefing · security · **Estimate:** —
+
+---
+
+## [S-105] Label a stale or incomplete briefing (priority [TBD — PM])
+
+**Format:** User story · **Dimensions:** Backend · UI (briefing text)
+**Story Summary (Description):** As a solo tradesperson, I want the briefing to say when Keel last synced and what it
+couldn't read, so that I don't trust an incomplete list.
+**Design:** none yet `[copy — ux-lead]` (M-49, M-50 by ID)
+**Traces to:** D-89 · R-76 · R-44 · OFFLINE
+**Status:** **Blocked** on the backend and on the **eng lead's stale-data threshold** (OQ-55 (11)).
+**Applicable for:** every briefing.
+**Impact areas:** sync · S-102
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given the last sync is older than the threshold `[TBD — eng lead, OQ-55 (11)]`, then the briefing opens with when
+   Keel last synced (M-49), counts only what it has, and never implies the list is complete (R-76 AC 1).
+2. Given the backend can't be read, then the briefing or failure notice says the data is missing (M-50) and shows no
+   figures (R-76 AC 2).
+3. Given two devices, one stale, then that's stated (R-76 AC 3) `[H]`; how several devices are handled is
+   `[TBD — eng lead, OQ-55 (11)]`.
+- [ ] Must not: missing data is never left out silently.
+- [ ] Rest of the functionality should remain As-Is.
+
+*Non-Functional Requirements*
+- [ ] EVT: briefing stale; briefing failed (no content).
+
+*AI states* — not applicable.
+
+**Dependencies:** the backend; S-102.
+**Open questions:** OQ-55 (11).
+**Test data needs:** SYNTH: a tenant last synced beyond and within the threshold; a backend outage; two devices, one
+stale.
+**Labels / components:** v-TBD · briefing · sync · **Estimate:** —
+
+---
+
+## [S-106] Keep the briefing's data private and out of logs (priority [TBD — PM])
+
+**Format:** Technical story · **Dimensions:** Backend · AI (if used)
+**Story Summary (Description):** As a solo tradesperson, I want only the data I agreed to sent anywhere, never
+payment details, and nothing about my customers kept in logs.
+**Design:** not applicable
+**Traces to:** D-89 · R-77 · D-58 · D-62 · R-46 · R-50 · AI-DATA · LOG-REDACT
+**Status:** **Blocked** on the backend and OQ-55 (3) (the privacy option, `[TBD — PM + Legal]`).
+**Applicable for:** every briefing.
+**Impact areas:** AI data boundary (S-66, S-88) · logging (S-68)
+
+**Acceptance Criteria**
+
+*Functional Requirements*
+1. Given the privacy option `[rule TBD — PM + Legal, OQ-55 (3)]`: (a) names and amounts to OpenAI, (b) counts and
+   statuses only, or (c) Keel builds it and the AI only rewords it, or no AI, then only that option's data is sent;
+   build nothing option-specific until decided.
+2. Given a card or bank number in any record or message, then it never appears in what's sent to the AI; D-62's
+   removal applies (R-77 AC 1).
+3. Given option (b), then no name or amount is sent to the AI (R-77 AC 2; eval check).
+4. Given any log line or analytics event from the briefing, then it holds no name, amount or customer text
+   (R-77 AC 3).
+- [ ] Must not: payment data never goes to any AI (D-58).
+- [ ] Rest of the functionality should remain As-Is.
+
+*Non-Functional Requirements*
+- [ ] AI-DATA; LOG-REDACT; TENANT.
+
+*AI states* — not applicable unless AI is used; then the facts supplied are the only facts (NO-INVENTED-FACTS).
+
+**Dependencies:** the backend; S-66, S-88; S-103.
+**Open questions:** OQ-55 (3); OQ-54 (6) for message text.
+**Test data needs:** SYNTH: a message with a planted synthetic card number; records with synthetic names; log
+capture for every event.
+**Labels / components:** v-TBD · briefing · privacy · **Estimate:** —
 
 ---
 
@@ -5337,6 +5570,12 @@ actor on every record, R-58).
 | R-28 | P0 | S-39, S-40, S-41, S-94 (D-83) | | R-69 (new, v8) | P0 | S-83 |
 | | | | | R-70 (new, v9.8, D-88) | `[TBD — PM]` | S-98, S-99 (and S-93 AC, S-95 AC, S-97 AC) |
 | | | | | R-71 (new, v9.8, D-88) | `[TBD — PM]` | S-100 (and S-95 AC, S-97 AC) |
+| | | | | R-72 (new, v9.9, D-89) | `[TBD — PM]` | S-101 |
+| | | | | R-73 (new, v9.9, D-89) | `[TBD — PM]` | S-102 |
+| | | | | R-74 (new, v9.9, D-89) | `[TBD — PM]` | S-103 |
+| | | | | R-75 (new, v9.9, D-89) | `[TBD — PM]` | S-104 |
+| | | | | R-76 (new, v9.9, D-89) | `[TBD — PM]` | S-105 |
+| | | | | R-77 (new, v9.9, D-89) | `[TBD — PM]` | S-106 |
 | R-29 | P0 | S-42 | | §9.3 data boundaries, evals (D-58, D-62) | — | S-66, S-72, S-88 |
 | R-30 | P0 | S-43 | | §9.4 design system | — | S-73 |
 | R-31 | P0 | S-44, S-45, S-86 (cap, D-54) | | §9.3d N-13 terminal summary | — | S-28 |
@@ -5350,8 +5589,8 @@ S-21 (§9.3b ambiguity library), S-24 (G-03), S-28 (N-13, M-13), S-38 (D-28, §9
 
 **Counts by epic and priority:** E-01 6 · E-02 5 · E-03 1 · E-04 13 · E-05 5 · E-06 4 · E-07 4 · E-08 13 · E-09 8 ·
 E-10 5 · E-11 4 · E-12 2 · E-13 11 (all P0: 81) · E-14 8 (P1) · E-15 0 (P2). Total 89. (Not updated since v8;
-later additions: S-83 to S-90 (D-42, D-82), E-16's S-91 to S-97 (D-83), and S-98 to S-100, priority `[TBD — PM]` (D-88). Frontmatter carries
-the current count: 100.)
+later additions: S-83 to S-90 (D-42, D-82), E-16's S-91 to S-97 (D-83), and S-98 to S-100, priority `[TBD — PM]` (D-88). E-17's S-101 to S-106, priority `[TBD — PM]` (D-89). Frontmatter carries
+the current count: 106.)
 
 **Changed by the PM's decisions of 2026-12-10 (PRD v8, D-40 to D-55):** S-74 moved from E-14 (V1.1 · P1) into E-04
 (V1 · P0), keeping its number (D-42). New: S-83 (R-69, D-52), S-84 (R-68, D-46), S-85 (R-4(d), D-49), S-86 (R-31 cap,
@@ -5552,6 +5791,13 @@ the job and acts on it) and **S-100** (the customer and operator thread), all pr
 (requests and messages on the job), S-97 (link closed to changes or messages, M-44); traces added to each. New
 message IDs M-41 to M-45 are cited by ID only. Coverage gains R-70 and R-71. **The `checks:` entry is still stale**
 and is left unchanged here.
+
+**Changed by the PM's "let's do it all" (PRD v9.9, D-89), 2026-12-12:** six stories added in a new epic **E-17**
+(morning briefing), none removed or renumbered; 106 in all. **S-101** (opt in or out, R-72), **S-102** (what it
+covers, R-73), **S-103** (figures match Keel exactly, R-74), **S-104** (read only, R-75), **S-105** (stale and missing
+data labelled, R-76), **S-106** (privacy and logging, R-77), all priority `[TBD — PM]` and blocked on the backend and
+**OQ-55**; S-105 also on the eng lead's stale-data threshold. "Do it all" settles none of OQ-55. M-46 to M-50 are
+cited by ID only. **The `checks:` entry is still stale** and is left unchanged here.
 ---
 
 ## Conflicts
@@ -5644,6 +5890,7 @@ Answered questions stay in the table with their answer, so references to them st
 | OQ-52 | **What D-83 doesn't settle that blocks build (new, PRD v9.3).** (1) **The deposit rule's open parts** (D-84 settled: optional; a percentage the operator sets per estimate, no business default; of the total including tax, so of the priced total only with "Price to follow" lines; credited on the final invoice; the excess refunded; the operator confirms each refund): the percentage's range and decimal places [TBD — PM + eng lead]; rounding to the cent, proposed [H] once half up on the total (D-29) [TBD — eng lead + accountant advisor]; may an estimate with unpriced lines carry a deposit [TBD — PM]; how the credit shows (a line or a "less deposit paid" row) [TBD — `ux-lead` + accountant advisor]; tax on the credit [TBD — accountant advisor]; how the refund is issued (provider or recorded outside Keel) and refund fees [TBD — eng lead]. (2) **How a deposit on the link is recorded:** a deposit invoice created at approval, or a payment held against the estimate; and how it shows in Invoices, Jobs, the profit card and exports [TBD — PM + eng lead]. (3) ~~Pro or free~~ **Answered by D-85 (v9.4):** the free job too, Pro for every other estimate; the free job's link after the job is done stays in CF-16, a sent link after Pro lapses in CF-17. (4) **The signature:** typed, drawn or both; what's kept and for how long; the page's privacy notice; any bearing on the money-transmission question [TBD — Legal]. (5) **Provider flow and link:** Stripe and Square support for the deposit; deposit refunds; link token, expiry, revocation and hosting; whether R-28's token and idempotency rules apply [TBD — eng lead] | (1) PM, eng lead, accountant advisor, `ux-lead`; (2) PM + eng lead; (3) PM; (4) Legal; (5) eng lead | (1) S-91 AC 2, S-94 AC 2, S-96 AC 1, 3, 7, 8, MF-18 to MF-20; (2) S-94, S-96; (3) answered (S-91 AC 9 to 12, S-56, S-58, S-89 AC 8, S-97 AC 7); (4) S-93; (5) S-91 AC 6, S-92, S-94, S-97 | Open (PRD §15, v9.3 rows) |
 | OQ-53 | **What D-83 doesn't settle that doesn't block build (new, PRD v9.3).** (1) Does the PDF share stay alongside the link? [H — PM: proposed yes]; (2) what "viewed" means, and whether recording views is acceptable [TBD — PM + Legal]; (3) undoing an acceptance made on the link, and a paid deposit then [TBD — PM]; (4) revising an estimate approved on the link with a deposit paid [TBD — PM]; (5) with no provider, approve and sign without a deposit? [H — PM: proposed yes]; (6) push notifications for approvals and deposits [TBD — PM + `ux-lead`]; (7) the page's accessibility level, language and branding [TBD — `ux-lead`]; (8) a success metric for the link [TBD — PM]; (9) when a deposit is set, does the approval count before the deposit is paid? [TBD — PM] | PM; Legal for (2); `ux-lead` for (6), (7) | S-27 AC 9, S-91 AC 3, 8, S-92 AC 4, S-93 AC 8, S-29 AC 11, S-95 AC 4, S-92 NFR | Open (PRD §15, v9.3 row) |
 | OQ-54 | **What D-88 doesn't settle (new, PRD v9.8; asking for changes R-70, the thread R-71).** (1) Priority and phase: P0 with the link, or later? [TBD — PM] (2) Where the thread lives: the estimate link only, or the invoice too (which would extend D-83's exception to an invoice page)? [TBD — PM] (3) What a change request does: a "Changes requested" state? starts a revision automatically, or only tells the operator? can the same version still be approved? [TBD — PM] (4) How the operator is told: push (R-67 is payment-only), in-app, or email (Keel sends none, D-36)? [TBD — PM + ux-lead] (5) Photos from the customer? [TBD — PM] (6) Retention, moderation, abuse, payment numbers typed into messages, and whether a thread is ever sent to the AI (D-58, D-62) [TBD — PM + Legal + eng lead] (7) Free or Pro: D-85 parity? [H — PM: proposed parity] (8) Is the customer identified, or is the link anonymous? [TBD — PM + Legal] (9) The thread when a new version is issued: carry over, stay read only, or start fresh? [TBD — PM] | PM; Legal; eng lead; ux-lead | Yes, for S-98 to S-100 (all but (5), which defaults to text only) | Before S-98 is groomed |
+| OQ-55 | **What D-89 doesn't settle (new, PRD v9.9; morning briefing R-72 to R-77).** (1) Release and priority [TBD — PM] (2) Delivery: ChatGPT custom GPT with an action, MCP connector, Keel's own push or email (no third-party AI), or a combination? [TBD — PM; scheduling, eng lead] (3) Privacy: (a) names and amounts to OpenAI, (b) counts and statuses only, (c) Keel builds it and the AI only rewords it, or no AI; does D-58 extend to an external assistant? [TBD — PM + Legal] (4) Validate the job first (JTBD §11.1)? [H — PM] (5) Window and time of day, time zones [TBD — PM; eng lead] (6) What counts as "due" [TBD — PM] (7) Payments included? [TBD — PM] (8) Empty day: "nothing changed" or nothing? [TBD — PM + ux-lead] (9) Free or Pro (D-85)? [TBD — PM] (10) Deep links into the app? [TBD — PM + ux-lead] (11) Stale-data threshold and several devices [TBD — eng lead] (12) For Keel's own delivery: does R-67 extend beyond payments, and does D-36 change? [TBD — PM] | PM; Legal; eng lead; ux-lead | Yes, for S-101 to S-106 (all but (4), (7), (8), (10)) | Before S-101 is groomed |
 
 ---
 
