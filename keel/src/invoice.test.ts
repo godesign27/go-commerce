@@ -70,6 +70,18 @@ test('R-24: due on the due date, overdue from the day after; never stored', () =
   assert.equal(invoiceLabel({ ...i, issuedAt: null }, on(2027, 5, 1)), 'Draft') // a draft is never overdue
 })
 
+test('R-30: the paid words; overdue still wins while money is owed', () => {
+  const i = { issuedAt, dueDays: 14, sharedAt: issuedAt as number | null }
+  assert.equal(invoiceLabel({ ...i, balance: 50, status: 'part_paid' }, on(2026, 11, 10)), 'Part-paid')
+  assert.equal(invoiceLabel({ ...i, balance: 50, status: 'part_paid' }, on(2026, 11, 20)), 'Overdue · 5 days')
+  assert.equal(invoiceLabel({ ...i, balance: 0, status: 'paid' }, on(2026, 11, 20)), 'Paid') // paid is never overdue
+  assert.equal(invoiceLabel({ ...i, balance: 0, status: 'refunded' }, on(2026, 11, 20)), 'Refunded')
+  assert.equal(invoiceLabel({ ...i, balance: 0, status: 'partly_refunded' }, on(2026, 11, 20)), 'Partly refunded')
+  assert.equal(invoiceLabel({ ...i, balance: 100, status: 'unpaid' }, on(2026, 11, 10)), 'Shared')
+  assert.equal(inFilter({ issuedAt, balance: 0 }, 'Paid'), true) // refunded with nothing owed is under Paid (R-33)
+  assert.equal(inFilter({ issuedAt, balance: 0 }, 'Unpaid'), false)
+})
+
 test('R-33: drafts are under All only; Unpaid holds what is owed; outstanding adds issued totals', () => {
   const draft = { issuedAt: null, balance: 1000, lines: [line('A', 1000, 1000)], tax }
   const issued = { issuedAt, balance: 1073, lines: [line('A', 1000, 1000, true)], tax }

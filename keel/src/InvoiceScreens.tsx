@@ -1,6 +1,6 @@
 // The invoice draft, its review, the issue confirmation and the issued invoice (PRD R-22 to R-24, R-19, G-03, G-04;
 // copy ux-copy M-04, M-06, M-08) [H — copy where marked]. PM, 2026-12-11: "Yes, build it".
-// No payments, pay link, void or refunds in this build (R-25 to R-31): an issued invoice is owed in full.
+// Payments and refunds recorded by hand are in PaymentScreens.tsx (R-30, R-31). No pay link or void in this build (R-25 to R-29).
 import { useEffect, useMemo, useState } from 'react'
 import { AccessibilityInfo, Alert } from 'react-native'
 import { XStack, YStack } from 'tamagui'
@@ -21,6 +21,7 @@ import type { IssuedEstimate } from './issue'
 import { SHARED_VIA } from './issue'
 import { LineEditor, TaxEditor, TotalsBreakdown, parse, taxForm, toForm, type LineForm, type TaxForm } from './LineEditing'
 import { money } from './money'
+import { PaymentsCard, RecordedNotice, RecordPaymentScreen, RecordRefundScreen, type Recorded } from './PaymentScreens'
 import { addDays, formatDate, type BusinessProfile } from './profile'
 import { chooseShareMethod, shareEstimate } from './sharePdf'
 import { Body, Field, Helper, MoneyRow, Notice, Overline, Screen, SheetTitle, Title } from './ui'
@@ -281,6 +282,9 @@ export function IssuedInvoiceView({ invoice, justIssued, locked = false, onLocke
 }) {
   const [sharing, setSharing] = useState(false)
   const [notice, setNotice] = useState(justIssued ? 'issued' : '')
+  // Record a payment or refund by hand (R-31), and the confirmation with Undo straight after (M-15, D-50).
+  const [recording, setRecording] = useState<'payment' | 'refund' | null>(null)
+  const [recorded, setRecorded] = useState<Recorded | null>(null)
   const issuedAt = invoice.issuedAt!
   const due = dueDate(issuedAt, invoice.dueDays)
   const terms: InvoiceTerms = { dueDays: invoice.dueDays, dueDate: due, fromEstimate: invoice.fromEstimate }
@@ -320,6 +324,20 @@ export function IssuedInvoiceView({ invoice, justIssued, locked = false, onLocke
     AccessibilityInfo.announceForAccessibility(`Shared via ${via}. Shown as shared, not delivered.`)
   }
 
+  function afterRecord(next: Invoice, what: Recorded) {
+    onUpdate(next)
+    setRecording(null)
+    setNotice('')
+    setRecorded(what)
+  }
+
+  if (recording === 'payment') {
+    return <RecordPaymentScreen invoice={invoice} onCancel={() => setRecording(null)} onRecorded={afterRecord} />
+  }
+  if (recording === 'refund') {
+    return <RecordRefundScreen invoice={invoice} onCancel={() => setRecording(null)} onRecorded={afterRecord} />
+  }
+
   return (
     <Screen actions={<ActionStack actions={[
       { key: 'back', symbol: 'chevron.backward', fallback: '‹', label: 'Back', disabled: sharing, onPress: onClose },
@@ -336,19 +354,25 @@ export function IssuedInvoiceView({ invoice, justIssued, locked = false, onLocke
       {notice === 'shared' && invoice.sharedAt !== null && (
         <Notice title={`Shared via ${invoice.sharedVia}`} icon="paperplane.fill">{`${when(invoice.sharedAt)}. Shown as shared, not delivered.`}</Notice>
       )}
+      {recorded && (
+        <RecordedNotice invoice={invoice} recorded={recorded} onDismiss={() => setRecorded(null)}
+          onUndone={(next) => { onUpdate(next); setRecorded(null) }} />
+      )}
       <YStack gap="$1">
         <Title>{`Invoice ${invoice.number}`}</Title>
         <Helper>{`${invoice.customer} · ${invoice.title}`}</Helper>
       </YStack>
       <GoCard>
         <XStack justifyContent="space-between" alignItems="center"><SheetTitle>{label}</SheetTitle></XStack>
-        <MoneyRow label="Owed" value={money(invoice.balance)} total />
+        <MoneyRow label="Owed" value={money(invoice.balance)} total
+          note={invoice.paid > 0 ? `of ${money(invoice.total)} invoiced` : undefined} />
         <MoneyRow label="Due" value={dueText(invoice.dueDays, due)}
           note={overdue > 0 ? `${overdue} ${overdue === 1 ? 'day' : 'days'} past the due date` : undefined} />
         <MoneyRow label="From estimate" value={invoice.fromEstimate} />
         {invoice.sharedAt !== null ? <Helper>{`Shared via ${invoice.sharedVia}, ${when(invoice.sharedAt)}. Shown as shared, not delivered.`}</Helper> : null}
-        <Helper>Recording payments isn’t in this test build yet.</Helper>
       </GoCard>
+      <PaymentsCard invoice={invoice} locked={locked} onLocked={onLocked} onChange={(next) => { setRecorded(null); onUpdate(next) }}
+        onPay={() => { setRecorded(null); setRecording('payment') }} onRefund={() => { setRecorded(null); setRecording('refund') }} />
       <EstimateDocument profile={invoice.profile} number={invoice.number} date={new Date(issuedAt)} customer={invoice.customer}
         title={invoice.title} lines={invoice.lines} tax={invoice.tax} notes={invoice.notes} sums={sums} draft={false} invoice={terms} />
     </Screen>

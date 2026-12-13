@@ -9,6 +9,7 @@ import { blockers, totals, type EstimateLine, type TaxChoice } from './estimate.
 import { addDays, readProfile, validateProfile, type BusinessProfile } from './profile.ts'
 import { isInt, readLine, readTax } from './records.ts'
 import { compareVersions, daysBetween } from './versions.ts'
+import { statusWord, type PaidStatus } from './payments.ts'
 
 /** Invoice numbers: INV-0001 (ux-copy M-06, M-08). Per business and gap-safe at issue (R-24); this only formats. */
 export function invoiceNumber(sequence: number): string {
@@ -124,8 +125,8 @@ export function parseInvoice(json: string): InvoiceSnapshot {
 }
 
 /**
- * The invoice's state in this build: no payments can be recorded yet (R-28 to R-31), so an issued invoice is owed in
- * full. Overdue is worked out from the due date and the balance, never stored (R-24): due on the due date, overdue
+ * The invoice's state from its dates. Payments recorded by hand set the balance (R-31); the paid words come from
+ * payments.ts. Overdue is worked out from the due date and the balance, never stored (R-24): due on the due date, overdue
  * from the day after.
  */
 export type InvoiceState = 'draft' | 'issued' | 'shared' | 'overdue'
@@ -141,8 +142,14 @@ export function daysOverdue(issuedAt: number, dueDays: number, now: number | Dat
   return daysBetween(dueDate(issuedAt, dueDays), now)
 }
 
-/** The status words (ux-copy glossary): Draft · Issued, not shared · Shared · Overdue (derived). */
-export function invoiceLabel(i: { issuedAt: number | null; dueDays: number; sharedAt: number | null; balance: number }, now: number | Date): string {
+/**
+ * The status words (ux-copy glossary): Draft · Issued, not shared · Shared · Overdue (derived) · Part-paid · Paid ·
+ * Partly refunded · Refunded. Overdue wins while money is still owed and the due date has passed.
+ */
+export function invoiceLabel(i: { issuedAt: number | null; dueDays: number; sharedAt: number | null; balance: number; status?: PaidStatus },
+  now: number | Date): string {
+  const word = i.status ? statusWord(i.status) : null
+  if (word && invoiceState(i, now) !== 'overdue') return word
   switch (invoiceState(i, now)) {
     case 'draft': return 'Draft'
     case 'issued': return 'Issued, not shared'
@@ -154,7 +161,7 @@ export function invoiceLabel(i: { issuedAt: number | null; dueDays: number; shar
   }
 }
 
-/** Invoices filters (R-33, D-44, D-67): drafts are under All only; nothing is Paid until payments exist. */
+/** Invoices filters (R-33, D-44, D-67): drafts are under All only; Paid is $0.00 owed, refunded ones included. */
 export type InvoiceFilter = 'Unpaid' | 'Paid' | 'All'
 
 export function inFilter(i: { issuedAt: number | null; balance: number }, filter: InvoiceFilter): boolean {

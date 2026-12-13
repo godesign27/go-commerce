@@ -104,7 +104,7 @@ export function IssueConfirm({ draft, profile, issuing, previous, extend = false
 }
 
 /** One day earlier or later, kept between the issue date and today (G-07's date) [H — control]. */
-function DateStepper({ value, min, onChange }: { value: number; min: number; onChange: (value: number) => void }) {
+export function DateStepper({ value, min, onChange }: { value: number; min: number; onChange: (value: number) => void }) {
   const today = Date.now()
   const step = (by: number) => {
     const d = new Date(value)
@@ -198,7 +198,16 @@ function AnswerScreen({ estimate, kind, onRecorded, onCancel }: {
 function header(estimate: IssuedEstimate, now: Date, invoice: Invoice | null): { stage: Stage; next: string } {
   const sharedStage: Stage = estimate.sharedAt !== null ? 'Shared' : 'Issued, not shared'
   const c = estimate.customer
-  // Once an invoice is made from this version, the job has moved on (R-22). Payments aren't in this build yet.
+  // Once an invoice is made from this version, the job has moved on (R-22); payments recorded by hand move it on to
+  // Paid (R-30, R-31) [H — copy].
+  if (invoice?.number && invoice.balance === 0 && invoice.paid > 0) {
+    return { stage: 'Paid', next: invoice.refunded > 0
+      ? `Invoice ${invoice.number}: ${invoice.status === 'refunded' ? 'refunded' : 'partly refunded'}. Net received ${money(invoice.net)}.`
+      : `Invoice ${invoice.number} is paid in full.` }
+  }
+  if (invoice?.number && invoice.paid > 0) {
+    return { stage: 'Invoice shared', next: `${money(invoice.balance)} still owed on ${invoice.number}. Record the next payment when it comes in.` }
+  }
   if (invoice?.number) {
     return invoice.sharedAt !== null
       ? { stage: 'Invoice shared', next: `Invoice ${invoice.number} is shared with ${c}.` }

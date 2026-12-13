@@ -1127,7 +1127,7 @@ function InvoiceList({ invoices, filter, onFilter, onOpen, selectedId }: {
         ))}
       </XStack>
       {shown.length === 0 ? (
-        <Helper>{filter === 'Unpaid' ? 'Nothing is owed right now.' : filter === 'Paid' ? 'No paid invoices yet. Recording payments isn’t in this test build yet.' : 'No invoices yet.'}</Helper>
+        <Helper>{filter === 'Unpaid' ? 'Nothing is owed right now.' : filter === 'Paid' ? 'No paid invoices yet. Open an invoice and tap Record a payment.' : 'No invoices yet.'}</Helper>
       ) : (
         <ListGroup>
           {shown.map((invoice, index) => {

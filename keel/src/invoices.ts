@@ -6,8 +6,13 @@ import { issuedFrom, readAnswer, type AnswerRow, type IssuedEstimate } from './i
 import {
   convertedLines, invoiceNumber, invoiceProblems, invoiceSnapshot, MAX_DUE_DAYS, parseInvoice, serializeInvoice,
 } from './invoice'
+import {
+  canDeletePayment, checkPayment, checkRefund, MAX_PAYMENT_NOTE, PAY_METHODS, settle, type MoneyRecord, type PaidStatus,
+  type PayMethod,
+} from './payments'
 import type { BusinessProfile } from './profile'
 import { readLine, readTax } from './records'
+import { daysBetween } from './versions'
 
 export const MAX_INVOICE_NOTES = 1000
 
@@ -39,8 +44,49 @@ export type Invoice = {
   sharedVia: string | null
   total: number
   unpriced: number
-  /** What's owed. No payments can be recorded in this build (R-28 to R-31), so an issued invoice is owed in full. */
+  /** What's still owed: the total minus payments recorded by hand (R-31). A refund never adds to it (D-35). 0 on a draft. */
   balance: number
+  /** Payments and refunds recorded by hand, oldest first, including deleted ones (kept for the audit trail). */
+  records: MoneyRecord[]
+  /** Payments that count, refunds, and net received (payments minus refunds, never below 0). */
+  paid: number
+  refunded: number
+  net: number
+  status: PaidStatus
+}
+
+type PaymentRow = {
+  id: number; invoice_id: number; kind: string; amount: number; extra: number; method: string | null; paid_on: number
+  note: string | null; recorded_at: number; deleted_at: number | null
+}
+
+function readRecord(row: PaymentRow): MoneyRecord | null {
+  const kind = row.kind === 'payment' || row.kind === 'refund' ? row.kind : null
+  if (!kind || !Number.isSafeInteger(row.amount) || row.amount < 1) return null
+  const method = kind === 'payment' && (PAY_METHODS as readonly string[]).includes(row.method ?? '') ? row.method as PayMethod : null
+  if (kind === 'payment' && !method) return null
+  return { id: row.id, kind, amount: row.amount, extra: kind === 'payment' ? Math.max(0, row.extra) : 0, method, on: row.paid_on,
+    note: (row.note ?? '').slice(0, MAX_PAYMENT_NOTE), recordedAt: row.recorded_at, deletedAt: row.deleted_at }
+}
+
+async function recordsFor(ids: number[]): Promise<Map<number, MoneyRecord[]>> {
+  const byInvoice = new Map<number, MoneyRecord[]>()
+  if (!ids.length) return byInvoice
+  const db = await getDatabase()
+  const rows = await db.getAllAsync<PaymentRow>(
+    `SELECT * FROM invoice_payments WHERE invoice_id IN (${ids.map(() => '?').join(',')}) ORDER BY recorded_at, id`, ...ids)
+  for (const row of rows) {
+    const record = readRecord(row)
+    if (!record) throw new InvoiceUnreadableRow(`A payment on invoice ${row.invoice_id} can't be read.`)
+    byInvoice.set(row.invoice_id, [...(byInvoice.get(row.invoice_id) ?? []), record])
+  }
+  return byInvoice
+}
+
+function withRecords(invoice: Omit<Invoice, 'records' | 'paid' | 'refunded' | 'net' | 'status'> & { balance: number }, records: MoneyRecord[]): Invoice {
+  if (invoice.issuedAt === null) return { ...invoice, balance: 0, records: [], paid: 0, refunded: 0, net: 0, status: 'unpaid' }
+  const s = settle(invoice.total, records)
+  return { ...invoice, records, paid: s.paid, refunded: s.refunded, net: s.net, balance: s.balance, status: s.status }
 }
 
 type InvoiceRow = {
@@ -60,7 +106,7 @@ const SELECT = `
 
 export class InvoiceUnreadableRow extends Error {}
 
-function fromRow(row: InvoiceRow): Invoice {
+function fromRow(row: InvoiceRow): Omit<Invoice, 'records' | 'paid' | 'refunded' | 'net' | 'status'> {
   const estimate = issuedFrom({ id: row.estimate_id, draft_id: row.e_draft_id, sequence: row.e_sequence, version: row.e_version,
     snapshot_json: row.e_snapshot, shared_at: row.e_shared_at, shared_via: row.e_shared_via })
   const common = {
@@ -89,13 +135,17 @@ function fromRow(row: InvoiceRow): Invoice {
 /** Every invoice on this device, newest first. */
 export async function listInvoices(): Promise<Invoice[]> {
   const db = await getDatabase()
-  return (await db.getAllAsync<InvoiceRow>(`${SELECT} ORDER BY i.updated_at DESC, i.id DESC`)).map(fromRow)
+  const invoices = (await db.getAllAsync<InvoiceRow>(`${SELECT} ORDER BY i.updated_at DESC, i.id DESC`)).map(fromRow)
+  const records = await recordsFor(invoices.filter((i) => i.issuedAt !== null).map((i) => i.id))
+  return invoices.map((i) => withRecords(i, records.get(i.id) ?? []))
 }
 
 export async function loadInvoice(id: number): Promise<Invoice | null> {
   const db = await getDatabase()
   const row = await db.getFirstAsync<InvoiceRow>(`${SELECT} WHERE i.id = ?`, id)
-  return row ? fromRow(row) : null
+  if (!row) return null
+  const invoice = fromRow(row)
+  return withRecords(invoice, (await recordsFor(invoice.issuedAt !== null ? [invoice.id] : [])).get(invoice.id) ?? [])
 }
 
 const linesJson = (lines: EstimateLine[]) => JSON.stringify(lines.map(({ key: _key, ...line }) => ({ ...line, description: line.description.trim() })))
@@ -197,4 +247,100 @@ export async function recordInvoiceShared(invoice: Invoice, via: string, at = Da
   await db.runAsync('UPDATE invoices SET shared_at = ?, shared_via = ?, updated_at = ? WHERE id = ? AND issued_at IS NOT NULL',
     at, via.slice(0, 40), at, invoice.id)
   return { ...invoice, sharedAt: at, sharedVia: via.slice(0, 40) }
+}
+
+// ─── Payments and refunds recorded by hand (R-30, R-31; D-35, D-48, D-50, D-54) ─────────────────────────────────
+
+export class PaymentRefused extends Error {}
+
+export type PaymentInput = { entered: number | null; method: PayMethod; on: number; note: string }
+export type RefundInput = { entered: number | null; on: number; note: string }
+
+function checkDay(invoice: Invoice, on: number, now: number) {
+  if (!Number.isSafeInteger(on) || daysBetween(invoice.issuedAt!, on) < 0 || daysBetween(on, now) < 0) {
+    throw new PaymentRefused('Choose a date between the invoice’s issue date and today.')
+  }
+}
+
+async function liveRecords(txn: { getAllAsync: <T>(sql: string, ...args: (string | number | null)[]) => Promise<T[]> }, invoiceId: number) {
+  const rows = await txn.getAllAsync<PaymentRow>('SELECT * FROM invoice_payments WHERE invoice_id = ? ORDER BY recorded_at, id', invoiceId)
+  return rows.map((row) => {
+    const record = readRecord(row)
+    if (!record) throw new InvoiceUnreadableRow(`A payment on invoice ${invoiceId} can't be read.`)
+    return record
+  })
+}
+
+/**
+ * Record a payment by hand (R-31). The balance is worked out again inside the transaction, so a stale screen can never
+ * record more than is owed: anything above the balance is kept as the extra (D-54). Returns the new record's id for Undo.
+ */
+export async function recordPayment(invoice: Invoice, input: PaymentInput, now = Date.now()): Promise<{ invoice: Invoice; id: number; extra: number }> {
+  if (invoice.issuedAt === null) throw new PaymentRefused('Issue the invoice before recording a payment.')
+  if (!(PAY_METHODS as readonly string[]).includes(input.method)) throw new PaymentRefused('Choose how you were paid.')
+  if (input.note.trim().length > MAX_PAYMENT_NOTE) throw new PaymentRefused(`Keep the note under ${MAX_PAYMENT_NOTE} characters.`)
+  checkDay(invoice, input.on, now)
+  const db = await getDatabase()
+  let id = 0
+  let extra = 0
+  await db.withExclusiveTransactionAsync(async (txn) => {
+    const balance = settle(invoice.total, await liveRecords(txn, invoice.id)).balance
+    const check = checkPayment(input.entered, balance)
+    if (!check.ok) throw new PaymentRefused(check.message)
+    extra = check.extra
+    const result = await txn.runAsync(`
+      INSERT INTO invoice_payments (invoice_id, kind, amount, extra, method, paid_on, note, recorded_at) VALUES (?, 'payment', ?, ?, ?, ?, ?, ?)
+    `, invoice.id, check.recorded, check.extra, input.method, input.on, input.note.trim() || null, now)
+    id = result.lastInsertRowId
+  })
+  return { invoice: (await loadInvoice(invoice.id))!, id, extra }
+}
+
+/** Record a refund by hand (R-31): capped at net received (D-48), checked again inside the transaction. */
+export async function recordRefund(invoice: Invoice, input: RefundInput, now = Date.now()): Promise<{ invoice: Invoice; id: number }> {
+  if (invoice.issuedAt === null) throw new PaymentRefused('Issue the invoice before recording a refund.')
+  if (input.note.trim().length > MAX_PAYMENT_NOTE) throw new PaymentRefused(`Keep the note under ${MAX_PAYMENT_NOTE} characters.`)
+  checkDay(invoice, input.on, now)
+  const db = await getDatabase()
+  let id = 0
+  await db.withExclusiveTransactionAsync(async (txn) => {
+    const net = settle(invoice.total, await liveRecords(txn, invoice.id)).net
+    const check = checkRefund(input.entered, net)
+    if (!check.ok) throw new PaymentRefused(check.over ? `${check.message}.` : check.message)
+    const result = await txn.runAsync(`
+      INSERT INTO invoice_payments (invoice_id, kind, amount, extra, method, paid_on, note, recorded_at) VALUES (?, 'refund', ?, 0, NULL, ?, ?, ?)
+    `, invoice.id, check.amount, input.on, input.note.trim() || null, now)
+    id = result.lastInsertRowId
+  })
+  return { invoice: (await loadInvoice(invoice.id))!, id }
+}
+
+/** Undo, straight after recording (M-15): the record is removed as if it was never made. */
+export async function undoRecord(invoice: Invoice, id: number): Promise<Invoice> {
+  const db = await getDatabase()
+  await db.withExclusiveTransactionAsync(async (txn) => {
+    const records = await liveRecords(txn, invoice.id)
+    const target = records.find((r) => r.id === id && r.deletedAt === null)
+    if (!target) throw new PaymentRefused('That record has already gone.')
+    if (target.kind === 'payment' && !canDeletePayment(records, id)) {
+      throw new PaymentRefused('A refund depends on this payment. Delete the refund first.')
+    }
+    await txn.runAsync('DELETE FROM invoice_payments WHERE id = ? AND invoice_id = ? AND deleted_at IS NULL', id, invoice.id)
+  })
+  return (await loadInvoice(invoice.id))!
+}
+
+/** Delete later (R-31): the record stops counting but is kept, marked deleted, for the audit trail. */
+export async function deleteRecord(invoice: Invoice, id: number, now = Date.now()): Promise<Invoice> {
+  const db = await getDatabase()
+  await db.withExclusiveTransactionAsync(async (txn) => {
+    const records = await liveRecords(txn, invoice.id)
+    const target = records.find((r) => r.id === id && r.deletedAt === null)
+    if (!target) throw new PaymentRefused('That record is already deleted.')
+    if (target.kind === 'payment' && !canDeletePayment(records, id)) {
+      throw new PaymentRefused('A refund depends on this payment. Delete the refund first.')
+    }
+    await txn.runAsync('UPDATE invoice_payments SET deleted_at = ? WHERE id = ? AND invoice_id = ? AND deleted_at IS NULL', now, id, invoice.id)
+  })
+  return (await loadInvoice(invoice.id))!
 }

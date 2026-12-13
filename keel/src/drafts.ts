@@ -108,6 +108,32 @@ async function openDraftDatabase() {
         BEGIN SELECT RAISE(ABORT, 'An issued invoice cannot be changed.'); END;
       CREATE TRIGGER IF NOT EXISTS invoices_kept BEFORE DELETE ON invoices WHEN OLD.issued_at IS NOT NULL
         BEGIN SELECT RAISE(ABORT, 'An issued invoice cannot be deleted.'); END;
+      -- Payments and refunds recorded by hand on an issued invoice (R-31; PM, 2026-12-13: "Yes, start Get paid").
+      -- amount is what counts; extra is a payment's change given or tip above the balance (D-54), never counted.
+      -- Caps (D-48, D-54) are checked in the same transaction as the insert (invoices.ts). A record is never changed;
+      -- deleting it later sets deleted_at and keeps it for the audit trail. Undo straight after recording removes it.
+      CREATE TABLE IF NOT EXISTS invoice_payments (
+        id INTEGER PRIMARY KEY,
+        invoice_id INTEGER NOT NULL REFERENCES invoices (id),
+        kind TEXT NOT NULL CHECK (kind IN ('payment', 'refund')),
+        amount INTEGER NOT NULL CHECK (amount BETWEEN 1 AND 999999999),
+        extra INTEGER NOT NULL DEFAULT 0 CHECK (extra BETWEEN 0 AND 999999999 AND (kind = 'payment' OR extra = 0)),
+        method TEXT CHECK ((kind = 'payment') = (method IS NOT NULL)),
+        paid_on INTEGER NOT NULL,
+        note TEXT,
+        recorded_at INTEGER NOT NULL,
+        deleted_at INTEGER
+      );
+      CREATE INDEX IF NOT EXISTS invoice_payments_invoice ON invoice_payments (invoice_id);
+      CREATE TRIGGER IF NOT EXISTS invoice_payments_issued BEFORE INSERT ON invoice_payments
+        WHEN (SELECT issued_at FROM invoices WHERE id = NEW.invoice_id) IS NULL
+        BEGIN SELECT RAISE(ABORT, 'Payments can be recorded only on an issued invoice.'); END;
+      CREATE TRIGGER IF NOT EXISTS invoice_payments_fixed BEFORE UPDATE OF invoice_id, kind, amount, extra, method, paid_on, note,
+        recorded_at ON invoice_payments
+        BEGIN SELECT RAISE(ABORT, 'A recorded payment cannot be changed.'); END;
+      CREATE TRIGGER IF NOT EXISTS invoice_payments_deleted_once BEFORE UPDATE OF deleted_at ON invoice_payments
+        WHEN OLD.deleted_at IS NOT NULL
+        BEGIN SELECT RAISE(ABORT, 'This record is already deleted.'); END;
     `)
     return db
   } catch (error) {
