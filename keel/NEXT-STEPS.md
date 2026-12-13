@@ -1,6 +1,6 @@
 # Keel: where things stand and what's next
 
-Handoff notes for picking Keel up on another computer. Last updated 9 Dec 2026 on `design/keel-mvp-1-detailed`. [DEVELOPMENT.md](DEVELOPMENT.md) has the full picture of what runs. This file covers only the latest round and what to do next.
+Handoff notes for picking Keel up on another computer. Last updated 13 Dec 2026 on `design/keel-mvp-1-detailed`. [DEVELOPMENT.md](DEVELOPMENT.md) has the full picture of what runs. This file covers only the latest round and what to do next.
 
 ## Set up on a new computer
 
@@ -11,9 +11,36 @@ Handoff notes for picking Keel up on another computer. Last updated 9 Dec 2026 o
    ```
 2. `keel/ios/` isn't in git (and must never be committed), so build the native app once on that machine: `npm run ios` (`expo run:ios`). It needs Xcode and a simulator. After that, JavaScript changes only need Expo.
 3. Start Expo: `npx expo start` (add `--port 8082` if Listly's Expo is already on 8081). The Keel app loads its bundle from Expo. If Keel shows a red "RNGestureHandlerModule could not be found" error, it has loaded Listly's bundle from the wrong port.
-4. Checks: `npm run typecheck` and `npm run test:money` (39 tests, all passing).
+4. Checks: `npm run typecheck` and `npm run test:money` (82 tests, all passing).
 
-## What the last round added (commits `abc6288`, `2328749`, `29ae640`)
+## Latest: 11 to 13 Dec 2026
+
+**App (built and checked on the simulators)**
+- **Invoices (R-22 to R-24)** (`src/invoices.ts`, `src/InvoiceScreens.tsx`): convert an accepted estimate, edit the invoice draft, issue it with a gap-safe INV number and a frozen snapshot, share it. The job header shows the invoice total once invoiced. Recording payments isn't built (R-28 to R-31).
+- **iPad two columns (R-63)** (`src/ui.tsx`, `src/DraftWorkspace.tsx`): at 700 pt and wider, Jobs and Invoices show the list beside the open item, and the estimate editor shows a live preview. Checked in portrait and landscape on the iPad Pro 11-inch simulator. The iPhone layout is unchanged. Keyboard and pointer support (R-64) isn't built.
+
+**Backend (CommerceOS Supabase project `kkypjbwkcjecrhetawlm`, shared with Listly)**
+- **The `keel` schema is applied** (`supabase/migrations/20261212191003_keel_schema.sql`): business profile, sequences, estimate drafts, issued estimates, answers, invoices. RLS is on and forced, owner-only, with no anon access. Issued records can't be changed or deleted. `supabase/test-keel-schema.sh` runs 17 checks against a throwaway local Postgres (`LC_ALL=en_US.UTF-8`).
+- **Not done:** `keel` isn't exposed in the Data API yet (turn that on once sign-in exists); sign-in; sync. A pre-existing `public.rls_auto_enable()` function, not Keel's, is callable by anon. Its owner should restrict it.
+- **Sync design for the eng lead:** [docs/engineering/sync-design.md](docs/engineering/sync-design.md). Server-assigned numbers at issue, an ordered outbox, newer edit wins with the loser kept, pull by server time with tombstones. Open questions S-1 to S-11.
+
+**PRD v9.8 to v9.16 (decisions D-88 to D-96) and stories S-98 to S-111**
+- D-88: customer change requests with a comment, and a customer–operator thread (R-70, R-71).
+- D-89 to D-91, D-93: the morning briefing (R-72 to R-78). It's opt-in and Pro-only, and offered through every channel: ChatGPT GPT, MCP, push and email. It needs the backend. GPT and MCP also wait on the AI-privacy decision (OQ-55 (3), PM + Legal). Email is the one exception to D-36 `[H — PM to confirm]`.
+- D-92: sign-in (the shared GO Commerce account) only for Pro and links. Free users who never send a link stay on the phone only.
+- D-94 to D-96: the welcome-to-Pro slideshow on Home (R-79, S-111). Six slides that auto-advance with a Pause control. The briefing slide says "Coming later" until a channel is live. The design is DD-92 in the design doc.
+
+## To do next (13 Dec 2026)
+
+1. **Sign-in** (D-92, D-24): the shared GO Commerce account on Supabase Auth, asked for only at Pro or a first link. Needs Listly's agreement on the shared auth setup, and the Apple and Google provider keys entered in the Supabase dashboard by the owner (never in chat or git). Then expose `keel` in the Data API.
+2. **The eng lead reviews the sync design** (S-1 to S-11), then: issue functions, outbox and push, pull, the first-sign-in import, two-device tests.
+3. **Things that don't need the backend:** the Customers list (C-8), saved rates (R-7), share-sheet popover anchoring on iPad (Q-155), keyboard and pointer support (R-64).
+4. **PM decisions pending:** OQ-56 (6) (Pro lapse and the briefing); OQ-57 (2), (4), (5) and (8) (the slide set, reopening, and showing again); confirm the D-91 email exception; AI privacy with Legal (OQ-55 (3), Q-64).
+5. **Pull request** for this branch when it's ready for review. Don't merge to `main` without the OK.
+
+## Earlier: up to 9 Dec 2026
+
+### What that round added (commits `abc6288`, `2328749`, `29ae640`)
 
 - **New estimate, AI first (DD-47):** Tap to talk first, then "Type a message instead" (a chat), and "Build it by hand" last.
 - **The typed chat** (`src/chatAgent.ts`, `src/ChatCapture.tsx`): drafts lines from the message, then asks for the customer, quantities and tax in the thread, with quick replies.
@@ -24,7 +51,7 @@ Handoff notes for picking Keel up on another computer. Last updated 9 Dec 2026 o
 
 **Both chats are stand-ins, not AI.** They're rule-based and labelled "Test drafter · not AI" and "Practice · not AI". They never guess a quantity, price or tax rate (R-10 to R-12).
 
-## Latest: the estimate document (9 Dec 2026)
+### The estimate document (9 Dec 2026)
 
 Prompted by "a shared estimate looks unprofessional". [The research](docs/design/keel-mvp-1/estimate-document-research.md) compares what Jobber, Housecall Pro, Joist, Square and Invoice2go send, and lists what a professional estimate contains.
 
@@ -34,7 +61,7 @@ Prompted by "a shared estimate looks unprofessional". [The research](docs/design
 - **Not done:** producing a PDF and the real share sheet (R-19). That needs `expo-print` and `expo-sharing`, so `npm run ios` again after installing them. Issuing a real draft isn't built either.
 - **Open questions 67 to 70** (licence number and signature line, job-site address, scope note, state notices) decide what else goes on the document. Q-67 needs Legal.
 
-## To do next
+### To do next, as of 9 Dec (partly superseded above)
 
 00. **Changing a draft by talking or typing** (R-16, DD-51). Ask AI in the draft editor opens a chat that changes the draft as you go, with Undo. The rules are `src/editAgent.ts` (12 tests, not AI). Check the mic on a real iPhone (Q-74); on the simulator it reports no audio. Q-71 to Q-73 are open. Issue stays off until R-17 is built.
 0. **Sharing the estimate** (R-18, R-19). Share offers **Text message**, **Email** or **PDF to another app**, each with the PDF attached (`src/sharePdf.ts`). The page and the message text are pure, tested builders in `src/estimateHtml.ts`, from saved details only. Text and email report whether the message was sent, so a send records "shared" (never "delivered"). The PDF route can't tell, so Keel asks. A draft can be shared from the real draft preview: watermarked DRAFT, no number, and it records nothing. Issued estimates can only be shared in practice until issue and snapshots (R-17) are built. The simulator has no Messages or Mail, so the text and email screens need checking on a real iPhone. Message wording is [H] until ux-copy covers it. A rebuild is needed after pulling (`expo-print`, `expo-sharing`, `expo-file-system`, `expo-mail-composer` and `expo-sms` are native). If `pod install` crashes with an encoding error, run it with `LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8`.
