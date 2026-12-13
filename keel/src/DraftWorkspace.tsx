@@ -25,7 +25,8 @@ import { EmptyState } from './EmptyState'
 import { HowItWorks } from './HowItWorks'
 import { FirstRunTips, TipAnchor, resetTips } from './Tips'
 import { Badge, ButtonIcon, Icon } from './icons'
-import { FREE_AI_DRAFTS, aiDraftsUsed, aiLeftText, draftCounted, freeJobId, markDraftCounted, useAiDraft, type UpgradeReason } from './plan'
+import { FREE_AI_DRAFTS, aiDraftsUsed, aiLeftText, draftCounted, markDraftCounted, setTestPro, testProAvailable, testProOn, useAiDraft, type UpgradeReason } from './plan'
+import { aiLeftFor, freeJobFor } from './planRules'
 import { ProUpgrade } from './ProUpgrade'
 import { JobSummary } from './JobSummary'
 import { money } from './money'
@@ -64,10 +65,26 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
   const [planOpen, setPlanOpen] = useState(false)
   const [lastFree, setLastFree] = useState(false)
   const [upgradeSubject, setUpgradeSubject] = useState<string>()
+  // Test-only Pro (development builds only, PM 2026-12-13): no free job, no AI countdown, nothing locked.
+  const [testPro, setTestProState] = useState(false)
   // Invoices (R-22 to R-24, R-33): the list, the one open, and the Invoices filter (Unpaid by default).
   const [invoices, setInvoices] = useState<Invoice[]>()
   const [invoiceView, setInvoiceView] = useState<{ invoice: Invoice; justIssued: boolean; back?: LocalDraft }>()
   const [invoiceFilter, setInvoiceFilter] = useState<InvoiceFilter>('Unpaid')
+
+  useEffect(() => {
+    let active = true
+    testProOn().then((on) => { if (active) setTestProState(on) }, () => undefined)
+    return () => { active = false }
+  }, [])
+
+  async function changeTestPro(on: boolean) {
+    await setTestPro(on)
+    setTestProState(on)
+    setUpgrade(undefined)
+    setUpgradeSubject(undefined)
+    setNotice(on ? 'Pro is on for testing on this phone. Nothing was bought.' : 'Test Pro is off. You’re back on Free.')
+  }
 
   useEffect(() => {
     let active = true
@@ -77,6 +94,7 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
 
   /** Uses one free AI draft; returns how many are left. */
   async function spendAiDraft(): Promise<number> {
+    if (testPro) return FREE_AI_DRAFTS // Pro: nothing is counted
     const left = await useAiDraft()
     setAiUsed(FREE_AI_DRAFTS - left)
     return left
@@ -147,8 +165,8 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
     setLoadAttempt((attempt) => attempt + 1)
   }
 
-  const aiLeft = aiUsed === undefined ? undefined : Math.max(0, FREE_AI_DRAFTS - aiUsed)
-  const freeId = drafts ? freeJobId(drafts) : null
+  const aiLeft = aiLeftFor(aiUsed, FREE_AI_DRAFTS, testPro)
+  const freeId = drafts ? freeJobFor(drafts, testPro) : null
   const freeJob = drafts?.find((d) => d.id === freeId) ?? null
   // Once the free job exists, starting another estimate needs Pro (rows 43, 44; DD-71).
   const newLocked = freeId !== null
@@ -232,6 +250,7 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
 
   if (upgrade) {
     return <ProUpgrade reason={upgrade} freeJob={freeJob?.title ?? null} subject={upgradeSubject}
+      onTestPro={testProAvailable ? () => void changeTestPro(true) : undefined}
       onClose={() => { setUpgrade(undefined); setUpgradeSubject(undefined) }} />
   }
 
@@ -413,7 +432,9 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
           )}
           {shown === 'My Biz' && planOpen && (
             <>
-              <PlanDetail aiLeft={aiLeft} freeJob={freeJob?.title ?? null} onPro={() => setUpgrade('plan')} />
+              {notice ? <Helper live>{notice}</Helper> : null}
+              <PlanDetail aiLeft={aiLeft} freeJob={freeJob?.title ?? null} onPro={() => setUpgrade('plan')}
+                testPro={testPro} onTestPro={testProAvailable ? (on) => void changeTestPro(on) : undefined} />
             </>
           )}
           {shown === 'My Biz' && !helpOpen && !planOpen && (
@@ -422,7 +443,7 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
               <ListGroup>
                 <ListRow icon="building.2" title="Business profile" detail={profile ? profile.name : 'Not set up yet. It goes on every estimate.'}
                   extra={profile ? undefined : <Tag label="Set up" flag />} onPress={() => setProfileOpen(true)} />
-                <ListRow icon="creditcard" title="Plan" detail={aiLeft === undefined ? 'Free' : `Free · ${aiLeftText(aiLeft)}`}
+                <ListRow icon="creditcard" title="Plan" detail={testPro ? 'Pro (test build)' : aiLeft === undefined ? 'Free' : `Free · ${aiLeftText(aiLeft)}`}
                   onPress={() => setPlanOpen(true)} />
                 <ListRow icon="sparkles" title="Ask AI" detail="How to do something, or about your jobs" onPress={() => setAsking(true)} />
                 {/* Decision row 27: My Biz → Help opens the written steps, with no AI and no connection needed. */}
@@ -530,7 +551,24 @@ function FreeBanner({ onPro }: { onPro: () => void }) {
 }
 
 /** My Biz → Plan. */
-function PlanDetail({ aiLeft, freeJob, onPro }: { aiLeft?: number; freeJob: string | null; onPro: () => void }) {
+function PlanDetail({ aiLeft, freeJob, onPro, testPro = false, onTestPro }: {
+  aiLeft?: number; freeJob: string | null; onPro: () => void
+  /** Development builds only: Pro switched on for testing (PM, 2026-12-13). Copy [H — ux-lead]. */
+  testPro?: boolean; onTestPro?: (on: boolean) => void
+}) {
+  if (testPro) {
+    return (
+      <GoCard>
+        <XStack gap="$3" alignItems="center">
+          <Badge name="star.circle.fill" />
+          <SheetTitle>Pro (test build)</SheetTitle>
+        </XStack>
+        <Body>Pro is on for testing on this phone. Every job can be started, issued and shared.</Body>
+        <Helper>Nothing was bought. This switch is only in test builds, never in the App Store app.</Helper>
+        {onTestPro && <GoButton label="Turn off test Pro" variant="secondary" size="md" icon={<ButtonIcon name="xmark.circle" />} onPress={() => onTestPro(false)} />}
+      </GoCard>
+    )
+  }
   return (
     <GoCard>
       <XStack gap="$3" alignItems="center">
@@ -543,6 +581,12 @@ function PlanDetail({ aiLeft, freeJob, onPro }: { aiLeft?: number; freeJob: stri
       <Body>{freeJob ? `Free job: “${freeJob}”` : 'Free job: not started yet'}</Body>
       <Helper>An AI draft is used when AI drafts or changes an estimate. Anything you type yourself doesn’t use one.</Helper>
       <GoButton label="See what Pro adds" variant="primary" size="md" icon={<ButtonIcon name="star.circle.fill" primary />} onPress={onPro} />
+      {onTestPro && (
+        <>
+          <GoButton label="Turn on Pro for testing" variant="secondary" size="md" icon={<ButtonIcon name="hammer" />} onPress={() => onTestPro(true)} />
+          <Helper>Test builds only. Nothing is bought, and it stays on this phone.</Helper>
+        </>
+      )}
     </GoCard>
   )
 }

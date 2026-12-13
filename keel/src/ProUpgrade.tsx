@@ -43,8 +43,10 @@ function Item({ symbol, children }: { symbol: SFSymbol; children: string }) {
   )
 }
 
-export function ProUpgrade({ reason, freeJob, subject, onClose }: {
+export function ProUpgrade({ reason, freeJob, subject, onTestPro, onClose }: {
   reason: UpgradeReason
+  /** Development builds only: turns Pro on for testing (PM, 2026-12-13). Absent in a release build. */
+  onTestPro?: () => void
   /** The job a locked action was tapped on, where the reason line names it ('convert'). */
   subject?: string
   /** The free job's title, while it exists and isn't finished. */
@@ -57,6 +59,12 @@ export function ProUpgrade({ reason, freeJob, subject, onClose }: {
     AccessibilityInfo.announceForAccessibility(line ? `${line.title}.` : `${APP_NAME} Pro`)
   }, [])
   function upgrade() {
+    if (onTestPro) {
+      Alert.alert('Buying Pro isn’t in this test build',
+        'You can turn Pro on for testing instead. Nothing is bought, and it stays on this phone.',
+        [{ text: 'Not now', style: 'cancel' }, { text: 'Turn on for testing', onPress: onTestPro }])
+      return
+    }
     Alert.alert('Buying Pro isn’t in this test build',
       'Nothing was charged and nothing changed. Your drafts are all still here.', [{ text: 'OK' }])
   }
