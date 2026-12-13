@@ -11,7 +11,24 @@ Handoff notes for picking Keel up on another computer. Last updated 13 Dec 2026 
    ```
 2. `keel/ios/` isn't in git (and must never be committed), so build the native app once on that machine: `npm run ios` (`expo run:ios`). It needs Xcode and a simulator. After that, JavaScript changes only need Expo.
 3. Start Expo: `npx expo start` (add `--port 8082` if Listly's Expo is already on 8081). The Keel app loads its bundle from Expo. If Keel shows a red "RNGestureHandlerModule could not be found" error, it has loaded Listly's bundle from the wrong port.
-4. Checks: `npm run typecheck` and `npm run test:money` (82 tests, all passing).
+4. Checks: `npm run typecheck` and `npm run test:money` (85 tests, all passing).
+
+## Run Keel on a real iPhone
+
+Set up on 13 Dec 2026 on the PM's iPhone. The Debug build loads its screens from Expo on the Mac over Wi-Fi, so the Mac must be on, on the same Wi-Fi, with Expo running.
+
+1. **Disk space.** A device build needs several GB. On the PM's Mac the code lives on the external SSD "Extreme": `~/Code` is a link to `/Volumes/Extreme/Code`, and Xcode's DerivedData is set to `/Volumes/Extreme/Xcode/DerivedData`. Keep the drive plugged in while working.
+2. **iPhone.** Connect it by cable and turn on Developer Mode (Settings → Privacy & Security → Developer Mode).
+3. **Apple account and team.** In Xcode → Settings → Accounts, sign in to the Apple account. Use the paid **GO design, Inc** team: a free Personal Team build stops opening after 7 days. The team lives in `keel/ios/`, which isn't in git, so set it again whenever `ios/` is regenerated (in Xcode: Keel target → Signing & Capabilities → Team).
+4. **Build and install.** `expo run:ios --device` stopped on signing, so build with `xcodebuild`. It creates the signing profile and registers the phone with the team on the first run:
+   ```bash
+   cd ~/Code/go-commerce-keel-detailed/keel/ios
+   xcodebuild -workspace Keel.xcworkspace -scheme Keel -configuration Debug -destination id=<iPhone UDID> -derivedDataPath /Volumes/Extreme/Xcode/DerivedData/Keel-device -allowProvisioningUpdates -allowProvisioningDeviceRegistration build
+   xcrun devicectl device install app --device <iPhone UDID> /Volumes/Extreme/Xcode/DerivedData/Keel-device/Build/Products/Debug-iphoneos/Keel.app
+   ```
+   `xcrun devicectl list devices` lists the UDID. If the phone says the developer isn't trusted: Settings → General → VPN & Device Management → GO design, Inc → Trust. Allow Keel on the local network when asked.
+5. **White screen = wrong port.** The iOS build always looks for Expo on port 8081. Passing `RCT_METRO_PORT=8082` to `xcodebuild` doesn't change that. Keel's Expo runs on 8082, so on the phone shake to open the developer menu, tap **Configure Bundler**, and enter the Mac's Wi-Fi address (`ipconfig getifaddr en0`) and port `8082`. The phone remembers it until the app is deleted, or until the Mac's address changes.
+6. **Test Pro.** To test more than one job, turn it on in My Biz → Plan → Turn on Pro for testing. It exists only in Debug builds (DD-93).
 
 ## Latest: 11 to 13 Dec 2026
 
