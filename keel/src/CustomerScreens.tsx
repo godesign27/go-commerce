@@ -15,7 +15,7 @@ import { inFilter } from './invoice'
 import type { LocalDraft } from './drafts'
 import { money } from './money'
 import { formatDate } from './profile'
-import { Body, Field, Helper, ListGroup, ListRow, MoneyRow, Screen, SheetTitle, Tag, Title, returnSubmits } from './ui'
+import { Body, Choice, Field, Helper, ListGroup, ListRow, MoneyRow, Screen, SheetTitle, Tag, Title, returnSubmits } from './ui'
 
 type Filter = 'Active' | 'Archived'
 
@@ -53,11 +53,7 @@ export function CustomerList({ customers, drafts, invoices, links, notice, onOpe
     ]} />}>
       <Title>Customers</Title>
       {notice ? <Helper live>{notice}</Helper> : null}
-      <XStack gap="$2" flexWrap="wrap">
-        {(['Active', 'Archived'] as const).map((option) => (
-          <GoButton key={option} label={option} size="md" variant={option === filter ? 'primary' : 'secondary'} onPress={() => setFilter(option)} />
-        ))}
-      </XStack>
+      <Choice label="Show" options={['Active', 'Archived'] as const} value={filter} onChange={setFilter} />
       {searching ? <Field label="Search customers" value={query} onChangeText={setQuery} autoCorrect={false} hint="Name, phone or email" /> : null}
       {customers.length === 0 ? (
         <YStack gap="$2">
@@ -177,18 +173,24 @@ export function CustomerDetail({ customer, customers, drafts, invoices, links, n
           <SheetTitle>{`Which ${customer.name}?`}</SheetTitle>
           <Helper>{`You have more than one customer called ${customer.name}. ${unclaimed.length === 1 ? 'This job isn’t' : 'These jobs aren’t'} counted for any of them until you link ${unclaimed.length === 1 ? 'it' : 'each one'}.`}</Helper>
           <ListGroup>
-            {unclaimed.map((j, i) => (
-              <ListRow key={j.id} icon="questionmark.circle" title={j.issued?.title ?? j.title} last={i === unclaimed.length - 1}
-                detail={`${j.issued ? j.issued.number : 'Draft'} · ${money(j.issued?.total ?? j.total)}`}
-                trailing={<GoButton label="Link here" variant="secondary" size="md" disabled={linking !== null}
-                  onPress={() => {
-                    setLinking(j.id)
-                    void linkJob(j.id, customer.id).then(
-                      () => onChanged(`${j.issued?.title ?? j.title} is linked to this ${customer.name}.`),
-                      () => Alert.alert('That didn’t save', 'Try again.')).finally(() => setLinking(null))
-                  }} />}
-                onPress={() => onOpenJob(j)} />
-            ))}
+            {unclaimed.map((j, i) => {
+              const link = () => {
+                if (linking !== null) return
+                setLinking(j.id)
+                void linkJob(j.id, customer.id).then(
+                  () => onChanged(`${j.issued?.title ?? j.title} is linked to this ${customer.name}.`),
+                  () => Alert.alert('That didn’t save', 'Try again.')).finally(() => setLinking(null))
+              }
+              // Link here is also the row's VoiceOver and Switch Control action: a control inside a pressable row
+              // can't be reached on its own (§9, finding 1). Swipe up or down on the row, then double-tap.
+              return (
+                <ListRow key={j.id} icon="questionmark.circle" title={j.issued?.title ?? j.title} last={i === unclaimed.length - 1}
+                  detail={`${j.issued ? j.issued.number : 'Draft'} · ${money(j.issued?.total ?? j.total)}`}
+                  actions={[{ name: 'Link here', onAction: link }]}
+                  trailing={<GoButton label="Link here" variant="secondary" size="md" disabled={linking !== null} onPress={link} />}
+                  onPress={() => onOpenJob(j)} />
+              )
+            })}
           </ListGroup>
         </YStack>
       ) : null}

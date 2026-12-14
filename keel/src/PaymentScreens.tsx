@@ -145,15 +145,14 @@ export function RecordRefundScreen({ invoice, start, onAddExtra, onRecorded, onC
       {start?.notice ? <Notice title="Cost added" icon="checkmark.circle.fill">{start.notice}</Notice> : null}
       {check.ok === false && check.over && entered !== null && (
         <>
+          {/* ux-copy §3.19: sets the amount to the most that can be refunded (it records nothing itself). */}
+          <GoButton label={`Record ${money(invoice.net)} refund`} variant="secondary" size="md" onPress={() => setAmount(amountText(invoice.net))} />
           <Helper>If you paid back more, add the extra as a cost on this job.</Helper>
           {onAddExtra && (
             <GoButton label="Add the extra as a cost" variant="secondary" size="md"
               icon={<ButtonIcon name="plus" />} onPress={() => onAddExtra(entered - invoice.net)} />
           )}
         </>
-      )}
-      {check.ok && check.amount === invoice.net && (
-        <GoButton label={`Record ${money(invoice.net)} refund`} variant="secondary" size="md" onPress={() => setAmount(amountText(invoice.net))} />
       )}
       <DateStepper value={on} min={invoice.issuedAt!} onChange={setOn} />
       <Field label="Note (optional)" value={note} maxLength={MAX_PAYMENT_NOTE} editable={!saving} multiline onChangeText={setNote} />
@@ -257,7 +256,8 @@ export function PaymentsCard({ invoice, locked, onPay, onRefund, onLocked, onCha
       {live.map((record) => (
         <XStack key={record.id} justifyContent="space-between" alignItems="center" gap="$2" flexWrap="wrap">
           <YStack flex={1} minWidth={180}
-            accessible accessibilityLabel={`${record.kind === 'payment' ? 'Payment' : 'Refund'}, manual, ${record.method ?? ''} ${day(record.on)}, ${money(record.amount)}`}>
+            accessible accessibilityLabel={[`${record.kind === 'payment' ? 'Payment' : 'Refund'}, manual, ${record.method ?? ''} ${day(record.on)}, ${money(record.amount)}`,
+              record.extra > 0 ? `plus ${money(record.extra)} change or tip, not counted` : '', record.note ?? ''].filter(Boolean).join(', ')}>
             <Body strong>{`${record.kind === 'payment' ? 'Payment' : 'Refund'} ${record.kind === 'refund' ? '−' : ''}${money(record.amount)}`}</Body>
             <Helper>{[`Manual`, record.method, day(record.on), record.extra > 0 ? `+ ${money(record.extra)} change or tip, not counted` : '', record.note]
               .filter(Boolean).join(' · ')}</Helper>

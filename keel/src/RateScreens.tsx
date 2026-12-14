@@ -6,7 +6,7 @@ import { XStack, YStack } from 'tamagui'
 import { GoButton } from '@go-commerce/mobile-design-system'
 import { ActionStack } from './ActionStack'
 import { ButtonIcon } from './icons'
-import { UNITS, type Unit } from './estimate'
+import { UNITS, unitSpokenName, type Unit } from './estimate'
 import { money } from './money'
 import { formatDate } from './profile'
 import { RATE_TYPES, checkRate, rateTypeLabel, sortRates, type RateInput, type RateProblems, type SavedRate } from './rates'
@@ -15,6 +15,9 @@ import { Body, Choice, Field, Helper, ListGroup, ListRow, Screen, Tag, Title, re
 
 const per = (unit: Unit) => `per ${unit}`
 export const rateLine = (r: SavedRate) => `${money(r.rate)} ${per(r.unit)} · ${rateTypeLabel(r.type)}${r.taxable ? '' : ' · no tax'}`
+/** The row as VoiceOver reads it: "per square foot", not "per sq ft" (accessibility-review §2.5; §9, finding 16). */
+const rateSpoken = (r: SavedRate) =>
+  `${r.name}, ${money(r.rate)} per ${unitSpokenName(r.unit, false)}, ${rateTypeLabel(r.type)}${r.taxable ? '' : ', no tax'}`
 
 /** My Biz → Saved rates: Active or Archived, A to Z, Add a rate. */
 export function RateList({ rates, notice, onOpen, onAdd, onBack }: {
@@ -32,10 +35,8 @@ export function RateList({ rates, notice, onOpen, onAdd, onBack }: {
         <Body>Your prices, per hour, per square foot, per room or per item. Drafts are priced only from these, or from a price you say.</Body>
       </YStack>
       {notice ? <Helper live>{notice}</Helper> : null}
-      <XStack gap="$2" flexWrap="wrap">
-        <GoButton label="Active" size="md" variant={archived ? 'secondary' : 'primary'} onPress={() => setArchived(false)} />
-        <GoButton label="Archived" size="md" variant={archived ? 'primary' : 'secondary'} onPress={() => setArchived(true)} />
-      </XStack>
+      <Choice label="Show" options={['Active', 'Archived'] as const} value={archived ? 'Archived' : 'Active'}
+        onChange={(v) => setArchived(v === 'Archived')} />
       {rates.length === 0 ? (
         <YStack gap="$2">
           <Body>No saved rates yet. Add the prices you use most, like your hourly labor rate.</Body>
@@ -43,7 +44,7 @@ export function RateList({ rates, notice, onOpen, onAdd, onBack }: {
         </YStack>
       ) : shown.length === 0 ? <Helper live>{archived ? 'No archived rates.' : 'No active rates.'}</Helper> : (
         <ListGroup>
-          {shown.map((r, i) => <ListRow key={r.id} icon="tag" title={r.name} detail={rateLine(r)} last={i === shown.length - 1} onPress={() => onOpen(r)} />)}
+          {shown.map((r, i) => <ListRow key={r.id} icon="tag" title={r.name} detail={rateLine(r)} accessibilityLabel={rateSpoken(r)} last={i === shown.length - 1} onPress={() => onOpen(r)} />)}
         </ListGroup>
       )}
       <Helper>Changing a rate never changes estimates or invoices you’ve already made.</Helper>
@@ -100,8 +101,8 @@ export function RateForm({ rate, onSaved, onCancel }: { rate?: SavedRate; onSave
       <Field label="Name" value={form.name} onChangeText={set('name')} editable={!saving} error={problems.name} {...returnSubmits(() => void save())}
         hint="The words you use for it, so drafts can find it" autoCapitalize="sentences" />
       <Choice label="Type" options={RATE_TYPES} value={form.type} describe={rateTypeLabel} disabled={saving} onChange={(v) => v && set('type')(v)} />
-      <Choice label="Unit" options={UNITS} value={form.unit} disabled={saving} onChange={(v) => v && set('unit')(v)} />
-      <Field label={`Rate ${per(form.unit)}`} {...returnSubmits(() => void save())} value={form.rate} onChangeText={set('rate')} keyboardType="decimal-pad" inputMode="decimal"
+      <Choice label="Unit" options={UNITS} value={form.unit} disabled={saving} speak={(u) => unitSpokenName(u, false)} onChange={(v) => v && set('unit')(v)} />
+      <Field label={`Rate per ${unitSpokenName(form.unit, false)}`} {...returnSubmits(() => void save())} value={form.rate} onChangeText={set('rate')} keyboardType="decimal-pad" inputMode="decimal"
         editable={!saving} error={problems.rate} hint="What you charge for one" />
       {form.type === 'Material' ? (
         <>
@@ -132,7 +133,7 @@ export function RatePicker({ rates, onPick, onClose }: { rates: SavedRate[]; onP
       <Title>Add from saved rates</Title>
       {shown.length === 0 ? <Body>No saved rates yet. Add them in My Biz → Saved rates.</Body> : (
         <ListGroup>
-          {shown.map((r, i) => <ListRow key={r.id} icon="tag" title={r.name} detail={rateLine(r)} last={i === shown.length - 1} onPress={() => onPick(r)} />)}
+          {shown.map((r, i) => <ListRow key={r.id} icon="tag" title={r.name} detail={rateLine(r)} accessibilityLabel={rateSpoken(r)} last={i === shown.length - 1} onPress={() => onPick(r)} />)}
         </ListGroup>
       )}
       <Helper>It’s added as a new line with a quantity of 1. Change anything on it; your saved rate stays as it is.</Helper>
