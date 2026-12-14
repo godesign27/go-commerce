@@ -3,8 +3,8 @@
 // Components DESIGN.md doesn't provide (screen shell, text styles, field, choice, tag, notice, list group,
 // money row) are composed here from those roles and tokens. Choice is a design-system gap (no chip or
 // segmented control in DESIGN.md yet); see the design doc's open questions.
-import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { AccessibilityInfo, Animated, Easing, Platform, Pressable, Text as RNText, ScrollView, TextInput, View, useWindowDimensions, type NativeScrollEvent, type NativeSyntheticEvent, type TextInputProps } from 'react-native'
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
+import { AccessibilityInfo, Animated, Easing, Platform, Pressable, Text as RNText, ScrollView, TextInput, View, useWindowDimensions, type NativeScrollEvent, type ScrollViewInstance, type NativeSyntheticEvent, type TextInputProps } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Text, XStack, YStack, useTheme } from 'tamagui'
 import { GoBrandMark, GoGlassFooter } from '@go-commerce/mobile-design-system'
@@ -37,8 +37,10 @@ export function useRegularWidth(): boolean {
   return useWindowDimensions().width >= REGULAR_WIDTH
 }
 
-export function Screen({ children, footer, actions, grouped = true }: {
+export function Screen({ children, footer, actions, grouped = true, scrollRef }: {
   children: ReactNode; footer?: ReactNode; grouped?: boolean
+  /** For a screen that scrolls itself, for example to a line it just added (Q-190). */
+  scrollRef?: RefObject<ScrollViewInstance | null>
   /** A vertical stack of icon buttons at the bottom right, in place of a footer (DD-53). */
   actions?: ReactNode
 }) {
@@ -83,7 +85,7 @@ export function Screen({ children, footer, actions, grouped = true }: {
 
   return (
     <YStack flex={1} backgroundColor={grouped ? '$groupedBackground' : '$background'}>
-      <ScrollView automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled"
+      <ScrollView ref={scrollRef} automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled"
         onScroll={footer ? onScroll : undefined} scrollEventThrottle={32}
         contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: footerHeight + (actionsHeight ? actionsHeight + 24 : 0) + 24 }}>
         <YStack width="100%" maxWidth={640} alignSelf="center" paddingHorizontal="$4" gap="$4">
@@ -270,8 +272,10 @@ export function Field({ label, hint, error, style, ...input }: TextInputProps & 
  * Pick one of a few options. Selected is shown by a check mark, a heavier outline and bold text,
  * never by colour alone; the accent stays reserved for actions. [Design-system gap: no chip or segmented control.]
  */
-export function Choice<T extends string>({ label, options, value, onChange, disabled = false, describe = (o) => o, speak }: {
+export function Choice<T extends string>({ label, options, value, onChange, onClear, disabled = false, describe = (o) => o, speak }: {
   label: string; options: readonly T[]; value: T | null; onChange: (value: T) => void; disabled?: boolean; describe?: (option: T) => string
+  /** For an optional choice: tapping the chosen option again clears it (Q-178). */
+  onClear?: () => void
   /** What VoiceOver reads for an option, when it differs from the text shown ("square feet" for "sq ft"). */
   speak?: (option: T) => string
 }) {
@@ -282,7 +286,9 @@ export function Choice<T extends string>({ label, options, value, onChange, disa
         {options.map((option) => {
           const selected = option === value
           return (
-            <ChoiceOption key={option} label={describe(option)} spoken={speak?.(option)} selected={selected} disabled={disabled} onPress={() => onChange(option)} />
+            <ChoiceOption key={option} label={describe(option)} spoken={speak?.(option)} selected={selected} disabled={disabled}
+              hint={selected && onClear ? 'Tap again to clear.' : undefined}
+              onPress={() => (selected && onClear ? onClear() : onChange(option))} />
           )
         })}
       </XStack>
@@ -290,9 +296,9 @@ export function Choice<T extends string>({ label, options, value, onChange, disa
   )
 }
 
-function ChoiceOption({ label, spoken, selected, disabled, onPress }: { label: string; spoken?: string; selected: boolean; disabled: boolean; onPress: () => void }) {
+function ChoiceOption({ label, spoken, hint, selected, disabled, onPress }: { label: string; spoken?: string; hint?: string; selected: boolean; disabled: boolean; onPress: () => void }) {
   return (
-    <Pressable accessibilityRole="radio" accessibilityLabel={spoken ?? label} accessibilityState={{ selected, checked: selected, disabled }}
+    <Pressable accessibilityRole="radio" accessibilityLabel={spoken ?? label} accessibilityHint={hint} accessibilityState={{ selected, checked: selected, disabled }}
       disabled={disabled} onPress={onPress}>
       {({ pressed }) => (
         <XStack minHeight={44} minWidth={44} paddingHorizontal="$3" alignItems="center" justifyContent="center"

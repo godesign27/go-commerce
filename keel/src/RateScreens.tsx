@@ -9,12 +9,12 @@ import { ButtonIcon } from './icons'
 import { UNITS, type Unit } from './estimate'
 import { money } from './money'
 import { formatDate } from './profile'
-import { RATE_TYPES, checkRate, sortRates, type RateInput, type RateProblems, type SavedRate } from './rates'
+import { RATE_TYPES, checkRate, rateTypeLabel, sortRates, type RateInput, type RateProblems, type SavedRate } from './rates'
 import { addRate, editRate, setRateArchived } from './rateStore'
 import { Body, Choice, Field, Helper, ListGroup, ListRow, Screen, Tag, Title, returnSubmits } from './ui'
 
 const per = (unit: Unit) => `per ${unit}`
-export const rateLine = (r: SavedRate) => `${money(r.rate)} ${per(r.unit)} · ${r.type}${r.taxable ? '' : ' · no tax'}`
+export const rateLine = (r: SavedRate) => `${money(r.rate)} ${per(r.unit)} · ${rateTypeLabel(r.type)}${r.taxable ? '' : ' · no tax'}`
 
 /** My Biz → Saved rates: Active or Archived, A to Z, Add a rate. */
 export function RateList({ rates, notice, onOpen, onAdd, onBack }: {
@@ -38,7 +38,7 @@ export function RateList({ rates, notice, onOpen, onAdd, onBack }: {
       </XStack>
       {rates.length === 0 ? (
         <YStack gap="$2">
-          <Body>No saved rates yet. Add the prices you use most, like your hourly labour rate.</Body>
+          <Body>No saved rates yet. Add the prices you use most, like your hourly labor rate.</Body>
           <GoButton label="Add a rate" variant="primary" size="md" icon={<ButtonIcon name="plus" primary />} onPress={onAdd} />
         </YStack>
       ) : shown.length === 0 ? <Helper live>{archived ? 'No archived rates.' : 'No active rates.'}</Helper> : (
@@ -99,7 +99,7 @@ export function RateForm({ rate, onSaved, onCancel }: { rate?: SavedRate; onSave
       </XStack>
       <Field label="Name" value={form.name} onChangeText={set('name')} editable={!saving} error={problems.name} {...returnSubmits(() => void save())}
         hint="The words you use for it, so drafts can find it" autoCapitalize="sentences" />
-      <Choice label="Type" options={RATE_TYPES} value={form.type} disabled={saving} onChange={(v) => v && set('type')(v)} />
+      <Choice label="Type" options={RATE_TYPES} value={form.type} describe={rateTypeLabel} disabled={saving} onChange={(v) => v && set('type')(v)} />
       <Choice label="Unit" options={UNITS} value={form.unit} disabled={saving} onChange={(v) => v && set('unit')(v)} />
       <Field label={`Rate ${per(form.unit)}`} {...returnSubmits(() => void save())} value={form.rate} onChangeText={set('rate')} keyboardType="decimal-pad" inputMode="decimal"
         editable={!saving} error={problems.rate} hint="What you charge for one" />

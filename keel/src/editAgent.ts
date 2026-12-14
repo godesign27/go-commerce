@@ -26,7 +26,7 @@ export type EditOutcome = {
 
 export const EDIT_EXAMPLES = [
   'Take off the haul away',
-  'Labour is $70 an hour',
+  'Labor is $70 an hour',
   'Add 2 more hours',
   'Add haul away for $80',
   'No tax',

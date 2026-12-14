@@ -4,7 +4,7 @@ import { test } from 'node:test'
 import {
   convertedLines, daysOverdue, dueDate, inFilter, invoiceChangeText, invoiceChanges, invoiceLabel, invoiceNumber,
   invoiceProblems, invoiceSnapshot, invoiceState, needPriceTitle, outstanding, parseInvoice, serializeInvoice,
-  setPricesLabel, InvoiceUnreadable,
+  rowAmount, setPricesLabel, InvoiceUnreadable,
 } from './invoice.ts'
 import { totals, type EstimateLine, type TaxChoice } from './estimate.ts'
 import { formatDate, type BusinessProfile } from './profile.ts'
@@ -105,4 +105,10 @@ test('R-24: a snapshot reads back exactly, and a changed one is refused', () => 
   bad.dueDays = -1
   assert.throws(() => parseInvoice(JSON.stringify(bad)), InvoiceUnreadable)
   assert.throws(() => parseInvoice('{'), InvoiceUnreadable)
+})
+
+test('Q-173: an Invoices row shows what is owed while anything is, and the total once paid or refunded', () => {
+  assert.equal(rowAmount({ issuedAt: 1, balance: 66888, total: 116888 }), 66888) // part-paid: owed
+  assert.equal(rowAmount({ issuedAt: 1, balance: 0, total: 116888 }), 116888) // paid: the total, tagged Paid
+  assert.equal(rowAmount({ issuedAt: null, balance: 0, total: 116888 }), 116888) // draft: the total
 })

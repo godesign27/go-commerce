@@ -14,7 +14,7 @@ test('describe, then answer customer, quantity and tax, one message at a time', 
   assert.equal(first.state.stage, 'asking')
   assert.match(first.replies[0], /I drafted 3 lines/)
   assert.match(first.replies[0], /Eggshell: 6 gallons, \$45\.00 per gallon, as you said/)
-  assert.match(first.replies[0], /Labour: 12 hours, not priced/)
+  assert.match(first.replies[0], /Labor: 12 hours, not priced/)
   assert.match(first.replies[1], /Is this for Henderson\?/)
   assert.deepEqual(first.quickReplies, ['Yes, Henderson', 'Skip for now'])
 

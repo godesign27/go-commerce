@@ -161,6 +161,14 @@ export function invoiceLabel(i: { issuedAt: number | null; dueDays: number; shar
   }
 }
 
+/**
+ * The amount on an Invoices list row: what's owed while anything is (Unpaid), otherwise the invoice total, shown with
+ * its Paid or Refunded tag (Q-173; PM, 2026-12-14). A draft shows its total.
+ */
+export function rowAmount(i: { issuedAt: number | null; balance: number; total: number }): number {
+  return i.issuedAt !== null && i.balance > 0 ? i.balance : i.total
+}
+
 /** Invoices filters (R-33, D-44, D-67): drafts are under All only; Paid is $0.00 owed, refunded ones included. */
 export type InvoiceFilter = 'Unpaid' | 'Paid' | 'All'
 

@@ -81,6 +81,12 @@ test('C-20, D-43: a refund on a part-paid invoice is Partly refunded; only the p
   assert.equal(s.net, 30000)
 })
 
+test('Q-170: a part-paid invoice refunded down to $0.00 net is Refunded; the part never paid is still owed', () => {
+  const s = settle(total, [pay(50000), refund(50000)])
+  assert.deepEqual(s, { paid: 50000, refunded: 50000, net: 0, balance: 66888, status: 'refunded' })
+  assert.equal(statusWord(s.status), 'Refunded')
+})
+
 test('D-48: a refund is capped at net received, so net never goes below $0.00', () => {
   assert.deepEqual(checkRefund(20000, 116888), { ok: true, amount: 20000 })
   assert.deepEqual(checkRefund(116888, 116888), { ok: true, amount: 116888 })
