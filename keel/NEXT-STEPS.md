@@ -1,17 +1,17 @@
 # Keel: where things stand and what's next
 
-Handoff notes for picking Keel up on another computer. Last updated 14 Dec 2026 on `design/keel-mvp-1-detailed`. [DEVELOPMENT.md](DEVELOPMENT.md) has the full picture of what runs. This file covers only the latest round and what to do next.
+Handoff notes for picking Keel up on another computer. Last updated 14 Dec 2026 on `design/keel-mvp-1-followups`. Keel's earlier work is merged into `main` (PRs #5 and #6), so start new work from `main`. [DEVELOPMENT.md](DEVELOPMENT.md) has the full picture of what runs. This file covers only the latest round and what to do next.
 
 ## Set up on a new computer
 
 1. Clone **outside any iCloud-synced folder** (not Desktop or Documents with iCloud on). On the iCloud Desktop, file reads stalled for minutes and Expo never started. `~/Code` works.
    ```bash
-   git clone --branch design/keel-mvp-1-detailed https://github.com/godesign27/go-commerce.git ~/Code/go-commerce-keel-detailed
+   git clone --branch main https://github.com/godesign27/go-commerce.git ~/Code/go-commerce-keel-detailed
    cd ~/Code/go-commerce-keel-detailed/keel && npm ci
    ```
 2. `keel/ios/` isn't in git (and must never be committed), so build the native app once on that machine: `npm run ios` (`expo run:ios`). It needs Xcode and a simulator. After that, JavaScript changes only need Expo.
 3. Start Expo: `npx expo start` (add `--port 8082` if Listly's Expo is already on 8081). The Keel app loads its bundle from Expo. If Keel shows a red "RNGestureHandlerModule could not be found" error, it has loaded Listly's bundle from the wrong port.
-4. Checks: `npm run typecheck` and `npm run test:money` (115 tests, all passing).
+4. Checks: `npm run typecheck` and `npm run test:money` (139 tests, all passing).
 
 ## Run Keel on a real iPhone
 
@@ -30,7 +30,29 @@ Set up on 13 Dec 2026 on the PM's iPhone. The Debug build loads its screens from
 5. **White screen = wrong port.** The iOS build always looks for Expo on port 8081. Passing `RCT_METRO_PORT=8082` to `xcodebuild` doesn't change that. Keel's Expo runs on 8082, so on the phone shake to open the developer menu, tap **Configure Bundler**, and enter the Mac's Wi-Fi address (`ipconfig getifaddr en0`) and port `8082`. The phone remembers it until the app is deleted, or until the Mac's address changes.
 6. **Test Pro.** To test more than one job, turn it on in My Biz → Plan → Turn on Pro for testing. It exists only in Debug builds (DD-93).
 
-## Latest: 13 to 14 Dec 2026
+## Latest: 14 Dec 2026
+
+Merged into `main`: PR #5 (everything up to receipt photos) and PR #6 (the PM's decisions of 14 Dec). This branch, `design/keel-mvp-1-followups`, adds the PM's follow-up answers. Still on the phone only; nothing new in Supabase.
+
+- **Built since 13 Dec** (each checked on the iPhone simulator):
+  - costs not linked to a job, and Home's Needs action and This month (S-53, R-38, D-68);
+  - Customers under My Biz (R-6, C-8);
+  - saved rates (R-7, R-12);
+  - iPad popover anchoring, Return submits and pointer hover (Q-155, R-64);
+  - receipt photos on costs (R-36), kept only on the phone, with location data removed and the file named by its SHA-256.
+- **The PM's decisions of 14 Dec** (`b63cc4c`; PRD v9.17, D-97 to D-102; design doc DD-101):
+  - an invoice whose net received is back to $0.00 is Refunded, even if only part was ever paid (Q-170);
+  - paid and refunded rows in the Invoices list show the total (Q-173);
+  - tapping the chosen cost category again clears it (Q-178);
+  - "Labor" on screen, still stored as 'Labour' (Q-186);
+  - the editor scrolls to a line added from saved rates (Q-190).
+- **Follow-ups on this branch:**
+  - Q-194 (`50c768f`, `37d1057`): a never-linked job whose name more than one saved customer shares is counted for none of them. Each of those customers' detail shows "Which {name}?" with Link here, and the job still blocks Delete customer while it's issued.
+  - PRD v9.18 (D-103 to D-105): "Show me" on the Pro slideshow, re-subscribing after a lapse, and later briefing channels. The stories are now in line with the PRD.
+- **Receipt photos need a new device build** (expo-image-picker, expo-image-manipulator and expo-crypto are native): `npx expo prebuild --platform ios`, then build. The camera hasn't been tried on a real iPhone yet.
+- **Simulator test data:** the iPhone simulator has a second synthetic "Demo customer" (added to check Q-194). Delete it in the app if it gets in the way.
+
+## Earlier: 13 to 14 Dec 2026
 
 All four "coming soon" steps on the start page are now built. Everything is stored on the phone only; nothing new in Supabase.
 
@@ -57,13 +79,22 @@ All four "coming soon" steps on the start page are now built. Everything is stor
 - D-92: sign-in (the shared GO Commerce account) only for Pro and links. Free users who never send a link stay on the phone only.
 - D-94 to D-96: the welcome-to-Pro slideshow on Home (R-79, S-111). Six slides that auto-advance with a Pause control. The briefing slide says "Coming later" until a channel is live. The design is DD-92 in the design doc.
 
-## To do next (14 Dec 2026)
+## To do next (14 Dec 2026, evening)
 
 1. **Sign-in** (D-92, D-24): the shared GO Commerce account on Supabase Auth, asked for only at Pro or a first link. Needs Listly's agreement on the shared auth setup, and the Apple and Google provider keys entered in the Supabase dashboard by the owner (never in chat or git). Then expose `keel` in the Data API.
 2. **The eng lead reviews the sync design** (S-1 to S-11), then: issue functions, outbox and push, pull, the first-sign-in import, two-device tests.
-3. **Things that don't need the backend** (PM, 14 Dec: started, in this order): costs not linked to a job and the Home costs card (S-53, D-68), the Customers list (C-8), saved rates (R-7), share-sheet popover anchoring on iPad (Q-155), keyboard and pointer support (R-64), receipt photos (needs a native module and a new device build).
-4. **PM decisions pending:** Q-170 to Q-173 (payments) and Q-175 to Q-179 (costs) in the design doc §11; OQ-56 (6) (Pro lapse and the briefing); OQ-57 (2), (4), (5) and (8) (the slide set, reopening, and showing again); confirm the D-91 email exception; AI privacy with Legal (OQ-55 (3), Q-64).
-5. **Pull request** for this branch when it's ready for review. Don't merge to `main` without the OK.
+3. **Eng lead and others:**
+   - Q-174: payments and costs tables in the `keel` schema.
+   - Q-176: how a refund splits before tax. Needs the eng lead and the accountant advisor.
+   - Q-191: keyboard shortcuts.
+   - Q-193: receipts in Supabase.
+   - OQ-57 (11)(a): whether a ChatGPT or MCP briefing must be reconnected after Pro is renewed. Until that's settled, the "back on" slide may not be true.
+   - Q-64 / OQ-55 (3): AI privacy, with Legal.
+4. **ux-lead:**
+   - OQ-57 (3), (7) and (9)(a): the pause control, when a paused slideshow resumes, and where each "Show me" goes.
+   - Wording for M-56's "back on" variant and M-57.
+5. **Real iPhone:** the receipt camera, and the text and email share screens.
+6. **The welcome-to-Pro slideshow and the briefing** (R-72 to R-79, S-101, S-111) aren't built. They wait on the backend and the questions above.
 
 ## Earlier: up to 9 Dec 2026
 
@@ -104,7 +135,7 @@ Prompted by "a shared estimate looks unprofessional". [The research](docs/design
 
 ## Rules to keep
 
-- Keep Keel's work on `design/keel-mvp-1-detailed`. Commit as you go, and push only when the owner says to.
+- Work on a branch from `main`, never on `main` itself. Commit as you go, and push or merge only when the owner says to.
 - **Don't edit the shared GO design system or anything else under `listly/`:** it belongs to Listly, with its own branch and PR. If Keel needs a design-system change, raise it for Listly's branch or a separate PR.
 - **Ask before editing the PRD or JTBD files.** Put conflicts in the design doc's open questions instead.
 - **Money:** never invent prices or tax rates. Estimates use only the operator's saved rates, and payment and refund amounts must be exact and tested.
