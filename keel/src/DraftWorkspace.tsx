@@ -6,7 +6,8 @@ import { AskAI, askAIAction } from './AskAI'
 import { TabBar, type Tab } from './TabBar'
 import { CaptureFlow, type CaptureResult } from './CaptureFlow'
 import { BusinessProfileScreen } from './BusinessProfileScreen'
-import { AlreadyIssued, DraftConflict, discardRevision, issueEstimate, listDrafts, loadDraft, loadProfile, saveDraft, startRevision, storeProfile, validateDraft, type LocalDraft } from './drafts'
+import { AlreadyIssued, DraftConflict, discardRevision, issueEstimate, listDrafts, loadDraft, loadProfile, readFlag, saveDraft, startRevision, storeProfile, validateDraft, writeFlag, type LocalDraft } from './drafts'
+import { WelcomeProCard } from './WelcomeProCard'
 import { changeText, compareVersions, stateLabel } from './versions'
 import { IssueConfirm, IssuedView } from './IssuedEstimate'
 import { InvoiceDraftScreen, IssuedInvoiceView } from './InvoiceScreens'
@@ -46,6 +47,9 @@ import {
   Amount, Body, Field, Greeting, Helper, KeelMark, ListGroup, ListRow, MoneyRow, Notice, Overline, SavedNotice, Screen, SheetTitle, Tag, Title, useColors,
   useRegularWidth,
 } from './ui'
+
+/** The welcome-to-Pro slideshow was closed (D-99) [H — prototype: kept on this phone, not the account]. */
+const PRO_SLIDES_CLOSED = 'pro_slides_closed'
 
 // ─── Saved drafts list (Home for this build) ──────────────────────────────────
 
@@ -95,6 +99,13 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
   const [upgradeSubject, setUpgradeSubject] = useState<string>()
   // Test-only Pro (development builds only, PM 2026-12-13): no free job, no AI countdown, nothing locked.
   const [testPro, setTestProState] = useState(false)
+  // Welcome-to-Pro slideshow closed (D-99, D-100). Kept on this phone: there's no account yet [H — prototype].
+  const [proSlidesClosed, setProSlidesClosed] = useState<boolean | null>(null)
+  useEffect(() => { void readFlag(PRO_SLIDES_CLOSED).then(setProSlidesClosed) }, [])
+  async function closeProSlides() {
+    setProSlidesClosed(true)
+    await writeFlag(PRO_SLIDES_CLOSED, true)
+  }
   // Invoices (R-22 to R-24, R-33): the list, the one open, and the Invoices filter (Unpaid by default).
   const [invoices, setInvoices] = useState<Invoice[]>()
   const [invoiceView, setInvoiceView] = useState<{ invoice: Invoice; justIssued: boolean; back?: LocalDraft }>()
@@ -109,6 +120,9 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
   async function changeTestPro(on: boolean) {
     await setTestPro(on)
     setTestProState(on)
+    // Turning test Pro on stands in for subscribing; doing it again after turning it off is re-subscribing, which shows
+    // the slideshow once more (D-100) [H — prototype].
+    if (on) { await writeFlag(PRO_SLIDES_CLOSED, false); setProSlidesClosed(false) }
     setUpgrade(undefined)
     setUpgradeSubject(undefined)
     setNotice(on ? 'Pro is on for testing on this phone. Nothing was bought.' : 'Test Pro is off. You’re back on Free.')
@@ -560,6 +574,8 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
                 onAddCost={(id) => { const j = costJobs.find((x) => x.draftId === id); if (j) { setNotice(''); setCosting({ kind: 'add', job: j }) } }}
                 onDismissCosts={(id, free) => void dismissHomeCosts(id, free)}
                 onStopCosts={(id) => void dismissHomeCosts(id, false, true)} />
+              {/* R-79, DD-92: directly below Needs action, above This month. Prototype: test Pro only. */}
+              {testPro && proSlidesClosed === false ? <WelcomeProCard onClose={() => void closeProSlides()} /> : null}
               <ThisMonthCard cash={monthCash} outstanding={monthOutstanding} overdue={monthOverdue} />
               {list}
               {/* Someone with nothing saved yet sees the whole path once, drawn as steps [H]. */}
@@ -592,7 +608,10 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
             <>
               {notice ? <SavedNotice>{notice}</SavedNotice> : null}
               <PlanDetail aiLeft={aiLeft} freeJob={freeJob?.title ?? null} onPro={() => setUpgrade('plan')}
-                testPro={testPro} onTestPro={testProAvailable ? (on) => void changeTestPro(on) : undefined} />
+                testPro={testPro} onTestPro={testProAvailable ? (on) => void changeTestPro(on) : undefined}
+                onShowProSlides={() => void writeFlag(PRO_SLIDES_CLOSED, false).then(() => {
+                  setProSlidesClosed(false); setPlanOpen(false); setTab('Home')
+                })} />
             </>
           )}
           {shown === 'My Biz' && !helpOpen && !planOpen && (
@@ -720,8 +739,10 @@ function FreeBanner({ onPro }: { onPro: () => void }) {
 }
 
 /** My Biz → Plan. */
-function PlanDetail({ aiLeft, freeJob, onPro, testPro = false, onTestPro }: {
+function PlanDetail({ aiLeft, freeJob, onPro, testPro = false, onTestPro, onShowProSlides }: {
   aiLeft?: number; freeJob: string | null; onPro: () => void
+  /** D-99: the slideshow stays reachable from My Biz → Plan. Label "What Pro gives you" [H — ux-lead]. */
+  onShowProSlides?: () => void
   /** Development builds only: Pro switched on for testing (PM, 2026-12-13). Copy [H — ux-lead]. */
   testPro?: boolean; onTestPro?: (on: boolean) => void
 }) {
@@ -734,6 +755,7 @@ function PlanDetail({ aiLeft, freeJob, onPro, testPro = false, onTestPro }: {
         </XStack>
         <Body>Pro is on for testing on this phone. Every job can be started, issued and shared.</Body>
         <Helper>Nothing was bought. This switch is only in test builds, never in the App Store app.</Helper>
+        {onShowProSlides && <GoButton label="What Pro gives you" variant="secondary" size="md" icon={<ButtonIcon name="star.circle.fill" />} onPress={onShowProSlides} />}
         {onTestPro && <GoButton label="Turn off test Pro" variant="secondary" size="md" icon={<ButtonIcon name="xmark.circle" />} onPress={() => onTestPro(false)} />}
       </GoCard>
     )
