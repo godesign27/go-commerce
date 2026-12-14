@@ -102,16 +102,32 @@ export function searchCustomers(customers: readonly Customer[], query: string): 
     || (digits.length >= 3 && c.phone.includes(digits))))
 }
 
+/** How many saved customers (active or archived) have this name. */
+const namesakes = (name: string, customers: readonly Customer[]) => customers.filter((c) => sameName(c.name, name)).length
+
 /**
  * Which jobs are this customer's: those linked to them, and those never linked whose customer text is their name
- * (jobs typed before the customer was saved) [H]. A job linked to someone else is never theirs.
+ * (jobs typed before the customer was saved) [H]. A job linked to someone else is never theirs. A never-linked job
+ * whose name more than one saved customer shares is nobody's until it's linked (Q-194; PM, 2026-12-14): it's never
+ * counted twice. `customers` is every saved customer; without it, the name alone decides (as before).
  */
 export function jobsFor<J extends { id: number; customer: string }>(customer: Customer, jobs: readonly J[],
-  links: ReadonlyMap<number, number>): J[] {
+  links: ReadonlyMap<number, number>, customers: readonly Customer[] = []): J[] {
   return jobs.filter((j) => {
     const linked = links.get(j.id)
-    return linked === undefined ? sameName(j.customer, customer.name) : linked === customer.id
+    if (linked !== undefined) return linked === customer.id
+    return sameName(j.customer, customer.name) && namesakes(customer.name, customers) <= 1
   })
+}
+
+/**
+ * Never-linked jobs that might be this customer's because another saved customer has the same name (Q-194): shown on
+ * their detail as "Which {name}?" so the operator links each one. Empty when the name is theirs alone.
+ */
+export function unclaimedFor<J extends { id: number; customer: string }>(customer: Customer, jobs: readonly J[],
+  links: ReadonlyMap<number, number>, customers: readonly Customer[]): J[] {
+  if (namesakes(customer.name, customers) <= 1) return []
+  return jobs.filter((j) => !links.has(j.id) && sameName(j.customer, customer.name))
 }
 
 /** Saved customers whose name starts with, or contains, what's typed: the draft editor's suggestions, active only. */
