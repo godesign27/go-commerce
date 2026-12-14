@@ -11,7 +11,7 @@ AI seller tools for people who sell secondhand and handmade goods online.
 
 Updated after the [strategy review](docs/strategy/strategy-review-2026-11.md) and the [Listly recommendation](docs/strategy/listly-recommendation-2026-11.md), both 2026-11-13.
 
-- **Platform:** Listly is one **Expo (React Native) app for iOS and Android**, mobile-first. This **supersedes** the "SwiftUI, iPhone-first" choice in the planning docs. A **web companion** from the same Expo codebase follows about 30–45 days after launch for desk work. A browser extension is on hold (see open decisions).
+- **Platform:** Listly is one **Expo (React Native) app**, mobile-first, built for iOS and Android. This **supersedes** the "SwiftUI, iPhone-first" choice in the planning docs. **MVP 1 launches on iOS only** (PRD v10, D-13), because the Listly Safari extension that fills Poshmark's, Mercari's and Facebook's sell pages exists only on iOS; Android follows once it has a posting route. A **web companion** from the same Expo codebase follows about 30–45 days after launch for desk work. Automatic delisting is on hold (see open decisions).
 - **Who it's for:** Dre, the part-time reseller, first. Maya, the closet clearer, is served by a one-time pass in the same app.
 - **Paid from launch:** every new user gets **3 free listings, no card needed**, then picks a plan:
   - **Reseller plan:** $12.99 a month or $99 a year.
@@ -26,7 +26,7 @@ Updated after the [strategy review](docs/strategy/strategy-review-2026-11.md) an
 
 - **Trial format:** 3 free listings, or a 7-day App Store trial that renews automatically. The pre-sale trial test decides.
 - **Price and billing:** $12.99 sits between Flyp (about $9) and Vendoo's Starter plan (about $14.99), which both delist automatically. Confirm after the pre-sale and the AI cost test, plus a legal check of US web checkout for the Reseller plan.
-- **Browser automation:** the architecture rules it out, which also rules out automatic delisting, the feature competitors charge most for. Decide after a marketplace terms-of-service review.
+- **Automatic delisting:** Listly now posts (PRD v10, D-13): eBay through its API, and Poshmark, Mercari and Facebook through the Listly Safari extension, where the seller taps Post. Automatic delisting, the feature competitors charge most for, is still out. Decide after a marketplace terms-of-service review, which the extension needs before launch too.
 - **Architecture size for MVP 1:** one generation call plus a validator, deferring the lead agent and specialists. Engineering to confirm.
 
 ## Repository map
