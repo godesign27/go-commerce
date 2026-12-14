@@ -4,7 +4,7 @@
 // money row) are composed here from those roles and tokens. Choice is a design-system gap (no chip or
 // segmented control in DESIGN.md yet); see the design doc's open questions.
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { AccessibilityInfo, Animated, Easing, Pressable, Text as RNText, ScrollView, TextInput, View, useWindowDimensions, type NativeScrollEvent, type NativeSyntheticEvent, type TextInputProps } from 'react-native'
+import { AccessibilityInfo, Animated, Easing, Platform, Pressable, Text as RNText, ScrollView, TextInput, View, useWindowDimensions, type NativeScrollEvent, type NativeSyntheticEvent, type TextInputProps } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Text, XStack, YStack, useTheme } from 'tamagui'
 import { GoBrandMark, GoGlassFooter } from '@go-commerce/mobile-design-system'
@@ -238,6 +238,14 @@ export function Notice({ title, children, alert = false, icon }: { title: string
 
 // ─── Inputs ───────────────────────────────────────────────────────────────────
 
+/**
+ * iPad hardware keyboard (R-64): Return in a one-line field submits the form. Not on iPhone, where Return on the
+ * on-screen keyboard would save a half-filled form; there Return keeps its usual behaviour [H].
+ */
+export function returnSubmits(submit: () => void): Pick<TextInputProps, 'returnKeyType' | 'onSubmitEditing'> {
+  return Platform.OS === 'ios' && Platform.isPad ? { returnKeyType: 'done', onSubmitEditing: () => submit() } : {}
+}
+
 export function Field({ label, hint, error, style, ...input }: TextInputProps & { label: string; hint?: string; error?: string }) {
   const c = useColors()
   const theme = useTheme()
@@ -316,6 +324,8 @@ export function ListRow({ title, detail, trailing, extra, onPress, accessibility
   icon?: SFSymbol
 }) {
   const muted = useColors().muted
+  // iPad pointer (R-64): the row shows the pressed fill while a trackpad or mouse pointer is over it.
+  const [hovered, setHovered] = useState(false)
   const row = (pressed: boolean) => (
     <XStack minHeight={56} paddingVertical="$3" paddingLeft="$4" paddingRight="$3" gap="$3" alignItems="center"
       backgroundColor={pressed || selected ? '$groupedBackground' : 'transparent'}>
@@ -333,8 +343,9 @@ export function ListRow({ title, detail, trailing, extra, onPress, accessibility
   )
   if (!onPress) return <View accessible accessibilityLabel={accessibilityLabel}>{row(false)}</View>
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? title} accessibilityState={{ selected }} onPress={onPress}>
-      {({ pressed }) => row(pressed)}
+    <Pressable accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? title} accessibilityState={{ selected }} onPress={onPress}
+      onHoverIn={() => setHovered(true)} onHoverOut={() => setHovered(false)}>
+      {({ pressed }) => row(pressed || hovered)}
     </Pressable>
   )
 }

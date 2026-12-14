@@ -1,6 +1,7 @@
 // Makes the estimate PDF and sends it the way the operator picks: text message, email, or the share sheet (R-18, R-19).
 // The operator picks the recipient in iOS's own screen; Keel never sends anything itself (D-36).
 // The PDF is made on the phone: nothing goes to a server or an AI provider.
+import { anchorRect, anchorTag } from './popoverAnchor'
 import { ActionSheetIOS, Alert, Platform } from 'react-native'
 import { File, Paths } from 'expo-file-system'
 import * as MailComposer from 'expo-mail-composer'
@@ -37,10 +38,12 @@ export function chooseShareMethod(draft: boolean, kind: 'estimate' | 'invoice' =
   const message = 'The PDF is attached. You choose who gets it.'
   const methods: ShareMethod[] = ['text', 'email', 'pdf']
   const labels = ['Text message', 'Email', 'PDF to another app']
-  return new Promise((resolve) => {
+  return new Promise((resolve) => void (async () => {
     if (Platform.OS === 'ios') {
+      // On iPad the sheet is a popover pointing at the Share button the operator tapped (R-64, Q-155).
+      const anchor = await anchorTag()
       ActionSheetIOS.showActionSheetWithOptions(
-        { title, message, options: [...labels, 'Cancel'], cancelButtonIndex: labels.length },
+        { title, message, options: [...labels, 'Cancel'], cancelButtonIndex: labels.length, ...(anchor ? { anchor } : {}) },
         (index) => resolve(methods[index] ?? null),
       )
     } else {
@@ -49,7 +52,7 @@ export function chooseShareMethod(draft: boolean, kind: 'estimate' | 'invoice' =
         { text: 'Cancel', style: 'cancel' as const, onPress: () => resolve(null) },
       ], { cancelable: true, onDismiss: () => resolve(null) })
     }
-  })
+  })())
 }
 
 const unavailableText: Record<ShareMethod, string> = {
@@ -81,6 +84,7 @@ export async function shareEstimate(input: EstimatePdfInput, method: ShareMethod
       : status === MailComposer.MailComposerStatus.SAVED ? 'saved'
       : status === MailComposer.MailComposerStatus.CANCELLED ? 'cancelled' : 'unknown'
   }
-  await Sharing.shareAsync(uri, { mimeType: 'application/pdf', UTI: 'com.adobe.pdf', dialogTitle: filename })
+  const anchor = await anchorRect()
+  await Sharing.shareAsync(uri, { mimeType: 'application/pdf', UTI: 'com.adobe.pdf', dialogTitle: filename, ...(anchor ? { anchor } : {}) })
   return 'unknown'
 }

@@ -11,7 +11,7 @@ import { money } from './money'
 import { formatDate } from './profile'
 import { RATE_TYPES, checkRate, sortRates, type RateInput, type RateProblems, type SavedRate } from './rates'
 import { addRate, editRate, setRateArchived } from './rateStore'
-import { Body, Choice, Field, Helper, ListGroup, ListRow, Screen, Tag, Title } from './ui'
+import { Body, Choice, Field, Helper, ListGroup, ListRow, Screen, Tag, Title, returnSubmits } from './ui'
 
 const per = (unit: Unit) => `per ${unit}`
 export const rateLine = (r: SavedRate) => `${money(r.rate)} ${per(r.unit)} · ${r.type}${r.taxable ? '' : ' · no tax'}`
@@ -97,17 +97,17 @@ export function RateForm({ rate, onSaved, onCancel }: { rate?: SavedRate; onSave
         <Title>{title}</Title>
         {rate?.archivedAt ? <Tag label="Archived" /> : null}
       </XStack>
-      <Field label="Name" value={form.name} onChangeText={set('name')} editable={!saving} error={problems.name}
+      <Field label="Name" value={form.name} onChangeText={set('name')} editable={!saving} error={problems.name} {...returnSubmits(() => void save())}
         hint="The words you use for it, so drafts can find it" autoCapitalize="sentences" />
       <Choice label="Type" options={RATE_TYPES} value={form.type} disabled={saving} onChange={(v) => v && set('type')(v)} />
       <Choice label="Unit" options={UNITS} value={form.unit} disabled={saving} onChange={(v) => v && set('unit')(v)} />
-      <Field label={`Rate ${per(form.unit)}`} value={form.rate} onChangeText={set('rate')} keyboardType="decimal-pad" inputMode="decimal"
+      <Field label={`Rate ${per(form.unit)}`} {...returnSubmits(() => void save())} value={form.rate} onChangeText={set('rate')} keyboardType="decimal-pad" inputMode="decimal"
         editable={!saving} error={problems.rate} hint="What you charge for one" />
       {form.type === 'Material' ? (
         <>
-          <Field label="What it costs you (optional)" value={form.materialCost} onChangeText={set('materialCost')} keyboardType="decimal-pad"
+          <Field label="What it costs you (optional)" {...returnSubmits(() => void save())} value={form.materialCost} onChangeText={set('materialCost')} keyboardType="decimal-pad"
             inputMode="decimal" editable={!saving} error={problems.materialCost} />
-          <Field label="Markup % (optional)" value={form.markup} onChangeText={set('markup')} keyboardType="number-pad" editable={!saving}
+          <Field label="Markup % (optional)" {...returnSubmits(() => void save())} value={form.markup} onChangeText={set('markup')} keyboardType="number-pad" editable={!saving}
             error={problems.markup} hint="What you add on top of your cost. Kept for your reference; the rate above is what’s charged." />
         </>
       ) : null}

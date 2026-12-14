@@ -12,7 +12,7 @@ import { DateStepper } from './DateStepper'
 import { addCost, deleteCost, editCost, linkCost } from './jobCosts'
 import { money } from './money'
 import { formatDate } from './profile'
-import { Body, Choice, Field, Helper, ListGroup, ListRow, MoneyRow, Notice, Screen, SheetTitle, Tag, Title } from './ui'
+import { Body, Choice, Field, Helper, ListGroup, ListRow, MoneyRow, Notice, Screen, SheetTitle, Tag, Title, returnSubmits } from './ui'
 
 const noon = () => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12).getTime() }
 const day = (at: number) => formatDate(new Date(at))
@@ -108,13 +108,13 @@ export function CostScreen({ job, jobs, existing, start, onSaved, onCancel }: {
         <Title>{title}</Title>
         {job ? <Helper>{`On ${job.title} · ${job.customer}`}</Helper> : null}
       </YStack>
-      <Field label="What it cost" value={amount} keyboardType="decimal-pad" inputMode="decimal" editable={!saving}
+      <Field label="What it cost" {...returnSubmits(() => void save())} value={amount} keyboardType="decimal-pad" inputMode="decimal" editable={!saving}
         error={touched && cents === null ? 'Enter what it cost, like 84 or 230.50.' : undefined}
         hint={job ? 'Materials, supplies, anything you paid for this job' : 'Materials, supplies, anything you paid for a job'}
         onChangeText={(text) => { setAmount(text); setTouched(false) }} />
       <DateStepper value={on} min={earliest()} onChange={setOn} />
       <Choice label="Category (optional)" options={COST_CATEGORIES} value={category} disabled={saving} onChange={setCategory} />
-      <Field label="Supplier (optional)" value={supplier} maxLength={MAX_SUPPLIER} editable={!saving} onChangeText={setSupplier} />
+      <Field label="Supplier (optional)" {...returnSubmits(() => void save())} value={supplier} maxLength={MAX_SUPPLIER} editable={!saving} onChangeText={setSupplier} />
       <Field label="Note (optional)" value={note} maxLength={MAX_COST_NOTE} editable={!saving} multiline onChangeText={setNote} />
       {!job && !existing ? <JobPicker jobs={jobs ?? []} value={picked} onChange={setPicked} disabled={saving} /> : null}
       <Body>{target === null && !existing

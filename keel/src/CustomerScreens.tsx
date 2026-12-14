@@ -15,7 +15,7 @@ import { inFilter } from './invoice'
 import type { LocalDraft } from './drafts'
 import { money } from './money'
 import { formatDate } from './profile'
-import { Body, Field, Helper, ListGroup, ListRow, MoneyRow, Screen, SheetTitle, Tag, Title } from './ui'
+import { Body, Field, Helper, ListGroup, ListRow, MoneyRow, Screen, SheetTitle, Tag, Title, returnSubmits } from './ui'
 
 type Filter = 'Active' | 'Archived'
 
@@ -235,9 +235,9 @@ export function CustomerForm({ customer, customers, start, onSaved, onOpenSaved,
       { key: 'save', symbol: 'checkmark', fallback: '✓', primary: true, loading: saving, label: customer ? 'Save changes' : 'Save customer', onPress: save },
     ]} />}>
       <Title>{title}</Title>
-      <Field label="Name" value={form.name} onChangeText={set('name')} maxLength={MAX_NAME} editable={!saving} error={problems.name} autoCapitalize="words" />
-      <Field label="Phone (optional)" value={form.phone} onChangeText={set('phone')} keyboardType="phone-pad" editable={!saving} error={problems.phone} />
-      <Field label="Email (optional)" value={form.email} onChangeText={set('email')} keyboardType="email-address" autoCapitalize="none"
+      <Field label="Name" {...returnSubmits(() => void save())} value={form.name} onChangeText={set('name')} maxLength={MAX_NAME} editable={!saving} error={problems.name} autoCapitalize="words" />
+      <Field label="Phone (optional)" {...returnSubmits(() => void save())} value={form.phone} onChangeText={set('phone')} keyboardType="phone-pad" editable={!saving} error={problems.phone} />
+      <Field label="Email (optional)" {...returnSubmits(() => void save())} value={form.email} onChangeText={set('email')} keyboardType="email-address" autoCapitalize="none"
         autoCorrect={false} editable={!saving} error={problems.email} />
       <Field label="Address (optional)" value={form.address} onChangeText={set('address')} maxLength={MAX_ADDRESS} editable={!saving} multiline />
       <Field label="Notes (optional)" value={form.notes} onChangeText={set('notes')} maxLength={MAX_NOTES} editable={!saving} multiline />

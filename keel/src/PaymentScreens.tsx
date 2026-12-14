@@ -15,7 +15,7 @@ import {
   type MoneyRecord, type PayMethod,
 } from './payments'
 import { formatDate } from './profile'
-import { Body, Choice, Field, Helper, MoneyRow, Notice, Screen, SheetTitle, Title } from './ui'
+import { Body, Choice, Field, Helper, MoneyRow, Notice, Screen, SheetTitle, Title, returnSubmits } from './ui'
 
 const noon = () => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12).getTime() }
 const amountText = (cents: number) => (cents / 100).toFixed(2)
@@ -66,7 +66,7 @@ export function RecordPaymentScreen({ invoice, onRecorded, onCancel }: {
         <Title>{title}</Title>
         <Helper>{`Against invoice ${invoice.number} · ${invoice.customer} · balance ${money(invoice.balance)}`}</Helper>
       </YStack>
-      <Field label="Amount received" value={amount} keyboardType="decimal-pad" editable={!saving} inputMode="decimal"
+      <Field label="Amount received" {...returnSubmits(() => void save())} value={amount} keyboardType="decimal-pad" editable={!saving} inputMode="decimal"
         error={error && !check.ok ? error : undefined}
         hint={`Up to ${money(invoice.balance)} counts toward this invoice`}
         onChangeText={(text) => { setAmount(text); setError('') }} />
@@ -139,7 +139,7 @@ export function RecordRefundScreen({ invoice, start, onAddExtra, onRecorded, onC
       <GoCard>
         <MoneyRow label="Received so far" value={money(invoice.net)} />
       </GoCard>
-      <Field label="Amount refunded" value={amount} keyboardType="decimal-pad" inputMode="decimal" editable={!saving}
+      <Field label="Amount refunded" {...returnSubmits(() => void save())} value={amount} keyboardType="decimal-pad" inputMode="decimal" editable={!saving}
         hint={`Up to ${money(invoice.net)}`} error={fieldError}
         onChangeText={(text) => { setAmount(text); setTouched(false) }} />
       {start?.notice ? <Notice title="Cost added" icon="checkmark.circle.fill">{start.notice}</Notice> : null}

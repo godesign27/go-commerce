@@ -141,6 +141,8 @@ function ActionButton({ action, expanded, quiet, onLongPress }: {
 }) {
   const theme = useTheme()
   const c = useColors()
+  const [hovered, setHovered] = useState(false)
+  const hover = { onHoverIn: () => setHovered(true), onHoverOut: () => setHovered(false) }
   const { disabled, loading, locked } = action
   const primary = action.primary && !locked
   const symbol = locked ? 'lock.fill' as const : action.symbol
@@ -171,18 +173,18 @@ function ActionButton({ action, expanded, quiet, onLongPress }: {
   }
   if (!expanded) {
     return (
-      <Pressable {...a11y} disabled={off} onPress={action.onPress} onLongPress={onLongPress} delayLongPress={350}
+      <Pressable {...a11y} {...hover} disabled={off} onPress={action.onPress} onLongPress={onLongPress} delayLongPress={350}
         // The quiet expand button keeps a full 52-point target although it draws no circle.
-        style={quiet ? ({ pressed }) => ({ borderRadius: SIZE / 2, backgroundColor: pressed ? c.border : 'transparent' }) : undefined}>
-        {({ pressed }) => quiet ? circle(false) : circle(pressed)}
+        style={quiet ? ({ pressed }) => ({ borderRadius: SIZE / 2, backgroundColor: pressed || hovered ? c.border : 'transparent' }) : undefined}>
+        {({ pressed }) => quiet ? circle(false) : circle(pressed || hovered)}
       </Pressable>
     )
   }
   return (
-    <Pressable {...a11y} disabled={off} onPress={action.onPress}
+    <Pressable {...a11y} {...hover} disabled={off} onPress={action.onPress}
       style={({ pressed }) => ({
         flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: SIZE, paddingLeft: 16, borderRadius: SIZE / 2,
-        backgroundColor: pressed ? c.border : 'transparent',
+        backgroundColor: pressed || hovered ? c.border : 'transparent',
       })}>
       {({ pressed }) => (
         <>

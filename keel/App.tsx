@@ -12,6 +12,7 @@ import { BusinessProfileScreen } from './src/BusinessProfileScreen'
 import { DraftWorkspace } from './src/DraftWorkspace'
 import { EstimateDocument } from './src/EstimateDocument'
 import { chooseShareMethod, shareEstimate } from './src/sharePdf'
+import { PopoverAnchorRoot } from './src/popoverAnchor'
 import { newLineKey, totals } from './src/estimate'
 import { cents, money } from './src/money'
 import { EmptyState } from './src/EmptyState'
@@ -413,7 +414,9 @@ export default function App() {
     <SafeAreaProvider>
       <TamaguiProvider config={config} defaultTheme={scheme}>
         <StatusBar barStyle={scheme === 'dark' ? 'light-content' : 'dark-content'} />
-        {practice ? <PracticeApp onExit={() => setPractice(false)} /> : <DraftWorkspace onPractice={() => setPractice(true)} />}
+        <PopoverAnchorRoot>
+          {practice ? <PracticeApp onExit={() => setPractice(false)} /> : <DraftWorkspace onPractice={() => setPractice(true)} />}
+        </PopoverAnchorRoot>
       </TamaguiProvider>
     </SafeAreaProvider>
   )
