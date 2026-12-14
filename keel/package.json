@@ -1,0 +1,38 @@
+{
+  "name": "keel",
+  "version": "0.1.0",
+  "private": true,
+  "main": "index.ts",
+  "scripts": {
+    "start": "expo start",
+    "ios": "expo run:ios",
+    "typecheck": "tsc --noEmit",
+    "bundle:ios": "expo export --platform ios",
+    "test:money": "node --test src/estimate.test.ts src/drafter.test.ts src/chatAgent.test.ts src/askAgent.test.ts src/profile.test.ts src/estimateHtml.test.ts src/editAgent.test.ts src/issue.test.ts src/versions.test.ts src/invoice.test.ts src/planRules.test.ts src/payments.test.ts src/costs.test.ts src/home.test.ts src/customers.test.ts src/rates.test.ts"
+  },
+  "dependencies": {
+    "@go-commerce/mobile-design-system": "file:../listly/packages/go-mobile-design-system",
+    "expo": "~58.0.24",
+    "expo-crypto": "~58.0.9",
+    "expo-file-system": "~58.0.17",
+    "expo-glass-effect": "~58.0.6",
+    "expo-image-manipulator": "~58.0.16",
+    "expo-image-picker": "~58.0.10",
+    "expo-mail-composer": "~58.0.4",
+    "expo-print": "~58.0.9",
+    "expo-sharing": "~58.0.24",
+    "expo-sms": "~58.0.3",
+    "expo-speech-recognition": "~58.1.1",
+    "expo-sqlite": "~58.0.18",
+    "expo-symbols": "~58.0.5",
+    "expo-system-ui": "~58.0.7",
+    "react": "19.3.0",
+    "react-native": "0.88.1",
+    "react-native-safe-area-context": "~5.11.1",
+    "tamagui": "3.3.2"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "typescript": "~5.9.3"
+  }
+}
