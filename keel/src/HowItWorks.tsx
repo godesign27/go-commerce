@@ -12,7 +12,7 @@ const STEPS: { symbol: SFSymbol; title: string; detail: string; built: boolean }
   { symbol: 'paperplane.fill', title: 'Issue and share', detail: 'Share the estimate as a PDF by text or email.', built: true },
   { symbol: 'hand.thumbsup.fill', title: 'Record the yes', detail: 'Turn it into an invoice without retyping.', built: true },
   { symbol: 'dollarsign.circle.fill', title: 'Get paid', detail: 'Record what you’re paid and see who still owes you.', built: true },
-  { symbol: 'chart.bar.fill', title: 'See what you made', detail: 'Add costs to see what the job made.', built: false },
+  { symbol: 'chart.bar.fill', title: 'See what you made', detail: 'Add costs to see what the job made.', built: true },
 ]
 
 /**

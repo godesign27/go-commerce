@@ -134,6 +134,39 @@ async function openDraftDatabase() {
       CREATE TRIGGER IF NOT EXISTS invoice_payments_deleted_once BEFORE UPDATE OF deleted_at ON invoice_payments
         WHEN OLD.deleted_at IS NOT NULL
         BEGIN SELECT RAISE(ABORT, 'This record is already deleted.'); END;
+      -- Costs on a job (R-36; PM, 2026-12-14: "Yes, start it"). draft_id is the job. Editing keeps the earlier values in
+      -- job_cost_history; deleting sets deleted_at and keeps the cost for the audit trail. Device only: no Supabase.
+      CREATE TABLE IF NOT EXISTS job_costs (
+        id INTEGER PRIMARY KEY,
+        draft_id INTEGER NOT NULL,
+        amount INTEGER NOT NULL CHECK (amount BETWEEN 1 AND 999999999),
+        paid_on INTEGER NOT NULL,
+        supplier TEXT,
+        note TEXT,
+        category TEXT,
+        recorded_at INTEGER NOT NULL,
+        edited_at INTEGER,
+        deleted_at INTEGER
+      );
+      CREATE INDEX IF NOT EXISTS job_costs_draft ON job_costs (draft_id);
+      CREATE TRIGGER IF NOT EXISTS job_costs_kept BEFORE DELETE ON job_costs
+        BEGIN SELECT RAISE(ABORT, 'A cost is kept for the audit trail. Mark it deleted instead.'); END;
+      CREATE TRIGGER IF NOT EXISTS job_costs_deleted_fixed BEFORE UPDATE ON job_costs WHEN OLD.deleted_at IS NOT NULL
+        BEGIN SELECT RAISE(ABORT, 'This cost is already deleted.'); END;
+      CREATE TABLE IF NOT EXISTS job_cost_history (
+        id INTEGER PRIMARY KEY,
+        cost_id INTEGER NOT NULL REFERENCES job_costs (id),
+        action TEXT NOT NULL CHECK (action IN ('edited', 'deleted')),
+        before_json TEXT NOT NULL,
+        at INTEGER NOT NULL
+      );
+      -- The quiet costs card (M-30; D-49, D-68, D-70): one row per job whose card was dismissed. counted is 0 for the
+      -- free job's first-job prompt, which doesn't count toward the 3.
+      CREATE TABLE IF NOT EXISTS job_cost_prompts (
+        draft_id INTEGER PRIMARY KEY NOT NULL,
+        dismissed_at INTEGER NOT NULL,
+        counted INTEGER NOT NULL CHECK (counted IN (0, 1))
+      );
     `)
     return db
   } catch (error) {

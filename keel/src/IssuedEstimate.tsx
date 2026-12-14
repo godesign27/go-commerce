@@ -22,6 +22,9 @@ import {
 import type { Invoice } from './invoices'
 import { Body, Choice, Helper, ListGroup, ListRow, MoneyRow, Notice, Overline, Screen, SheetTitle, Title } from './ui'
 import type { Stage } from './practice'
+import { CostPromptCard, CostScreen, ProfitCardView } from './CostScreens'
+import { costPrompt, dismissalCounts, jobProfit, type Cost } from './costs'
+import { dismissPrompt, listCosts, loadPrompt, stopReminders, type PromptRecord } from './jobCosts'
 
 /** "Dec 11, 2026, 4:12 PM" */
 function when(at: number): string {
@@ -227,8 +230,10 @@ function header(estimate: IssuedEstimate, now: Date, invoice: Invoice | null): {
  * The issued estimate: read only, exactly as issued (R-17, R-18). Share sends the final PDF (R-19); the customer's
  * answer is recorded on this exact version (R-20); Revise and Extend open the next version (R-21).
  */
-export function IssuedView({ draft, justIssued, locked = false, invoice = null, onConvert, onUpdate, onRevise, onExtend, onDiscard, onLocked, onClose }: {
+export function IssuedView({ draft, justIssued, locked = false, freeJob = false, invoice = null, onConvert, onUpdate, onRevise, onExtend, onDiscard, onLocked, onClose }: {
   draft: LocalDraft
+  /** The free job gets the first-job costs prompt once paid (R-4, M-30); skipping it doesn't count (D-70). */
+  freeJob?: boolean
   /** The invoice made from this version, draft or issued (R-22). */
   invoice?: Invoice | null
   /** Convert to invoice, or open the invoice already made from this version (R-22). */
@@ -251,7 +256,20 @@ export function IssuedView({ draft, justIssued, locked = false, invoice = null, 
   const [notice, setNotice] = useState(justIssued ? 'issued' : '')
   const [answering, setAnswering] = useState<'accepted' | 'declined'>()
   const [older, setOlder] = useState<IssuedEstimate>()
+  // Costs on this job and its costs card (R-36, R-37, M-30). Kept on this phone; usable with or without Pro (R-4).
+  const [costs, setCosts] = useState<Cost[]>([])
+  const [prompt, setPrompt] = useState<PromptRecord | null>(null)
+  const [costing, setCosting] = useState<{ existing?: Cost } | null>(null)
+  const [costNotice, setCostNotice] = useState('')
   const now = new Date()
+  async function reloadCosts() {
+    try {
+      const [list, record] = await Promise.all([listCosts(draft.id), loadPrompt(draft.id)])
+      setCosts(list)
+      setPrompt(record)
+    } catch { /* the card keeps what it had */ }
+  }
+  useEffect(() => { void reloadCosts() }, [draft.id])
   useEffect(() => {
     if (justIssued) AccessibilityInfo.announceForAccessibility(`Estimate ${estimate.number} issued. Not shared yet.`)
   }, [])
@@ -329,6 +347,25 @@ export function IssuedView({ draft, justIssued, locked = false, invoice = null, 
     )
   }
 
+  if (costing) {
+    return (
+      <CostScreen job={{ draftId: draft.id, title: estimate.title, customer: estimate.customer }} existing={costing.existing}
+        onCancel={() => setCosting(null)}
+        onSaved={(message) => { setCosting(null); setCostNotice(message); AccessibilityInfo.announceForAccessibility(message); void reloadCosts() }} />
+    )
+  }
+
+  async function dismissCosts(stop: boolean) {
+    try {
+      if (stop) await stopReminders(draft.id)
+      else await dismissPrompt(draft.id, dismissalCounts(freeJob))
+      AccessibilityInfo.announceForAccessibility(stop ? 'Costs reminders stopped.' : 'Dismissed.')
+      await reloadCosts()
+    } catch (e) {
+      Alert.alert('That didn’t save', e instanceof Error ? e.message : 'Try again.')
+    }
+  }
+
   if (older) return <SupersededView estimate={older} replacedAt={versions.find((v) => v.version === older.version + 1)?.issuedAt}
     replaces={versions.find((v) => v.version === older.version - 1)} onClose={() => setOlder(undefined)} />
 
@@ -340,6 +377,14 @@ export function IssuedView({ draft, justIssued, locked = false, invoice = null, 
   const c = estimate.customer
   const nextVersion = estimate.version + 1
   const guard = (fn: () => void) => (locked ? onLocked : fn)
+  const billedInvoice = invoice?.number ? invoice : null
+  const profit = jobProfit({
+    invoice: billedInvoice ? { total: billedInvoice.total, pretax: totals(billedInvoice.lines, billedInvoice.tax).subtotal,
+      records: billedInvoice.records, balance: billedInvoice.balance } : null,
+    quoted: sums.total, costs, fees: 0,
+  })
+  const costsPrompt = prompt ? costPrompt({ paidInFull: billedInvoice?.status === 'paid', costCount: profit.costCount,
+    dismissed: prompt.dismissed, remindersOff: prompt.remindersOff, freeJob, counted: prompt.counted }) : null
   const accepted = state === 'accepted'
   // [H — copy] The invoice action's label: Convert, then the draft, then the issued invoice (R-22).
   const invoiceAction = invoice === null ? 'Convert to invoice' : invoice.number ? `Open invoice ${invoice.number}` : 'Continue invoice draft'
@@ -375,6 +420,12 @@ export function IssuedView({ draft, justIssued, locked = false, invoice = null, 
         <Notice title={`Shared via ${estimate.sharedVia}`} icon="paperplane.fill">
           {`${when(estimate.sharedAt)}. Shown as shared, not delivered.`}
         </Notice>
+      )}
+
+      {costNotice ? <Notice title={costNotice} icon="checkmark.circle.fill">It counts toward this job’s profit now.</Notice> : null}
+      {costsPrompt && (
+        <CostPromptCard prompt={costsPrompt} onAdd={() => { setCostNotice(''); setCosting({}) }}
+          onDismiss={() => void dismissCosts(false)} onStop={() => void dismissCosts(true)} />
       )}
 
       {draft.revising && (
@@ -446,6 +497,8 @@ export function IssuedView({ draft, justIssued, locked = false, invoice = null, 
           next={state === 'shared' && estimate.sharedVia
             ? `Shared via ${estimate.sharedVia} · ${when(estimate.sharedAt!)}. Record it when ${c} says yes.` : next} />
       </GoCard>
+      <ProfitCardView card={profit} costs={costs} onAdd={() => { setCostNotice(''); setCosting({}) }}
+        onEdit={(cost) => { setCostNotice(''); setCosting({ existing: cost }) }} onChange={() => { setCostNotice(''); void reloadCosts() }} />
       <XStack gap="$3" alignItems="center">
         <Badge name="lock.fill" quiet />
         <YStack flex={1}>

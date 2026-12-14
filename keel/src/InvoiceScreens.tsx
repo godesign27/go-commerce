@@ -22,6 +22,7 @@ import { SHARED_VIA } from './issue'
 import { LineEditor, TaxEditor, TotalsBreakdown, parse, taxForm, toForm, type LineForm, type TaxForm } from './LineEditing'
 import { money } from './money'
 import { PaymentsCard, RecordedNotice, RecordPaymentScreen, RecordRefundScreen, type Recorded } from './PaymentScreens'
+import { CostScreen } from './CostScreens'
 import { addDays, formatDate, type BusinessProfile } from './profile'
 import { chooseShareMethod, shareEstimate } from './sharePdf'
 import { Body, Field, Helper, MoneyRow, Notice, Overline, Screen, SheetTitle, Title } from './ui'
@@ -285,6 +286,9 @@ export function IssuedInvoiceView({ invoice, justIssued, locked = false, onLocke
   // Record a payment or refund by hand (R-31), and the confirmation with Undo straight after (M-15, D-50).
   const [recording, setRecording] = useState<'payment' | 'refund' | null>(null)
   const [recorded, setRecorded] = useState<Recorded | null>(null)
+  // A refund above net received: the extra can be added as a cost on the job (D-48), then the refund is recorded capped.
+  const [extraCost, setExtraCost] = useState<number | null>(null)
+  const [refundStart, setRefundStart] = useState<{ amount: string; notice: string } | null>(null)
   const issuedAt = invoice.issuedAt!
   const due = dueDate(issuedAt, invoice.dueDays)
   const terms: InvoiceTerms = { dueDays: invoice.dueDays, dueDate: due, fromEstimate: invoice.fromEstimate }
@@ -334,8 +338,23 @@ export function IssuedInvoiceView({ invoice, justIssued, locked = false, onLocke
   if (recording === 'payment') {
     return <RecordPaymentScreen invoice={invoice} onCancel={() => setRecording(null)} onRecorded={afterRecord} />
   }
+  if (extraCost !== null) {
+    return (
+      <CostScreen job={{ draftId: invoice.draftId, title: invoice.title, customer: invoice.customer }}
+        start={{ amount: extraCost, note: `Paid back more than was received on ${invoice.number}` }}
+        onCancel={() => setExtraCost(null)}
+        onSaved={() => {
+          setRefundStart({ amount: (invoice.net / 100).toFixed(2),
+            notice: `${money(extraCost)} is on the job as a cost. Now record the ${money(invoice.net)} refund.` })
+          setExtraCost(null)
+        }} />
+    )
+  }
   if (recording === 'refund') {
-    return <RecordRefundScreen invoice={invoice} onCancel={() => setRecording(null)} onRecorded={afterRecord} />
+    return <RecordRefundScreen invoice={invoice} start={refundStart ?? undefined}
+      onAddExtra={(extra) => setExtraCost(extra)}
+      onCancel={() => { setRecording(null); setRefundStart(null) }}
+      onRecorded={(next, what) => { setRefundStart(null); afterRecord(next, what) }} />
   }
 
   return (

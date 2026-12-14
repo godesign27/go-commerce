@@ -91,10 +91,14 @@ export function RecordPaymentScreen({ invoice, onRecorded, onCancel }: {
 }
 
 /** M-22 refund (DD-26): capped at net received (D-48). Keel doesn't send money back. */
-export function RecordRefundScreen({ invoice, onRecorded, onCancel }: {
+export function RecordRefundScreen({ invoice, start, onAddExtra, onRecorded, onCancel }: {
   invoice: Invoice; onRecorded: (invoice: Invoice, recorded: Recorded) => void; onCancel: () => void
+  /** Back from adding the extra as a cost: the capped amount and what happened. */
+  start?: { amount: string; notice: string }
+  /** D-48: add what's above net received as a cost on the job (R-36). */
+  onAddExtra?: (extra: number) => void
 }) {
-  const [amount, setAmount] = useState('')
+  const [amount, setAmount] = useState(start?.amount ?? '')
   const [on, setOn] = useState(noon)
   const [note, setNote] = useState('')
   const [saving, setSaving] = useState(false)
@@ -138,8 +142,15 @@ export function RecordRefundScreen({ invoice, onRecorded, onCancel }: {
       <Field label="Amount refunded" value={amount} keyboardType="decimal-pad" inputMode="decimal" editable={!saving}
         hint={`Up to ${money(invoice.net)}`} error={fieldError}
         onChangeText={(text) => { setAmount(text); setTouched(false) }} />
-      {check.ok === false && check.over && (
-        <Helper>If you paid back more, add the extra as a cost on this job once costs are built.</Helper>
+      {start?.notice ? <Notice title="Cost added" icon="checkmark.circle.fill">{start.notice}</Notice> : null}
+      {check.ok === false && check.over && entered !== null && (
+        <>
+          <Helper>If you paid back more, add the extra as a cost on this job.</Helper>
+          {onAddExtra && (
+            <GoButton label="Add the extra as a cost" variant="secondary" size="md"
+              icon={<ButtonIcon name="plus" />} onPress={() => onAddExtra(entered - invoice.net)} />
+          )}
+        </>
       )}
       {check.ok && check.amount === invoice.net && (
         <GoButton label={`Record ${money(invoice.net)} refund`} variant="secondary" size="md" onPress={() => setAmount(amountText(invoice.net))} />

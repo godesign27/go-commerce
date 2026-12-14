@@ -25,6 +25,7 @@ import { EmptyState } from './EmptyState'
 import { HowItWorks } from './HowItWorks'
 import { FirstRunTips, TipAnchor, resetTips } from './Tips'
 import { Badge, ButtonIcon, Icon } from './icons'
+import { remindersOff, setRemindersOff } from './jobCosts'
 import { FREE_AI_DRAFTS, aiDraftsUsed, aiLeftText, draftCounted, markDraftCounted, setTestPro, testProAvailable, testProOn, useAiDraft, type UpgradeReason } from './plan'
 import { aiLeftFor, freeJobFor } from './planRules'
 import { ProUpgrade } from './ProUpgrade'
@@ -52,6 +53,7 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
   const [notice, setNotice] = useState('')
   const [asking, setAsking] = useState(false)
   const [helpOpen, setHelpOpen] = useState(false)
+  const [costRemindersOff, setCostRemindersOff] = useState(false)
   const [tab, setTab] = useState<Tab>('Home')
   // iPad at regular width: list and detail side by side (R-63). The open job, draft and input live in this component's
   // state, so changing size keeps them.
@@ -109,6 +111,10 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
   async function saveProfile(next: BusinessProfile) {
     setProfile(await storeProfile(next))
   }
+
+  useEffect(() => {
+    if (tab === 'My Biz' && !viewing) void remindersOff().then(setCostRemindersOff, () => undefined)
+  }, [tab, viewing])
 
   useEffect(() => {
     let active = true
@@ -294,6 +300,7 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
     const forThis = invoices?.find((i) => i.estimateId === viewing.draft.issued!.id) ?? null
     detail = (
       <IssuedView key={`job-${viewing.draft.id}`} draft={viewing.draft} justIssued={viewing.justIssued}
+        freeJob={viewing.draft.id === freeId}
         onClose={() => { if (regular) setTab('Jobs'); setViewing(undefined) }}
         locked={freeId !== null && viewing.draft.id !== freeId}
         onLocked={(reason) => { setUpgradeSubject(viewing.draft.issued!.title); setUpgrade(reason ?? 'share') }}
@@ -446,6 +453,11 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
                 <ListRow icon="creditcard" title="Plan" detail={testPro ? 'Pro (test build)' : aiLeft === undefined ? 'Free' : `Free · ${aiLeftText(aiLeft)}`}
                   onPress={() => setPlanOpen(true)} />
                 <ListRow icon="sparkles" title="Ask AI" detail="How to do something, or about your jobs" onPress={() => setAsking(true)} />
+                {/* D-49: "Stop reminding me" can be turned back on here [H — copy]. Shown only while they're off. */}
+                {costRemindersOff && (
+                  <ListRow icon="bell.slash" title="Costs reminders are off" detail="Tap to remind me again when a job is paid with no costs"
+                    onPress={() => void setRemindersOff(false).then(() => { setCostRemindersOff(false); setNotice('Costs reminders are back on.') })} />
+                )}
                 {/* Decision row 27: My Biz → Help opens the written steps, with no AI and no connection needed. */}
                 <ListRow icon="questionmark.circle" title="Help" detail={`How ${APP_NAME} works, step by step`} onPress={() => setHelpOpen(true)} />
                 <ListRow icon="tray.full" title="Try with sample records" detail="Practice with sample jobs and invoices" onPress={onPractice} last />
