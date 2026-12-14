@@ -97,7 +97,9 @@ export function CustomerDetail({ customer, customers, drafts, invoices, links, n
   const owed = owedBy(jobIds, invoices)
   const archived = customer.archivedAt !== null
   const [canDelete, setCanDelete] = useState(false)
-  useEffect(() => { void hasIssued(jobIds).then((issued) => setCanDelete(!issued), () => setCanDelete(false)) }, [customer.id, jobIds.join(',')])
+  // A job that might be theirs (same name as another customer, never linked, Q-194) also blocks Delete while it's issued.
+  const guardIds = [...jobIds, ...unclaimed.map((j) => j.id)]
+  useEffect(() => { void hasIssued(guardIds).then((issued) => setCanDelete(!issued), () => setCanDelete(false)) }, [customer.id, guardIds.join(',')])
 
   const documents = jobs.flatMap((j) => [
     ...(j.versions ?? []).map((v) => v.number),
