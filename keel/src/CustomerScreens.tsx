@@ -8,8 +8,8 @@ import { GoButton, GoCard } from '@go-commerce/mobile-design-system'
 import { ActionStack } from './ActionStack'
 import { ButtonIcon } from './icons'
 import { MAX_ADDRESS, MAX_NAME, MAX_NOTES, SEARCH_FROM, cleanCustomer, customerProblems, duplicateText, findDuplicate,
-  formatPhone, jobsFor, searchCustomers, type Customer, type CustomerInput, type CustomerProblems } from './customers'
-import { addCustomer, deleteCustomer, editCustomer, hasIssued, setArchived } from './customerStore'
+  formatPhone, jobsFor, searchCustomers, unclaimedFor, type Customer, type CustomerInput, type CustomerProblems } from './customers'
+import { addCustomer, deleteCustomer, editCustomer, hasIssued, linkJob, setArchived } from './customerStore'
 import type { Invoice } from './invoices'
 import { inFilter } from './invoice'
 import type { LocalDraft } from './drafts'
@@ -39,7 +39,7 @@ export function CustomerList({ customers, drafts, invoices, links, notice, onOpe
   const shown = searchCustomers(pool, searching ? query : '')
 
   function detail(c: Customer): string {
-    const jobs = jobsFor(c, drafts, links)
+    const jobs = jobsFor(c, drafts, links, customers)
     const last = jobs[0] // drafts are newest first
     const owed = owedBy(jobs.map((j) => j.id), invoices)
     return [contactLine(c), last ? `Last job: ${last.issued?.title ?? last.title}` : 'No jobs yet', owed > 0 ? `Owes ${money(owed)}` : '']
@@ -82,12 +82,17 @@ export function CustomerList({ customers, drafts, invoices, links, notice, onOpe
 }
 
 /** A customer's detail (ux-flows §5.2): contact, jobs, owed, and New estimate · Edit · Archive (· Delete). */
-export function CustomerDetail({ customer, drafts, invoices, links, notice, onBack, onEdit, onOpenJob, onNewEstimate, onChanged, onDeleted }: {
-  customer: Customer; drafts: LocalDraft[]; invoices: Invoice[]; links: Map<number, number>; notice: string
+export function CustomerDetail({ customer, customers, drafts, invoices, links, notice, onBack, onEdit, onOpenJob, onNewEstimate, onChanged, onDeleted }: {
+  customer: Customer
+  /** Every saved customer, to tell when another one has the same name (Q-194). */
+  customers: Customer[]
+  drafts: LocalDraft[]; invoices: Invoice[]; links: Map<number, number>; notice: string
   onBack: () => void; onEdit: () => void; onOpenJob: (draft: LocalDraft) => void; onNewEstimate: () => void
   onChanged: (message: string) => void; onDeleted: (message: string) => void
 }) {
-  const jobs = jobsFor(customer, drafts, links)
+  const jobs = jobsFor(customer, drafts, links, customers)
+  const unclaimed = unclaimedFor(customer, drafts, links, customers)
+  const [linking, setLinking] = useState<number | null>(null)
   const jobIds = jobs.map((j) => j.id)
   const owed = owedBy(jobIds, invoices)
   const archived = customer.archivedAt !== null
@@ -165,6 +170,26 @@ export function CustomerDetail({ customer, drafts, invoices, links, notice, onBa
         )}
         {documents.length ? <Helper>{`Documents: ${documents.join(', ')}`}</Helper> : null}
       </YStack>
+      {unclaimed.length ? (
+        <YStack gap="$2">
+          <SheetTitle>{`Which ${customer.name}?`}</SheetTitle>
+          <Helper>{`You have more than one customer called ${customer.name}. ${unclaimed.length === 1 ? 'This job isn’t' : 'These jobs aren’t'} counted for any of them until you link ${unclaimed.length === 1 ? 'it' : 'each one'}.`}</Helper>
+          <ListGroup>
+            {unclaimed.map((j, i) => (
+              <ListRow key={j.id} icon="questionmark.circle" title={j.issued?.title ?? j.title} last={i === unclaimed.length - 1}
+                detail={`${j.issued ? j.issued.number : 'Draft'} · ${money(j.issued?.total ?? j.total)}`}
+                trailing={<GoButton label="Link here" variant="secondary" size="md" disabled={linking !== null}
+                  onPress={() => {
+                    setLinking(j.id)
+                    void linkJob(j.id, customer.id).then(
+                      () => onChanged(`${j.issued?.title ?? j.title} is linked to this ${customer.name}.`),
+                      () => Alert.alert('That didn’t save', 'Try again.')).finally(() => setLinking(null))
+                  }} />}
+                onPress={() => onOpenJob(j)} />
+            ))}
+          </ListGroup>
+        </YStack>
+      ) : null}
       {!archived ? <GoButton label="New estimate for this customer" variant="primary" size="md" icon={<ButtonIcon name="plus" primary />} onPress={onNewEstimate} /> : null}
       {archived
         ? <GoButton label="Restore" variant="secondary" size="md" onPress={() => void setArchived(customer, false).then(

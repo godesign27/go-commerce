@@ -1,7 +1,7 @@
 // Customers (R-6, M-33). Run with: npm run test:money. Synthetic data only.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { cleanCustomer, customerProblems, duplicateText, findDuplicate, formatPhone, jobsFor, phoneDigits, searchCustomers,
+import { cleanCustomer, customerProblems, duplicateText, findDuplicate, formatPhone, jobsFor, phoneDigits, searchCustomers, unclaimedFor,
   sortCustomers, suggestCustomers, type Customer } from './customers.ts'
 
 const blank = { name: '', phone: '', email: '', address: '', notes: '' }
@@ -54,4 +54,19 @@ test('suggestions: active only, names starting with the text first', () => {
   const list = [c(1, 'Ana Patel'), c(2, 'Pat Henley'), c(3, 'Patty Old', { archivedAt: 1 })]
   assert.deepEqual(suggestCustomers(list, 'pat').map((x) => x.id), [2, 1])
   assert.deepEqual(suggestCustomers(list, ' '), [])
+})
+
+test('Q-194: a never-linked job two saved customers share a name with is nobody\'s until linked; never counted twice', () => {
+  const pat1 = c(1, 'Pat Henley')
+  const pat2 = c(2, 'pat henley', { archivedAt: 5 }) // archived customers still count as namesakes
+  const ana = c(3, 'Ana Patel')
+  const everyone = [pat1, pat2, ana]
+  const jobs = [{ id: 10, customer: 'Pat Henley' }, { id: 11, customer: 'Pat Henley' }, { id: 12, customer: 'Ana Patel' }]
+  const links = new Map([[11, 2]])
+  assert.deepEqual(jobsFor(pat1, jobs, links, everyone).map((j) => j.id), []) // 10 is ambiguous; 11 is pat2's
+  assert.deepEqual(jobsFor(pat2, jobs, links, everyone).map((j) => j.id), [11])
+  assert.deepEqual(jobsFor(ana, jobs, links, everyone).map((j) => j.id), [12]) // a name of one's own still matches
+  assert.deepEqual(unclaimedFor(pat1, jobs, links, everyone).map((j) => j.id), [10])
+  assert.deepEqual(unclaimedFor(pat2, jobs, links, everyone).map((j) => j.id), [10])
+  assert.deepEqual(unclaimedFor(ana, jobs, links, everyone), [])
 })

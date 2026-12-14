@@ -370,7 +370,7 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
     if (customerView.kind === 'detail' && shownCustomer) {
       const picked = shownCustomer
       return (
-        <CustomerDetail customer={picked} drafts={drafts ?? []} invoices={invoices ?? []} links={customerLinks} notice={customerNotice}
+        <CustomerDetail customer={picked} customers={customers} drafts={drafts ?? []} invoices={invoices ?? []} links={customerLinks} notice={customerNotice}
           onBack={() => { setCustomerNotice(''); setCustomerView({ kind: 'list' }) }}
           onEdit={() => { setCustomerNotice(''); setCustomerView({ kind: 'form', id: picked.id, back: picked.id }) }}
           onOpenJob={(draft) => { back(); setTab('Jobs'); open(draft) }}
