@@ -1,6 +1,6 @@
 # Keel: where things stand and what's next
 
-Handoff notes for picking Keel up on another computer. Last updated 13 Dec 2026 on `design/keel-mvp-1-detailed`. [DEVELOPMENT.md](DEVELOPMENT.md) has the full picture of what runs. This file covers only the latest round and what to do next.
+Handoff notes for picking Keel up on another computer. Last updated 14 Dec 2026 on `design/keel-mvp-1-detailed`. [DEVELOPMENT.md](DEVELOPMENT.md) has the full picture of what runs. This file covers only the latest round and what to do next.
 
 ## Set up on a new computer
 
@@ -11,7 +11,7 @@ Handoff notes for picking Keel up on another computer. Last updated 13 Dec 2026 
    ```
 2. `keel/ios/` isn't in git (and must never be committed), so build the native app once on that machine: `npm run ios` (`expo run:ios`). It needs Xcode and a simulator. After that, JavaScript changes only need Expo.
 3. Start Expo: `npx expo start` (add `--port 8082` if Listly's Expo is already on 8081). The Keel app loads its bundle from Expo. If Keel shows a red "RNGestureHandlerModule could not be found" error, it has loaded Listly's bundle from the wrong port.
-4. Checks: `npm run typecheck` and `npm run test:money` (85 tests, all passing).
+4. Checks: `npm run typecheck` and `npm run test:money` (115 tests, all passing).
 
 ## Run Keel on a real iPhone
 
@@ -30,10 +30,20 @@ Set up on 13 Dec 2026 on the PM's iPhone. The Debug build loads its screens from
 5. **White screen = wrong port.** The iOS build always looks for Expo on port 8081. Passing `RCT_METRO_PORT=8082` to `xcodebuild` doesn't change that. Keel's Expo runs on 8082, so on the phone shake to open the developer menu, tap **Configure Bundler**, and enter the Mac's Wi-Fi address (`ipconfig getifaddr en0`) and port `8082`. The phone remembers it until the app is deleted, or until the Mac's address changes.
 6. **Test Pro.** To test more than one job, turn it on in My Biz → Plan → Turn on Pro for testing. It exists only in Debug builds (DD-93).
 
-## Latest: 11 to 13 Dec 2026
+## Latest: 13 to 14 Dec 2026
+
+All four "coming soon" steps on the start page are now built. Everything is stored on the phone only; nothing new in Supabase.
+
+- **Get paid (R-30, R-31, R-33)** (`src/payments.ts`, `src/PaymentScreens.tsx`, commit `9497a18`): record a payment or refund by hand on an issued invoice. A payment is capped at the balance, and any extra is noted as change or a tip and never counted (D-54). A refund is capped at net received (D-48) and never reopens the invoice (D-35). Undo straight after; a later delete keeps an audit line. Design record DD-94; open questions Q-170 to Q-174.
+- **See what you made (R-36, R-37, M-30)** (`src/costs.ts`, `src/CostScreens.tsx`, `src/jobCosts.ts`, commit `90d087e`): add, edit and delete costs on a job; the "What this job made" card (billed, received and net received before tax, costs, fees, profit before your own time, or "Costs not added"); the free job's costs prompt and the quiet costs card with Stop reminding me, turned back on in My Biz. The refund sheet's "Add the extra as a cost" works (Q-172 closed). Tested against MF-6 to MF-16 exactly. Design record DD-95; open questions Q-175 to Q-179.
+- **How it works** no longer marks any step as coming soon (`802e90b`).
+- **Not built yet:** receipt photos, costs not linked to a job (S-53), the Home costs card and Needs action (D-68), processing fees (no card payments), and Supabase tables for payments and costs (Q-174, eng lead).
+- **To see it on the iPhone:** these are JavaScript-only changes, so no new install is needed. Start Expo on port 8082 and reopen Keel.
+
+## Earlier: 11 to 13 Dec 2026
 
 **App (built and checked on the simulators)**
-- **Invoices (R-22 to R-24)** (`src/invoices.ts`, `src/InvoiceScreens.tsx`): convert an accepted estimate, edit the invoice draft, issue it with a gap-safe INV number and a frozen snapshot, share it. The job header shows the invoice total once invoiced. Recording payments isn't built (R-28 to R-31).
+- **Invoices (R-22 to R-24)** (`src/invoices.ts`, `src/InvoiceScreens.tsx`): convert an accepted estimate, edit the invoice draft, issue it with a gap-safe INV number and a frozen snapshot, share it. The job header shows the invoice total once invoiced. Recording payments by hand was added on 13 Dec (below); pay links (R-28, R-29) need the backend.
 - **iPad two columns (R-63)** (`src/ui.tsx`, `src/DraftWorkspace.tsx`): at 700 pt and wider, Jobs and Invoices show the list beside the open item, and the estimate editor shows a live preview. Checked in portrait and landscape on the iPad Pro 11-inch simulator. The iPhone layout is unchanged. Keyboard and pointer support (R-64) isn't built.
 
 **Backend (CommerceOS Supabase project `kkypjbwkcjecrhetawlm`, shared with Listly)**
@@ -47,12 +57,12 @@ Set up on 13 Dec 2026 on the PM's iPhone. The Debug build loads its screens from
 - D-92: sign-in (the shared GO Commerce account) only for Pro and links. Free users who never send a link stay on the phone only.
 - D-94 to D-96: the welcome-to-Pro slideshow on Home (R-79, S-111). Six slides that auto-advance with a Pause control. The briefing slide says "Coming later" until a channel is live. The design is DD-92 in the design doc.
 
-## To do next (13 Dec 2026)
+## To do next (14 Dec 2026)
 
 1. **Sign-in** (D-92, D-24): the shared GO Commerce account on Supabase Auth, asked for only at Pro or a first link. Needs Listly's agreement on the shared auth setup, and the Apple and Google provider keys entered in the Supabase dashboard by the owner (never in chat or git). Then expose `keel` in the Data API.
 2. **The eng lead reviews the sync design** (S-1 to S-11), then: issue functions, outbox and push, pull, the first-sign-in import, two-device tests.
-3. **Things that don't need the backend:** the Customers list (C-8), saved rates (R-7), share-sheet popover anchoring on iPad (Q-155), keyboard and pointer support (R-64).
-4. **PM decisions pending:** OQ-56 (6) (Pro lapse and the briefing); OQ-57 (2), (4), (5) and (8) (the slide set, reopening, and showing again); confirm the D-91 email exception; AI privacy with Legal (OQ-55 (3), Q-64).
+3. **Things that don't need the backend** (PM, 14 Dec: started, in this order): costs not linked to a job and the Home costs card (S-53, D-68), the Customers list (C-8), saved rates (R-7), share-sheet popover anchoring on iPad (Q-155), keyboard and pointer support (R-64), receipt photos (needs a native module and a new device build).
+4. **PM decisions pending:** Q-170 to Q-173 (payments) and Q-175 to Q-179 (costs) in the design doc §11; OQ-56 (6) (Pro lapse and the briefing); OQ-57 (2), (4), (5) and (8) (the slide set, reopening, and showing again); confirm the D-91 email exception; AI privacy with Legal (OQ-55 (3), Q-64).
 5. **Pull request** for this branch when it's ready for review. Don't merge to `main` without the OK.
 
 ## Earlier: up to 9 Dec 2026
