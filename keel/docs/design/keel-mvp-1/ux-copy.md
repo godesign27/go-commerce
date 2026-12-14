@@ -848,7 +848,7 @@ line is [H — copy]. Placeholders: {amount}, {net}, {owed}, {quoted}, {count}, 
 | M-30, the free job once paid | **"This job is paid. Add what it cost you?"** "Materials, supplies, anything you paid for this job, so your profit is real. Skipping is fine: until costs are added, profit shows “Costs not added”." · **"Add costs"** · **"Skip for now"** (doesn’t count toward the 3, D-70) [H — copy] |
 | M-30, quiet card (other jobs paid in full with no costs) | **"Add what this job cost?"** "It’s paid. Until costs are added, profit shows “Costs not added”." · **"Add cost"** · **"Not for this job"** · once 3 are counted, **"Stop reminding me"** (Q-177) · announced "Dismissed." / "Costs reminders stopped." [H — copy] |
 | Stop reminding me, confirm | **"Stop these reminders?"** "You can turn them back on in My Biz." · **"Keep them"** · **"Stop reminding me"** [H — copy] |
-| My Biz, while reminders are off | Row **"Costs reminders are off"** "Tap to remind me again when a job is paid with no costs" · notice "Costs reminders are back on." [H — copy] |
+| My Biz, while reminders are off | Row **"Costs reminders are off"** "Turn them back on to be reminded when a job is paid with no costs" · notice "Costs reminders are back on." [H — copy] |
 | Refund sheet, over net received (closes Q-172; supersedes §3.19’s "…once costs are built.") | Helper "If you paid back more, add the extra as a cost on this job." · button **"Add the extra as a cost"** (opens Add a cost with the extra filled in, note "Paid back more than was received on {number}") · back on the refund: "{amount} is on the job as a cost. Now record the {net} refund." [H — copy] |
 | How it works | **"See what you made"** "Add costs to see what the job made." (now marked built) [H — copy] |
 
@@ -1040,5 +1040,6 @@ These are in the design doc §11 as Q-43 to Q-45.
   balance (Q-173).
 - **New, 2026-12-14 (See what you made, DD-95; Q-175 to Q-179):** §3.20 is [H — copy], as built. Q-172 is closed: the
   refund sheet's cost link now works, and §3.19's "…once costs are built" line is superseded. Open for copy: the
-  category names (Q-175); "Stop reminding me" after 3 dismissals (Q-177). "My Biz, Costs reminders are off" says "remind
-  me", first person in a row the user taps; it's logged here for review against §1, not changed.
+  category names (Q-175); "Stop reminding me" after 3 dismissals (Q-177). "My Biz, Costs reminders are off" said "remind
+  me" (first person, against §1); fixed 2026-12-14 on the PM's go-ahead: "Turn them back on to be reminded when a job
+  is paid with no costs".

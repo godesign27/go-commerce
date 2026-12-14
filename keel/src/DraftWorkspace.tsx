@@ -455,7 +455,7 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
                 <ListRow icon="sparkles" title="Ask AI" detail="How to do something, or about your jobs" onPress={() => setAsking(true)} />
                 {/* D-49: "Stop reminding me" can be turned back on here [H — copy]. Shown only while they're off. */}
                 {costRemindersOff && (
-                  <ListRow icon="bell.slash" title="Costs reminders are off" detail="Tap to remind me again when a job is paid with no costs"
+                  <ListRow icon="bell.slash" title="Costs reminders are off" detail="Turn them back on to be reminded when a job is paid with no costs"
                     onPress={() => void setRemindersOff(false).then(() => { setCostRemindersOff(false); setNotice('Costs reminders are back on.') })} />
                 )}
                 {/* Decision row 27: My Biz → Help opens the written steps, with no AI and no connection needed. */}
