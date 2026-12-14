@@ -10,7 +10,7 @@ import * as Crypto from 'expo-crypto'
 import { Directory, File, Paths } from 'expo-file-system'
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator'
 import * as ImagePicker from 'expo-image-picker'
-import type { Receipt } from './costs'
+import { unusedReceipts, type Receipt } from './costs'
 
 const folder = () => new Directory(Paths.document, 'receipts')
 
@@ -57,4 +57,19 @@ export async function addReceipt(source: 'camera' | 'library'): Promise<Receipt 
   if (kept.exists) file.delete()
   else file.move(kept)
   return { file: name, sha256 }
+}
+
+/**
+ * Deletes receipt files that no live cost uses any more (PM, 2026-12-14). Safe to call with any files: one still on a
+ * live cost is kept. `inUse` is read by the caller from job_costs. A file that's already gone is skipped.
+ */
+export function releaseReceipts(candidates: readonly (string | null | undefined)[], inUse: readonly (string | null)[]): void {
+  for (const name of unusedReceipts(candidates, inUse)) {
+    try {
+      const file = new File(folder(), name)
+      if (file.exists) file.delete()
+    } catch {
+      // Not fatal: the photo stays on the phone [H].
+    }
+  }
 }

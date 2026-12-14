@@ -176,16 +176,16 @@ export function jobProfit(input: JobMoneyInput): ProfitCard {
 
 // ─── The quiet costs card (M-30; D-49, D-68, D-70) ──────────────────────────────
 
-/** Dismissals counted toward "Stop reminding me" (D-49): three taps of Not for this job, on jobs other than the free job. */
+/** Dismissals counted toward "Turn off reminders" (D-49; was "Stop reminding me"): three taps of Not for this job, on jobs other than the free job. */
 export const DISMISSALS_BEFORE_STOP = 3
 
 export type CostPromptState = {
   /** The invoice is paid in full and nothing has been refunded (M-30: not shown on a refunded invoice). */
   paidInFull: boolean
   costCount: number
-  /** This job's card was dismissed (Not for this job, Skip for now, or Stop reminding me). */
+  /** This job's card was dismissed (Not for this job, Skip for now, or Turn off reminders). */
   dismissed: boolean
-  /** The operator chose Stop reminding me. The free job's first-job prompt (R-4) still shows. */
+  /** The operator chose Turn off reminders. The free job's first-job prompt (R-4) still shows. */
   remindersOff: boolean
   freeJob: boolean
   /** Dismissals counted so far (D-68: once each, wherever made; D-70: not the free job's). */
@@ -204,3 +204,14 @@ export function costPrompt(s: CostPromptState): CostPrompt {
 
 /** Whether dismissing this job's prompt counts toward the 3 (D-70: the free job's doesn't). */
 export const dismissalCounts = (freeJob: boolean) => !freeJob
+
+/**
+ * Receipt files no remaining cost uses (PM, 2026-12-14: "Delete when no cost uses it"; receipts can show card digits,
+ * D-58). `candidates` are files that may have just lost their cost (a deleted cost, a removed or replaced photo, a photo
+ * added to a form that was cancelled); `inUse` are the files live costs still point at. A deleted cost's audit entry
+ * keeps the file name and SHA-256, so it's still recorded that a receipt existed; the image itself is removed.
+ */
+export function unusedReceipts(candidates: readonly (string | null | undefined)[], inUse: readonly (string | null)[]): string[] {
+  const used = new Set(inUse.filter((f): f is string => !!f))
+  return [...new Set(candidates.filter((f): f is string => !!f && !used.has(f)))]
+}

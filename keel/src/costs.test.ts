@@ -6,7 +6,7 @@ import { test } from 'node:test'
 import { totals, type EstimateLine, type TaxChoice } from './estimate.ts'
 import { settle, type MoneyRecord } from './payments.ts'
 import {
-  costPrompt, costProblem, dismissalCounts, jobProfit, parseCost, preTaxSplit, type Cost, type CostPromptState,
+  costPrompt, costProblem, dismissalCounts, jobProfit, parseCost, preTaxSplit, unusedReceipts, type Cost, type CostPromptState,
 } from './costs.ts'
 
 // MF-1: labour 12 hr × $65.00, not taxable; material 6 gal × $38.49, taxable; tax 8.25%.
@@ -150,7 +150,7 @@ test('M-30: a job paid in full with no costs gets the quiet card; not once costs
   assert.equal(prompt({ paidInFull: false }), null)
 })
 
-test('D-49: Stop reminding me is offered once 3 dismissals are counted; after it, no quiet cards', () => {
+test('D-49: Turn off reminders is offered once 3 dismissals are counted; after it, no quiet cards', () => {
   assert.deepEqual(prompt({ counted: 2 }), { kind: 'quiet', canStop: false })
   assert.deepEqual(prompt({ counted: 3 }), { kind: 'quiet', canStop: true })
   assert.equal(prompt({ remindersOff: true }), null)
@@ -161,4 +161,11 @@ test('D-70: the free job gets the first-job prompt, and skipping it doesn’t co
   assert.deepEqual(prompt({ freeJob: true, remindersOff: true }), { kind: 'free' })
   assert.equal(dismissalCounts(true), false)
   assert.equal(dismissalCounts(false), true)
+})
+
+test('Receipts: a file is removed only when no live cost still uses it (PM, 2026-12-14)', () => {
+  assert.deepEqual(unusedReceipts(['a.jpg'], []), ['a.jpg']) // its only cost was deleted
+  assert.deepEqual(unusedReceipts(['a.jpg'], ['a.jpg']), []) // the same photo is on another live cost
+  assert.deepEqual(unusedReceipts(['a.jpg', 'b.jpg', 'a.jpg', null, undefined], ['b.jpg', null]), ['a.jpg'])
+  assert.deepEqual(unusedReceipts([], ['a.jpg']), [])
 })

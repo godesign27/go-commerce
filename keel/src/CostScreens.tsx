@@ -1,7 +1,7 @@
 // Costs on a job and the job profit card (PRD R-36, R-37; D-35, D-48, D-49, D-68, D-70; M-30; copy ux-copy §3.9 and
 // the profit card rows) [H — copy not in ux-copy]. PM, 2026-12-14: "Yes, start it" (See what you made).
 // Every figure comes from costs.ts (whole cents); nothing is estimated, and what's missing is named.
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { AccessibilityInfo, ActionSheetIOS, Alert, Image, Platform } from 'react-native'
 import { XStack, YStack } from 'tamagui'
 import { GoButton, GoCard } from '@go-commerce/mobile-design-system'
@@ -9,7 +9,7 @@ import { ActionStack } from './ActionStack'
 import { ButtonIcon } from './icons'
 import { COST_CATEGORIES, MAX_COST_NOTE, MAX_SUPPLIER, parseCost, type Cost, type CostCategory, type CostPrompt, type ProfitCard, type Receipt } from './costs'
 import { DateStepper } from './DateStepper'
-import { addCost, deleteCost, editCost, linkCost } from './jobCosts'
+import { addCost, deleteCost, editCost, linkCost, releaseUnused } from './jobCosts'
 import { money } from './money'
 import { anchorTag } from './popoverAnchor'
 import { addReceipt, receiptUri } from './receipts'
@@ -78,6 +78,10 @@ export function CostScreen({ job, jobs, existing, start, onSaved, onCancel }: {
   const [picked, setPicked] = useState<number | null>(null)
   const [receipt, setReceipt] = useState<Receipt | null>(existing?.receipt ?? null)
   const [receiptBusy, setReceiptBusy] = useState(false)
+  // Photos picked while this form is open. Once it's saved or cancelled, any no live cost uses are deleted (PM,
+  // 2026-12-14: "Delete when no cost uses it"): a replaced photo, or one added to a form that was then cancelled.
+  const pickedFiles = useRef<string[]>([])
+  const cancel = () => { void releaseUnused(pickedFiles.current); onCancel() }
   const target = job ? job.draftId : picked
   const pickedJob = job ?? jobs?.find((j) => j.draftId === picked) ?? null
   const cents = parseCost(amount)
@@ -94,6 +98,7 @@ export function CostScreen({ job, jobs, existing, start, onSaved, onCancel }: {
     try {
       if (existing) await editCost(existing, input)
       else await addCost(target, input)
+      void releaseUnused(pickedFiles.current)
       onSaved(existing ? `Cost updated: ${money(cents)}.`
         : target === null ? 'Cost saved. It’s on Home until you link it to a job.'
         : job ? `Cost added: ${money(cents)}.` : `Cost added to ${pickedJob?.title ?? 'the job'}: ${money(cents)}.`)
@@ -108,7 +113,7 @@ export function CostScreen({ job, jobs, existing, start, onSaved, onCancel }: {
       setReceiptBusy(true)
       try {
         const added = await addReceipt(source)
-        if (added) { setReceipt(added); AccessibilityInfo.announceForAccessibility('Receipt photo added. Location data removed.') }
+        if (added) { pickedFiles.current.push(added.file); setReceipt(added); AccessibilityInfo.announceForAccessibility('Receipt photo added. Location data removed.') }
       } catch {
         Alert.alert('The photo wasn’t added', 'Try again, or choose another photo.')
       } finally {
@@ -130,7 +135,7 @@ export function CostScreen({ job, jobs, existing, start, onSaved, onCancel }: {
 
   return (
     <Screen actions={<ActionStack actions={[
-      { key: 'cancel', symbol: 'xmark', fallback: '✕', label: 'Cancel', disabled: saving, onPress: onCancel },
+      { key: 'cancel', symbol: 'xmark', fallback: '✕', label: 'Cancel', disabled: saving, onPress: cancel },
       { key: 'save', symbol: 'checkmark', fallback: '✓', primary: true, loading: saving,
         label: cents === null ? (existing ? 'Save changes' : 'Save cost') : existing ? `Save ${money(cents)}` : `Save ${money(cents)} cost`,
         disabled: cents === null, hint: cents === null ? 'Enter what it cost first.' : undefined, onPress: () => void save() },
@@ -265,7 +270,7 @@ export function ProfitCardView({ card, costs, onAdd, onEdit, onChange }: {
         <Helper key={cost.id}>{`Cost of ${money(cost.amount)} deleted by you, ${day(cost.deletedAt!)}.`}</Helper>
       ))}
       <XStack gap="$2" flexWrap="wrap">
-        <GoButton label="Add a cost" variant={card.costCount ? 'secondary' : 'primary'} size="md"
+        <GoButton label="Add cost" variant={card.costCount ? 'secondary' : 'primary'} size="md"
           icon={<ButtonIcon name="plus" primary={!card.costCount} />} onPress={onAdd} />
       </XStack>
     </GoCard>
@@ -290,16 +295,17 @@ export function CostPromptCard({ prompt, job, onAdd, onDismiss, onStop }: {
         <SheetTitle>This job is paid. Add what it cost you?</SheetTitle>
         <Body>Materials, supplies, anything you paid for this job, so your profit is real. Skipping is fine: until costs are added, profit shows “Costs not added”.</Body>
         <XStack gap="$2" flexWrap="wrap">
-          <GoButton label="Add costs" variant="primary" size="md" onPress={onAdd} />
+          <GoButton label="Add cost" variant="primary" size="md" onPress={onAdd} />
           <GoButton label="Skip for now" variant="secondary" size="md" onPress={onDismiss} />
         </XStack>
       </GoCard>
     )
   }
   function stop() {
-    Alert.alert('Stop these reminders?', 'You can turn them back on in My Biz.', [
+    // PM, 2026-12-14: "Turn off reminders" (no first person, ux-copy §1; §9 PM question 4).
+    Alert.alert('Turn off these reminders?', 'You can turn them back on in My Biz.', [
       { text: 'Keep them', style: 'cancel' },
-      { text: 'Stop reminding me', onPress: onStop },
+      { text: 'Turn off', onPress: onStop },
     ])
   }
   return (
@@ -310,7 +316,7 @@ export function CostPromptCard({ prompt, job, onAdd, onDismiss, onStop }: {
       <XStack gap="$2" flexWrap="wrap">
         <GoButton label="Add cost" variant="secondary" size="md" onPress={onAdd} />
         <GoButton label="Not for this job" variant="secondary" size="md" onPress={onDismiss} />
-        {prompt.canStop ? <GoButton label="Stop reminding me" variant="ghost" size="md" onPress={stop} /> : null}
+        {prompt.canStop ? <GoButton label="Turn off reminders" variant="ghost" size="md" onPress={stop} /> : null}
       </XStack>
     </GoCard>
   )

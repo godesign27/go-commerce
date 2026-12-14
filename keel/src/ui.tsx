@@ -4,7 +4,7 @@
 // money row) are composed here from those roles and tokens. Choice is a design-system gap (no chip or
 // segmented control in DESIGN.md yet); see the design doc's open questions.
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
-import { AccessibilityInfo, Animated, findNodeHandle, Easing, Platform, Pressable, Text as RNText, ScrollView, TextInput, View, useWindowDimensions, type NativeScrollEvent, type ScrollViewInstance, type NativeSyntheticEvent, type TextInputProps } from 'react-native'
+import { AccessibilityInfo, Animated, findNodeHandle, Keyboard, Easing, Platform, Pressable, Text as RNText, ScrollView, TextInput, View, useWindowDimensions, type NativeScrollEvent, type ScrollViewInstance, type NativeSyntheticEvent, type TextInputProps } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Text, XStack, YStack, useTheme, type TamaguiTextElement } from 'tamagui'
 import { GoBrandMark, GoGlassFooter } from '@go-commerce/mobile-design-system'
@@ -13,6 +13,7 @@ import { Badge, Icon, type SFSymbol } from './icons'
 
 export { useColors } from './colors'
 import { useColors } from './colors'
+import { hardwareKeyboard } from './keyboard'
 
 // ─── Screen shell ─────────────────────────────────────────────────────────────
 
@@ -169,6 +170,12 @@ export function Greeting({ children }: { children: string }) {
  * screens in place (WCAG 2.4.3; accessibility-review §9, finding 6). `focus={false}` for a title that isn't a screen's.
  */
 export function Title({ children, focus = true }: { children: string; focus?: boolean }) {
+  const ref = useFocusOnShow(focus, children)
+  return <Text ref={ref} accessibilityRole="header" color="$color" fontFamily="$heading" fontSize="$3" lineHeight="$3" fontWeight="$3" letterSpacing="$3">{children}</Text>
+}
+
+/** Moves VoiceOver focus to an element when it appears (or `key` changes), if `focus` is true at that moment. */
+function useFocusOnShow(focus: boolean, key: string) {
   const ref = useRef<TamaguiTextElement>(null)
   useEffect(() => {
     if (!focus) return
@@ -177,8 +184,8 @@ export function Title({ children, focus = true }: { children: string; focus?: bo
       if (node) AccessibilityInfo.setAccessibilityFocus(node)
     }, 350) // after the screen has laid out
     return () => clearTimeout(timer)
-  }, [children]) // `focus` is read when the title appears, not watched
-  return <Text ref={ref} accessibilityRole="header" color="$color" fontFamily="$heading" fontSize="$3" lineHeight="$3" fontWeight="$3" letterSpacing="$3">{children}</Text>
+  }, [key]) // `focus` is read when it appears, not watched
+  return ref
 }
 
 /**
@@ -199,8 +206,11 @@ export function SheetTitle({ children }: { children: string }) {
 }
 
 /** Section and row titles: 17 semibold. */
-export function Section({ children, header = true }: { children: ReactNode; header?: boolean }) {
-  return <Text accessibilityRole={header ? 'header' : undefined} color="$color" fontFamily="$heading" fontSize="$1" lineHeight="$1" fontWeight="600">{children}</Text>
+export function Section({ children, header = true, focus = false }: { children: ReactNode; header?: boolean
+  /** Move VoiceOver focus here when it appears (a line just added from saved rates, Q-190; §9, finding 18). */
+  focus?: boolean }) {
+  const ref = useFocusOnShow(focus, typeof children === 'string' ? children : '')
+  return <Text ref={ref} accessibilityRole={header ? 'header' : undefined} color="$color" fontFamily="$heading" fontSize="$1" lineHeight="$1" fontWeight="600">{children}</Text>
 }
 
 export function Body({ children, strong = false }: { children: ReactNode; strong?: boolean }) {
@@ -247,6 +257,15 @@ export function Tag({ label, flag = false }: { label: string; flag?: boolean }) 
 }
 
 /** An inline message. Errors use the danger role and always say what happened in words. */
+/**
+ * A confirmation after saving or changing something ("Business profile saved."), shown the same way on every screen
+ * (Notice with a check) and announced (accessibility-review §9, finding 19).
+ */
+export function SavedNotice({ children }: { children: string }) {
+  useAnnounce(children)
+  return <Notice title={children} icon="checkmark.circle.fill" />
+}
+
 export function Notice({ title, children, alert = false, icon }: { title: string; children?: ReactNode; alert?: boolean; icon?: SFSymbol }) {
   const theme = useTheme()
   const c = useColors()
@@ -268,11 +287,19 @@ export function Notice({ title, children, alert = false, icon }: { title: string
 // ─── Inputs ───────────────────────────────────────────────────────────────────
 
 /**
- * iPad hardware keyboard (R-64): Return in a one-line field submits the form. Not on iPhone, where Return on the
- * on-screen keyboard would save a half-filled form; there Return keeps its usual behaviour [H].
+ * iPad hardware keyboard (R-64): Return in a one-line field submits the form, only with a hardware keyboard attached
+ * (PM, 2026-12-14). With the on-screen keyboard, Return just closes it, as on iPhone, where Return never submits: a
+ * half-filled form isn't saved by a stray Return. How the keyboard is told apart is in keyboard.ts [H].
  */
+let keyboardHeight: number | null = null
+if (Platform.OS === 'ios' && Platform.isPad) {
+  Keyboard.addListener('keyboardDidShow', (e) => { keyboardHeight = e.endCoordinates.height })
+  Keyboard.addListener('keyboardDidHide', () => { keyboardHeight = null })
+}
 export function returnSubmits(submit: () => void): Pick<TextInputProps, 'returnKeyType' | 'onSubmitEditing'> {
-  return Platform.OS === 'ios' && Platform.isPad ? { returnKeyType: 'done', onSubmitEditing: () => submit() } : {}
+  return Platform.OS === 'ios' && Platform.isPad
+    ? { returnKeyType: 'done', onSubmitEditing: () => { if (hardwareKeyboard(keyboardHeight)) submit() } }
+    : {}
 }
 
 export function Field({ label, hint, error, style, ...input }: TextInputProps & { label: string; hint?: string; error?: string }) {

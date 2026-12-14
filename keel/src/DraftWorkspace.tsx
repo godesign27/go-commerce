@@ -43,7 +43,7 @@ import { JobSummary } from './JobSummary'
 import { money } from './money'
 import { APP_NAME } from './practice'
 import {
-  Amount, Body, Field, Greeting, Helper, KeelMark, ListGroup, ListRow, MoneyRow, Notice, Overline, Screen, SheetTitle, Tag, Title, useColors,
+  Amount, Body, Field, Greeting, Helper, KeelMark, ListGroup, ListRow, MoneyRow, Notice, Overline, SavedNotice, Screen, SheetTitle, Tag, Title, useColors,
   useRegularWidth,
 } from './ui'
 
@@ -551,7 +551,7 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
             <>
               {/* [H] Greeting wording follows DESIGN.md; Keel's copy deck has no Home greeting yet. */}
               <Greeting>{drafts && drafts.length > 0 ? 'Welcome back' : `Welcome to ${APP_NAME}`}</Greeting>
-              {notice ? <Helper live>{notice}</Helper> : null}
+              {notice ? <SavedNotice>{notice}</SavedNotice> : null}
               <PlanCard freeJob={freeJob?.title ?? null} aiLeft={aiLeft} onPro={() => setUpgrade('plan')}
                 onOpenFreeJob={freeJob ? () => { setNotice(''); setLastFree(false); setEditing(freeJob) } : undefined} />
               <NeedsActionSection items={homeItems} jobTitle={jobTitle}
@@ -583,21 +583,21 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
             <>
               <HowItWorks title={`How ${APP_NAME} works`} />
               {/* R-61: My Biz → Help → Show tips again. Confirmation copy [H]. */}
-              {notice ? <Helper live>{notice}</Helper> : null}
+              {notice ? <SavedNotice>{notice}</SavedNotice> : null}
               <GoButton label="Show tips again" variant="secondary" size="md" icon={<ButtonIcon name="lightbulb" />}
                 onPress={() => void resetTips().then(() => setNotice('Tips will show again as you open each screen.'))} />
             </>
           )}
           {shown === 'My Biz' && planOpen && (
             <>
-              {notice ? <Helper live>{notice}</Helper> : null}
+              {notice ? <SavedNotice>{notice}</SavedNotice> : null}
               <PlanDetail aiLeft={aiLeft} freeJob={freeJob?.title ?? null} onPro={() => setUpgrade('plan')}
                 testPro={testPro} onTestPro={testProAvailable ? (on) => void changeTestPro(on) : undefined} />
             </>
           )}
           {shown === 'My Biz' && !helpOpen && !planOpen && (
             <>
-              {notice ? <Helper live>{notice}</Helper> : null}
+              {notice ? <SavedNotice>{notice}</SavedNotice> : null}
               <ListGroup>
                 <ListRow icon="building.2" title="Business profile" detail={profile ? profile.name : 'Not set up yet. It goes on every estimate.'}
                   extra={profile ? undefined : <Tag label="Set up" flag />} onPress={() => setProfileOpen(true)} />
@@ -610,7 +610,7 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
                   detail={(() => { const n = rates.filter((r) => r.archivedAt === null).length; return n ? `${n} saved · drafts are priced from these` : 'Add your prices so drafts can use them' })()}
                   onPress={() => { setNotice(''); setRateNotice(''); setRateView({ kind: 'list' }) }} />
                 <ListRow icon="sparkles" title="Ask AI" detail="How to do something, or about your jobs" onPress={() => setAsking(true)} />
-                {/* D-49: "Stop reminding me" can be turned back on here [H — copy]. Shown only while they're off. */}
+                {/* D-49: "Turn off reminders" can be turned back on here [H — copy]. Shown only while they're off. */}
                 {costRemindersOff && (
                   <ListRow icon="bell.slash" title="Costs reminders are off" detail="Turn them back on to be reminded when a job is paid with no costs"
                     onPress={() => void setRemindersOff(false).then(() => { setCostRemindersOff(false); setNotice('Costs reminders are back on.') })} />
@@ -1159,7 +1159,7 @@ function DraftEditor({ profile, saveProfile, existing, start, customers = [], ra
           setScrollToKey(null)
           void AccessibilityInfo.isReduceMotionEnabled().then((still) => scrollRef.current?.scrollTo({ y: Math.max(0, y), animated: !still }))
         } : undefined}>
-        <LineEditor line={line} parsed={parsed.lines[index]} index={index} count={lines.length}
+        <LineEditor focus={line.key === scrollToKey} line={line} parsed={parsed.lines[index]} index={index} count={lines.length}
           changed={changed.includes(line.key)} versionTag={versionDiff?.lines[index] ?? null}
           errors={parsed.errors} locked={saving || readOnly}
           change={(patch) => changeLine(line.key, patch)}
