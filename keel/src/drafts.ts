@@ -248,6 +248,12 @@ async function openDraftDatabase() {
         PRAGMA legacy_alter_table = OFF;
       `)
     }
+    // Receipt photos on costs (R-36; PM, 2026-12-14). The photo is a file on this device; the row keeps its path and
+    // a SHA-256 of the saved file, kept from V1 for later duplicate checks (R-55).
+    const receiptColumns = await db.getAllAsync<{ name: string }>('PRAGMA table_info(job_costs)')
+    if (!receiptColumns.some((c) => c.name === 'receipt_path')) {
+      await db.execAsync('ALTER TABLE job_costs ADD COLUMN receipt_path TEXT; ALTER TABLE job_costs ADD COLUMN receipt_sha256 TEXT;')
+    }
     return db
   } catch (error) {
     await db.closeAsync().catch(() => undefined)

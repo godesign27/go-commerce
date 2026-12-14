@@ -15,5 +15,11 @@ module.exports = {
     }],
     // Shares the estimate PDF through the iOS share sheet (R-19).
     'expo-sharing',
+    // Receipt photos on costs (R-36): the camera, or the photo library (no library permission needed on iOS 14+).
+    ['expo-image-picker', {
+      cameraPermission: 'Keel uses the camera so you can photograph a receipt for a job cost.',
+      photosPermission: 'Keel opens your photos so you can attach a receipt to a job cost.',
+      microphonePermission: false,
+    }],
   ],
 }

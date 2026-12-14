@@ -41,9 +41,18 @@ export type Cost = {
   editedAt: number | null
   /** Set when it's deleted; it's kept, marked deleted, for the audit trail and no longer counts. */
   deletedAt: number | null
+  /** The receipt photo, if one was added (R-36): a file on this device, location data removed. */
+  receipt: Receipt | null
 }
 
-export type CostInput = { amount: number | null; on: number; supplier: string; note: string; category: CostCategory | null }
+/** A receipt photo kept on this device: the file name under the app's receipts folder, and its SHA-256 (R-55). */
+export type Receipt = { file: string; sha256: string }
+
+export type CostInput = {
+  amount: number | null; on: number; supplier: string; note: string; category: CostCategory | null
+  /** Omitted: unchanged. Null: no receipt (or removed). */
+  receipt?: Receipt | null
+}
 
 /** The first problem with a cost, in the order the fields appear. Null when it can be saved. */
 export function costProblem(input: CostInput, today: number): string | null {

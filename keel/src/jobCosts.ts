@@ -7,6 +7,7 @@ import { COST_CATEGORIES, costProblem, MAX_COST_NOTE, MAX_SUPPLIER, type Cost, t
 type CostRow = {
   id: number; draft_id: number | null; amount: number; paid_on: number; supplier: string | null; note: string | null
   category: string | null; recorded_at: number; edited_at: number | null; deleted_at: number | null
+  receipt_path?: string | null; receipt_sha256?: string | null
 }
 
 export class CostRefused extends Error {}
@@ -14,7 +15,8 @@ export class CostRefused extends Error {}
 function readCost(row: CostRow): Cost {
   const category = (COST_CATEGORIES as readonly string[]).includes(row.category ?? '') ? row.category as CostCategory : null
   return { id: row.id, draftId: row.draft_id, amount: row.amount, on: row.paid_on, supplier: (row.supplier ?? '').slice(0, MAX_SUPPLIER),
-    note: (row.note ?? '').slice(0, MAX_COST_NOTE), category, recordedAt: row.recorded_at, editedAt: row.edited_at, deletedAt: row.deleted_at }
+    note: (row.note ?? '').slice(0, MAX_COST_NOTE), category, recordedAt: row.recorded_at, editedAt: row.edited_at, deletedAt: row.deleted_at,
+    receipt: row.receipt_path && row.receipt_sha256 ? { file: row.receipt_path, sha256: row.receipt_sha256 } : null }
 }
 
 /** Every cost on the job, oldest first, including deleted ones (kept for the audit trail). */
@@ -44,8 +46,8 @@ export async function addCost(draftId: number | null, input: CostInput, now = Da
   const values = checked(input)
   const db = await getDatabase()
   const result = await db.runAsync(
-    'INSERT INTO job_costs (draft_id, amount, paid_on, supplier, note, category, recorded_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
-    draftId, ...values, now)
+    'INSERT INTO job_costs (draft_id, amount, paid_on, supplier, note, category, recorded_at, receipt_path, receipt_sha256) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+    draftId, ...values, now, input.receipt?.file ?? null, input.receipt?.sha256 ?? null)
   return result.lastInsertRowId
 }
 
@@ -60,6 +62,11 @@ export async function editCost(cost: Cost, input: CostInput, now = Date.now()): 
       cost.id, JSON.stringify(row), now)
     await txn.runAsync('UPDATE job_costs SET amount = ?, paid_on = ?, supplier = ?, note = ?, category = ?, edited_at = ? WHERE id = ?',
       ...values, now, cost.id)
+    // The earlier photo's file is kept (the history row points at it); only the cost's link changes.
+    if (input.receipt !== undefined) {
+      await txn.runAsync('UPDATE job_costs SET receipt_path = ?, receipt_sha256 = ? WHERE id = ?',
+        input.receipt?.file ?? null, input.receipt?.sha256 ?? null, cost.id)
+    }
   })
 }
 

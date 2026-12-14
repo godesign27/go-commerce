@@ -25,7 +25,7 @@ const pay = (amount: number): MoneyRecord =>
 const refund = (amount: number): MoneyRecord =>
   ({ id: nextId++, kind: 'refund', amount, extra: 0, method: null, on: 0, note: '', recordedAt: 0, deletedAt: null })
 const cost = (amount: number, deletedAt: number | null = null): Cost =>
-  ({ id: nextId++, draftId: 1, amount, on: 0, supplier: '', note: '', category: null, recordedAt: 0, editedAt: null, deletedAt })
+  ({ id: nextId++, draftId: 1, amount, on: 0, supplier: '', note: '', category: null, recordedAt: 0, editedAt: null, deletedAt, receipt: null })
 
 const invoiceOf = (records: MoneyRecord[]) => ({ total: TOTAL, pretax: PRETAX, records, balance: settle(TOTAL, records).balance })
 const FEE = 3012
