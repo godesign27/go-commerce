@@ -30,6 +30,9 @@ import { CostScreen, UnlinkedCostsScreen, type CostJob } from './CostScreens'
 import type { Cost } from './costs'
 import { cashThisMonth, needsAction, type HomeJob } from './home'
 import { NeedsActionSection, ThisMonthCard } from './HomeSections'
+import { CustomerDetail, CustomerForm, CustomerList } from './CustomerScreens'
+import { addCustomer, linkJob, listCustomerLinks, listCustomers } from './customerStore'
+import { findDuplicate, cleanCustomer, suggestCustomers, type Customer } from './customers'
 import { FREE_AI_DRAFTS, aiDraftsUsed, aiLeftText, draftCounted, markDraftCounted, setTestPro, testProAvailable, testProOn, useAiDraft, type UpgradeReason } from './plan'
 import { aiLeftFor, freeJobFor } from './planRules'
 import { ProUpgrade } from './ProUpgrade'
@@ -63,6 +66,12 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
   const [homePrompts, setHomePrompts] = useState<{ dismissed: Set<number>; counted: number; remindersOff: boolean }>()
   const [homeTick, setHomeTick] = useState(0)
   /** A cost being added from Home or New (job null: choose one or leave it), or the unlinked costs list. */
+  // Customers (R-6, C-8): the list, links from jobs to saved customers, and which customer screen is open.
+  const [customers, setCustomers] = useState<Customer[]>([])
+  const [customerLinks, setCustomerLinks] = useState<Map<number, number>>(new Map())
+  const [customerView, setCustomerView] = useState<{ kind: 'list' } | { kind: 'detail'; id: number } | { kind: 'form'; id?: number; back: 'list' | number }>()
+  const [customerNotice, setCustomerNotice] = useState('')
+  const [newFor, setNewFor] = useState<Customer>()
   const [costing, setCosting] = useState<{ kind: 'add'; job: CostJob | null } | { kind: 'unlinked' }>()
   const [tab, setTab] = useState<Tab>('Home')
   // iPad at regular width: list and detail side by side (R-63). The open job, draft and input live in this component's
@@ -125,6 +134,14 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
   useEffect(() => {
     if (tab === 'My Biz' && !viewing) void remindersOff().then(setCostRemindersOff, () => undefined)
   }, [tab, viewing])
+
+  async function reloadCustomers() {
+    try {
+      const [list, links] = await Promise.all([listCustomers(), listCustomerLinks()])
+      setCustomers(list); setCustomerLinks(links)
+    } catch { /* the list keeps what it had */ }
+  }
+  useEffect(() => { void reloadCustomers() }, [loadAttempt, editing, customerView])
 
   useEffect(() => {
     if (tab !== 'Home' || viewing || invoiceView || costing) return
@@ -312,6 +329,42 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
       onClose={() => { setUpgrade(undefined); setUpgradeSubject(undefined) }} />
   }
 
+  if (customerView) {
+    const byId = (id: number) => customers.find((c) => c.id === id)
+    const back = () => { setCustomerNotice(''); setCustomerView(undefined) }
+    if (customerView.kind === 'form') {
+      const editingCustomer = customerView.id !== undefined ? byId(customerView.id) : undefined
+      const leave = () => setCustomerView(customerView.back === 'list' ? { kind: 'list' } : { kind: 'detail', id: customerView.back })
+      return (
+        <CustomerForm customer={editingCustomer} customers={customers} onCancel={leave}
+          onOpenSaved={(saved) => { setCustomerNotice(''); setCustomerView({ kind: 'detail', id: saved.id }) }}
+          onSaved={(saved, message) => {
+            setCustomerNotice(message)
+            void reloadCustomers(); if (editingCustomer) reload()
+            setCustomerView({ kind: 'detail', id: saved.id })
+          }} />
+      )
+    }
+    const shownCustomer = customerView.kind === 'detail' ? byId(customerView.id) : undefined
+    if (customerView.kind === 'detail' && shownCustomer) {
+      const picked = shownCustomer
+      return (
+        <CustomerDetail customer={picked} drafts={drafts ?? []} invoices={invoices ?? []} links={customerLinks} notice={customerNotice}
+          onBack={() => { setCustomerNotice(''); setCustomerView({ kind: 'list' }) }}
+          onEdit={() => { setCustomerNotice(''); setCustomerView({ kind: 'form', id: picked.id, back: picked.id }) }}
+          onOpenJob={(draft) => { back(); setTab('Jobs'); open(draft) }}
+          onNewEstimate={() => { back(); setNewFor(picked); if (newLocked) setUpgrade('new'); else { setStart(undefined); setLastFree(false); setEditing('new') } }}
+          onChanged={(message) => { setCustomerNotice(message); void reloadCustomers() }}
+          onDeleted={(message) => { setCustomerNotice(message); reload(); setCustomerView({ kind: 'list' }) }} />
+      )
+    }
+    return (
+      <CustomerList customers={customers} drafts={drafts ?? []} invoices={invoices ?? []} links={customerLinks} notice={customerNotice}
+        onBack={back} onAdd={() => { setCustomerNotice(''); setCustomerView({ kind: 'form', back: 'list' }) }}
+        onOpen={(c) => { setCustomerNotice(''); setCustomerView({ kind: 'detail', id: c.id }) }} />
+    )
+  }
+
   if (costing?.kind === 'add') {
     return (
       <CostScreen job={costing.job} jobs={costJobs}
@@ -386,7 +439,9 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
         profile={profile}
         saveProfile={saveProfile}
         existing={editing === 'new' ? undefined : editing}
-        start={editing === 'new' ? start : undefined}
+        start={editing === 'new' ? (start ?? (newFor ? { title: '', customer: newFor.name, lines: [], tax: { kind: 'unset' }, transcript: '', notes: [] } : undefined)) : undefined}
+        customers={customers}
+        linkedCustomer={editing === 'new' ? newFor?.id : customerLinks.get(editing.id)}
         aiLeft={aiLeft}
         lastFree={lastFree}
         spendAiDraft={spendAiDraft}
@@ -394,13 +449,13 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
         readOnly={editing !== 'new' && freeId !== null && editing.id !== freeId}
         extend={extending}
         onDiscard={(draft) => discard(draft, (next) => { setEditing(undefined); setExtending(false); setViewing({ draft: next, justIssued: false }) })}
-        onClose={() => { setEditing(undefined); setStart(undefined); setExtending(false) }}
+        onClose={() => { setEditing(undefined); setStart(undefined); setExtending(false); setNewFor(undefined) }}
         onConflict={reload}
         onSaved={(draft) => {
           setDrafts((rows) => [draft, ...(rows ?? []).filter((row) => row.id !== draft.id)])
           setEditing(draft)
         }}
-        onDone={(message) => { setEditing(undefined); setStart(undefined); setExtending(false); setNotice(message) }}
+        onDone={(message) => { setEditing(undefined); setStart(undefined); setExtending(false); setNewFor(undefined); setNotice(message) }}
         onIssued={(draft) => {
           setDrafts((rows) => [draft, ...(rows ?? []).filter((row) => row.id !== draft.id)])
           setEditing(undefined); setStart(undefined); setExtending(false)
@@ -526,6 +581,9 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
                   extra={profile ? undefined : <Tag label="Set up" flag />} onPress={() => setProfileOpen(true)} />
                 <ListRow icon="creditcard" title="Plan" detail={testPro ? 'Pro (test build)' : aiLeft === undefined ? 'Free' : `Free · ${aiLeftText(aiLeft)}`}
                   onPress={() => setPlanOpen(true)} />
+                <ListRow icon="person.2" title="Customers"
+                  detail={(() => { const n = customers.filter((c) => c.archivedAt === null).length; return n ? `${n} active` : 'Add the people you work for' })()}
+                  onPress={() => { setNotice(''); setCustomerNotice(''); setCustomerView({ kind: 'list' }) }} />
                 <ListRow icon="sparkles" title="Ask AI" detail="How to do something, or about your jobs" onPress={() => setAsking(true)} />
                 {/* D-49: "Stop reminding me" can be turned back on here [H — copy]. Shown only while they're off. */}
                 {costRemindersOff && (
@@ -689,11 +747,15 @@ function draftStatus(draft: LocalDraft) {
 
 // ─── Editor (R-9) ─────────────────────────────────────────────────────────────
 
-function DraftEditor({ profile, saveProfile, existing, start, aiLeft, lastFree, spendAiDraft, freeJob, readOnly, extend = false, onSaved, onClose, onDone, onConflict, onIssued, onDiscard }: {
+function DraftEditor({ profile, saveProfile, existing, start, customers = [], linkedCustomer, aiLeft, lastFree, spendAiDraft, freeJob, readOnly, extend = false, onSaved, onClose, onDone, onConflict, onIssued, onDiscard }: {
   profile: BusinessProfile | null
   saveProfile: (profile: BusinessProfile) => Promise<void>
   existing?: LocalDraft
   start?: CaptureResult
+  /** Saved customers, for the Customer field's suggestions (R-6, R-11). */
+  customers?: Customer[]
+  /** The saved customer this job is linked to, if any. */
+  linkedCustomer?: number
   /** Free AI drafts left; undefined where there's no limit. */
   aiLeft?: number
   /** This draft used the last free AI draft: say so once (ux-copy §2). */
@@ -718,6 +780,13 @@ function DraftEditor({ profile, saveProfile, existing, start, aiLeft, lastFree, 
   const regular = useRegularWidth()
   const [title, setTitle] = useState(source?.title ?? '')
   const [customer, setCustomer] = useState(source?.customer ?? '')
+  const [customerId, setCustomerId] = useState<number | null>(linkedCustomer ?? null)
+  const [addedHere, setAddedHere] = useState<Customer[]>([])
+  const known = [...customers, ...addedHere]
+  const linked = known.find((c) => c.id === customerId) ?? null
+  // Linked only while the text is still that customer's name; typing something else unlinks it [H].
+  const linkedNow = linked && linked.name === customer.trim() ? linked : null
+  const suggestions = linkedNow ? [] : suggestCustomers(known, customer)
   const [notes, setNotes] = useState(existing?.notes ?? '')
   const [lines, setLines] = useState<LineForm[]>(() => (source?.lines.length ? source.lines : [blankLine()]).map(toForm))
   const [tax, setTax] = useState<TaxForm>(() => taxForm(source?.tax ?? { kind: 'unset' }))
@@ -838,6 +907,8 @@ function DraftEditor({ profile, saveProfile, existing, start, aiLeft, lastFree, 
     setError('')
     try {
       const saved = await saveDraft(input, existing)
+      // The job's link to a saved customer (R-6): kept while the text is their name, removed otherwise.
+      await linkJob(saved.id, linkedNow?.id ?? null).catch(() => undefined)
       if (counted) await markDraftCounted(saved.id).catch(() => undefined)
       onSaved(saved)
       savedHere.current = true
@@ -999,7 +1070,29 @@ function DraftEditor({ profile, saveProfile, existing, start, aiLeft, lastFree, 
 
       <GoCard>
         <Field label="Job" value={title} onChangeText={edit(setTitle)} editable={!saving && !readOnly} maxLength={200} />
-        <Field label="Customer" value={customer} onChangeText={edit(setCustomer)} editable={!saving && !readOnly} maxLength={200} />
+        <Field label="Customer" value={customer} onChangeText={edit(setCustomer)} editable={!saving && !readOnly} maxLength={200}
+          hint={linkedNow ? 'From your customers' : undefined} />
+        {!readOnly && !saving && suggestions.length > 0 ? (
+          <XStack gap="$2" flexWrap="wrap">
+            {suggestions.map((c) => (
+              <GoButton key={c.id} label={c.name} variant="secondary" size="md" icon={<ButtonIcon name="person" />}
+                onPress={() => { setCustomer(c.name); setCustomerId(c.id); setDirty(true) }} />
+            ))}
+          </XStack>
+        ) : null}
+        {!readOnly && !saving && !linkedNow && customer.trim() && !known.some((c) => c.archivedAt === null && c.name.toLocaleLowerCase() === customer.trim().toLocaleLowerCase()) ? (
+          <XStack gap="$2" alignItems="center" flexWrap="wrap">
+            <Helper>Not in your customers yet.</Helper>
+            <GoButton label="Save to customers" variant="ghost" size="md" icon={<ButtonIcon name="person.badge.plus" />}
+              onPress={() => void (async () => {
+                const dup = findDuplicate(cleanCustomer({ name: customer, phone: '', email: '', address: '', notes: '' }), known)
+                const saved = dup ? dup.customer : await addCustomer({ name: customer, phone: '', email: '', address: '', notes: '' })
+                if (!dup) setAddedHere((list) => [...list, saved])
+                setCustomer(saved.name); setCustomerId(saved.id); setDirty(true)
+                AccessibilityInfo.announceForAccessibility(`${saved.name} is in your customers. Add a phone or email in My Biz, Customers.`)
+              })().catch(() => Alert.alert('The customer wasn’t saved', 'Try again.'))} />
+          </XStack>
+        ) : null}
       </GoCard>
 
       <Overline>{`Lines (${lines.length})`}</Overline>

@@ -167,6 +167,31 @@ async function openDraftDatabase() {
         dismissed_at INTEGER NOT NULL,
         counted INTEGER NOT NULL CHECK (counted IN (0, 1))
       );
+      -- Customers (R-6; PM, 2026-12-14). On this device only [TBD — eng lead: Supabase]. A customer is never hard-deleted
+      -- while a job of theirs has an issued estimate or invoice (checked in customerStore.ts). Edits are audited (C-7).
+      CREATE TABLE IF NOT EXISTS customers (
+        id INTEGER PRIMARY KEY,
+        name TEXT NOT NULL CHECK (length(trim(name)) > 0),
+        phone TEXT NOT NULL DEFAULT '',
+        email TEXT NOT NULL DEFAULT '',
+        address TEXT NOT NULL DEFAULT '',
+        notes TEXT NOT NULL DEFAULT '',
+        created_at INTEGER NOT NULL,
+        updated_at INTEGER NOT NULL,
+        archived_at INTEGER
+      );
+      CREATE TABLE IF NOT EXISTS customer_history (
+        id INTEGER PRIMARY KEY,
+        customer_id INTEGER NOT NULL,
+        action TEXT NOT NULL CHECK (action IN ('edited', 'archived', 'restored', 'deleted')),
+        before_json TEXT NOT NULL,
+        at INTEGER NOT NULL
+      );
+      -- Which saved customer a job is for. A job's own customer text stays as typed (and as issued).
+      CREATE TABLE IF NOT EXISTS draft_customers (
+        draft_id INTEGER PRIMARY KEY NOT NULL,
+        customer_id INTEGER NOT NULL
+      );
     `)
     // Costs not linked to a job (S-53; PM, 2026-12-14): draft_id becomes optional. The first build made it NOT NULL, so
     // that table is copied into the new shape once, keeping every id (job_cost_history points at them).
