@@ -48,8 +48,8 @@ function JobPicker({ jobs, value, onChange, disabled = false, allowNone = true }
         {rows.map((row, i) => (
           <ListRow key={row.id ?? 'none'} title={row.title} detail={row.detail} last={i === rows.length - 1}
             icon={row.id === null ? 'questionmark.circle' : 'hammer'} selected={value === row.id}
-            accessibilityLabel={`${row.title}${value === row.id ? ', selected' : ''}`}
-            trailing={value === row.id ? <Tag label="Chosen" flag /> : undefined}
+            accessibilityLabel={`${row.title}, ${row.detail}`}
+            trailing={value === row.id ? <Tag label="Chosen" /> : undefined}
             onPress={disabled ? undefined : () => onChange(row.id)} />
         ))}
       </ListGroup>
@@ -155,7 +155,7 @@ export function CostScreen({ job, jobs, existing, start, onSaved, onCancel }: {
         <SheetTitle>Receipt photo (optional)</SheetTitle>
         {receipt ? (
           <>
-            <Image source={{ uri: receiptUri(receipt) }} resizeMode="contain" accessibilityLabel="Receipt photo"
+            <Image source={{ uri: receiptUri(receipt) }} resizeMode="contain" accessible accessibilityRole="image" accessibilityLabel="Receipt photo"
               style={{ width: '100%', height: 220, borderRadius: 12 }} />
             <XStack gap="$2" flexWrap="wrap">
               <GoButton label="Replace photo" variant="secondary" size="md" disabled={saving || receiptBusy} onPress={() => void chooseReceipt()} />
@@ -246,7 +246,8 @@ export function ProfitCardView({ card, costs, onAdd, onEdit, onChange }: {
       )}
       {live.map((cost) => (
         <XStack key={cost.id} justifyContent="space-between" alignItems="center" gap="$2" flexWrap="wrap">
-          <YStack flex={1} minWidth={180} accessible accessibilityLabel={`Cost, ${costLine(cost)}, ${day(cost.on)}${cost.receipt ? ', receipt photo attached' : ''}`}>
+          <YStack flex={1} minWidth={180} accessible accessibilityLabel={[`Cost ${money(cost.amount)}`, cost.category, cost.supplier, day(cost.on), cost.note,
+            cost.editedAt ? `edited ${day(cost.editedAt)}` : '', cost.receipt ? 'receipt photo attached' : ''].filter(Boolean).join(', ')}>
             <XStack gap="$2" alignItems="center" flexWrap="wrap">
               <Body strong>{`Cost ${money(cost.amount)}`}</Body>
               {cost.receipt ? <Tag label="Receipt" /> : null}
@@ -275,12 +276,17 @@ export function ProfitCardView({ card, costs, onAdd, onEdit, onChange }: {
  * M-30: the free job's first-job prompt (R-4), or the quiet costs card on any later job paid in full with no costs
  * (D-49). Not for this job counts once toward the 3 (D-68); the free job's Skip for now doesn't count (D-70).
  */
-export function CostPromptCard({ prompt, onAdd, onDismiss, onStop }: {
-  prompt: Exclude<CostPrompt, null>; onAdd: () => void; onDismiss: () => void; onStop: () => void
+export function CostPromptCard({ prompt, job, onAdd, onDismiss, onStop }: {
+  prompt: Exclude<CostPrompt, null>
+  /** On Home, which job the card is about, shown inside the card so each card says it (WCAG 2.4.6; §9, finding 11). */
+  job?: string
+  onAdd: () => void; onDismiss: () => void; onStop: () => void
 }) {
+  const jobLine = job ? <Body strong>{job}</Body> : null
   if (prompt.kind === 'free') {
     return (
       <GoCard>
+        {jobLine}
         <SheetTitle>This job is paid. Add what it cost you?</SheetTitle>
         <Body>Materials, supplies, anything you paid for this job, so your profit is real. Skipping is fine: until costs are added, profit shows “Costs not added”.</Body>
         <XStack gap="$2" flexWrap="wrap">
@@ -298,6 +304,7 @@ export function CostPromptCard({ prompt, onAdd, onDismiss, onStop }: {
   }
   return (
     <GoCard>
+      {jobLine}
       <SheetTitle>Add what this job cost?</SheetTitle>
       <Helper>It’s paid. Until costs are added, profit shows “Costs not added”.</Helper>
       <XStack gap="$2" flexWrap="wrap">

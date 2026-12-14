@@ -4,9 +4,9 @@
 // money row) are composed here from those roles and tokens. Choice is a design-system gap (no chip or
 // segmented control in DESIGN.md yet); see the design doc's open questions.
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
-import { AccessibilityInfo, Animated, Easing, Platform, Pressable, Text as RNText, ScrollView, TextInput, View, useWindowDimensions, type NativeScrollEvent, type ScrollViewInstance, type NativeSyntheticEvent, type TextInputProps } from 'react-native'
+import { AccessibilityInfo, Animated, findNodeHandle, Easing, Platform, Pressable, Text as RNText, ScrollView, TextInput, View, useWindowDimensions, type NativeScrollEvent, type ScrollViewInstance, type NativeSyntheticEvent, type TextInputProps } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { Text, XStack, YStack, useTheme } from 'tamagui'
+import { Text, XStack, YStack, useTheme, type TamaguiTextElement } from 'tamagui'
 import { GoBrandMark, GoGlassFooter } from '@go-commerce/mobile-design-system'
 import { APP_NAME } from './practice'
 import { Badge, Icon, type SFSymbol } from './icons'
@@ -164,9 +164,35 @@ export function Greeting({ children }: { children: string }) {
   return <Text accessibilityRole="header" color="$color" fontFamily="$heading" fontSize="$4" lineHeight="$4" fontWeight="$4" letterSpacing="$4">{children}</Text>
 }
 
-export function Title({ children }: { children: string }) {
-  return <Text accessibilityRole="header" color="$color" fontFamily="$heading" fontSize="$3" lineHeight="$3" fontWeight="$3" letterSpacing="$3">{children}</Text>
+/**
+ * A screen's title. VoiceOver focus moves to it when the screen opens or the title changes, because Keel swaps
+ * screens in place (WCAG 2.4.3; accessibility-review §9, finding 6). `focus={false}` for a title that isn't a screen's.
+ */
+export function Title({ children, focus = true }: { children: string; focus?: boolean }) {
+  const ref = useRef<TamaguiTextElement>(null)
+  useEffect(() => {
+    if (!focus) return
+    const timer = setTimeout(() => {
+      const node = ref.current ? findNodeHandle(ref.current as Parameters<typeof findNodeHandle>[0]) : null
+      if (node) AccessibilityInfo.setAccessibilityFocus(node)
+    }, 350) // after the screen has laid out
+    return () => clearTimeout(timer)
+  }, [children]) // `focus` is read when the title appears, not watched
+  return <Text ref={ref} accessibilityRole="header" color="$color" fontFamily="$heading" fontSize="$3" lineHeight="$3" fontWeight="$3" letterSpacing="$3">{children}</Text>
 }
+
+/**
+ * Says text aloud with VoiceOver when it appears or changes. iOS ignores accessibilityLiveRegion (Android only), so
+ * live text has to be announced (WCAG 4.1.3; accessibility-review §9, finding 3).
+ */
+export function useAnnounce(text: string | false | null | undefined) {
+  useEffect(() => { if (text) AccessibilityInfo.announceForAccessibility(text) }, [text])
+}
+
+/** The plain text inside children, for announcing; empty when it holds elements. */
+const plainText = (children: ReactNode): string =>
+  typeof children === 'string' || typeof children === 'number' ? String(children)
+    : Array.isArray(children) && children.every((c) => typeof c === 'string' || typeof c === 'number') ? children.join('') : ''
 
 export function SheetTitle({ children }: { children: string }) {
   return <Text accessibilityRole="header" color="$color" fontFamily="$heading" fontSize="$2" lineHeight="$2" fontWeight="$2" letterSpacing="$2">{children}</Text>
@@ -183,6 +209,7 @@ export function Body({ children, strong = false }: { children: ReactNode; strong
 
 /** Helper and metadata text: 14/20 in mutedColor. */
 export function Helper({ children, live = false }: { children: ReactNode; live?: boolean }) {
+  useAnnounce(live && plainText(children))
   return <Text accessibilityLiveRegion={live ? 'polite' : undefined} color="$mutedColor" fontFamily="$body" fontSize="$1" lineHeight="$1">{children}</Text>
 }
 
@@ -249,12 +276,14 @@ export function returnSubmits(submit: () => void): Pick<TextInputProps, 'returnK
 }
 
 export function Field({ label, hint, error, style, ...input }: TextInputProps & { label: string; hint?: string; error?: string }) {
+  useAnnounce(error && `${label}: ${error}`)
   const c = useColors()
   const theme = useTheme()
   return (
     <YStack gap="$1" flexGrow={1} flexBasis={120}>
       <Text color="$color" fontFamily="$body" fontSize="$1" lineHeight="$1" fontWeight="600">{label}</Text>
-      <TextInput accessibilityLabel={label} accessibilityHint={error ?? hint} placeholderTextColor={c.muted}
+      {/* The error is part of the name, so VoiceOver reads it even with hints off (WCAG 3.3.1; §9, finding 4). */}
+      <TextInput accessibilityLabel={error ? `${label}, error: ${error}` : label} accessibilityHint={hint} placeholderTextColor={c.muted}
         selectionColor={c.action} cursorColor={c.action}
         style={[{
           minHeight: 44, paddingHorizontal: 12, paddingVertical: 10, fontSize: 16, color: c.color,
@@ -322,8 +351,16 @@ export function ListGroup({ children }: { children: ReactNode }) {
   )
 }
 
-export function ListRow({ title, detail, trailing, extra, onPress, accessibilityLabel, last = false, icon, selected = false }: {
-  title: string; detail?: string; trailing?: ReactNode; extra?: ReactNode; onPress?: () => void; accessibilityLabel?: string; last?: boolean
+export function ListRow({ title, detail, trailing, extra, onPress, accessibilityLabel, actions, last = false, icon, selected = false }: {
+  title: string; detail?: string; trailing?: ReactNode; extra?: ReactNode; onPress?: () => void
+  /** What VoiceOver reads. Defaults to the title and detail; pass one when `extra` or `trailing` show more (a tag, an amount). */
+  accessibilityLabel?: string
+  /**
+   * Controls shown inside a pressable row (in `trailing`) can't be reached by VoiceOver or Switch Control, because the
+   * row is one element. Name them here too, and they're offered as the row's actions (WCAG 2.1.1, 4.1.2; §9, finding 1).
+   */
+  actions?: { name: string; onAction: () => void }[]
+  last?: boolean
   /** The row whose detail is open beside the list (iPad two columns, R-63). */
   selected?: boolean
   /** A leading badge that says what kind of thing the row is (a job, an invoice, a setting). Decorative. */
@@ -347,9 +384,12 @@ export function ListRow({ title, detail, trailing, extra, onPress, accessibility
       {last ? null : <YStack position="absolute" left={icon ? 64 : '$4'} right={0} bottom={0} height={1} backgroundColor="$borderColor" />}
     </XStack>
   )
-  if (!onPress) return <View accessible accessibilityLabel={accessibilityLabel}>{row(false)}</View>
+  const spoken = accessibilityLabel ?? (detail ? `${title}, ${detail}` : title)
+  if (!onPress) return <View accessible accessibilityLabel={spoken}>{row(false)}</View>
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? title} accessibilityState={{ selected }} onPress={onPress}
+    <Pressable accessibilityRole="button" accessibilityLabel={spoken} accessibilityState={{ selected }} onPress={onPress}
+      accessibilityActions={actions?.map((a) => ({ name: a.name, label: a.name }))}
+      onAccessibilityAction={actions ? (event) => actions.find((a) => a.name === event.nativeEvent.actionName)?.onAction() : undefined}
       onHoverIn={() => setHovered(true)} onHoverOut={() => setHovered(false)}>
       {({ pressed }) => row(pressed || hovered)}
     </Pressable>
@@ -358,7 +398,7 @@ export function ListRow({ title, detail, trailing, extra, onPress, accessibility
 
 export function MoneyRow({ label, value, note, total = false, spoken }: { label: string; value: string; note?: string; total?: boolean; spoken?: string }) {
   return (
-    <XStack accessible accessibilityLabel={`${spoken ?? label}, ${value}${note ? `. ${note}` : ''}`} justifyContent="space-between"
+    <XStack accessible accessibilityLabel={`${spoken ?? label}, ${value === '—' ? 'none' : value}${note ? `. ${note}` : ''}`} justifyContent="space-between"
       alignItems="flex-start" gap="$2" paddingVertical={6} borderTopWidth={total ? 1 : 0} borderColor="$color" paddingTop={total ? '$2' : 6}>
       <YStack flex={1} minWidth={0} gap={2}>
         <Body strong={total}>{label}</Body>

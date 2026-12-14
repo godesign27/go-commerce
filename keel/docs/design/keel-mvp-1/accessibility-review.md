@@ -6,7 +6,7 @@ aliases: [Keel MVP 1, Keel V1, keel-mvp-1]
 status: draft
 author: ux-lead (accessibility-review)
 created: 2026-11-29
-updated: 2026-12-12 # Q-158 closed ("Say Coming later"): §2.7 six slides, "of 6", M-56 (b) interval rechecked. Earlier the same day: Welcome-to-Pro slides auto-advance (the PM, "Auto-advance"; DD-92 revised): §2.7 rewritten for auto-advance (interval, Pause/Play, stop rules, VoiceOver, Switch Control, Reduce Motion, off screen, last slide) [H]; §6 row; §8 note. Earlier the same day: Welcome-to-Pro slideshow (design doc DD-92; R-79, D-94, S-111; not built): new §2.7, proposals for OQ-57 (3), (6) and (7) [H]; §6 rows; §8 build note. Earlier, 2026-12-11: First-run tips built (DD-87, commit 8461dc7): §5 notes on the build, focus moving into the tip (Q-117); §6 checks. Earlier the same day: Ask AI in the action bar (DD-86, commit fb8a2c3): §2.1 order and names, §6 checks. Earlier the same day: Four PM decisions (commit 82f221f): §2.1 chat-screen controls in the action bar (DD-83), §2.4 sample tag dropped (DD-82), §2.5 measurement Check this (DD-85), §6 checks. Earlier the same day: Q-107 answered: the job summary header on the live draft editor too (DD-81, commit fbc2711); §2.6 updated, the unit build note done. Earlier the same day: The job summary card in sample records (DD-81, commit 677f3ad): new §2.6, §6 checks. Earlier the same day: Every way back in the action bar (DD-78 to DD-80, commit 1c3b6c9): §2.1 reading order and names, §2.4 Leave sample records and Not now, §6 checks. Earlier the same day: Free banner card: accessibilityRole "summary" dropped (commit ec4b7f8), §2.4 and §6 updated. Earlier the same day: PM app changes (commit c2df3b9): §2.4 notes on the Free banner insight card and the sample records bar (DD-76, DD-77) [H]; §6 device check. Earlier the same day: PRD v9.2, D-82: new §2.5, units read in full, the unit question and the "Quantity missing" line state (DD-72 to DD-75) [H]; §6 device checks; §8 build note. Earlier the same day: Free plan tightened (log rows 42 to 45): new §2.4, locked actions and the Pro upgrade screen (DD-69 to DD-71) [H]; §8 build notes. Earlier the same day, notes only: icons are decorative and every control keeps a text label (DD-68, commit de209a4; §2.1, §6). Earlier the same day, notes only: PM decisions on PRD v8.6 (log row 27): My Biz → Help stays and opens the written steps offline (§2.1, §5); the PRD-conflict notes cleared (R-62 rewritten in v8.6, D-69); empty-state drawings (DD-67) added to §2.1 and §6. Earlier the same day, notes only: the "?" is replaced by Ask AI on each screen (PM decision log row 24; decided by the PM 2026-12-11, PRD R-62 not yet changed); the dark accent's [H] is cleared (log row 25, PRD v8.5), still not checked as rendered. Earlier, 2026-12-10, note only: the accent is now plum #8E2C8A (PRD D-45, design DD-45); the #1F4FB8 rows below are history, recomputed plum figures are in ux-keel-design.md DD-45. The review itself wasn't re-run
+updated: 2026-12-14 # §2.7, §6 and §8 to PRD D-103 (touching or focusing a slide pauses it); new §9, review of the builds since 13 Dec (DD-94 to DD-102), findings for eng. Earlier, 2026-12-12: Q-158 closed ("Say Coming later"): §2.7 six slides, "of 6", M-56 (b) interval rechecked. Earlier the same day: Welcome-to-Pro slides auto-advance (the PM, "Auto-advance"; DD-92 revised): §2.7 rewritten for auto-advance (interval, Pause/Play, stop rules, VoiceOver, Switch Control, Reduce Motion, off screen, last slide) [H]; §6 row; §8 note. Earlier the same day: Welcome-to-Pro slideshow (design doc DD-92; R-79, D-94, S-111; not built): new §2.7, proposals for OQ-57 (3), (6) and (7) [H]; §6 rows; §8 build note. Earlier, 2026-12-11: First-run tips built (DD-87, commit 8461dc7): §5 notes on the build, focus moving into the tip (Q-117); §6 checks. Earlier the same day: Ask AI in the action bar (DD-86, commit fb8a2c3): §2.1 order and names, §6 checks. Earlier the same day: Four PM decisions (commit 82f221f): §2.1 chat-screen controls in the action bar (DD-83), §2.4 sample tag dropped (DD-82), §2.5 measurement Check this (DD-85), §6 checks. Earlier the same day: Q-107 answered: the job summary header on the live draft editor too (DD-81, commit fbc2711); §2.6 updated, the unit build note done. Earlier the same day: The job summary card in sample records (DD-81, commit 677f3ad): new §2.6, §6 checks. Earlier the same day: Every way back in the action bar (DD-78 to DD-80, commit 1c3b6c9): §2.1 reading order and names, §2.4 Leave sample records and Not now, §6 checks. Earlier the same day: Free banner card: accessibilityRole "summary" dropped (commit ec4b7f8), §2.4 and §6 updated. Earlier the same day: PM app changes (commit c2df3b9): §2.4 notes on the Free banner insight card and the sample records bar (DD-76, DD-77) [H]; §6 device check. Earlier the same day: PRD v9.2, D-82: new §2.5, units read in full, the unit question and the "Quantity missing" line state (DD-72 to DD-75) [H]; §6 device checks; §8 build note. Earlier the same day: Free plan tightened (log rows 42 to 45): new §2.4, locked actions and the Pro upgrade screen (DD-69 to DD-71) [H]; §8 build notes. Earlier the same day, notes only: icons are decorative and every control keeps a text label (DD-68, commit de209a4; §2.1, §6). Earlier the same day, notes only: PM decisions on PRD v8.6 (log row 27): My Biz → Help stays and opens the written steps offline (§2.1, §5); the PRD-conflict notes cleared (R-62 rewritten in v8.6, D-69); empty-state drawings (DD-67) added to §2.1 and §6. Earlier the same day, notes only: the "?" is replaced by Ask AI on each screen (PM decision log row 24; decided by the PM 2026-12-11, PRD R-62 not yet changed); the dark accent's [H] is cleared (log row 25, PRD v8.5), still not checked as rendered. Earlier, 2026-12-10, note only: the accent is now plum #8E2C8A (PRD D-45, design DD-45); the #1F4FB8 rows below are history, recomputed plum figures are in ux-keel-design.md DD-45. The review itself wasn't re-run
 source:
   - keel/docs/prd/keel-mvp-1.md v9.14 (commit 8ed769c, 2026-12-12; read only: R-79, D-94, M-51 to M-56, OQ-57; R-5, R-38, R-42, R-44, R-47, R-61, R-62, R-72, R-75, R-78; D-11, D-24, D-34, D-84, D-85, D-92, D-93) and keel/docs/stories/keel-mvp-1-stories.md (commit 5f70227; S-111)
   - keel/docs/prd/keel-mvp-1.md v6 (R-52, R-61, R-63, R-64, R-67; D-10, D-11, D-33)
@@ -207,7 +207,7 @@ Not yet run on a device or in the built app (§6).
 - **Dark mode:** the 6% accent tint behind the track and next-step line must keep the text's contrast (as DD-77); the
   "ahead" outline is a non-text graphic but carries no needed information, so 3:1 (WCAG 1.4.11) isn't required.
 
-### 2.7 The welcome-to-Pro slideshow on Home (DD-92; R-79, D-94, S-111; added 2026-12-12, revised the same day for auto-advance; not built) [H]
+### 2.7 The welcome-to-Pro slideshow on Home (DD-92; R-79, D-94, S-111; added 2026-12-12, revised the same day for auto-advance, and on 2026-12-14 for D-103; not built) [H]
 
 The PM chose auto-advance (2026-12-12, "Auto-advance"; Q-167 closed). The proposals below keep it accessible; none is
 tested, and all are [H]. *Until this revision, this section held that with no auto-advance no pause control was
@@ -225,9 +225,16 @@ needed. That no longer applies.*
   md, 44 pt, with `pause.fill` beside the word; it becomes **Play**. Close also hides the card, but it throws the
   messages away, so it isn't the only way to stop: a user who wants to read needs Pause. Play gives the current slide
   a full interval before moving on. Pause and Play swap in place, so focus stays on the control.
-- **Stops for good on any touch.** A tap anywhere on the card, a swipe on it, Next, Back, the slide's action, Pause, or
-  keyboard focus moving into the card **stops auto-advance for good**, not for a few seconds. Only Play starts it
-  again; it doesn't restart by itself, on this visit or the next. A user reading or deciding is never overtaken.
+- **Touching or focusing a slide pauses it (PRD D-103, 2026-12-14).** A tap anywhere on the card, a swipe on it, Next,
+  Back, "Show me", Pause, or focus moving into the card (a hardware keyboard, VoiceOver or Switch Control) **pauses**
+  auto-advance, so there's time to reach "Show me" (WCAG 2.2.1, 2.2.2). The card shows **Play**. When a paused
+  slideshow resumes is OQ-57 (3) (design doc Q-195); proposal [H]: only on Play, never by itself on this visit or the
+  next, so a user reading or deciding is never overtaken. Whether pausing on touch or focus alone meets 2.2.2 is OQ-57
+  (7) (Q-196); proposal [H]: keep the visible Pause, because a sighted user who reads without touching gets no pause
+  otherwise. *Until 2026-12-14 this bullet said a touch "stops auto-advance for good".*
+- **"Show me" (PRD D-98, D-103).** Every slide has one except the "coming later" briefing slide. It's a GoButton
+  (secondary, md, 44 pt) named by its visible words; the live briefing slide's opens the opt-in and never turns the
+  briefing on.
 - **VoiceOver on:** auto-advance **never starts**, Pause/Play isn't shown, and the card works by Next and Back; content
   never changes under VoiceOver focus or mid-sentence. If VoiceOver is turned on mid-show, it stops at once
   (`AccessibilityInfo` `screenReaderChanged`).
@@ -352,7 +359,7 @@ its main action without scrolling at AX5 (§6).
 | First-run tips (DD-87): VoiceOver focus into the modal tip and back to the control after Got it or Skip tips; the bubble and ring at AX sizes and in landscape; the tall-control placement (inside the top, no arrow) with VoiceOver; tap-outside behaviour (Q-117) | Needs the built app on a device | Design + eng |
 | Welcome-to-Pro card (DD-92): VoiceOver focus after Next, Back, Done and Close; no announcement on Home load | Needs the built app | Eng + design |
 | Welcome-to-Pro card at AX5: the footer wraps and nothing is cut off; Reduce Motion swaps slides with no movement | Needs the built app | Eng + design |
-| Welcome-to-Pro auto-advance (DD-92): never starts with VoiceOver or Switch Control, stops when either is turned on mid-show, waits for Play with Reduce Motion, stops off screen and in the background, stops for good on a touch, ends on the last slide | Needs the built app | Eng + design |
+| Welcome-to-Pro auto-advance (DD-92): never starts with VoiceOver or Switch Control, stops when either is turned on mid-show, waits for Play with Reduce Motion, stops off screen and in the background, pauses on a touch or focus (D-103), ends on the last slide | Needs the built app | Eng + design |
 | Reading level of the copy deck (target about grade 6 [H]) | Needs a review with real users | Research, Phase 0 |
 
 ## 7. Fixes made in this pass
@@ -385,7 +392,82 @@ its main action without scrolling at AX5 (§6).
   is `active` (`AppState`), at least half the card is on screen and nothing is over it; never start it when
   `isScreenReaderEnabled()` or `isSwitchControlEnabled()` is true, and stop it on `screenReaderChanged` /
   `switchControlChanged`; with `isReduceMotionEnabled()`, start stopped (Play) and swap slides with no transition;
-  stop it for good on any touch, swipe, control press or keyboard focus inside the card; no loop; move VoiceOver focus
+  pause it on any touch, swipe, control press or focus inside the card (D-103; resume only on Play [H], Q-195); no loop; move VoiceOver focus
   with `AccessibilityInfo.setAccessibilityFocus` to the new overline after Next or Back, and to the next Home item after
   Done or Close; give the overline `accessibilityRole="header"`; don't make the card a live region; let a horizontal
   swipe on the card change slides without blocking Home's vertical scroll.
+
+## 9. Review of the builds since 13 Dec (2026-12-14; branch design/keel-mvp-1-review, from main 00cd868)
+
+Approved by the PM (2026-12-14). A **code reading** of the screens built since 13 Dec, against WCAG 2.2 AA on iOS,
+`ux-copy.md` and the design doc's decisions (DD-94 to DD-102). Nothing was run on a device: VoiceOver, Dynamic Type at
+AX5, contrast in dark mode and Switch Control are still device checks (§6). Findings are for eng to fix; no code was
+changed here. Line numbers are at 00cd868, in `keel/src/`.
+
+**Scope:** `PaymentScreens.tsx`, `payments.ts`; `CostScreens.tsx`, `costs.ts`, `jobCosts.ts`, `receipts.ts`,
+`HomeSections.tsx`, `DateStepper.tsx` and the Home parts of `DraftWorkspace.tsx`; `CustomerScreens.tsx`, `customers.ts`;
+`RateScreens.tsx`, `rates.ts`; `popoverAnchor.tsx`, `ui.tsx`.
+
+**What's right:** 44 pt targets throughout (GoButton md, Choice, ListRow 56 pt, the date stepper); no meaning by colour
+alone (Loss is a tag, a row label and a sentence; Choice shows a check mark and weight); Reduce Motion respected by the
+footer and the Q-190 scroll; destructive deletes confirmed with the destructive style, and deletions kept as audit
+lines (DD-94, DD-95); rate matching as DD-98 says (every word, unit match, a tie prices nothing); "Labor" on screen and
+"Tap again to clear." (DD-101); the receipt's location removed and the photo kept on the device (DD-100); "Which
+{name}?" as DD-102 says, except finding 1.
+
+### 9.1 Findings
+
+| # | Severity | Where | What's wrong | Breaks | Recommended fix |
+|---|---|---|---|---|---|
+| 1 | **Blocker** | `CustomerScreens.tsx:183` with `ui.tsx:352` | "Link here" is a GoButton inside a ListRow's Pressable. The row is one accessible element named by its title, so VoiceOver (and Switch Control's item mode) can't reach "Link here": a VoiceOver user can open the job but can never link it (DD-102). | WCAG 4.1.2, 2.1.1 (through assistive tech); DD-102 | Don't nest a control in a pressable row: render the row without `onPress` and put "Open job" and "Link here" as two buttons beneath it, or give ListRow `accessibilityActions` (custom actions "Link here", "Open job") with `onAccessibilityAction`. ListRow is Keel's own (`ui.tsx`), so this is a Keel fix |
+| 2 | Major | `ui.tsx:352` (ListRow) | A pressable row's accessible name defaults to its **title only**; `detail`, `extra` (tags) and `trailing` are hidden. Heard as a title alone: Home's Needs action ("INV-0003 is overdue", without the amount, the days or the Overdue tag, `HomeSections.tsx:48`); the rate list and **Add from saved rates**, where the price and unit are never heard before picking (`RateScreens.tsx:46, 135`); customers' "Owes" and last job (`CustomerScreens.tsx:75`); a customer's jobs and amounts (`:168`). | WCAG 1.3.1, 4.1.2 | Default the name to title, detail and any tag text joined with commas; let callers pass a spoken detail (units spoken, see 16) |
+| 3 | Major | `ui.tsx:186, 265`; `DraftWorkspace.tsx:554, 586, 593, 600`; `CostScreens.tsx:365-366`; `CustomerScreens.tsx:55, 69, 138`; `RateScreens.tsx:34, 44`; `PaymentScreens.tsx:85` | Status and error text relies on `accessibilityLiveRegion`, which **iOS ignores** (Android only). Not announced on iPhone or iPad: "Cost saved. It's on Home until you link it to a job." and "Cost added to {job}: {amount}." after Add a cost from New; "Costs reminders are back on."; every customer notice (saved, archived, restored, deleted, "{title} is linked to this {name}."); rate notices; "No customers match."; field errors that appear on Save (the cost amount, the payment amount, "Choose how you were paid."). | WCAG 4.1.3, 3.3.1 | In `Helper live` and in `Field` when `error` appears or changes, call `AccessibilityInfo.announceForAccessibility` (an effect keyed on the text). Keep `accessibilityLiveRegion` for Android |
+| 4 | Major | `ui.tsx:257` (Field) | A field's error is put in `accessibilityHint`, which VoiceOver reads last, after a pause, and not at all when hints are turned off. | WCAG 3.3.1, 1.3.1 | Put the error in the value, read straight after the name: `accessibilityValue` text "{value}, error: {error}" while there's an error; keep `accessibilityHint` for the hint |
+| 5 | Major | `CustomerScreens.tsx:56-59`; `RateScreens.tsx:35-38` | Active / Archived is two GoButtons; which one is on is shown only by the primary style. VoiceOver says "Active, button" for both states. | WCAG 1.3.1, 4.1.2 | Use Keel's `Choice` (a radiogroup with the selected state, `ui.tsx:275`) for the filter. GoButton has no selected state: a design-system gap (9.2) |
+| 6 | Major | `PaymentScreens.tsx:41, 110`; `CostScreens.tsx:85`; `CustomerScreens.tsx:228`; `RateScreens.tsx:64`; none on `UnlinkedCostsScreen`, `RatePicker`, `CustomerList`, `CustomerDetail` | Screens replace each other in place (no navigator). Each form **announces** its title, but VoiceOver focus isn't moved, so it stays on an element that no longer exists and lands somewhere arbitrary; the list and detail screens announce nothing. After a sheet or alert closes on a deleted row (a payment, a cost), focus is lost the same way. | WCAG 2.4.3, 4.1.3 | On mount, move focus to the screen's Title (`AccessibilityInfo.setAccessibilityFocus(findNodeHandle(ref))`; Title in `ui.tsx` forwards a ref). After a delete, focus the card's header (Payments, What this job made) |
+| 7 | Major | `PaymentScreens.tsx:176-179` | The payment or refund confirmation, with **Undo**, disappears after 8 seconds unless VoiceOver is on. Switch Control, Voice Control and Full Keyboard Access users, and anyone slow, lose Undo. | WCAG 2.2.1; M-15, D-50 (Undo) | Keep it until Done or until the user leaves the invoice; if a timer stays, also skip it for Switch Control and pause it while the card has focus. Whether Undo should last longer is a PM question (9.3) |
+| 8 | Major | `PaymentScreens.tsx:155-157` | The secondary "Record {net} refund" button shows when the amount **already equals** net received and sets the same amount: it does nothing, and it has the same name as the primary action in the action bar, which records. `ux-copy.md` §3.19 puts it in the **over** state ("That's more than you received…" then "Record {net} refund"), to set the most. | WCAG 2.4.6, 3.2.4; ux-copy §3.19 | Show it when `check.over`, labelled so it isn't the primary's name (for example "Use {net}, the most you can refund" [H — copy]); never when the amount is already net |
+| 9 | Major | `PaymentScreens.tsx:260`; `CostScreens.tsx:249` | A payment or refund row's accessible name drops the note and "+ {extra} change or tip, not counted"; a cost row's drops the note and "edited {date}". | WCAG 1.3.1 | Build the name from everything the Helper line shows |
+| 10 | Major | `popoverAnchor.tsx:19, 30-36` | The iPad popover points at the **last touch**. VoiceOver, Switch Control, Voice Control and a keyboard activate controls without a touch, so the share chooser, share sheet and receipt action sheet point at wherever the user last touched, or at a control from an earlier screen. `last` is never cleared. DD-99 says it's "always the control that opened them", which holds only for touch. | DD-99; WCAG 3.2 predictability (not a strict failure) | Anchor to the pressed control's own frame (`measureInWindow` on its ref, passed by the caller), falling back to UIKit's default; clear `last` after each use |
+| 11 | Major | `HomeSections.tsx:57-63` | Home's costs cards (M-30) name the job only in a Helper **above** the card; the card's "Add cost" and "Not for this job" don't say which job. With two paid jobs, VoiceOver hears identical cards and buttons. | WCAG 2.4.6, 1.3.1 | Put the job inside the card, as its title ("Add what {job} cost?" [H — copy]) or as a header in the card; at least make the card one group whose name includes the job |
+| 12 | Minor | `CostScreens.tsx:267, 287, 304`; `:259` vs `:376` | One action, three names: "Add a cost" (profit card), "Add costs" (free prompt), "Add cost" (quiet card). Delete is secondary on the profit card and ghost on Costs not linked. | WCAG 3.2.4; consistency | One label ("Add a cost" [H — copy]) and one Delete style. A copy decision (9.3) |
+| 13 | Minor | `CostScreens.tsx:49-53` | Job picker rows: the name is "{title}, selected" (VoiceOver also reads the selected state, so it's said twice) and drops the customer, so two jobs with the same title can't be told apart. The "Chosen" tag uses `flag`, which `ui.tsx:209` keeps for statuses that block issuing. | WCAG 1.3.1; `ui.tsx` Tag rule | Name "{title}, {customer}" and rely on `accessibilityState.selected`; drop `flag` on Chosen |
+| 14 | Minor | `CostScreens.tsx:212, 226, 231` | Rows whose value is "—" (Billed before invoicing, Costs recorded with none, Profit before invoicing) are read with a dash. | WCAG 1.3.1 | Pass `spoken` ("Billed, not yet", "Costs recorded, none") |
+| 15 | Minor | `DateStepper.tsx:23-25` | Day before / Day after change the date, but the new date isn't announced; focus stays on the button. | WCAG 4.1.3 | Announce the new label after each step |
+| 16 | Minor | `RateScreens.tsx:103, 104, 17` | The Unit choice has no `speak`, and "Rate per sq ft" and the rate line are read letter by letter. §2.5 asks for `unitSpoken` / `unitSpokenName` on every unit label. | §2.5 of this review; WCAG 1.3.1 | Pass `speak` and spoken labels, as the line editor does |
+| 17 | Minor | `CostScreens.tsx:158` | The receipt preview has a label but isn't `accessible`, so VoiceOver may skip it. | WCAG 1.1.1 | `accessible accessibilityRole="image"` |
+| 18 | Minor | `DraftWorkspace.tsx:1156-1159` | Q-190's scroll uses the line's `y` inside its parent, which is the scroll content's top only if nothing sits above the lines; VoiceOver focus isn't moved to the added line (only announced). | DD-101; WCAG 2.4.3 | Measure relative to the scroll content (`measureLayout`), and move focus to the new line |
+| 19 | Minor | `DraftWorkspace.tsx:554, 586, 593, 600` | Notices after a save on Home and My Biz are muted 14 pt Helper text, while the job screen shows the same kind of message as a Notice with an icon ("Cost added", IssuedEstimate). | Consistency | Use Notice for confirmations everywhere |
+| 20 | Minor | `HomeSections.tsx:76` | This month's Outstanding note says "… · the same as Invoices" or "The same as Invoices → Unpaid". | Consistency; ux-copy §3.21 | One wording, "the same as Invoices → Unpaid" |
+| 21 | Minor | `ui.tsx:248` | Return submits on any iPad, including with the **on-screen** keyboard, where the half-filled-form risk DD-99 avoids on iPhone also applies. | DD-99 | Product note only (Q-189 decided iPad only); see 9.3 |
+| 22 | Minor (doc) | `PaymentScreens.tsx:46, 76, 247-251`; `payments.ts:101-112`; `CustomerScreens.tsx:113, 262`; `RateScreens.tsx:94, 131`; `CustomerScreens.tsx:51, 130`; `CostScreens.tsx:360`; `HomeSections.tsx:49` | On-screen strings not in `ux-copy.md`: the over-balance notice's body; "Choose how you were paid." (ux-copy has "…first." as the hint); the payment and refund validation lines; the Payments card notes ("Recorded by you (manual)", "Back to the customer", "Payments minus refunds"); Archive's "{name} still owes {amount}…" paragraph; "Save customer", "Save changes", "Save rate"; "Back to My Biz", "Back to Customers", "Back to the draft", "Back to Home"; Home rows' "{job} · {detail}". | ux-copy (as-built record) | `ux-lead` adds them to §3.19, §3.21 to §3.23 in the next copy pass; no code change |
+
+### 9.2 Design-system gaps (GO design system, shared with Listly; not for Keel to change)
+
+1. **GoButton has no `accessibilityLabel` or `accessibilityHint` override** (already Q-200). Repeated names with no
+   context: "Delete" on each payment, refund and cost; "Edit" on each cost; "Link here"; "Call", "Text", "Email".
+2. **GoButton has no selected state, and GO has no segmented control** (with the existing pill-choice gap, design doc
+   §10.2). Needed for Active / Archived (finding 5).
+3. **GoButton has no pointer hover state.** DD-99's hover is on Keel's ListRow and ActionStack only; GoButtons in cards
+   show none on iPad with a trackpad.
+4. **No confirmation-with-Undo pattern** (a toast or snackbar with a lifetime rule and focus handling). Keel composes one
+   (finding 7).
+5. **GoCard has no header slot or accessible grouping**, so a card's actions can't carry the card's subject
+   (finding 11).
+
+### 9.3 Product and copy questions for the PM (not decided here)
+
+1. **How long Undo lasts** after recording a payment or refund (finding 7): until Done, or a timer? (M-15, D-50.)
+2. **One label for adding a cost** ("Add a cost", "Add costs", "Add cost"; finding 12) [H — copy].
+3. **Name the job on Home's costs card** ("Add what {job} cost?"; finding 11) [H — copy].
+4. **"Stop reminding me"** is first person, against ux-copy §1; the My Biz row was reworded on 14 Dec (7d20582) but the
+   button and its confirmation keep "me" [H — copy].
+5. **Return on iPad's on-screen keyboard** submits too (finding 21): acceptable under Q-189's "iPad only"?
+6. **Receipt photos after a cost is deleted, or a photo replaced or removed**: the file stays on the phone (kept for the
+   history). Receipts can show card digits (D-58). Keep, or delete with the cost? [TBD — PM; eng lead for storage]
+
+### 9.4 Not checked here (needs the built app; added to §6)
+
+Contrast of muted text, tags and the Loss tag in dark mode; AX5 layouts of the Payments card, profit card and "Which
+{name}?" rows with a trailing button; VoiceOver order on Home with Needs action, costs cards and This month together;
+Switch Control on the date stepper; the iPad popovers with VoiceOver and a keyboard.

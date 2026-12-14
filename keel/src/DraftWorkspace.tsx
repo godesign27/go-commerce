@@ -1070,7 +1070,8 @@ function DraftEditor({ profile, saveProfile, existing, start, customers = [], ra
             : 'Check each line, then preview it and issue it. Issuing doesn’t send it.'} />
       </GoCard>
       <YStack gap="$1">
-        <Title>{revisingFrom ? `Version ${nextVersion} (draft) · from version ${revisingFrom.version}`
+        {/* Back from Add from saved rates, the editor scrolls to the new line instead (Q-190), so focus isn't pulled to the top. */}
+        <Title focus={scrollToKey === null}>{revisingFrom ? `Version ${nextVersion} (draft) · from version ${revisingFrom.version}`
           : readOnly ? 'Estimate draft' : existing ? 'Edit estimate draft' : 'New estimate'}</Title>
         <Helper>{revisingFrom ? `Every line is copied from version ${revisingFrom.version}. Change what you need; changed lines are marked.` : transcript ?
           'Drafted from what you said by Keel’s test drafter (not AI). A line is priced only from a price you said or your saved rates. Check each line; your edits win.' :

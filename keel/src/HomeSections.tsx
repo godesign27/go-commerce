@@ -47,6 +47,7 @@ export function NeedsActionSection({ items, jobTitle, onOpenJob, onOpenUnlinked,
             return (
               <ListRow key={`${item.kind}-${'jobId' in item ? item.jobId : 'unlinked'}`} title={text.title}
                 detail={job ? `${job} · ${text.detail}` : text.detail} last={i === rows.length - 1}
+                accessibilityLabel={[text.title, job, text.detail, text.tag].filter(Boolean).join(', ')}
                 icon={item.kind === 'unlinked' ? 'link' : item.kind === 'overdue' ? 'exclamationmark.circle' : 'doc.text'}
                 extra={<Tag label={text.tag} flag={item.kind === 'overdue' || item.kind === 'expired'} />}
                 onPress={() => (item.kind === 'unlinked' ? onOpenUnlinked() : onOpenJob(item.jobId))} />
@@ -56,8 +57,7 @@ export function NeedsActionSection({ items, jobTitle, onOpenJob, onOpenUnlinked,
       )}
       {costs.map((item) => (
         <YStack key={`costs-${item.jobId}`} gap="$1">
-          <Helper>{jobTitle(item.jobId)}</Helper>
-          <CostPromptCard prompt={item.free ? { kind: 'free' } : { kind: 'quiet', canStop: item.canStop }}
+          <CostPromptCard job={jobTitle(item.jobId)} prompt={item.free ? { kind: 'free' } : { kind: 'quiet', canStop: item.canStop }}
             onAdd={() => onAddCost(item.jobId)} onDismiss={() => onDismissCosts(item.jobId, item.free)}
             onStop={() => onStopCosts(item.jobId)} />
         </YStack>

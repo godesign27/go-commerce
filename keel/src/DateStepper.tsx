@@ -1,5 +1,7 @@
 // The day picker used by payments, refunds and costs (G-07's date) [H — control]. Its own file so screens that use it
 // don't import IssuedEstimate (which imports them).
+import { useEffect, useRef } from 'react'
+import { AccessibilityInfo } from 'react-native'
 import { XStack, YStack } from 'tamagui'
 import { GoButton } from '@go-commerce/mobile-design-system'
 import { formatDate } from './profile'
@@ -16,6 +18,12 @@ export function DateStepper({ value, min, onChange }: { value: number; min: numb
     onChange(new Date(d.getFullYear(), d.getMonth(), d.getDate() + by, 12).getTime())
   }
   const label = daysBetween(value, today) === 0 ? `Today, ${dateOf(value)}` : daysBetween(value, today) === 1 ? `Yesterday, ${dateOf(value)}` : dateOf(value)
+  // Day before / Day after don't move focus, so the new date is said aloud (§9, finding 15). Not on first show.
+  const shown = useRef(false)
+  useEffect(() => {
+    if (shown.current) AccessibilityInfo.announceForAccessibility(`Date, ${label}`)
+    shown.current = true
+  }, [label])
   return (
     <YStack gap="$1">
       <SheetTitle>Date</SheetTitle>

@@ -3,12 +3,16 @@
 // the middle of the screen's bottom edge, away from the Share button. Keel records where the operator last touched
 // (always on the control that opened the popover) and moves a 1-point invisible view there, which both popovers can
 // use: ActionSheetIOS needs a view, the share sheet a rectangle. On iPhone both are ignored (action sheets slide up).
-// Not covered: a popover opened from a keyboard shortcut (no touch); it falls back to UIKit's default [H].
+// A popover opened without a touch (VoiceOver or Switch Control activation, a keyboard) has no fresh touch: a touch
+// counts only if it's under a second old and hasn't been used, so a stale one is never pointed at (accessibility-review
+// §9, finding 10). Those fall back to UIKit's default place [H]. Pointing them at the control itself needs each control's
+// view measured; not done yet.
 import { useState, type ReactNode } from 'react'
 import { findNodeHandle, View, type GestureResponderEvent } from 'react-native'
 
 type Point = { x: number; y: number }
-let last: Point | null = null
+const FRESH_MS = 1000
+let last: (Point & { at: number }) | null = null
 let anchorView: Parameters<typeof findNodeHandle>[0] = null
 let place: ((point: Point) => void) | null = null
 
@@ -16,7 +20,7 @@ let place: ((point: Point) => void) | null = null
 export function PopoverAnchorRoot({ children }: { children: ReactNode }) {
   const [at, setAt] = useState<Point>({ x: 0, y: 0 })
   place = setAt
-  const note = (event: GestureResponderEvent) => { last = { x: event.nativeEvent.pageX, y: event.nativeEvent.pageY } }
+  const note = (event: GestureResponderEvent) => { last = { x: event.nativeEvent.pageX, y: event.nativeEvent.pageY, at: Date.now() } }
   return (
     <View style={{ flex: 1 }} onTouchStart={note}>
       {children}
@@ -28,8 +32,10 @@ export function PopoverAnchorRoot({ children }: { children: ReactNode }) {
 
 /** Moves the anchor to the last touch and waits for it to be laid out. */
 async function settle(): Promise<Point | null> {
-  if (!last || !place) return null
-  const point = last
+  const touch = last
+  last = null // used once
+  if (!touch || !place || Date.now() - touch.at > FRESH_MS) return null
+  const point = { x: touch.x, y: touch.y }
   place(point)
   await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())))
   return point
