@@ -16,7 +16,7 @@ export type EstimateLine = {
   rate: number | null // cents; null = not priced (M-04)
   taxable: boolean
   /** Where the rate came from on an assisted draft (R-12). Absent when the operator set it in the editor. */
-  source?: 'said'
+  source?: 'said' | 'saved'
   /**
    * A quantity said as approximate ("about 400 square feet"): kept as said and marked Check this until the
    * operator taps Looks right or fixes the line. Blocks issue (D-17, D-82, M-31, design DD-74) [H].

@@ -23,7 +23,7 @@ export function readLine(value: unknown): EstimateLine | null {
     key: newLineKey(), description: line.description, quantity: line.quantity as number | null,
     unit: line.unit as EstimateLine['unit'], rate: line.rate as number | null, taxable: line.taxable,
     // A source label only stays while the rate it describes is still there.
-    ...(line.source === 'said' && line.rate !== null ? { source: 'said' as const } : {}),
+    ...((line.source === 'said' || line.source === 'saved') && line.rate !== null ? { source: line.source } : {}),
     ...(readCheck(line.check) && line.quantity !== null ? { check: readCheck(line.check)! } : {}),
     ...(line.extra === true ? { extra: true as const } : {}),
   }

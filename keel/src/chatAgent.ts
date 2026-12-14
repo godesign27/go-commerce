@@ -8,6 +8,7 @@
 import { draftFromDescription, numberValue, questionsFor, type DraftProposal, type Question } from './drafter.ts'
 import { parseQuantity, parseTaxRate, taxRateText, unitPlural, unitText } from './estimate.ts'
 import { money } from './money.ts'
+import { priceFromRates, type SavedRate } from './rates.ts'
 
 export type ChatState =
   | { stage: 'describe' }
@@ -34,20 +35,22 @@ export function start(): AgentTurn {
   return { state: { stage: 'describe' }, replies: [GREETING], quickReplies: [], keyboard: 'text' }
 }
 
-export function respond(state: ChatState, message: string): AgentTurn {
+export function respond(state: ChatState, message: string, rates: readonly SavedRate[] = []): AgentTurn {
   const text = message.trim().replace(/[‘’]/g, "'")
-  if (state.stage === 'describe') return describe(text)
+  if (state.stage === 'describe') return describe(text, rates)
   if (state.stage === 'done') {
     return { state, replies: ['Your draft is ready. Open it to check each line and save. Nothing is issued or sent without your OK.'], quickReplies: [], keyboard: 'text' }
   }
   return answer(state, text)
 }
 
-function describe(text: string): AgentTurn {
+function describe(text: string, rates: readonly SavedRate[]): AgentTurn {
   if (text.split(/\s+/).filter(Boolean).length < 2) {
     return { state: { stage: 'describe' }, replies: ['Tell me a bit more about the job, for example “Paint the Hendersons’ hall, about 12 hours, 6 gallons of eggshell.”'], quickReplies: [], keyboard: 'text' }
   }
-  const proposal = draftFromDescription(text)
+  // A line with no price said is priced from a saved rate in the same unit, or left unpriced (R-12).
+  const drafted = draftFromDescription(text)
+  const proposal = { ...drafted, lines: priceFromRates(drafted.lines, rates).lines }
   const questions = questionsFor(proposal)
   const summary = summarise(proposal)
   if (!questions.length) return finish(proposal, [summary])
@@ -58,7 +61,8 @@ function describe(text: string): AgentTurn {
 export function summarise(proposal: DraftProposal): string {
   const lines = proposal.lines.map((line) => {
     const amount = line.quantity === null ? 'how many?' : unitText(line.quantity, line.unit)
-    const price = line.rate === null ? 'not priced' : `${money(line.rate)} ${line.unit === 'each' ? 'each' : `per ${line.unit}`}, as you said`
+    const per = `${money(line.rate ?? 0)} ${line.unit === 'each' ? 'each' : `per ${line.unit}`}`
+    const price = line.rate === null ? 'not priced' : line.source === 'saved' ? `${per}, your saved rate` : `${per}, as you said`
     return `• ${line.description}: ${amount}, ${price}`
   })
   const notes = proposal.lines.flatMap((line) => line.priceNote ? [line.priceNote] : [])

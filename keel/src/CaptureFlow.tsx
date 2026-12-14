@@ -4,6 +4,7 @@
 // missing one question at a time, then the draft opens in the editor. Copy: ux-copy.md M-01, M-02, M-11, M-12, M-18.
 //
 // Drafting here is the stand-in in drafter.ts (rules on this iPhone, not AI) until the server AI gateway exists.
+import { priceFromRates, type SavedRate } from './rates'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { AccessibilityInfo, Linking, Pressable, Text as RNText, View } from 'react-native'
 import { XStack, YStack, useTheme } from 'tamagui'
@@ -34,7 +35,9 @@ type Phase = 'idle' | 'notice' | 'listening' | 'chat' | 'typing' | 'heard' | 'dr
 const NOTICE_FLAG = 'voice-notice-shown'
 const DRAFT_DELAY_MS = 900 // the stand-in is instant; a short beat keeps the "Drafting" state and its Cancel visible
 
-export function CaptureFlow({ onDraft, onByHand, onCost, onCancel, practice = false, aiLeft, onLockedAI }: {
+export function CaptureFlow({ onDraft, onByHand, onCost, onCancel, practice = false, aiLeft, onLockedAI, rates = [] }: {
+  /** Saved rates (R-7): a drafted line with no price said is priced from one in the same unit (R-12). */
+  rates?: SavedRate[]
   /** New → Record a cost instead (S-53, ux-copy §3.9). Not offered in practice. */
   onCost?: () => void
   onDraft: (result: CaptureResult) => void
@@ -168,7 +171,8 @@ export function CaptureFlow({ onDraft, onByHand, onCost, onCancel, practice = fa
     setPhase('drafting')
     AccessibilityInfo.announceForAccessibility('Drafting your estimate. You can cancel; what you said is kept.')
     draftTimer.current = setTimeout(() => {
-      const next = draftFromDescription(words)
+      const drafted = draftFromDescription(words)
+      const next = { ...drafted, lines: priceFromRates(drafted.lines, rates).lines }
       const asks = questionsFor(next)
       setProposal(next)
       setQuestions(asks)
@@ -192,13 +196,18 @@ export function CaptureFlow({ onDraft, onByHand, onCost, onCancel, practice = fa
   }
 
   function finish(result: DraftProposal) {
+    const { lines } = priceFromRates(result.lines, rates)
+    const priced = lines.filter((line) => line.rate !== null && line.source === 'saved').length
     onDraft({
       title: result.title,
       customer: result.customer ?? '',
-      lines: result.lines.map(({ heard: _heard, priceNote: _note, ...line }) => line),
+      lines: lines.map(({ heard: _heard, priceNote: _note, ...line }) => line),
       tax: result.tax,
       transcript: result.transcript,
-      notes: result.lines.flatMap((line) => line.priceNote ? [line.priceNote] : []),
+      notes: [
+        ...(priced ? [`${priced} ${priced === 1 ? 'line was' : 'lines were'} priced from your saved rates. Check the quantities.`] : []),
+        ...result.lines.flatMap((line) => line.priceNote ? [line.priceNote] : []),
+      ],
     })
   }
 
@@ -248,7 +257,7 @@ export function CaptureFlow({ onDraft, onByHand, onCost, onCancel, practice = fa
   if (phase === 'chat') {
     // Cancel is in the action bar, above the message box, like every other way back (PM, 2026-12-11, Q-105).
     return <ChatCapture header={header} actions={[{ key: 'cancel', symbol: 'xmark', fallback: '✕', label: 'Cancel', onPress: onCancel }]}
-      onDone={finish} onTalk={() => setPhase('idle')} />
+      rates={rates} onDone={finish} onTalk={() => setPhase('idle')} />
   }
 
   // Only for fixing the words of what was heard before drafting ("Change the words").
@@ -473,6 +482,6 @@ function ClarifyStep({ question, index, count, header, stack, answer }: {
 /** For the editor: how to label where a line's price came from (R-12). */
 export function priceSource(line: EstimateLine): string | null {
   if (line.rate === null) return null
-  return line.source === 'said' ? 'Price: you said' : null
+  return line.source === 'said' ? 'Price: you said' : line.source === 'saved' ? 'Price: your saved rate' : null
 }
 

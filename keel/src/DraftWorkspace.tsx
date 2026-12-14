@@ -33,6 +33,9 @@ import { NeedsActionSection, ThisMonthCard } from './HomeSections'
 import { CustomerDetail, CustomerForm, CustomerList } from './CustomerScreens'
 import { addCustomer, linkJob, listCustomerLinks, listCustomers } from './customerStore'
 import { findDuplicate, cleanCustomer, suggestCustomers, type Customer } from './customers'
+import { RateForm, RateList, RatePicker } from './RateScreens'
+import { listRates } from './rateStore'
+import { lineFromRate, type SavedRate } from './rates'
 import { FREE_AI_DRAFTS, aiDraftsUsed, aiLeftText, draftCounted, markDraftCounted, setTestPro, testProAvailable, testProOn, useAiDraft, type UpgradeReason } from './plan'
 import { aiLeftFor, freeJobFor } from './planRules'
 import { ProUpgrade } from './ProUpgrade'
@@ -72,6 +75,10 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
   const [customerView, setCustomerView] = useState<{ kind: 'list' } | { kind: 'detail'; id: number } | { kind: 'form'; id?: number; back: 'list' | number }>()
   const [customerNotice, setCustomerNotice] = useState('')
   const [newFor, setNewFor] = useState<Customer>()
+  // Saved rates (R-7): the catalog, and which rates screen is open.
+  const [rates, setRates] = useState<SavedRate[]>([])
+  const [rateView, setRateView] = useState<{ kind: 'list' } | { kind: 'form'; id?: number }>()
+  const [rateNotice, setRateNotice] = useState('')
   const [costing, setCosting] = useState<{ kind: 'add'; job: CostJob | null } | { kind: 'unlinked' }>()
   const [tab, setTab] = useState<Tab>('Home')
   // iPad at regular width: list and detail side by side (R-63). The open job, draft and input live in this component's
@@ -142,6 +149,7 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
     } catch { /* the list keeps what it had */ }
   }
   useEffect(() => { void reloadCustomers() }, [loadAttempt, editing, customerView])
+  useEffect(() => { void listRates().then(setRates, () => undefined) }, [loadAttempt, editing, capturing, rateView])
 
   useEffect(() => {
     if (tab !== 'Home' || viewing || invoiceView || costing) return
@@ -329,6 +337,19 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
       onClose={() => { setUpgrade(undefined); setUpgradeSubject(undefined) }} />
   }
 
+  if (rateView) {
+    if (rateView.kind === 'form') {
+      return (
+        <RateForm rate={rates.find((r) => r.id === rateView.id)} onCancel={() => setRateView({ kind: 'list' })}
+          onSaved={(message) => { setRateNotice(message); setRateView({ kind: 'list' }) }} />
+      )
+    }
+    return (
+      <RateList rates={rates} notice={rateNotice} onBack={() => { setRateNotice(''); setRateView(undefined) }}
+        onAdd={() => { setRateNotice(''); setRateView({ kind: 'form' }) }} onOpen={(r) => { setRateNotice(''); setRateView({ kind: 'form', id: r.id }) }} />
+    )
+  }
+
   if (customerView) {
     const byId = (id: number) => customers.find((c) => c.id === id)
     const back = () => { setCustomerNotice(''); setCustomerView(undefined) }
@@ -381,7 +402,7 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
 
   if (capturing) {
     return (
-      <CaptureFlow aiLeft={aiLeft} onLockedAI={() => setUpgrade('ai')}
+      <CaptureFlow aiLeft={aiLeft} onLockedAI={() => setUpgrade('ai')} rates={rates}
         onCancel={() => setCapturing(false)}
         onByHand={() => { setCapturing(false); setStart(undefined); setLastFree(false); setEditing('new') }}
         onCost={() => { setCapturing(false); setNotice(''); setCosting({ kind: 'add', job: null }) }}
@@ -441,6 +462,7 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
         existing={editing === 'new' ? undefined : editing}
         start={editing === 'new' ? (start ?? (newFor ? { title: '', customer: newFor.name, lines: [], tax: { kind: 'unset' }, transcript: '', notes: [] } : undefined)) : undefined}
         customers={customers}
+        rates={rates}
         linkedCustomer={editing === 'new' ? newFor?.id : customerLinks.get(editing.id)}
         aiLeft={aiLeft}
         lastFree={lastFree}
@@ -584,6 +606,9 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
                 <ListRow icon="person.2" title="Customers"
                   detail={(() => { const n = customers.filter((c) => c.archivedAt === null).length; return n ? `${n} active` : 'Add the people you work for' })()}
                   onPress={() => { setNotice(''); setCustomerNotice(''); setCustomerView({ kind: 'list' }) }} />
+                <ListRow icon="tag" title="Saved rates"
+                  detail={(() => { const n = rates.filter((r) => r.archivedAt === null).length; return n ? `${n} saved · drafts are priced from these` : 'Add your prices so drafts can use them' })()}
+                  onPress={() => { setNotice(''); setRateNotice(''); setRateView({ kind: 'list' }) }} />
                 <ListRow icon="sparkles" title="Ask AI" detail="How to do something, or about your jobs" onPress={() => setAsking(true)} />
                 {/* D-49: "Stop reminding me" can be turned back on here [H — copy]. Shown only while they're off. */}
                 {costRemindersOff && (
@@ -747,7 +772,7 @@ function draftStatus(draft: LocalDraft) {
 
 // ─── Editor (R-9) ─────────────────────────────────────────────────────────────
 
-function DraftEditor({ profile, saveProfile, existing, start, customers = [], linkedCustomer, aiLeft, lastFree, spendAiDraft, freeJob, readOnly, extend = false, onSaved, onClose, onDone, onConflict, onIssued, onDiscard }: {
+function DraftEditor({ profile, saveProfile, existing, start, customers = [], rates = [], linkedCustomer, aiLeft, lastFree, spendAiDraft, freeJob, readOnly, extend = false, onSaved, onClose, onDone, onConflict, onIssued, onDiscard }: {
   profile: BusinessProfile | null
   saveProfile: (profile: BusinessProfile) => Promise<void>
   existing?: LocalDraft
@@ -756,6 +781,8 @@ function DraftEditor({ profile, saveProfile, existing, start, customers = [], li
   customers?: Customer[]
   /** The saved customer this job is linked to, if any. */
   linkedCustomer?: number
+  /** Saved rates, for Add from saved rates (R-7). */
+  rates?: SavedRate[]
   /** Free AI drafts left; undefined where there's no limit. */
   aiLeft?: number
   /** This draft used the last free AI draft: say so once (ux-copy §2). */
@@ -781,6 +808,7 @@ function DraftEditor({ profile, saveProfile, existing, start, customers = [], li
   const [title, setTitle] = useState(source?.title ?? '')
   const [customer, setCustomer] = useState(source?.customer ?? '')
   const [customerId, setCustomerId] = useState<number | null>(linkedCustomer ?? null)
+  const [pickingRate, setPickingRate] = useState(false)
   const [addedHere, setAddedHere] = useState<Customer[]>([])
   const known = [...customers, ...addedHere]
   const linked = known.find((c) => c.id === customerId) ?? null
@@ -973,6 +1001,17 @@ function DraftEditor({ profile, saveProfile, existing, start, customers = [], li
     }
   }
 
+  if (pickingRate) {
+    return (
+      <RatePicker rates={rates} onClose={() => setPickingRate(false)} onPick={(rate) => {
+        // A copy of the saved rate: changing the line never changes the rate (R-7).
+        setLines((rows) => [...rows.filter((row) => row.description.trim() || row.rate.trim() || row.quantity.trim()), toForm(lineFromRate(rate, newLineKey()))])
+        setDirty(true); setPickingRate(false)
+        AccessibilityInfo.announceForAccessibility(`${rate.name} added as a line.`)
+      }} />
+    )
+  }
+
   if (confirming && existing && profile) {
     return (
       <IssueConfirm draft={existing} profile={profile} issuing={issuing} onIssue={() => void issue()}
@@ -1030,7 +1069,7 @@ function DraftEditor({ profile, saveProfile, existing, start, customers = [], li
         <Title>{revisingFrom ? `Version ${nextVersion} (draft) · from version ${revisingFrom.version}`
           : readOnly ? 'Estimate draft' : existing ? 'Edit estimate draft' : 'New estimate'}</Title>
         <Helper>{revisingFrom ? `Every line is copied from version ${revisingFrom.version}. Change what you need; changed lines are marked.` : transcript ?
-          'Drafted from what you said by Keel’s test drafter (not AI). A line is priced only if you said its price. Check each line; your edits win.' :
+          'Drafted from what you said by Keel’s test drafter (not AI). A line is priced only from a price you said or your saved rates. Check each line; your edits win.' :
           'Built by hand. You set every quantity and rate.'}{readOnly ? '' : ' Tap Ask AI to change it by talking or typing.'}</Helper>
         {lastFree ? <Helper>That was your last free AI draft.</Helper> : null}
       </YStack>
@@ -1118,6 +1157,10 @@ function DraftEditor({ profile, saveProfile, existing, start, customers = [], li
       ))}
       <GoButton label="Add a line" variant="secondary" size="md" icon={<ButtonIcon name="plus" />} disabled={saving || readOnly || lines.length >= 200}
         onPress={() => { setLines((rows) => [...rows, toForm(blankLine())]); setDirty(true) }} />
+      {rates.some((r) => r.archivedAt === null) ? (
+        <GoButton label="Add from saved rates" variant="secondary" size="md" icon={<ButtonIcon name="tag" />} disabled={saving || readOnly || lines.length >= 200}
+          onPress={() => setPickingRate(true)} />
+      ) : null}
 
       <Overline>Tax</Overline>
       <TaxEditor tax={tax} error={parsed.errors['tax:r']} locked={saving || readOnly}

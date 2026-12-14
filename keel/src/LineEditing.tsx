@@ -15,7 +15,7 @@ import { money } from './money'
 import { APP_NAME } from './practice'
 import { Actions, Body, Choice, Field, Helper, MoneyRow, Notice, Section, Tag, useColors } from './ui'
 
-export type LineForm = { key: string; description: string; quantity: string; unit: Unit; rate: string; taxable: boolean; source?: 'said'; check?: EstimateLine['check']; extra?: true }
+export type LineForm = { key: string; description: string; quantity: string; unit: Unit; rate: string; taxable: boolean; source?: 'said' | 'saved'; check?: EstimateLine['check']; extra?: true }
 export type TaxForm = { kind: TaxChoice['kind']; label: string; rate: string }
 
 export function toForm(line: EstimateLine): LineForm {

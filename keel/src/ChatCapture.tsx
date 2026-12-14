@@ -8,6 +8,7 @@ import { XStack, YStack, useTheme } from 'tamagui'
 import { SymbolView } from 'expo-symbols'
 import { GoButton } from '@go-commerce/mobile-design-system'
 import { respond, start, type AgentTurn } from './chatAgent'
+import type { SavedRate } from './rates'
 import type { DraftProposal } from './drafter'
 import { APP_NAME } from './practice'
 import { useColors } from './ui'
@@ -17,7 +18,9 @@ type Message = { id: number; from: 'agent' | 'person'; text: string }
 
 const REPLY_DELAY_MS = 600 // the stand-in answers instantly; a short beat makes the turn-taking readable
 
-export function ChatCapture({ header, actions, onDone, onTalk }: {
+export function ChatCapture({ header, actions, onDone, onTalk, rates = [] }: {
+  /** Saved rates, to price lines with no price said (R-12). */
+  rates?: SavedRate[]
   header: ReactNode
   /** The action bar: Cancel, at the top like every other way back (Q-105). */
   actions: StackAction[]
@@ -50,7 +53,7 @@ export function ChatCapture({ header, actions, onDone, onTalk }: {
     setMessages((list) => [...list, { id: nextId.current++, from: 'person', text }])
     setThinking(true)
     timer.current = setTimeout(() => {
-      const next = respond(turn.state, text)
+      const next = respond(turn.state, text, rates)
       setTurn(next)
       setMessages((list) => [...list, ...next.replies.map((reply) => ({ id: nextId.current++, from: 'agent' as const, text: reply }))])
       setThinking(false)

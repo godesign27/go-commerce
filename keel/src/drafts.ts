@@ -187,6 +187,27 @@ async function openDraftDatabase() {
         before_json TEXT NOT NULL,
         at INTEGER NOT NULL
       );
+      -- Saved rates, the service catalog (R-7; PM, 2026-12-14). On this device only [TBD — eng lead: Supabase]. Lines on
+      -- estimates and invoices hold a copy, so editing a rate never changes them. Archived, never deleted [H].
+      CREATE TABLE IF NOT EXISTS saved_rates (
+        id INTEGER PRIMARY KEY,
+        name TEXT NOT NULL CHECK (length(trim(name)) > 0),
+        type TEXT NOT NULL CHECK (type IN ('Labour', 'Material')),
+        unit TEXT NOT NULL,
+        rate INTEGER NOT NULL CHECK (rate BETWEEN 1 AND 9999999),
+        material_cost INTEGER CHECK (material_cost BETWEEN 0 AND 9999999),
+        markup INTEGER CHECK (markup BETWEEN 0 AND 1000),
+        taxable INTEGER NOT NULL CHECK (taxable IN (0, 1)),
+        updated_at INTEGER NOT NULL,
+        archived_at INTEGER
+      );
+      CREATE TABLE IF NOT EXISTS saved_rate_history (
+        id INTEGER PRIMARY KEY,
+        rate_id INTEGER NOT NULL,
+        action TEXT NOT NULL CHECK (action IN ('edited', 'archived', 'restored')),
+        before_json TEXT NOT NULL,
+        at INTEGER NOT NULL
+      );
       -- Which saved customer a job is for. A job's own customer text stays as typed (and as issued).
       CREATE TABLE IF NOT EXISTS draft_customers (
         draft_id INTEGER PRIMARY KEY NOT NULL,

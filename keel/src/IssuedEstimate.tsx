@@ -55,7 +55,8 @@ export function IssueConfirm({ draft, profile, issuing, previous, extend = false
   const title = previous ? `Issue version ${version} of estimate ${base}?` : `Issue estimate ${number}?`
   const sums = totals(draft.lines, draft.tax)
   const said = draft.lines.filter((line) => line.rate !== null && line.source === 'said').length
-  const yours = draft.lines.filter((line) => line.rate !== null && line.source !== 'said').length
+  const saved = draft.lines.filter((line) => line.rate !== null && line.source === 'saved').length
+  const yours = draft.lines.filter((line) => line.rate !== null && line.source === undefined).length
   const newUntil = addDays(new Date(), profile.expiryDays)
   useEffect(() => { AccessibilityInfo.announceForAccessibility(title) }, [sequence])
   return (
@@ -98,9 +99,9 @@ export function IssueConfirm({ draft, profile, issuing, previous, extend = false
         )}
         <Body>Issuing doesn’t send it. You choose who gets it next.</Body>
       </YStack>
-      {/* M-06's "Where the prices came from", without saved rates (not in this build) [H — copy]. */}
+      {/* M-06's "Where the prices came from", now with saved rates (R-7, 2026-12-14) [H — copy]. */}
       <Notice title="Where the prices came from" icon="info.circle">
-        {`${[said ? `${said} ${said === 1 ? 'line' : 'lines'} with a price you said` : '', yours ? `${yours} set by you` : '']
+        {`${[said ? `${said} ${said === 1 ? 'line' : 'lines'} with a price you said` : '', saved ? `${saved} from your saved rates` : '', yours ? `${yours} set by you` : '']
           .filter(Boolean).join(', ') || 'No line has a price yet'}. No price was estimated by AI. Totals are worked out by Keel’s money engine.`}
       </Notice>
     </Screen>
