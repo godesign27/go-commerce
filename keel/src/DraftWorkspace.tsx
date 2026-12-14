@@ -25,7 +25,11 @@ import { EmptyState } from './EmptyState'
 import { HowItWorks } from './HowItWorks'
 import { FirstRunTips, TipAnchor, resetTips } from './Tips'
 import { Badge, ButtonIcon, Icon } from './icons'
-import { remindersOff, setRemindersOff } from './jobCosts'
+import { dismissPrompt, listLiveCosts, loadPrompts, remindersOff, setRemindersOff, stopReminders } from './jobCosts'
+import { CostScreen, UnlinkedCostsScreen, type CostJob } from './CostScreens'
+import type { Cost } from './costs'
+import { cashThisMonth, needsAction, type HomeJob } from './home'
+import { NeedsActionSection, ThisMonthCard } from './HomeSections'
 import { FREE_AI_DRAFTS, aiDraftsUsed, aiLeftText, draftCounted, markDraftCounted, setTestPro, testProAvailable, testProOn, useAiDraft, type UpgradeReason } from './plan'
 import { aiLeftFor, freeJobFor } from './planRules'
 import { ProUpgrade } from './ProUpgrade'
@@ -54,6 +58,12 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
   const [asking, setAsking] = useState(false)
   const [helpOpen, setHelpOpen] = useState(false)
   const [costRemindersOff, setCostRemindersOff] = useState(false)
+  // Home's costs data (R-38, D-68, S-53): every live cost and the costs-card dismissals, reloaded whenever Home shows.
+  const [homeCosts, setHomeCosts] = useState<Cost[]>([])
+  const [homePrompts, setHomePrompts] = useState<{ dismissed: Set<number>; counted: number; remindersOff: boolean }>()
+  const [homeTick, setHomeTick] = useState(0)
+  /** A cost being added from Home or New (job null: choose one or leave it), or the unlinked costs list. */
+  const [costing, setCosting] = useState<{ kind: 'add'; job: CostJob | null } | { kind: 'unlinked' }>()
   const [tab, setTab] = useState<Tab>('Home')
   // iPad at regular width: list and detail side by side (R-63). The open job, draft and input live in this component's
   // state, so changing size keeps them.
@@ -117,6 +127,16 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
   }, [tab, viewing])
 
   useEffect(() => {
+    if (tab !== 'Home' || viewing || invoiceView || costing) return
+    let active = true
+    Promise.all([listLiveCosts(), loadPrompts(), listInvoices()]).then(([costs, prompts, rows]) => {
+      if (!active) return
+      setHomeCosts(costs); setHomePrompts(prompts); setInvoices(rows)
+    }, () => undefined)
+    return () => { active = false }
+  }, [tab, viewing, invoiceView, costing, homeTick])
+
+  useEffect(() => {
     let active = true
     listInvoices().then((rows) => { if (active) setInvoices(rows) }, () => { if (active) setInvoices([]) })
     return () => { active = false }
@@ -176,6 +196,38 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
   const freeJob = drafts?.find((d) => d.id === freeId) ?? null
   // Once the free job exists, starting another estimate needs Pro (rows 43, 44; DD-71).
   const newLocked = freeId !== null
+
+  /** Each job as Home's rules see it: its current issued version and its invoice (issued before draft). */
+  const homeJobs: HomeJob[] = (drafts ?? []).map((d) => {
+    const mine = (invoices ?? []).filter((i) => i.draftId === d.id)
+    const inv = mine.find((i) => i.number !== null) ?? mine[0] ?? null
+    return {
+      id: d.id, title: d.issued?.title ?? d.title, customer: d.issued?.customer ?? d.customer, freeJob: d.id === freeId,
+      estimate: d.issued ? { number: d.issued.number, issuedAt: d.issued.issuedAt, expiryDays: d.issued.profile.expiryDays,
+        sharedAt: d.issued.sharedAt, answer: d.issued.answer } : null,
+      invoice: inv ? { number: inv.number, issuedAt: inv.issuedAt, dueDays: inv.dueDays, balance: inv.balance, status: inv.status } : null,
+      costCount: homeCosts.filter((c) => c.draftId === d.id).length,
+    }
+  })
+  const unlinkedCount = homeCosts.filter((c) => c.draftId === null).length
+  const homeItems = homePrompts ? needsAction(homeJobs, unlinkedCount, homePrompts, new Date()) : []
+  const issuedInvoices = (invoices ?? []).filter((i) => inFilter(i, 'Unpaid'))
+  const monthCash = cashThisMonth((invoices ?? []).flatMap((i) => i.records), new Date())
+  const monthOutstanding = issuedInvoices.reduce((sum, i) => sum + i.balance, 0)
+  const monthOverdue = issuedInvoices.filter((i) => i.issuedAt !== null && daysOverdue(i.issuedAt, i.dueDays, new Date()) > 0)
+    .reduce((sum, i) => sum + i.balance, 0)
+  /** Jobs a cost can be linked to: every job with an issued estimate or a draft, newest first. */
+  const costJobs: CostJob[] = homeJobs.map((j) => ({ draftId: j.id, title: j.title, customer: j.customer }))
+  const jobTitle = (id: number) => homeJobs.find((j) => j.id === id)?.title ?? 'This job'
+
+  async function dismissHomeCosts(jobId: number, free: boolean, stop = false) {
+    try {
+      // The free job's "Skip for now" doesn't count toward the 3 (D-70); others count once (D-68).
+      if (stop) await stopReminders(jobId)
+      else await dismissPrompt(jobId, !free)
+      setHomeTick((t) => t + 1)
+    } catch { Alert.alert('That didn’t save', 'Try again.') }
+  }
   function startNew() {
     setNotice('')
     if (newLocked) setUpgrade('new')
@@ -260,11 +312,26 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
       onClose={() => { setUpgrade(undefined); setUpgradeSubject(undefined) }} />
   }
 
+  if (costing?.kind === 'add') {
+    return (
+      <CostScreen job={costing.job} jobs={costJobs}
+        onCancel={() => setCosting(undefined)}
+        onSaved={(message) => { setCosting(undefined); setTab('Home'); setNotice(message); setHomeTick((t) => t + 1) }} />
+    )
+  }
+  if (costing?.kind === 'unlinked') {
+    return (
+      <UnlinkedCostsScreen costs={homeCosts} jobs={costJobs} onBack={() => setCosting(undefined)}
+        onChange={(message) => { setNotice(message); void listLiveCosts().then(setHomeCosts, () => undefined) }} />
+    )
+  }
+
   if (capturing) {
     return (
       <CaptureFlow aiLeft={aiLeft} onLockedAI={() => setUpgrade('ai')}
         onCancel={() => setCapturing(false)}
         onByHand={() => { setCapturing(false); setStart(undefined); setLastFree(false); setEditing('new') }}
+        onCost={() => { setCapturing(false); setNotice(''); setCosting({ kind: 'add', job: null }) }}
         onDraft={(result) => {
           // A talk or chat run that returns a draft uses one free AI draft, saved or not (DD-71) [H].
           setCapturing(false); setStart(result); setLastFree(false); setEditing('new')
@@ -398,7 +465,7 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
             {shown === 'Home' ? <KeelMark size="md" /> : <Title>{shown}</Title>}
           </XStack>
           {/* First-run tips on Home (R-61). New: ux-copy §4. The action bar tip is new copy [H — design review]:
-              the bar is where back and Ask AI live since 2026-12-11 (DD-86). "Needs action" isn't in this build. */}
+              the bar is where back and Ask AI live since 2026-12-11 (DD-86). Needs action is built (R-38, 2026-12-14). */}
           <FirstRunTips screen="home" enabled={shown === 'Home' && drafts !== null} tips={[
             ...(newLocked ? [] : [{ id: 'tab:New', text: 'Tap New to start an estimate. You can talk, type or build it by hand.' }]),
             { id: 'bar', text: 'Your buttons for each screen are here, near your thumb. The top one takes you back. Ask AI is at the bottom.' },
@@ -410,6 +477,13 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
               {notice ? <Helper live>{notice}</Helper> : null}
               <PlanCard freeJob={freeJob?.title ?? null} aiLeft={aiLeft} onPro={() => setUpgrade('plan')}
                 onOpenFreeJob={freeJob ? () => { setNotice(''); setLastFree(false); setEditing(freeJob) } : undefined} />
+              <NeedsActionSection items={homeItems} jobTitle={jobTitle}
+                onOpenJob={(id) => { const d = drafts?.find((x) => x.id === id); if (d) open(d) }}
+                onOpenUnlinked={() => { setNotice(''); setCosting({ kind: 'unlinked' }) }}
+                onAddCost={(id) => { const j = costJobs.find((x) => x.draftId === id); if (j) { setNotice(''); setCosting({ kind: 'add', job: j }) } }}
+                onDismissCosts={(id, free) => void dismissHomeCosts(id, free)}
+                onStopCosts={(id) => void dismissHomeCosts(id, false, true)} />
+              <ThisMonthCard cash={monthCash} outstanding={monthOutstanding} overdue={monthOverdue} />
               {list}
               {/* Someone with nothing saved yet sees the whole path once, drawn as steps [H]. */}
               {drafts && drafts.length === 0 && <HowItWorks title={`How ${APP_NAME} works`} />}

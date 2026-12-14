@@ -1,11 +1,11 @@
 // Costs on a job, kept on this device (R-36; PM, 2026-12-14: "Yes, start it"). The tables are created with the rest of
-// the database (drafts.ts). No Supabase table yet [TBD — eng lead]. Receipt photos and costs not linked to a job (S-53)
-// aren't in this build.
+// the database (drafts.ts). No Supabase table yet [TBD — eng lead]. A cost can be saved with no job ("Not sure yet",
+// S-53) and linked later.
 import { getDatabase, readFlag, writeFlag } from './drafts'
 import { COST_CATEGORIES, costProblem, MAX_COST_NOTE, MAX_SUPPLIER, type Cost, type CostCategory, type CostInput } from './costs'
 
 type CostRow = {
-  id: number; draft_id: number; amount: number; paid_on: number; supplier: string | null; note: string | null
+  id: number; draft_id: number | null; amount: number; paid_on: number; supplier: string | null; note: string | null
   category: string | null; recorded_at: number; edited_at: number | null; deleted_at: number | null
 }
 
@@ -32,8 +32,15 @@ function checked(input: CostInput) {
   return [input.amount!, input.on, input.supplier.trim() || null, input.note.trim() || null, input.category] as const
 }
 
-/** Add a cost to the job (R-36). Returns its id. */
-export async function addCost(draftId: number, input: CostInput, now = Date.now()): Promise<number> {
+/** Every cost on this device that counts (not deleted), for Home: what's not linked, and which jobs have costs. */
+export async function listLiveCosts(): Promise<Cost[]> {
+  const db = await getDatabase()
+  const rows = await db.getAllAsync<CostRow>('SELECT * FROM job_costs WHERE deleted_at IS NULL ORDER BY paid_on, id')
+  return rows.map(readCost)
+}
+
+/** Add a cost to the job (R-36), or to no job yet (null, S-53). Returns its id. */
+export async function addCost(draftId: number | null, input: CostInput, now = Date.now()): Promise<number> {
   const values = checked(input)
   const db = await getDatabase()
   const result = await db.runAsync(
@@ -68,6 +75,18 @@ export async function deleteCost(cost: Cost, now = Date.now()): Promise<void> {
   })
 }
 
+/** Link a cost to a job (S-53 AC 3), or move it to another job. Audited like an edit: the earlier values are kept. */
+export async function linkCost(cost: Cost, draftId: number, now = Date.now()): Promise<void> {
+  const db = await getDatabase()
+  await db.withExclusiveTransactionAsync(async (txn) => {
+    const row = await txn.getFirstAsync<CostRow>('SELECT * FROM job_costs WHERE id = ?', cost.id)
+    if (!row || row.deleted_at !== null) throw new CostRefused('This cost was deleted.')
+    await txn.runAsync("INSERT INTO job_cost_history (cost_id, action, before_json, at) VALUES (?, 'edited', ?, ?)",
+      cost.id, JSON.stringify(row), now)
+    await txn.runAsync('UPDATE job_costs SET draft_id = ?, edited_at = ? WHERE id = ?', draftId, now, cost.id)
+  })
+}
+
 // ─── The quiet costs card (M-30; D-49, D-68, D-70) ──────────────────────────────
 
 const REMINDERS_OFF = 'costs.remindersOff'
@@ -91,6 +110,14 @@ export async function dismissPrompt(draftId: number, counts: boolean, now = Date
 export async function stopReminders(draftId: number): Promise<void> {
   await dismissPrompt(draftId, true)
   await writeFlag(REMINDERS_OFF, true)
+}
+
+/** Every job whose costs card was dismissed, and how many dismissals count toward the 3 (for Home). */
+export async function loadPrompts(): Promise<{ dismissed: Set<number>; counted: number; remindersOff: boolean }> {
+  const db = await getDatabase()
+  const rows = await db.getAllAsync<{ draft_id: number; counted: number }>('SELECT draft_id, counted FROM job_cost_prompts')
+  return { dismissed: new Set(rows.map((r) => r.draft_id)), counted: rows.filter((r) => r.counted === 1).length,
+    remindersOff: await readFlag(REMINDERS_OFF) }
 }
 
 export const remindersOff = () => readFlag(REMINDERS_OFF)

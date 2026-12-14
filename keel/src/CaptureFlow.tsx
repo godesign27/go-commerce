@@ -34,7 +34,9 @@ type Phase = 'idle' | 'notice' | 'listening' | 'chat' | 'typing' | 'heard' | 'dr
 const NOTICE_FLAG = 'voice-notice-shown'
 const DRAFT_DELAY_MS = 900 // the stand-in is instant; a short beat keeps the "Drafting" state and its Cancel visible
 
-export function CaptureFlow({ onDraft, onByHand, onCancel, practice = false, aiLeft, onLockedAI }: {
+export function CaptureFlow({ onDraft, onByHand, onCost, onCancel, practice = false, aiLeft, onLockedAI }: {
+  /** New → Record a cost instead (S-53, ux-copy §3.9). Not offered in practice. */
+  onCost?: () => void
   onDraft: (result: CaptureResult) => void
   onByHand: () => void
   onCancel: () => void
@@ -305,6 +307,7 @@ export function CaptureFlow({ onDraft, onByHand, onCancel, practice = false, aiL
   return (
     // While listening, Cancel stops it and nothing is drafted. Otherwise: chat by typing, or (last resort) fill in every line yourself.
     <Screen grouped={false} actions={listening ? stack() : stack(
+      ...(onCost && !practice ? [{ key: 'cost', symbol: 'dollarsign.circle' as const, fallback: '$', label: 'Record a cost instead', onPress: onCost }] : []),
       { key: 'hand', symbol: 'square.and.pencil', fallback: '✎', label: 'Build it by hand', onPress: onByHand },
       { key: 'type', symbol: 'keyboard', fallback: '⌨', label: 'Type a message instead', locked: aiLocked,
         onPress: aiLocked ? () => onLockedAI?.() : () => setPhase('chat') },

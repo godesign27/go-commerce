@@ -138,7 +138,7 @@ async function openDraftDatabase() {
       -- job_cost_history; deleting sets deleted_at and keeps the cost for the audit trail. Device only: no Supabase.
       CREATE TABLE IF NOT EXISTS job_costs (
         id INTEGER PRIMARY KEY,
-        draft_id INTEGER NOT NULL,
+        draft_id INTEGER, -- null: not linked to a job yet (S-53)
         amount INTEGER NOT NULL CHECK (amount BETWEEN 1 AND 999999999),
         paid_on INTEGER NOT NULL,
         supplier TEXT,
@@ -168,6 +168,40 @@ async function openDraftDatabase() {
         counted INTEGER NOT NULL CHECK (counted IN (0, 1))
       );
     `)
+    // Costs not linked to a job (S-53; PM, 2026-12-14): draft_id becomes optional. The first build made it NOT NULL, so
+    // that table is copied into the new shape once, keeping every id (job_cost_history points at them).
+    const costColumns = await db.getAllAsync<{ name: string; notnull: number }>('PRAGMA table_info(job_costs)')
+    if (costColumns.find((c) => c.name === 'draft_id')?.notnull === 1) {
+      await db.execAsync(`
+        PRAGMA legacy_alter_table = ON;
+        BEGIN;
+        DROP TRIGGER IF EXISTS job_costs_kept;
+        DROP TRIGGER IF EXISTS job_costs_deleted_fixed;
+        DROP INDEX IF EXISTS job_costs_draft;
+        ALTER TABLE job_costs RENAME TO job_costs_v1;
+        CREATE TABLE job_costs (
+          id INTEGER PRIMARY KEY,
+          draft_id INTEGER,
+          amount INTEGER NOT NULL CHECK (amount BETWEEN 1 AND 999999999),
+          paid_on INTEGER NOT NULL,
+          supplier TEXT,
+          note TEXT,
+          category TEXT,
+          recorded_at INTEGER NOT NULL,
+          edited_at INTEGER,
+          deleted_at INTEGER
+        );
+        INSERT INTO job_costs SELECT * FROM job_costs_v1;
+        DROP TABLE job_costs_v1;
+        CREATE INDEX job_costs_draft ON job_costs (draft_id);
+        CREATE TRIGGER job_costs_kept BEFORE DELETE ON job_costs
+          BEGIN SELECT RAISE(ABORT, 'A cost is kept for the audit trail. Mark it deleted instead.'); END;
+        CREATE TRIGGER job_costs_deleted_fixed BEFORE UPDATE ON job_costs WHEN OLD.deleted_at IS NOT NULL
+          BEGIN SELECT RAISE(ABORT, 'This cost is already deleted.'); END;
+        COMMIT;
+        PRAGMA legacy_alter_table = OFF;
+      `)
+    }
     return db
   } catch (error) {
     await db.closeAsync().catch(() => undefined)

@@ -8,7 +8,7 @@ import { GoButton, GoCard } from '@go-commerce/mobile-design-system'
 import { ActionStack } from './ActionStack'
 import { ButtonIcon } from './icons'
 import { deleteRecord, recordPayment, recordRefund, undoRecord, type Invoice } from './invoices'
-import { DateStepper } from './IssuedEstimate'
+import { DateStepper } from './DateStepper'
 import { money } from './money'
 import {
   afterRecording, canDeletePayment, checkPayment, checkRefund, MAX_PAYMENT_NOTE, parseAmount, PAY_METHODS, settle, statusWord,

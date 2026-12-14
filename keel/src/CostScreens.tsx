@@ -8,11 +8,11 @@ import { GoButton, GoCard } from '@go-commerce/mobile-design-system'
 import { ActionStack } from './ActionStack'
 import { ButtonIcon } from './icons'
 import { COST_CATEGORIES, MAX_COST_NOTE, MAX_SUPPLIER, parseCost, type Cost, type CostCategory, type CostPrompt, type ProfitCard } from './costs'
-import { DateStepper } from './IssuedEstimate'
-import { addCost, deleteCost, editCost } from './jobCosts'
+import { DateStepper } from './DateStepper'
+import { addCost, deleteCost, editCost, linkCost } from './jobCosts'
 import { money } from './money'
 import { formatDate } from './profile'
-import { Body, Choice, Field, Helper, MoneyRow, Notice, Screen, SheetTitle, Tag, Title } from './ui'
+import { Body, Choice, Field, Helper, ListGroup, ListRow, MoneyRow, Notice, Screen, SheetTitle, Tag, Title } from './ui'
 
 const noon = () => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12).getTime() }
 const day = (at: number) => formatDate(new Date(at))
@@ -29,8 +29,38 @@ export function costLine(cost: Cost): string {
  * Add a cost (R-36), or edit one. Amount is required; date defaults to today; supplier, note and category are
  * optional. Receipt photos aren't in this build. `start` prefills the amount and note (the extra from a refund, D-48).
  */
-export function CostScreen({ job, existing, start, onSaved, onCancel }: {
-  job: { draftId: number; title: string; customer: string }
+export type CostJob = { draftId: number; title: string; customer: string }
+
+/**
+ * "Which job? (optional)" (S-53, ux-copy §3.9): each job, then "Not sure yet". Rows, not a menu, so the customer shows.
+ */
+function JobPicker({ jobs, value, onChange, disabled = false, allowNone = true }: {
+  jobs: CostJob[]; value: number | null; onChange: (draftId: number | null) => void; disabled?: boolean; allowNone?: boolean
+}) {
+  const rows = [...jobs.map((j) => ({ id: j.draftId as number | null, title: j.title, detail: j.customer })),
+    ...(allowNone ? [{ id: null, title: 'Not sure yet', detail: 'Kept on Home until you link it' }] : [])]
+  return (
+    <YStack gap="$2">
+      <SheetTitle>{allowNone ? 'Which job? (optional)' : 'Which job?'}</SheetTitle>
+      <ListGroup>
+        {rows.map((row, i) => (
+          <ListRow key={row.id ?? 'none'} title={row.title} detail={row.detail} last={i === rows.length - 1}
+            icon={row.id === null ? 'questionmark.circle' : 'hammer'} selected={value === row.id}
+            accessibilityLabel={`${row.title}${value === row.id ? ', selected' : ''}`}
+            trailing={value === row.id ? <Tag label="Chosen" flag /> : undefined}
+            onPress={disabled ? undefined : () => onChange(row.id)} />
+        ))}
+      </ListGroup>
+      {allowNone && value === null ? <Helper>Not sure yet? It’s kept on Home until you link it to a job. It doesn’t count toward any job’s profit until then.</Helper> : null}
+    </YStack>
+  )
+}
+
+export function CostScreen({ job, jobs, existing, start, onSaved, onCancel }: {
+  /** The job it's for. Null: from New → Record a cost, where the job is chosen here or left for later (S-53). */
+  job: CostJob | null
+  /** The jobs to choose from when `job` is null. */
+  jobs?: CostJob[]
   existing?: Cost
   start?: { amount: number; note: string }
   onSaved: (message: string) => void
@@ -43,6 +73,9 @@ export function CostScreen({ job, existing, start, onSaved, onCancel }: {
   const [note, setNote] = useState(existing?.note ?? start?.note ?? '')
   const [saving, setSaving] = useState(false)
   const [touched, setTouched] = useState(false)
+  const [picked, setPicked] = useState<number | null>(null)
+  const target = job ? job.draftId : picked
+  const pickedJob = job ?? jobs?.find((j) => j.draftId === picked) ?? null
   const cents = parseCost(amount)
   const title = existing ? 'Edit cost' : 'Add a cost'
   useEffect(() => { AccessibilityInfo.announceForAccessibility(title) }, [])
@@ -54,8 +87,10 @@ export function CostScreen({ job, existing, start, onSaved, onCancel }: {
     const input = { amount: cents, on, supplier, note, category }
     try {
       if (existing) await editCost(existing, input)
-      else await addCost(job.draftId, input)
-      onSaved(existing ? `Cost updated: ${money(cents)}.` : `Cost added: ${money(cents)}.`)
+      else await addCost(target, input)
+      onSaved(existing ? `Cost updated: ${money(cents)}.`
+        : target === null ? 'Cost saved. It’s on Home until you link it to a job.'
+        : job ? `Cost added: ${money(cents)}.` : `Cost added to ${pickedJob?.title ?? 'the job'}: ${money(cents)}.`)
     } catch (e) {
       setSaving(false)
       Alert.alert('The cost wasn’t saved', `${e instanceof Error ? e.message : 'Try again.'} Nothing changed.`)
@@ -71,17 +106,20 @@ export function CostScreen({ job, existing, start, onSaved, onCancel }: {
     ]} />}>
       <YStack gap="$1">
         <Title>{title}</Title>
-        <Helper>{`On ${job.title} · ${job.customer}`}</Helper>
+        {job ? <Helper>{`On ${job.title} · ${job.customer}`}</Helper> : null}
       </YStack>
       <Field label="What it cost" value={amount} keyboardType="decimal-pad" inputMode="decimal" editable={!saving}
         error={touched && cents === null ? 'Enter what it cost, like 84 or 230.50.' : undefined}
-        hint="Materials, supplies, anything you paid for this job"
+        hint={job ? 'Materials, supplies, anything you paid for this job' : 'Materials, supplies, anything you paid for a job'}
         onChangeText={(text) => { setAmount(text); setTouched(false) }} />
       <DateStepper value={on} min={earliest()} onChange={setOn} />
       <Choice label="Category (optional)" options={COST_CATEGORIES} value={category} disabled={saving} onChange={setCategory} />
       <Field label="Supplier (optional)" value={supplier} maxLength={MAX_SUPPLIER} editable={!saving} onChangeText={setSupplier} />
       <Field label="Note (optional)" value={note} maxLength={MAX_COST_NOTE} editable={!saving} multiline onChangeText={setNote} />
-      <Body>Saved on this phone. It counts toward this job’s profit. You can edit or delete it later; the change is recorded.</Body>
+      {!job && !existing ? <JobPicker jobs={jobs ?? []} value={picked} onChange={setPicked} disabled={saving} /> : null}
+      <Body>{target === null && !existing
+        ? 'Saved on this phone. You can link it to a job later, edit it or delete it; the change is recorded.'
+        : 'Saved on this phone. It counts toward this job’s profit. You can edit or delete it later; the change is recorded.'}</Body>
       <Helper>Receipt photos aren’t in this test build yet.</Helper>
     </Screen>
   )
@@ -217,5 +255,77 @@ export function CostPromptCard({ prompt, onAdd, onDismiss, onStop }: {
         {prompt.canStop ? <GoButton label="Stop reminding me" variant="ghost" size="md" onPress={stop} /> : null}
       </XStack>
     </GoCard>
+  )
+}
+
+/**
+ * Costs not linked to a job (S-53, ux-copy §3.9): each with Link to a job and Delete. Linking is recorded like an edit.
+ */
+export function UnlinkedCostsScreen({ costs, jobs, onBack, onChange }: {
+  costs: Cost[]; jobs: CostJob[]; onBack: () => void; onChange: (message: string) => void
+}) {
+  const [linking, setLinking] = useState<Cost | null>(null)
+  const [busy, setBusy] = useState(false)
+  const [message, setMessage] = useState('')
+  const done = (text: string) => { setMessage(text); AccessibilityInfo.announceForAccessibility(text); onChange(text) }
+  const shown = costs.filter((c) => c.draftId === null && c.deletedAt === null)
+
+  async function link(cost: Cost, draftId: number | null) {
+    if (draftId === null || busy) return
+    setBusy(true)
+    try {
+      await linkCost(cost, draftId)
+      const title = jobs.find((j) => j.draftId === draftId)?.title ?? 'the job'
+      setLinking(null)
+      done(`Linked to ${title}. Its profit card now counts it.`)
+    } catch (e) {
+      Alert.alert('It wasn’t linked', e instanceof Error ? e.message : 'Try again.')
+    } finally { setBusy(false) }
+  }
+
+  function confirmDelete(cost: Cost) {
+    Alert.alert('Delete this cost?', `${costLine(cost)}. This can’t be undone. The deletion is recorded.`, [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Delete cost', style: 'destructive', onPress: () => void deleteCost(cost).then(() => done(`Cost of ${money(cost.amount)} deleted.`),
+        (e) => Alert.alert('It wasn’t deleted', e instanceof Error ? e.message : 'Try again.')) },
+    ])
+  }
+
+  if (linking) {
+    return (
+      <Screen actions={<ActionStack actions={[{ key: 'back', symbol: 'chevron.backward', fallback: '‹', label: 'Back', disabled: busy, onPress: () => setLinking(null) }]} />}>
+        <YStack gap="$1">
+          <Title>Link to a job</Title>
+          <Helper>{`${costLine(linking)} · ${day(linking.on)}`}</Helper>
+        </YStack>
+        {jobs.length === 0
+          ? <Body>No jobs yet. Start one from New, then link this cost to it.</Body>
+          : <JobPicker jobs={jobs} value={null} allowNone={false} disabled={busy} onChange={(id) => void link(linking, id)} />}
+      </Screen>
+    )
+  }
+
+  return (
+    <Screen actions={<ActionStack actions={[{ key: 'back', symbol: 'chevron.backward', fallback: '‹', label: 'Back to Home', onPress: onBack }]} />}>
+      <YStack gap="$1">
+        <Title>Costs not linked to a job</Title>
+        <Body>These don’t count toward any job’s profit until you link them.</Body>
+      </YStack>
+      {message ? <Helper live>{message}</Helper> : null}
+      {shown.length === 0 ? <Helper live>Every cost is linked to a job.</Helper> : shown.map((cost) => (
+        <GoCard key={cost.id}>
+          <XStack gap="$2" alignItems="center" flexWrap="wrap">
+            <SheetTitle>{money(cost.amount)}</SheetTitle>
+            <Tag label="Not linked" />
+          </XStack>
+          <Helper>{[cost.category, cost.supplier, day(cost.on)].filter(Boolean).join(' · ')}</Helper>
+          {cost.note ? <Body>{cost.note}</Body> : null}
+          <XStack gap="$2" flexWrap="wrap">
+            <GoButton label="Link to a job" variant="secondary" size="md" icon={<ButtonIcon name="link" />} onPress={() => setLinking(cost)} />
+            <GoButton label="Delete" variant="ghost" size="md" onPress={() => confirmDelete(cost)} />
+          </XStack>
+        </GoCard>
+      ))}
+    </Screen>
   )
 }

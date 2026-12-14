@@ -1,6 +1,7 @@
 // Issuing and the issued estimate (PRD R-17 to R-21, G-04, G-05, G-07; flows F-14 to F-16; copy ux-copy M-06, M-08,
 // M-09, M-13, M-18, M-21, §3.7) [H — copy where marked]. PM, 2026-12-11: "Issue + share the PDF", then "Yes, build it"
 // (accept, decline, expiry and revise), then "Yes, build it" again for invoices: Convert to invoice (R-22).
+import { DateStepper } from './DateStepper'
 import { useEffect, useState } from 'react'
 import { AccessibilityInfo, Alert } from 'react-native'
 import { XStack, YStack } from 'tamagui'
@@ -16,7 +17,7 @@ import { totals, toFollowNote } from './estimate'
 import { money } from './money'
 import { Badge } from './icons'
 import {
-  ACCEPT_HOW, DECLINE_REASONS, daysBetween, daysLeft, EXPIRES_SOON_DAYS, estimateState, replacesLine, stateLabel,
+  ACCEPT_HOW, DECLINE_REASONS, daysLeft, EXPIRES_SOON_DAYS, estimateState, replacesLine, stateLabel,
   type AcceptHow, type DeclineReason,
 } from './versions'
 import type { Invoice } from './invoices'
@@ -106,25 +107,6 @@ export function IssueConfirm({ draft, profile, issuing, previous, extend = false
   )
 }
 
-/** One day earlier or later, kept between the issue date and today (G-07's date) [H — control]. */
-export function DateStepper({ value, min, onChange }: { value: number; min: number; onChange: (value: number) => void }) {
-  const today = Date.now()
-  const step = (by: number) => {
-    const d = new Date(value)
-    onChange(new Date(d.getFullYear(), d.getMonth(), d.getDate() + by, 12).getTime())
-  }
-  const label = daysBetween(value, today) === 0 ? `Today, ${dateOf(value)}` : daysBetween(value, today) === 1 ? `Yesterday, ${dateOf(value)}` : dateOf(value)
-  return (
-    <YStack gap="$1">
-      <SheetTitle>Date</SheetTitle>
-      <XStack gap="$2" alignItems="center" flexWrap="wrap">
-        <GoButton label="Day before" variant="secondary" size="md" disabled={daysBetween(min, value) <= 0} onPress={() => step(-1)} />
-        <YStack flex={1} minWidth={120} accessible accessibilityLabel={`Date, ${label}`}><Body strong>{label}</Body></YStack>
-        <GoButton label="Day after" variant="secondary" size="md" disabled={daysBetween(value, today) <= 0} onPress={() => step(1)} />
-      </XStack>
-    </YStack>
-  )
-}
 
 /** G-07: record that the customer said yes or no (M-21). Only Keel's records change. */
 function AnswerScreen({ estimate, kind, onRecorded, onCancel }: {

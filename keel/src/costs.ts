@@ -28,8 +28,8 @@ export const MAX_COST_NOTE = 500
 
 export type Cost = {
   id: number
-  /** The job it belongs to (the estimate draft's id). */
-  draftId: number
+  /** The job it belongs to (the estimate draft's id). Null: not linked to a job yet (S-53); it counts toward no job. */
+  draftId: number | null
   amount: number
   /** The day it was paid (noon, local). */
   on: number
