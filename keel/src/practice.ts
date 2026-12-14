@@ -54,7 +54,7 @@ export const sampleJobs: Job[] = [
     line('Materials: pressure-treated lumber and fixings', 1000, 'each', 18000),
   ] }),
   practiceJob({ id: 2, title: 'Repair the garden gate', customer: 'Sam Rivera', stage: 'Invoice shared', cost: null, lines: [
-    line('Labour: rehang the gate', 2000, 'hour', 8500),
+    line('Labor: rehang the gate', 2000, 'hour', 8500),
     line('New hinges and latch', 1000, 'each', 17000),
   ] }),
   practiceJob({ id: 3, title: 'Install laundry shelves', customer: 'Jordan Ellis', stage: 'Paid', cost: 11600, lines: [

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { AccessibilityInfo, Alert, View, useWindowDimensions } from 'react-native'
+import { AccessibilityInfo, Alert, View, useWindowDimensions, type ScrollViewInstance } from 'react-native'
 import { Text, XStack, YStack } from 'tamagui'
 import { GoButton, GoCard } from '@go-commerce/mobile-design-system'
 import { AskAI, askAIAction } from './AskAI'
@@ -11,7 +11,7 @@ import { changeText, compareVersions, stateLabel } from './versions'
 import { IssueConfirm, IssuedView } from './IssuedEstimate'
 import { InvoiceDraftScreen, IssuedInvoiceView } from './InvoiceScreens'
 import { convertEstimate, listInvoices, type Invoice } from './invoices'
-import { daysOverdue, dueDate, inFilter, invoiceLabel, type InvoiceFilter } from './invoice'
+import { daysOverdue, dueDate, inFilter, invoiceLabel, rowAmount, type InvoiceFilter } from './invoice'
 import type { IssuedEstimate } from './issue'
 import { ActionStack, type StackAction } from './ActionStack'
 import { EditChat } from './EditChat'
@@ -809,6 +809,9 @@ function DraftEditor({ profile, saveProfile, existing, start, customers = [], ra
   const [customer, setCustomer] = useState(source?.customer ?? '')
   const [customerId, setCustomerId] = useState<number | null>(linkedCustomer ?? null)
   const [pickingRate, setPickingRate] = useState(false)
+  // After Add from saved rates, the editor scrolls to the line it added so its quantity can be checked (Q-190).
+  const scrollRef = useRef<ScrollViewInstance>(null)
+  const [scrollToKey, setScrollToKey] = useState<string | null>(null)
   const [addedHere, setAddedHere] = useState<Customer[]>([])
   const known = [...customers, ...addedHere]
   const linked = known.find((c) => c.id === customerId) ?? null
@@ -1005,8 +1008,9 @@ function DraftEditor({ profile, saveProfile, existing, start, customers = [], ra
     return (
       <RatePicker rates={rates} onClose={() => setPickingRate(false)} onPick={(rate) => {
         // A copy of the saved rate: changing the line never changes the rate (R-7).
-        setLines((rows) => [...rows.filter((row) => row.description.trim() || row.rate.trim() || row.quantity.trim()), toForm(lineFromRate(rate, newLineKey()))])
-        setDirty(true); setPickingRate(false)
+        const added = toForm(lineFromRate(rate, newLineKey()))
+        setLines((rows) => [...rows.filter((row) => row.description.trim() || row.rate.trim() || row.quantity.trim()), added])
+        setDirty(true); setPickingRate(false); setScrollToKey(added.key)
         AccessibilityInfo.announceForAccessibility(`${rate.name} added as a line.`)
       }} />
     )
@@ -1034,7 +1038,7 @@ function DraftEditor({ profile, saveProfile, existing, start, customers = [], ra
 
   const savedClean = !!existing && !dirty
   const form = (
-    <Screen actions={<ActionStack actions={([
+    <Screen scrollRef={scrollRef} actions={<ActionStack actions={([
       savedClean
         ? { key: 'close', symbol: 'checkmark', fallback: '✓', label: 'Done', disabled: saving,
           onPress: () => onDone(savedHere.current ? 'Draft saved on this device.' : '') }
@@ -1149,11 +1153,17 @@ function DraftEditor({ profile, saveProfile, existing, start, customers = [], ra
         { id: 'bar:preview', text: 'Tap Preview to see the estimate as your customer will.' },
       ]} />
       {lines.map((line, index) => (
-        <LineEditor key={line.key} line={line} parsed={parsed.lines[index]} index={index} count={lines.length}
+        <View key={line.key} onLayout={line.key === scrollToKey ? (event) => {
+          const y = event.nativeEvent.layout.y
+          setScrollToKey(null)
+          void AccessibilityInfo.isReduceMotionEnabled().then((still) => scrollRef.current?.scrollTo({ y: Math.max(0, y), animated: !still }))
+        } : undefined}>
+        <LineEditor line={line} parsed={parsed.lines[index]} index={index} count={lines.length}
           changed={changed.includes(line.key)} versionTag={versionDiff?.lines[index] ?? null}
           errors={parsed.errors} locked={saving || readOnly}
           change={(patch) => changeLine(line.key, patch)}
           move={(by) => moveLine(index, by)} duplicate={() => duplicateLine(index)} remove={() => removeLine(index)} />
+        </View>
       ))}
       <GoButton label="Add a line" variant="secondary" size="md" icon={<ButtonIcon name="plus" />} disabled={saving || readOnly || lines.length >= 200}
         onPress={() => { setLines((rows) => [...rows, toForm(blankLine())]); setDirty(true) }} />
@@ -1359,10 +1369,10 @@ function InvoiceList({ invoices, filter, onFilter, onOpen, selectedId }: {
               <ListRow key={invoice.id} icon="doc.text" title={invoice.customer} last={index === shown.length - 1}
                 detail={`${invoice.number ?? 'Invoice draft'} · ${invoice.title} · ${due}`}
                 extra={<XStack gap="$2" flexWrap="wrap"><Tag label={label} flag={label.startsWith('Overdue') || invoice.issuedAt === null} /></XStack>}
-                accessibilityLabel={`${invoice.customer}, ${invoice.number ? `invoice ${invoice.number}` : 'invoice draft'}, ${invoice.title}, ${label.toLowerCase()}, ${money(invoice.issuedAt !== null ? invoice.balance : invoice.total)}, ${due}`}
+                accessibilityLabel={`${invoice.customer}, ${invoice.number ? `invoice ${invoice.number}` : 'invoice draft'}, ${invoice.title}, ${label.toLowerCase()}, ${money(rowAmount(invoice))}, ${due}`}
                 selected={invoice.id === selectedId}
                 onPress={() => onOpen(invoice)}
-                trailing={<Amount strong>{money(invoice.issuedAt !== null ? invoice.balance : invoice.total)}</Amount>} />
+                trailing={<Amount strong>{money(rowAmount(invoice))}</Amount>} />
             )
           })}
         </ListGroup>

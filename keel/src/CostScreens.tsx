@@ -144,7 +144,7 @@ export function CostScreen({ job, jobs, existing, start, onSaved, onCancel }: {
         hint={job ? 'Materials, supplies, anything you paid for this job' : 'Materials, supplies, anything you paid for a job'}
         onChangeText={(text) => { setAmount(text); setTouched(false) }} />
       <DateStepper value={on} min={earliest()} onChange={setOn} />
-      <Choice label="Category (optional)" options={COST_CATEGORIES} value={category} disabled={saving} onChange={setCategory} />
+      <Choice label="Category (optional)" options={COST_CATEGORIES} value={category} disabled={saving} onChange={setCategory} onClear={() => setCategory(null)} />
       <Field label="Supplier (optional)" {...returnSubmits(() => void save())} value={supplier} maxLength={MAX_SUPPLIER} editable={!saving} onChangeText={setSupplier} />
       <Field label="Note (optional)" value={note} maxLength={MAX_COST_NOTE} editable={!saving} multiline onChangeText={setNote} />
       {!job && !existing ? <JobPicker jobs={jobs ?? []} value={picked} onChange={setPicked} disabled={saving} /> : null}

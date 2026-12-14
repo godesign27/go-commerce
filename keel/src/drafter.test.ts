@@ -10,7 +10,7 @@ test('the PRD example: hours and gallons become lines, nothing priced, tax asked
   const draft = draftFromDescription("Paint the Hendersons' living room and hall, two coats, about twelve hours, six gallons of the eggshell")
   assert.equal(draft.title, "Paint the Hendersons' living room and hall, two coats")
   assert.deepEqual(shape(draft.transcript), [
-    { description: 'Labour', quantity: 12000, unit: 'hour', rate: null, source: undefined },
+    { description: 'Labor', quantity: 12000, unit: 'hour', rate: null, source: undefined },
     { description: 'Eggshell', quantity: 6000, unit: 'gallon', rate: null, source: undefined },
   ])
   assert.equal(draft.customer, 'Henderson')
@@ -28,7 +28,7 @@ test('a price is used only when it was said, and is labelled "said"', () => {
 
 test('labour at an hourly rate that was said', () => {
   assert.deepEqual(shape('six and a half hours at $65 an hour'), [
-    { description: 'Labour', quantity: 6500, unit: 'hour', rate: 6500, source: 'said' },
+    { description: 'Labor', quantity: 6500, unit: 'hour', rate: 6500, source: 'said' },
   ])
 })
 

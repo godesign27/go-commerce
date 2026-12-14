@@ -66,10 +66,10 @@ export function settle(total: number, records: readonly MoneyRecord[]): Settleme
   const balance = Math.max(0, total - paid)
   let status: PaidStatus
   if (refunded > 0) {
-    // A full refund of a paid invoice is Refunded. Any other refund, including one on a part-paid invoice, is Partly
-    // refunded, which takes precedence over part-paid (R-30, C-20, D-43). A part-paid invoice refunded down to $0.00
-    // net stays Partly refunded, because the part never paid is still owed [H — PM].
-    status = net === 0 && balance === 0 ? 'refunded' : 'partly_refunded'
+    // Everything received given back is Refunded, even on a part-paid invoice (Q-170; PM, 2026-12-14). Any other refund
+    // is Partly refunded, which takes precedence over part-paid (R-30, C-20, D-43). A refund never adds to what's owed
+    // (D-35): the part never paid is still owed, so the invoice stays under Unpaid and can still be Overdue.
+    status = net === 0 ? 'refunded' : 'partly_refunded'
   } else if (paid === 0) status = 'unpaid'
   else status = balance === 0 ? 'paid' : 'part_paid'
   return { paid, refunded, net, balance, status }

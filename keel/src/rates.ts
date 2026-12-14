@@ -6,6 +6,8 @@ import { UNITS, type EstimateLine, type Unit } from './estimate.ts'
 import { cents as parseMoney } from './money.ts'
 
 export const RATE_TYPES = ['Labour', 'Material'] as const
+/** What the type is called on screen: US spelling (Q-186; PM, 2026-12-14). The stored value stays 'Labour'. */
+export const rateTypeLabel = (type: (typeof RATE_TYPES)[number]): string => (type === 'Labour' ? 'Labor' : type)
 export type RateType = typeof RATE_TYPES[number]
 export const MAX_RATE_NAME = 80
 /** The largest rate, in cents ($99,999.99), the same cap as a line's rate. */

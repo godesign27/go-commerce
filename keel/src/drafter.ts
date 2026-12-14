@@ -202,7 +202,7 @@ function lineFrom(fragment: string): ProposedLine | null {
     else priceNote = `Heard “${price.text.trim()}” for the whole line, so the rate per ${unit === 'each' ? 'item' : unit} is left for you to set.`
   }
 
-  const description = tidy(rest) || (unit === 'hour' || unit === 'day' ? 'Labour' : 'Item')
+  const description = tidy(rest) || (unit === 'hour' || unit === 'day' ? 'Labor' : 'Item')
   return {
     key: newLineKey(), description: description.slice(0, 200), quantity, unit, rate, taxable: true,
     ...(rate !== null ? { source: 'said' as const } : {}), ...(check ? { check } : {}), heard,

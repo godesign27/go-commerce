@@ -295,7 +295,7 @@ export function CaptureFlow({ onDraft, onByHand, onCost, onCancel, practice = fa
           <Body>{`“${text}”`}</Body>
         </GoCard>
         {drafting ? (
-          <Helper live>Splitting labour and materials · Pricing only from what you said · Checking what’s missing</Helper>
+          <Helper live>Splitting labor and materials · Pricing only from what you said · Checking what’s missing</Helper>
         ) : (
           <Helper>Check it reads right. You can edit anything in the draft.</Helper>
         )}
