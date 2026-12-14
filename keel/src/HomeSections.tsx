@@ -73,7 +73,7 @@ export function ThisMonthCard({ cash, outstanding, overdue }: { cash: number; ou
     <GoCard>
       <SheetTitle>This month</SheetTitle>
       <MoneyRow label="Cash collected" value={money(cash)} note="Payments minus refunds (net received)" />
-      <MoneyRow label="Outstanding" value={money(outstanding)} note={overdue > 0 ? `${money(overdue)} of it overdue · the same as Invoices` : 'The same as Invoices → Unpaid'} />
+      <MoneyRow label="Outstanding" value={money(outstanding)} note={overdue > 0 ? `${money(overdue)} of it overdue · the same as Invoices → Unpaid` : 'The same as Invoices → Unpaid'} />
     </GoCard>
   )
 }
