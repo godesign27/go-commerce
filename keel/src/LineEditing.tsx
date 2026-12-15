@@ -60,7 +60,9 @@ export function parse(forms: LineForm[], tax: TaxForm): Parsed {
 }
 
 
-export function LineEditor({ line, parsed, index, count, changed = false, versionTag = null, errors, locked, change, move, duplicate, remove }: {
+export function LineEditor({ line, parsed, index, count, changed = false, versionTag = null, errors, locked, change, move, duplicate, remove, focus = false }: {
+  /** VoiceOver focus moves to this line's heading when it appears (just added from saved rates, Q-190). */
+  focus?: boolean
   line: LineForm; parsed: EstimateLine; index: number; count: number; changed?: boolean; errors: Record<string, string>; locked: boolean
   /** How this line differs from the version being revised (R-21). */
   versionTag?: LineChange | null
@@ -75,7 +77,7 @@ export function LineEditor({ line, parsed, index, count, changed = false, versio
     <GoCard>
       <XStack justifyContent="space-between" alignItems="center" gap="$2" flexWrap="wrap">
         <XStack gap="$2" alignItems="center">
-          <Section>{`Line ${n}`}</Section>
+          <Section focus={focus}>{`Line ${n}`}</Section>
           {changed ? <Tag label="Just changed" /> : null}
           {versionTag?.kind === 'new' ? <Tag label="New" flag /> : null}
           {versionTag?.kind === 'changed' ? <Tag label="Changed" flag /> : null}

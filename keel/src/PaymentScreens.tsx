@@ -172,10 +172,8 @@ export function RecordedNotice({ invoice, recorded, onUndone, onDismiss }: {
       ? `Payment recorded, ${money(recorded.amount)}, manual. Balance still due ${money(invoice.balance)}.`
       : `Refund recorded: ${money(recorded.amount)}, manual.`
     AccessibilityInfo.announceForAccessibility(spoken)
-    // It stays until dismissed while VoiceOver is on (M-15); otherwise it goes after a few seconds.
-    let timer: ReturnType<typeof setTimeout> | undefined
-    void AccessibilityInfo.isScreenReaderEnabled().then((on) => { if (!on) timer = setTimeout(onDismiss, 8000) })
-    return () => { if (timer) clearTimeout(timer) }
+    // It stays, with Undo, until Done or until the operator leaves the invoice; no timer, for everyone (PM, 2026-12-14;
+    // WCAG 2.2.1; accessibility-review §9, finding 7). A recorded payment can still be deleted later, with an audit line.
   }, [recorded.id])
 
   async function undo() {

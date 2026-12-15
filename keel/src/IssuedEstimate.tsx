@@ -342,7 +342,7 @@ export function IssuedView({ draft, justIssued, locked = false, freeJob = false,
     try {
       if (stop) await stopReminders(draft.id)
       else await dismissPrompt(draft.id, dismissalCounts(freeJob))
-      AccessibilityInfo.announceForAccessibility(stop ? 'Costs reminders stopped.' : 'Dismissed.')
+      AccessibilityInfo.announceForAccessibility(stop ? 'Costs reminders turned off.' : 'Dismissed.')
       await reloadCosts()
     } catch (e) {
       Alert.alert('That didn’t save', e instanceof Error ? e.message : 'Try again.')

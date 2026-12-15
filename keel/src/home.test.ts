@@ -48,7 +48,7 @@ test('D-68: a dismissed costs card leaves Needs action; costs or a refund also c
   assert.equal(needsAction([job({ invoice: inv({ status: 'refunded' }) })], 0, none, NOW).length, 0)
 })
 
-test('D-49/D-70: Stop reminding me after 3 counted; reminders off hides all but the free job', () => {
+test('D-49/D-70: Turn off reminders after 3 counted; reminders off hides all but the free job', () => {
   const paid = job({ invoice: inv({}) })
   assert.deepEqual(needsAction([paid], 0, { ...none, counted: 3 }, NOW)[0], { kind: 'noCosts', jobId: paid.id, canStop: true, free: false })
   assert.equal(needsAction([paid], 0, { ...none, remindersOff: true }, NOW).length, 0)

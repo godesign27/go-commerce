@@ -2,6 +2,7 @@
 // the database (drafts.ts). No Supabase table yet [TBD — eng lead]. A cost can be saved with no job ("Not sure yet",
 // S-53) and linked later.
 import { getDatabase, readFlag, writeFlag } from './drafts'
+import { releaseReceipts } from './receipts'
 import { COST_CATEGORIES, costProblem, MAX_COST_NOTE, MAX_SUPPLIER, type Cost, type CostCategory, type CostInput } from './costs'
 
 type CostRow = {
@@ -62,12 +63,22 @@ export async function editCost(cost: Cost, input: CostInput, now = Date.now()): 
       cost.id, JSON.stringify(row), now)
     await txn.runAsync('UPDATE job_costs SET amount = ?, paid_on = ?, supplier = ?, note = ?, category = ?, edited_at = ? WHERE id = ?',
       ...values, now, cost.id)
-    // The earlier photo's file is kept (the history row points at it); only the cost's link changes.
+    // The history row keeps the earlier photo's name and SHA-256; its file is removed below if no live cost uses it.
     if (input.receipt !== undefined) {
       await txn.runAsync('UPDATE job_costs SET receipt_path = ?, receipt_sha256 = ? WHERE id = ?',
         input.receipt?.file ?? null, input.receipt?.sha256 ?? null, cost.id)
     }
   })
+  if (input.receipt !== undefined && cost.receipt && cost.receipt.file !== input.receipt?.file) await releaseUnused([cost.receipt.file])
+}
+
+/** Deletes receipt files no live cost uses (PM, 2026-12-14: "Delete when no cost uses it"; D-58). */
+export async function releaseUnused(candidates: readonly (string | null | undefined)[]): Promise<void> {
+  if (!candidates.some(Boolean)) return
+  const db = await getDatabase()
+  const rows = await db.getAllAsync<{ receipt_path: string | null }>(
+    'SELECT receipt_path FROM job_costs WHERE deleted_at IS NULL AND receipt_path IS NOT NULL')
+  releaseReceipts(candidates, rows.map((r) => r.receipt_path))
 }
 
 /** Delete a cost (R-36, the G-08 pattern): it stops counting but is kept, marked deleted, with an audit entry. */
@@ -80,6 +91,8 @@ export async function deleteCost(cost: Cost, now = Date.now()): Promise<void> {
       cost.id, JSON.stringify(row), now)
     await txn.runAsync('UPDATE job_costs SET deleted_at = ? WHERE id = ?', now, cost.id)
   })
+  // The deleted cost and its audit entry keep the photo's name and SHA-256; the image goes once no live cost uses it.
+  if (cost.receipt) await releaseUnused([cost.receipt.file])
 }
 
 /** Link a cost to a job (S-53 AC 3), or move it to another job. Audited like an edit: the earlier values are kept. */
@@ -113,7 +126,7 @@ export async function dismissPrompt(draftId: number, counts: boolean, now = Date
   await db.runAsync('INSERT OR IGNORE INTO job_cost_prompts (draft_id, dismissed_at, counted) VALUES (?, ?, ?)', draftId, now, counts ? 1 : 0)
 }
 
-/** Stop reminding me (D-49). It dismisses this job's card too. Turned back on in My Biz [H]. */
+/** Turn off reminders (D-49). It dismisses this job's card too. Turned back on in My Biz [H]. */
 export async function stopReminders(draftId: number): Promise<void> {
   await dismissPrompt(draftId, true)
   await writeFlag(REMINDERS_OFF, true)

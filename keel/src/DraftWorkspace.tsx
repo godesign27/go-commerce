@@ -6,7 +6,8 @@ import { AskAI, askAIAction } from './AskAI'
 import { TabBar, type Tab } from './TabBar'
 import { CaptureFlow, type CaptureResult } from './CaptureFlow'
 import { BusinessProfileScreen } from './BusinessProfileScreen'
-import { AlreadyIssued, DraftConflict, discardRevision, issueEstimate, listDrafts, loadDraft, loadProfile, saveDraft, startRevision, storeProfile, validateDraft, type LocalDraft } from './drafts'
+import { AlreadyIssued, DraftConflict, discardRevision, issueEstimate, listDrafts, loadDraft, loadProfile, readFlag, saveDraft, startRevision, storeProfile, validateDraft, writeFlag, type LocalDraft } from './drafts'
+import { WelcomeProCard } from './WelcomeProCard'
 import { changeText, compareVersions, stateLabel } from './versions'
 import { IssueConfirm, IssuedView } from './IssuedEstimate'
 import { InvoiceDraftScreen, IssuedInvoiceView } from './InvoiceScreens'
@@ -43,9 +44,12 @@ import { JobSummary } from './JobSummary'
 import { money } from './money'
 import { APP_NAME } from './practice'
 import {
-  Amount, Body, Field, Greeting, Helper, KeelMark, ListGroup, ListRow, MoneyRow, Notice, Overline, Screen, SheetTitle, Tag, Title, useColors,
+  Amount, Body, Field, Greeting, Helper, KeelMark, ListGroup, ListRow, MoneyRow, Notice, Overline, SavedNotice, Screen, SheetTitle, Tag, Title, useColors,
   useRegularWidth,
 } from './ui'
+
+/** The welcome-to-Pro slideshow was closed (D-99) [H — prototype: kept on this phone, not the account]. */
+const PRO_SLIDES_CLOSED = 'pro_slides_closed'
 
 // ─── Saved drafts list (Home for this build) ──────────────────────────────────
 
@@ -95,6 +99,13 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
   const [upgradeSubject, setUpgradeSubject] = useState<string>()
   // Test-only Pro (development builds only, PM 2026-12-13): no free job, no AI countdown, nothing locked.
   const [testPro, setTestProState] = useState(false)
+  // Welcome-to-Pro slideshow closed (D-99, D-100). Kept on this phone: there's no account yet [H — prototype].
+  const [proSlidesClosed, setProSlidesClosed] = useState<boolean | null>(null)
+  useEffect(() => { void readFlag(PRO_SLIDES_CLOSED).then(setProSlidesClosed) }, [])
+  async function closeProSlides() {
+    setProSlidesClosed(true)
+    await writeFlag(PRO_SLIDES_CLOSED, true)
+  }
   // Invoices (R-22 to R-24, R-33): the list, the one open, and the Invoices filter (Unpaid by default).
   const [invoices, setInvoices] = useState<Invoice[]>()
   const [invoiceView, setInvoiceView] = useState<{ invoice: Invoice; justIssued: boolean; back?: LocalDraft }>()
@@ -109,6 +120,9 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
   async function changeTestPro(on: boolean) {
     await setTestPro(on)
     setTestProState(on)
+    // Turning test Pro on stands in for subscribing; doing it again after turning it off is re-subscribing, which shows
+    // the slideshow once more (D-100) [H — prototype].
+    if (on) { await writeFlag(PRO_SLIDES_CLOSED, false); setProSlidesClosed(false) }
     setUpgrade(undefined)
     setUpgradeSubject(undefined)
     setNotice(on ? 'Pro is on for testing on this phone. Nothing was bought.' : 'Test Pro is off. You’re back on Free.')
@@ -551,7 +565,7 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
             <>
               {/* [H] Greeting wording follows DESIGN.md; Keel's copy deck has no Home greeting yet. */}
               <Greeting>{drafts && drafts.length > 0 ? 'Welcome back' : `Welcome to ${APP_NAME}`}</Greeting>
-              {notice ? <Helper live>{notice}</Helper> : null}
+              {notice ? <SavedNotice>{notice}</SavedNotice> : null}
               <PlanCard freeJob={freeJob?.title ?? null} aiLeft={aiLeft} onPro={() => setUpgrade('plan')}
                 onOpenFreeJob={freeJob ? () => { setNotice(''); setLastFree(false); setEditing(freeJob) } : undefined} />
               <NeedsActionSection items={homeItems} jobTitle={jobTitle}
@@ -560,6 +574,8 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
                 onAddCost={(id) => { const j = costJobs.find((x) => x.draftId === id); if (j) { setNotice(''); setCosting({ kind: 'add', job: j }) } }}
                 onDismissCosts={(id, free) => void dismissHomeCosts(id, free)}
                 onStopCosts={(id) => void dismissHomeCosts(id, false, true)} />
+              {/* R-79, DD-92: directly below Needs action, above This month. Prototype: test Pro only. */}
+              {testPro && proSlidesClosed === false ? <WelcomeProCard onClose={() => void closeProSlides()} /> : null}
               <ThisMonthCard cash={monthCash} outstanding={monthOutstanding} overdue={monthOverdue} />
               {list}
               {/* Someone with nothing saved yet sees the whole path once, drawn as steps [H]. */}
@@ -583,21 +599,24 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
             <>
               <HowItWorks title={`How ${APP_NAME} works`} />
               {/* R-61: My Biz → Help → Show tips again. Confirmation copy [H]. */}
-              {notice ? <Helper live>{notice}</Helper> : null}
+              {notice ? <SavedNotice>{notice}</SavedNotice> : null}
               <GoButton label="Show tips again" variant="secondary" size="md" icon={<ButtonIcon name="lightbulb" />}
                 onPress={() => void resetTips().then(() => setNotice('Tips will show again as you open each screen.'))} />
             </>
           )}
           {shown === 'My Biz' && planOpen && (
             <>
-              {notice ? <Helper live>{notice}</Helper> : null}
+              {notice ? <SavedNotice>{notice}</SavedNotice> : null}
               <PlanDetail aiLeft={aiLeft} freeJob={freeJob?.title ?? null} onPro={() => setUpgrade('plan')}
-                testPro={testPro} onTestPro={testProAvailable ? (on) => void changeTestPro(on) : undefined} />
+                testPro={testPro} onTestPro={testProAvailable ? (on) => void changeTestPro(on) : undefined}
+                onShowProSlides={() => void writeFlag(PRO_SLIDES_CLOSED, false).then(() => {
+                  setProSlidesClosed(false); setPlanOpen(false); setTab('Home')
+                })} />
             </>
           )}
           {shown === 'My Biz' && !helpOpen && !planOpen && (
             <>
-              {notice ? <Helper live>{notice}</Helper> : null}
+              {notice ? <SavedNotice>{notice}</SavedNotice> : null}
               <ListGroup>
                 <ListRow icon="building.2" title="Business profile" detail={profile ? profile.name : 'Not set up yet. It goes on every estimate.'}
                   extra={profile ? undefined : <Tag label="Set up" flag />} onPress={() => setProfileOpen(true)} />
@@ -610,7 +629,7 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
                   detail={(() => { const n = rates.filter((r) => r.archivedAt === null).length; return n ? `${n} saved · drafts are priced from these` : 'Add your prices so drafts can use them' })()}
                   onPress={() => { setNotice(''); setRateNotice(''); setRateView({ kind: 'list' }) }} />
                 <ListRow icon="sparkles" title="Ask AI" detail="How to do something, or about your jobs" onPress={() => setAsking(true)} />
-                {/* D-49: "Stop reminding me" can be turned back on here [H — copy]. Shown only while they're off. */}
+                {/* D-49: "Turn off reminders" can be turned back on here [H — copy]. Shown only while they're off. */}
                 {costRemindersOff && (
                   <ListRow icon="bell.slash" title="Costs reminders are off" detail="Turn them back on to be reminded when a job is paid with no costs"
                     onPress={() => void setRemindersOff(false).then(() => { setCostRemindersOff(false); setNotice('Costs reminders are back on.') })} />
@@ -720,8 +739,10 @@ function FreeBanner({ onPro }: { onPro: () => void }) {
 }
 
 /** My Biz → Plan. */
-function PlanDetail({ aiLeft, freeJob, onPro, testPro = false, onTestPro }: {
+function PlanDetail({ aiLeft, freeJob, onPro, testPro = false, onTestPro, onShowProSlides }: {
   aiLeft?: number; freeJob: string | null; onPro: () => void
+  /** D-99: the slideshow stays reachable from My Biz → Plan. Label "What Pro gives you" [H — ux-lead]. */
+  onShowProSlides?: () => void
   /** Development builds only: Pro switched on for testing (PM, 2026-12-13). Copy [H — ux-lead]. */
   testPro?: boolean; onTestPro?: (on: boolean) => void
 }) {
@@ -734,6 +755,7 @@ function PlanDetail({ aiLeft, freeJob, onPro, testPro = false, onTestPro }: {
         </XStack>
         <Body>Pro is on for testing on this phone. Every job can be started, issued and shared.</Body>
         <Helper>Nothing was bought. This switch is only in test builds, never in the App Store app.</Helper>
+        {onShowProSlides && <GoButton label="What Pro gives you" variant="secondary" size="md" icon={<ButtonIcon name="star.circle.fill" />} onPress={onShowProSlides} />}
         {onTestPro && <GoButton label="Turn off test Pro" variant="secondary" size="md" icon={<ButtonIcon name="xmark.circle" />} onPress={() => onTestPro(false)} />}
       </GoCard>
     )
@@ -1159,7 +1181,7 @@ function DraftEditor({ profile, saveProfile, existing, start, customers = [], ra
           setScrollToKey(null)
           void AccessibilityInfo.isReduceMotionEnabled().then((still) => scrollRef.current?.scrollTo({ y: Math.max(0, y), animated: !still }))
         } : undefined}>
-        <LineEditor line={line} parsed={parsed.lines[index]} index={index} count={lines.length}
+        <LineEditor focus={line.key === scrollToKey} line={line} parsed={parsed.lines[index]} index={index} count={lines.length}
           changed={changed.includes(line.key)} versionTag={versionDiff?.lines[index] ?? null}
           errors={parsed.errors} locked={saving || readOnly}
           change={(patch) => changeLine(line.key, patch)}
