@@ -31,24 +31,21 @@ export function proSlides(briefingLive: boolean): ProSlide[] {
   ]
 }
 
-const words = (text: string) => text.split(/\s+/).filter(Boolean).length
-
 /**
- * How long a slide stays before moving on, in ms (DD-92 (1)): 2 s to find the card plus its words (title, line and the
- * "Show me" label; not the overline) at 120 words a minute, rounded up to a whole second, never under 8 s; 1.5 times
- * longer at accessibility text sizes [H — ux-lead; to test in Phase 0, Q-168].
+ * Each slide stays 10 seconds, then the next one shows, looping back to the first after the last (PM, 2026-12-15:
+ * "cycle after 10 seconds or the user can swipe"; replaces DD-92's per-slide timing and D-107's single pass).
  */
-export function slideInterval(slide: ProSlide, largeText = false): number {
-  const count = words(slide.title) + words(slide.line) + (slide.showMe ? 2 : 0)
-  const seconds = Math.max(8, 2 + Math.ceil(count / 2))
-  return Math.round(seconds * (largeText ? 1.5 : 1) * 1000)
+export const SLIDE_MS = 10_000
+
+/** The slide after `index` (or before, with -1), wrapping round at either end. */
+export function stepSlide(index: number, count: number, by: 1 | -1): number {
+  return (index + by + count) % count
 }
 
 /**
- * Whether the slides move on by themselves (DD-92 (4)): never with VoiceOver or Switch Control on; with Reduce Motion on
- * only after the user chooses Play; otherwise until paused. It stops after the last slide: no loop (DD-92 (6)).
+ * Whether the slides move on by themselves: always, except while a finger is on the card (so "Show me" can be tapped,
+ * D-103) and with VoiceOver on, where a slide must never change while it's being read (R-79 AC 8).
  */
-export function autoAdvance(state: { index: number; count: number; paused: boolean; screenReader: boolean; reduceMotion: boolean; playChosen: boolean }): boolean {
-  if (state.screenReader || state.paused || state.index >= state.count - 1) return false
-  return !state.reduceMotion || state.playChosen
+export function autoAdvance(state: { holding: boolean; screenReader: boolean }): boolean {
+  return !state.holding && !state.screenReader
 }

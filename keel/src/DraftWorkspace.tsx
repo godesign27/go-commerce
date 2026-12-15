@@ -7,7 +7,7 @@ import { TabBar, type Tab } from './TabBar'
 import { CaptureFlow, type CaptureResult } from './CaptureFlow'
 import { BusinessProfileScreen } from './BusinessProfileScreen'
 import { AlreadyIssued, DraftConflict, discardRevision, issueEstimate, listDrafts, loadDraft, loadProfile, readFlag, saveDraft, startRevision, storeProfile, validateDraft, writeFlag, writeNumber, type LocalDraft } from './drafts'
-import { PRO_SLIDE_INDEX, PRO_SLIDES_PAUSED, WelcomeProCard } from './WelcomeProCard'
+import { PRO_SLIDE_INDEX, WelcomeProCard } from './WelcomeProCard'
 import { changeText, compareVersions, stateLabel } from './versions'
 import { IssueConfirm, IssuedView } from './IssuedEstimate'
 import { InvoiceDraftScreen, IssuedInvoiceView } from './InvoiceScreens'
@@ -104,7 +104,7 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
   const [homeTipShowing, setHomeTipShowing] = useState(false)
   /** Shows the slideshow again from the first slide, moving (D-99, D-100). */
   async function reopenProSlides() {
-    await Promise.all([writeFlag(PRO_SLIDES_CLOSED, false), writeNumber(PRO_SLIDE_INDEX, 0), writeFlag(PRO_SLIDES_PAUSED, false)])
+    await Promise.all([writeFlag(PRO_SLIDES_CLOSED, false), writeNumber(PRO_SLIDE_INDEX, 0)])
     setProSlidesClosed(false)
   }
   useEffect(() => { void readFlag(PRO_SLIDES_CLOSED).then(setProSlidesClosed) }, [])
