@@ -526,6 +526,18 @@ export async function writeFlag(name: string, on: boolean): Promise<void> {
   await db.runAsync('INSERT OR REPLACE INTO keel_flags (name, value) VALUES (?, ?)', name, on ? 1 : 0)
 }
 
+/** A small number kept on this device, such as which welcome-to-Pro slide was last shown. */
+export async function readNumber(name: string): Promise<number | null> {
+  const db = await getDatabase()
+  const row = await db.getFirstAsync<{ value: number }>('SELECT value FROM keel_flags WHERE name = ?', name)
+  return row?.value ?? null
+}
+
+export async function writeNumber(name: string, value: number): Promise<void> {
+  const db = await getDatabase()
+  await db.runAsync('INSERT OR REPLACE INTO keel_flags (name, value) VALUES (?, ?)', name, Math.trunc(value))
+}
+
 /** The business profile on this device, or null before it's set up. */
 export async function loadProfile(): Promise<BusinessProfile | null> {
   const db = await getDatabase()
