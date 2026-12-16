@@ -853,7 +853,8 @@ their visible labels as names; "Quantity missing" is read with the line.
    empty) → "Pro · 1 of N", M-51.
 4. **Each slide stays 10 seconds, then the next shows** → M-52, M-53, M-54, M-55, M-56 (R-79's order, D-98) → back to
    M-51, and round again (the PM, 2026-12-15; DD-105, PRD D-111). **Swipe sideways** for the next slide or the one
-   before. There are no Back, Next, Done, Play or Pause buttons. *Until 2026-12-15 it played once, each slide for its
+   before, or **tap the right or left half of the picture** (the PM, 2026-12-16, "Add the tap"; Q-203). There are no Back,
+   Next, Done, Play or Pause buttons. *Until 2026-12-15 it played once, each slide for its
    own interval, paused on a touch or focus and resumed only on Play.* Our additions [H]:
    - **A finger held on the card** stops it changing; lifting it gives the slide a fresh 10 seconds.
    - **VoiceOver on:** it never moves by itself; swiping up or down on the slide steps through them ("2 of 6").
