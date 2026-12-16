@@ -1046,7 +1046,7 @@ Added 2026-12-11 (design doc §11 Q-150 to Q-157; iPad two columns built, DD-91,
   - **Q-167** ~~PM to confirm no auto-advance~~ **Closed 2026-12-12: the PM, "Auto-advance"**; DD-92 revised. The briefing-slide half of the question stays open (Q-158).
   - **Q-168** Auto-advance timing ~~and the stop-for-good rule~~, tested in Phase 0 — Research. *2026-12-15: now 10 seconds a slide, looping (DD-105).*
 - **New, 2026-12-16 (slideshow redesign, design doc DD-105; PRD D-111; findings in `accessibility-review.md` §2.7):**
-  - **Q-203** A single-tap way to change slide — PM.
+  - **Q-203** ~~A single-tap way to change slide~~ **Closed 2026-12-16: the PM, "Add the tap"**; tap the right or left half of the picture.
   - **Q-204** Whether it stops for Switch Control, Voice Control and keyboard users (PRD D-111, OQ-57 (7)) — PM, eng lead.
   - **Q-205** Whether 10 seconds, with a held finger for longer, is enough — PM, Research.
   - **Q-206** Whether it still moves on by itself with Reduce Motion — PM.

@@ -215,8 +215,8 @@ or with assistive technology. The findings are for the PM to decide; the design 
 answer to PRD OQ-57 (7), "is this adequate?".
 
 **Judgement.** VoiceOver users are served well. The weak spot is everyone else who needs more time or can't swipe: the
-card **meets WCAG 2.2.2, but only through the X**, and on our reading it **doesn't meet WCAG 2.5.1** (Level A), so it
-falls short of R-52's bar until SL-1 is settled. That's acceptable in a test build, not in a release.
+card **meets WCAG 2.2.2, but only through the X**. *Updated 2026-12-16:* SL-1 is fixed (the PM, "Add the tap"), so the
+swipe now has a single-tap alternative (WCAG 2.5.1, Level A). Until then, on our reading, the card didn't meet it.
 
 **What works, as built**
 - **The X** is on every slide, 44 pt, named "Close", with the hint "Hides these messages about Pro." Voice Control can
@@ -237,15 +237,14 @@ falls short of R-52's bar until SL-1 is settled. That's acceptable in a test bui
 
 | # | Severity | What's weaker | Breaks | Proposed fix [H] | Open item |
 |---|---|---|---|---|---|
-| SL-1 | **Major** | **Swiping is the only way for a sighted touch user to change slide.** VoiceOver's actions don't help them. The card does reach every slide by itself, but the user can't go back to one, or on to one, when they want to: up to 50 seconds' wait to see a slide again. Hard with a tremor, gloves, a mounted phone or a head pointer. | WCAG 2.5.1 Pointer Gestures (A): the card reads the direction of the movement, so a swipe is a path-based gesture, and it isn't essential. Read as a plain drag it's 2.5.7 Dragging Movements (AA) instead, which also asks for a single-pointer way. Auto-advance isn't a way for the user to operate it, so we don't count it | A tap does the same with no new buttons: right side of the picture for the next slide, left side for the one before. Or make the "n of 6" counter a 44 pt tap for the next | Q-203 |
+| SL-1 | ~~**Major**~~ **Fixed 2026-12-16** (Q-203, the PM: "Add the tap"): a tap on the right half of the picture shows the next slide, the left half the one before, both wrapping. Checked by touch on the iPhone simulator; Voice Control, Switch Control and a keyboard aren't checked (§6) | *As found:* **Swiping is the only way for a sighted touch user to change slide.** VoiceOver's actions don't help them. The card does reach every slide by itself, but the user can't go back to one, or on to one, when they want to: up to 50 seconds' wait to see a slide again. Hard with a tremor, gloves, a mounted phone or a head pointer. | WCAG 2.5.1 Pointer Gestures (A): the card reads the direction of the movement, so a swipe is a path-based gesture, and it isn't essential. Read as a plain drag it's 2.5.7 Dragging Movements (AA) instead, which also asks for a single-pointer way. Auto-advance isn't a way for the user to operate it, so we don't count it | A tap does the same with no new buttons: right side of the picture for the next slide, left side for the one before. Or make the "n of 6" counter a 44 pt tap for the next | Q-203 |
 | SL-2 | **Major** | **Switch Control, Voice Control and keyboard focus don't stop it.** The hold works only with a finger. A scan or a spoken command can take longer than 10 seconds; "Show me" then belongs to another slide (M-53's opens New, M-54's an estimate) or is gone (M-55), taking focus with it. Whether a keyboard or a switch can step the slides at all is unchecked (§6). PRD D-103 (1) had focus pause it; D-111 reads the PM's "It's always playing" as replacing that, though the PM wasn't asked about these users. | WCAG 2.2.1, 2.4.3; 2.1.1 if the keyboard can't step the slides | Don't move on while Switch Control is on, or while keyboard focus is in the card. React Native doesn't report Switch Control, so it needs a small native check [H — eng]. Voice Control may not be detectable [H — eng]; SL-1's tap and SL-3's longer time help there | Q-204 |
 | SL-3 | **Major** | **10 seconds is short for four of the six slides.** By our own allowance (2 seconds to find the card, then 120 words a minute, sized for less confident readers, D-10), M-53 needs 13 s, M-54 and M-55 15 s, M-56 "Coming later" 12 s; the live M-56 about 21 s. At 10 seconds M-54 and M-55 need about 195 words a minute. Larger text gets no longer. The loop softens this: a missed slide comes round again. | WCAG 2.2.1 Timing Adjustable (A): at risk, since the only extension is the hold (SL-4); R-52 | About 15 seconds for M-53 to M-56, longer at accessibility text sizes; or shorter lines | Q-205, Q-168 |
 | SL-4 | **Major** (2.2.2 is met) | **No visible way to pause.** WCAG 2.2.2 asks for pause, stop **or hide**, and the X hides the card, so it's met for anyone who can reach the X. But it's all or nothing: someone distracted by movement must close the messages to stop them, and they move again when reopened. Extra reading time means holding a finger down or swiping back, and nothing says so; a long hold is hard for some people and covers part of the card. With a loop, the movement beside Needs action never ends until the card is closed. | WCAG 2.2.2 (A): met through hide; usability for attention and cognitive needs | Without a Play button: stop after one or two full rounds; or let a tap on the text keep that slide until the next swipe, as D-103 first had it | Q-205 |
 | SL-5 | Minor | **Reduce Motion still moves on by itself.** The slide-in is gone, but the picture and text still swap every 10 seconds. People who turn this on often want less change, not only less sliding. DD-92 had it wait for the user. | No WCAG AA failure (2.3.3 is AAA and about the animation, which is removed) | With Reduce Motion on, change only when the user swipes or taps. Needs SL-1 | Q-206 |
 | SL-6 | Minor | **VoiceOver details.** After a step, the code announces "2 of 6. {title}" and the element's value and name change too, so it may be said twice. After the X, focus isn't moved, so it may land anywhere. The "Pro · n of 6" line isn't a header, so the rotor can't reach the card. | WCAG 2.4.3, 1.3.1 | Keep one of the two announcements; move focus to the next item on Home after the X; give the counter the header trait | For eng, after a device check (§6) |
 
-**If only one thing changes,** make it SL-1: one small addition, no visible button, and it closes the clearest WCAG
-failure. SL-2 comes next.
+**SL-1, the one we asked for first, is fixed (2026-12-16).** SL-2 comes next.
 
 **History (DD-92; superseded 2026-12-15 by DD-105).** From 2026-12-12 to 2026-12-15 this section specified: an interval
 per slide from its word count (8 to 17 s, about 73 s in one pass, 1.5 times longer at accessibility text sizes); a visible
@@ -377,8 +376,9 @@ its main action without scrolling at AX5 (§6).
   restarted on every change, run only while the app is `active` (`AppState`), at least half the card is on screen and no
   tip is over it; never while a finger is on the card or `isScreenReaderEnabled()` is true, and stopped on
   `screenReaderChanged`; no slide-in with `isReduceMotionEnabled()`; the slide as one `adjustable` element; illustrations
-  hidden from VoiceOver; not a live region; a horizontal swipe that doesn't block Home's vertical scroll. **Don't build
-  SL-1 to SL-5's fixes until the PM decides** (Q-203 to Q-206); SL-6 can be fixed after a device check. *Until
+  hidden from VoiceOver; not a live region; a horizontal swipe that doesn't block Home's vertical scroll. SL-1's tap is built
+  (2026-12-16): each half of the picture is a button named "Previous" or "Next" [H], hidden while VoiceOver is on; a hold
+  over 350 ms doesn't count as a tap. **Don't build SL-2 to SL-5's fixes until the PM decides** (Q-204 to Q-206); SL-6 can be fixed after a device check. *Until
   2026-12-15 this note described DD-92's card: a timer per slide, Pause and Play, Back, Next and Done, no loop, never
   started under Switch Control, and waiting for Play with Reduce Motion.*
 

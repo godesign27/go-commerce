@@ -1,5 +1,6 @@
 // Welcome-to-Pro slideshow card on Home (PRD R-79; D-94 to D-110; design doc DD-92, DD-104; ux-copy §3.17). PROTOTYPE,
-// test builds only (rules in proSlides.ts). PM, 2026-12-15: no Back, Next, Play or Pause; swipe between slides; an
+// test builds only (rules in proSlides.ts). PM, 2026-12-15: no Back, Next, Play or Pause; swipe between slides, or tap
+// the left or right half of the picture (PM, 2026-12-16); an
 // "x" in the top right closes it; it always moves on after 10 seconds and loops.
 // Kept so it works for everyone [H]: a finger held on the card stops it changing (so "Show me" can be tapped, D-103);
 // with VoiceOver on it never moves by itself, and swiping up or down steps through the slides (an adjustable element);
@@ -123,7 +124,7 @@ export function WelcomeProCard({ onClose, onShowMe, covered = false }: {
           ))}
           <Animated.View style={{ transform: [{ translateX: shift }] }}>
             <SlideBody slide={slide} count={slides.length} index={index}
-              onStep={(by) => go(by, true)} onShowMe={() => onShowMe(slide.id)} />
+              tapNames={!screenReader} onStep={(by) => go(by, true)} onShowMe={() => onShowMe(slide.id)} />
           </Animated.View>
         </YStack>
       </GoCard>
@@ -131,12 +132,20 @@ export function WelcomeProCard({ onClose, onShowMe, covered = false }: {
   )
 }
 
-function SlideBody({ slide, index, count, onStep, onShowMe }: {
-  slide: ProSlide; index?: number; count?: number; onStep?: (by: 1 | -1) => void; onShowMe?: () => void
+function SlideBody({ slide, index, count, tapNames = false, onStep, onShowMe }: {
+  slide: ProSlide; index?: number; count?: number; tapNames?: boolean; onStep?: (by: 1 | -1) => void; onShowMe?: () => void
 }) {
   return (
     <YStack gap="$3">
-      <ProIllustration id={slide.id} />
+      <View>
+        <ProIllustration id={slide.id} />
+        {onStep ? (
+          <View style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, flexDirection: 'row' }}>
+            <TapHalf name="Previous" named={tapNames} onTap={() => onStep(-1)} />
+            <TapHalf name="Next" named={tapNames} onTap={() => onStep(1)} />
+          </View>
+        ) : null}
+      </View>
       {/* One adjustable element for VoiceOver: swipe up or down to step through the slides. */}
       <YStack gap="$3" accessible={!!onStep} accessibilityRole="adjustable"
         accessibilityLabel={`${slide.title}. ${slide.line}`}
@@ -149,5 +158,18 @@ function SlideBody({ slide, index, count, onStep, onShowMe }: {
       </YStack>
       {slide.showMe ? <GoButton label="Show me" variant="secondary" size="md" onPress={onShowMe ?? (() => undefined)} /> : null}
     </YStack>
+  )
+}
+
+/**
+ * Half of the picture: a tap goes back (left) or on (right), so swiping isn't the only way (WCAG 2.5.1; SL-1, Q-203; PM
+ * 2026-12-16, "Add the tap"). A long hold only holds the slide: lifting the finger doesn't change it. Named for Voice
+ * Control and Switch Control [H]; hidden from VoiceOver, which steps through the slide's adjustable text instead.
+ */
+function TapHalf({ name, named, onTap }: { name: string; named: boolean; onTap: () => void }) {
+  return (
+    <Pressable onPress={onTap} onLongPress={() => undefined} delayLongPress={350} style={{ flex: 1 }}
+      accessible={named} accessibilityElementsHidden={!named} importantForAccessibility={named ? 'yes' : 'no-hide-descendants'}
+      accessibilityRole="button" accessibilityLabel={name} />
   )
 }

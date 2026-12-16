@@ -777,6 +777,7 @@ R-44 and D-92 make true. M-56 never says the briefing is on, and its action only
 | Overline | "Pro · {n} of {N}" (N counts only the slides shown; today six, "of 6", with M-56 as "Coming later") [H] |
 | Close, top right | An X (`xmark`), no visible word (the PM, 2026-12-15) |
 | VoiceOver and Voice Control, the X | Name **"Close"**; hint **"Hides these messages about Pro."** [H] |
+| Voice Control and Switch Control, the halves of the picture (no visible word; hidden from VoiceOver; added 2026-12-16) | Left **"Previous"**, right **"Next"** [H] |
 | VoiceOver, the slide (title and line read as one adjustable element) | Name "{title}. {line}"; value **"{n} of {N}"**; hint **"Swipe up or down for the other messages about Pro."** [H] |
 | VoiceOver, after a step | "{n} of {N}. {title}" announced [H] |
 | Illustrations | No text, and hidden from VoiceOver: the title and line carry the meaning [H] |
@@ -823,8 +824,8 @@ pm-lead *(done: "Show me" is on M-52 to M-54 only)*. The My Biz → Plan row it 
 
 **Changed by the PM, later on 2026-12-15 (DD-105; PRD D-111).** The buttons above are retired; no slide's title or line
 changed. There's no Play to resume and no Done: the card is **seen once the X closes it**, and it still never retires by
-itself. Nothing on screen says a swipe changes the slide or that holding a finger stops it; whether to say so is part of
-Q-203 and Q-205. Each slide now has an illustration, all placeholders [H] (Q-207):
+itself. Nothing on screen says a swipe or a tap on the picture changes the slide, or that holding a finger stops it; whether to
+say so is part of Q-205 (Q-203, the tap, was built on 2026-12-16). Each slide now has an illustration, all placeholders [H] (Q-207):
 
 | Slide | Illustration (decorative) |
 |---|---|
