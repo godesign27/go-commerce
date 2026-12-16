@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ComponentRef } from 'react'
 import { AccessibilityInfo, KeyboardAvoidingView, Pressable, ScrollView, Text as RNText, TextInput, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { useSideInsets } from './sideInsets'
 import { XStack, YStack, useTheme } from 'tamagui'
 import { SymbolView } from 'expo-symbols'
 import { GoButton } from '@go-commerce/mobile-design-system'
@@ -21,6 +22,7 @@ export function AskAI({ records, onAction, onClose, practice = false }: {
   practice?: boolean
 }) {
   const insets = useSafeAreaInsets()
+  const side = useSideInsets()
   const c = useColors()
   const theme = useTheme()
   const [messages, setMessages] = useState<Message[]>([{ id: 0, from: 'agent', text: askGreeting(APP_NAME) }])
@@ -52,7 +54,7 @@ export function AskAI({ records, onAction, onClose, practice = false }: {
 
   const fresh = messages.length === 1
   return (
-    <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: theme.background?.val as string }}>
+    <KeyboardAvoidingView behavior="padding" style={{ flex: 1, paddingLeft: side.left, paddingRight: side.right, backgroundColor: theme.background?.val as string }}>
       <XStack paddingTop={insets.top + 8} paddingHorizontal="$4" width="100%" maxWidth={640} alignSelf="center"
         justifyContent="space-between" alignItems="center" gap="$2">
         <SheetTitle>Ask AI</SheetTitle>

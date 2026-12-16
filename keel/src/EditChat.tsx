@@ -5,6 +5,7 @@
 import { useEffect, useRef, useState, type ComponentRef } from 'react'
 import { AccessibilityInfo, Alert, KeyboardAvoidingView, Pressable, ScrollView, Text as RNText, TextInput, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { useSideInsets } from './sideInsets'
 import { XStack, YStack, useTheme } from 'tamagui'
 import { ExpoSpeechRecognitionModule, useSpeechRecognitionEvent } from 'expo-speech-recognition'
 import { Bubble, RoundButton } from './ChatCapture'
@@ -30,6 +31,7 @@ export function EditChat({ apply, undo, canUndo, summary, onClose }: {
   onClose: () => void
 }) {
   const insets = useSafeAreaInsets()
+  const side = useSideInsets()
   const c = useColors()
   const theme = useTheme()
   const [messages, setMessages] = useState<Message[]>([{
@@ -151,7 +153,7 @@ export function EditChat({ apply, undo, canUndo, summary, onClose }: {
 
   const fresh = messages.length === 1
   return (
-    <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: theme.background?.val as string }}>
+    <KeyboardAvoidingView behavior="padding" style={{ flex: 1, paddingLeft: side.left, paddingRight: side.right, backgroundColor: theme.background?.val as string }}>
       <YStack paddingTop={insets.top + 8} paddingHorizontal="$4" width="100%" maxWidth={640} alignSelf="center" gap="$1">
         <XStack justifyContent="space-between" alignItems="center" gap="$2">
           <SheetTitle>Change this draft</SheetTitle>

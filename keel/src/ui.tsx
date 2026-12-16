@@ -14,6 +14,7 @@ import { Badge, Icon, type SFSymbol } from './icons'
 export { useColors } from './colors'
 import { useColors } from './colors'
 import { hardwareKeyboard } from './keyboard'
+import { useSideInsets, useUsableWidth } from './sideInsets'
 
 // ─── Screen shell ─────────────────────────────────────────────────────────────
 
@@ -35,7 +36,7 @@ const FOOTER_IDLE_MS = 3000
 export const REGULAR_WIDTH = 700
 
 export function useRegularWidth(): boolean {
-  return useWindowDimensions().width >= REGULAR_WIDTH
+  return useUsableWidth() >= REGULAR_WIDTH
 }
 
 export function Screen({ children, footer, actions, grouped = true, scrollRef }: {
@@ -46,6 +47,7 @@ export function Screen({ children, footer, actions, grouped = true, scrollRef }:
   actions?: ReactNode
 }) {
   const insets = useSafeAreaInsets()
+  const side = useSideInsets()
   const [footerHeight, setFooterHeight] = useState(0)
   const [actionsHeight, setActionsHeight] = useState(0)
   const [hidden, setHidden] = useState(false)
@@ -88,7 +90,7 @@ export function Screen({ children, footer, actions, grouped = true, scrollRef }:
     <YStack flex={1} backgroundColor={grouped ? '$groupedBackground' : '$background'}>
       <ScrollView ref={scrollRef} automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled"
         onScroll={footer ? onScroll : undefined} scrollEventThrottle={32}
-        contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: footerHeight + (actionsHeight ? actionsHeight + 24 : 0) + 24 }}>
+        contentContainerStyle={{ paddingLeft: side.left, paddingRight: side.right, paddingTop: insets.top + 8, paddingBottom: footerHeight + (actionsHeight ? actionsHeight + 24 : 0) + 24 }}>
         <YStack width="100%" maxWidth={640} alignSelf="center" paddingHorizontal="$4" gap="$4">
           {children}
         </YStack>
@@ -97,14 +99,14 @@ export function Screen({ children, footer, actions, grouped = true, scrollRef }:
         <Animated.View pointerEvents={hidden ? 'none' : 'box-none'}
           accessibilityElementsHidden={hidden} importantForAccessibility={hidden ? 'no-hide-descendants' : 'auto'}
           style={floating
-            ? { position: 'absolute', left: 0, right: 0, bottom: 0, height: footerHeight, transform: [{ translateY: offset }] }
-            : undefined}>
+            ? { position: 'absolute', left: side.left, right: side.right, bottom: 0, height: footerHeight, transform: [{ translateY: offset }] }
+            : { paddingLeft: side.left, paddingRight: side.right }}>
           <GoGlassFooter bottomInset={insets.bottom} onHeight={setFooterHeight}>{footer}</GoGlassFooter>
         </Animated.View>
       ) : null}
       {actions ? (
         <View pointerEvents="box-none" onLayout={(event) => setActionsHeight(event.nativeEvent.layout.height)}
-          style={{ position: 'absolute', right: 12, bottom: Math.max(insets.bottom - 8, 8) }}>
+          style={{ position: 'absolute', right: 12 + side.right, bottom: Math.max(insets.bottom - 8, 8) }}>
           {actions}
         </View>
       ) : null}

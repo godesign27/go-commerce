@@ -5,6 +5,7 @@ import { TamaguiProvider, XStack, YStack } from 'tamagui'
 import { GoButton, GoCard } from '@go-commerce/mobile-design-system'
 import { createGoConfig } from '@go-commerce/mobile-design-system/config'
 import { AskAI, askAIAction } from './src/AskAI'
+import { useUsableWidth } from './src/sideInsets'
 import { TabBar, type Tab } from './src/TabBar'
 import type { AskAction, AskRecord } from './src/askAgent'
 import { CaptureFlow } from './src/CaptureFlow'
@@ -221,7 +222,8 @@ function PracticeApp({ onExit }: { onExit: () => void }) {
   const [profileOpen, setProfileOpen] = useState(false)
   const [review, setReview] = useState(false)
   useEffect(() => setReview(false), [jobId])
-  const { width, fontScale } = useWindowDimensions()
+  const width = useUsableWidth()
+  const { fontScale } = useWindowDimensions()
   const wide = width >= 760 && fontScale < 1.65
   const job = jobs.find((item) => item.id === jobId)
   const owed = jobs.filter(isOwed)

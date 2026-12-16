@@ -5,7 +5,8 @@
 // screen-level actions uses this stack, so the actions are always in the same place.
 // Names are shown until the operator hides them; that choice is saved on this iPhone (DD-57).
 import { useEffect, useRef, useState } from 'react'
-import { AccessibilityInfo, ActivityIndicator, LayoutAnimation, Platform, Pressable, Text as RNText, View, useWindowDimensions } from 'react-native'
+import { AccessibilityInfo, ActivityIndicator, LayoutAnimation, Platform, Pressable, Text as RNText, View } from 'react-native'
+import { useUsableWidth } from './sideInsets'
 import { GlassView, isLiquidGlassAvailable } from 'expo-glass-effect'
 import { useTheme } from 'tamagui'
 import { SymbolView, type SFSymbol } from 'expo-symbols'
@@ -60,7 +61,7 @@ export function ActionStack({ actions }: { actions: StackAction[] }) {
   const [expanded, setExpanded] = useState(rememberedExpanded ?? true)
   const [reduceMotion, setReduceMotion] = useState(false)
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
-  const window = useWindowDimensions()
+  const usableWidth = useUsableWidth()
   useEffect(() => () => clearTimeout(timer.current), [])
   useEffect(() => {
     if (rememberedExpanded !== null) return
@@ -107,7 +108,7 @@ export function ActionStack({ actions }: { actions: StackAction[] }) {
     </TipAnchor>
   ))
   // Closed: one button wide, and the names pop out to the left. Open: across the screen, a name beside each icon.
-  const width = expanded ? Math.min(window.width - 24, 640) : SIZE + PAD * 2
+  const width = expanded ? Math.min(usableWidth - 24, 640) : SIZE + PAD * 2
   const shape = { borderRadius: SIZE / 2 + PAD, padding: PAD, gap: 10, width, alignItems: expanded ? 'stretch' as const : 'center' as const }
   const index = expanded ? -1 : all.findIndex((action) => action.key === named)
   const label = index < 0 ? null : (

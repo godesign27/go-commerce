@@ -6,6 +6,7 @@
 // device (keel_flags) and deleting the app resets it. Tips show in the real app only, not in sample records [H].
 import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react'
 import { AccessibilityInfo, Modal, Pressable, Text, View, useWindowDimensions } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { XStack, YStack } from 'tamagui'
 import { GoButton } from '@go-commerce/mobile-design-system'
 import { readFlag, setFlag, writeFlag } from './drafts'
@@ -61,6 +62,7 @@ export function FirstRunTips({ screen, tips, enabled = true, onShowing }: { scre
   const latest = useRef(tips)
   latest.current = tips
   const window = useWindowDimensions()
+  const insets = useSafeAreaInsets()
   const c = useColors()
 
   useEffect(() => {
@@ -101,9 +103,9 @@ export function FirstRunTips({ screen, tips, enabled = true, onShowing }: { scre
 
   if (!shown || !tip || !box) return null
   const last = index === shown.length - 1
-  const width = Math.min(window.width - 32, 360)
+  const width = Math.min(window.width - insets.left - insets.right - 32, 360)
   const centre = box.x + box.width / 2
-  const left = Math.max(16, Math.min(centre - width / 2, window.width - 16 - width))
+  const left = Math.max(insets.left + 16, Math.min(centre - width / 2, window.width - insets.right - 16 - width))
   const below = box.y + box.height / 2 < window.height / 2
   // A control taller than 40% of the screen (the estimate preview) has no room beside it: the tip sits just inside
   // its top, with no arrow, and the ring still shows what it's about.
