@@ -22,8 +22,8 @@ export function proSlides(briefingLive: boolean): ProSlide[] {
     // D-34: a fair-use limit exists, so never "unlimited".
     { id: 'M-53', title: 'AI drafts, no countdown', line: 'Talk or type a job and Keel drafts the estimate. There’s no drafts-left count on Pro.', showMe: true },
     // D-84: the deposit is optional; no amount or percentage.
-    { id: 'M-54', title: 'Send estimates as a link', line: 'Your customer opens it on their phone to review, approve and sign. Add a deposit when you want one.', showMe: true },
-    { id: 'M-55', title: 'On your iPhone and iPad', line: 'Pro covers Keel on every iPhone and iPad signed in to your account. Your records now sync and are backed up.', showMe: false },
+    { id: 'M-54', title: 'Send estimates as a link', line: 'Customers review, approve and sign on their phone. Deposits are optional.', showMe: true },
+    { id: 'M-55', title: 'On your iPhone and iPad', line: 'Pro works wherever you’re signed in. Your records sync and are backed up.', showMe: false },
     briefingLive
       // The live variant needs the live channel names (Q-164); none is live in any build yet.
       ? { id: 'M-56', title: 'Get a morning briefing', line: 'A short summary each morning of what changed. It reads your records and never changes them. It’s off until you turn it on.', showMe: true }

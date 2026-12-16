@@ -10,9 +10,10 @@
 import { useEffect, useRef, useState, type ComponentRef } from 'react'
 import { AccessibilityInfo, Animated, AppState, PanResponder, Pressable, View, useWindowDimensions } from 'react-native'
 import { XStack, YStack } from 'tamagui'
-import { GoButton, GoCard } from '@go-commerce/mobile-design-system'
+import { GoCard } from '@go-commerce/mobile-design-system'
 import { Icon } from './icons'
-import { ProIllustration } from './ProIllustrations'
+import { useColors } from './colors'
+import { ILLUSTRATION_HEIGHT, ProIllustration } from './ProIllustrations'
 import { readNumber, writeNumber } from './drafts'
 import { SLIDE_MS, autoAdvance, proSlides, stepSlide, type ProSlide } from './proSlides'
 import { Body, Helper, SheetTitle } from './ui'
@@ -156,8 +157,25 @@ function SlideBody({ slide, index, count, tapNames = false, onStep, onShowMe }: 
         <SheetTitle>{slide.title}</SheetTitle>
         <Body>{slide.line}</Body>
       </YStack>
-      {slide.showMe ? <GoButton label="Show me" variant="secondary" size="md" onPress={onShowMe ?? (() => undefined)} /> : null}
+      {/* On the picture but last in the order, so VoiceOver reads the slide before its action. */}
+      {slide.showMe && onShowMe ? <ShowMeIcon onPress={onShowMe} /> : null}
     </YStack>
+  )
+}
+
+/**
+ * "Show me" as an icon on the picture's bottom right corner, so no slide needs a button row (PM, 2026-12-16: "move the
+ * show me button to be an icon on the graphic to shorten the height for all slides"). Outlined like the app's other round
+ * buttons, so it doesn't read as part of the filled artwork [H]. 44 pt; still named "Show me".
+ */
+function ShowMeIcon({ onPress }: { onPress: () => void }) {
+  const c = useColors()
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel="Show me"
+      style={({ pressed }) => ({ position: 'absolute', right: 0, top: ILLUSTRATION_HEIGHT - 44, width: 44, height: 44, borderRadius: 22,
+        borderWidth: 1.5, borderColor: c.color, backgroundColor: c.surface, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.5 : 1 })}>
+      <Icon name="arrow.up.right" size={18} />
+    </Pressable>
   )
 }
 
