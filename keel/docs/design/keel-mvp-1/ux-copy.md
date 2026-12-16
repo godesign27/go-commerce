@@ -777,6 +777,7 @@ R-44 and D-92 make true. M-56 never says the briefing is on, and its action only
 | Overline | "Pro · {n} of {N}" (N counts only the slides shown; today six, "of 6", with M-56 as "Coming later") [H] |
 | Close, top right | An X (`xmark`), no visible word (the PM, 2026-12-15) |
 | VoiceOver and Voice Control, the X | Name **"Close"**; hint **"Hides these messages about Pro."** [H] |
+| Show me, on the picture's bottom right (an icon, `arrow.up.right`; the PM, 2026-12-16) | No visible word; name **"Show me"** [H] |
 | Voice Control and Switch Control, the halves of the picture (no visible word; hidden from VoiceOver; added 2026-12-16) | Left **"Previous"**, right **"Next"** [H] |
 | VoiceOver, the slide (title and line read as one adjustable element) | Name "{title}. {line}"; value **"{n} of {N}"**; hint **"Swipe up or down for the other messages about Pro."** [H] |
 | VoiceOver, after a step | "{n} of {N}. {title}" announced [H] |

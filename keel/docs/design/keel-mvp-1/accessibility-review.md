@@ -220,7 +220,7 @@ swipe now has a single-tap alternative (WCAG 2.5.1, Level A). Until then, on our
 
 **What works, as built**
 - **The X** is on every slide, 44 pt, named "Close", with the hint "Hides these messages about Pro." Voice Control can
-  say "Tap Close". It has no visible word, the one exception to DD-68. My Biz → Plan → "What Pro gives you" brings the
+  say "Tap Close". It has no visible word, an exception to DD-68 (as is "Show me" since 2026-12-16, SL-7). My Biz → Plan → "What Pro gives you" brings the
   card back, so closing it doesn't lose the messages. *(Earlier versions of this section said it did; that stopped
   being true with D-99.)*
 - **VoiceOver on:** the card never moves by itself, and stops if VoiceOver is turned on mid-show. The title and line are
@@ -243,6 +243,7 @@ swipe now has a single-tap alternative (WCAG 2.5.1, Level A). Until then, on our
 | SL-4 | **Major** (2.2.2 is met) | **No visible way to pause.** WCAG 2.2.2 asks for pause, stop **or hide**, and the X hides the card, so it's met for anyone who can reach the X. But it's all or nothing: someone distracted by movement must close the messages to stop them, and they move again when reopened. Extra reading time means holding a finger down or swiping back, and nothing says so; a long hold is hard for some people and covers part of the card. With a loop, the movement beside Needs action never ends until the card is closed. | WCAG 2.2.2 (A): met through hide; usability for attention and cognitive needs | Without a Play button: stop after one or two full rounds; or let a tap on the text keep that slide until the next swipe, as D-103 first had it | Q-205 |
 | SL-5 | Minor | **Reduce Motion still moves on by itself.** The slide-in is gone, but the picture and text still swap every 10 seconds. People who turn this on often want less change, not only less sliding. DD-92 had it wait for the user. | No WCAG AA failure (2.3.3 is AAA and about the animation, which is removed) | With Reduce Motion on, change only when the user swipes or taps. Needs SL-1 | Q-206 |
 | SL-6 | Minor | **VoiceOver details.** After a step, the code announces "2 of 6. {title}" and the element's value and name change too, so it may be said twice. After the X, focus isn't moved, so it may land anywhere. The "Pro · n of 6" line isn't a header, so the rotor can't reach the card. | WCAG 2.4.3, 1.3.1 | Keep one of the two announcements; move focus to the next item on Home after the X; give the counter the header trait | For eng, after a device check (§6) |
+| SL-7 | Minor | **"Show me" is an icon with no visible word** (the PM, 2026-12-16, to shorten the card). People may not guess what the arrow does, and Voice Control users can't see the name to say. It also sits on the right half of the picture, where a near miss shows the next slide. | No WCAG AA failure: it's named "Show me", 44 pt, and its outline is strong | Watch for it in the Phase 0 sessions; a short visible word beside the arrow if people miss it | None |
 
 **SL-1, the one we asked for first, is fixed (2026-12-16).** SL-2 comes next.
 

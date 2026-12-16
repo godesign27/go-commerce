@@ -862,7 +862,7 @@ their visible labels as names; "Quantity missing" is read with the line.
    - **It waits** while less than half the card is on screen, under a tip, or while the app isn't active, and comes back
      at the slide last shown.
    - Switch Control, Voice Control and keyboard focus don't stop it (Q-204).
-5. **"Show me"** (the PM, 2026-12-15; Q-197 closed): M-52 → **New**; M-53 → **New**; M-54 → **the latest estimate**,
+5. **"Show me"**, an icon on the picture since 2026-12-16 (the PM, 2026-12-15; Q-197 closed): M-52 → **New**; M-53 → **New**; M-54 → **the latest estimate**,
    or **New** if there's none. None on M-51, M-55 or the "coming later" briefing slide. The live briefing slide's
    "Show me" → the briefing opt-in (R-72, M-46); nothing is on until the user turns it on there. The "back on" variant's
    → the briefing settings (D-104). Back from any returns to Home, card at the same slide,
