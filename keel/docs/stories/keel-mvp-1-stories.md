@@ -7,11 +7,11 @@ aliases: [Keel MVP 1 stories, Keel V1 stories, keel-mvp-1 stories]
 status: draft
 author: product-lead (story-generator)
 created: 2026-12-10
-updated: 2026-12-14 # PRD v9.18 applied: D-103 to D-105 (S-111 AC 2, 4, 6, 6a, 7, 7a, 7c, 8 rewritten; new AC 6b, 6c, 10, 11; S-101 AC 2, 6; new AC 7; OQ-57 (9) narrowed, (10) closed, (11) added); PRD v9.17 applied: D-97 to D-102 (S-101 AC 6 and M-57; S-111 slides, My Biz → Plan, re-subscribing, the live briefing slide alone; S-107, S-108 lapse AC; S-109, S-110 D-102; OQ-56 (6), OQ-55 (12), OQ-57 (2), (4), (5), (8) closed); PRD v9.16 applied: D-96 (S-111 AC 5, 6, 6a; OQ-57 (1) closed, (8) added); PRD v9.15 applied: D-95 (S-111 auto-advance, AC 7, 7a to 7c; OQ-57 (3), (7) narrowed); PRD v9.14 applied: D-94 (S-111 for R-79; OQ-57); PRD v9.13 applied: D-93 (S-101 Pro-only, AC 5, 6; S-107, S-108 open questions; OQ-55 (9), OQ-56 (1) closed, OQ-56 (6)); PRD v9.12 applied: D-92 (S-01, S-02, S-23, S-65 criteria fixed; OQ-56); PRD v9.11 applied: D-91 (S-109, S-110 unblocked from OQ-55 (12); S-110 on OQ-55 (13)); PRD v9.10 applied: D-90 (S-107 to S-110 for R-78; S-101 AC 2; OQ-55 (2) closed, (3), (12) updated); PRD v9.9 applied: D-89 (E-17, S-101 to S-106 for R-72 to R-77; OQ-55); PRD v9.8 applied: D-88 (S-98 to S-100 added for R-70, R-71; S-93, S-95, S-97 edited; OQ-54); PRD v9.6 applied: D-87 (measurements multiplied, always Check this; any room counts as a room; rooms have no size; OQ-51 (1) to (3) closed); PRD v9.5 applied: D-86 (every approximate quantity marked Check this; OQ-51 (4) closed); PRD v9.4 applied: D-85 (the estimate link on the free job too, Pro for every other estimate; CF-16 narrowed; OQ-52 (3) answered); PRD v9.3 applied: D-83 and D-84 (deposit: optional percentage set per estimate, of total with tax; credited on the final invoice; difference refunded, operator confirms) (PR-1 accepted into MVP 1: the estimate as a secure link; new epic E-16, S-91 to S-97; MF-18, MF-19; OQ-52, OQ-53; S-81 superseded); PRD v9.2 applied: D-82 (PR-4 accepted: "room" built-in unit; unit quantities drafted against saved per-unit rates; arithmetic by code only; new story S-90, MF-17, EV-20, OQ-51); PRD v9.0 applied: D-79 (Free gets 3 AI drafts in total, not 10); log row 43 confirms D-2 (one job free, estimate to paid; everything after needs Pro); D-80 (Free is view only once the free job is done or the 3 drafts are used; new story S-89); D-81 (the free job can always be finished by hand; only AI drafting is blocked). Earlier: PRD v8.9 applied: D-76 (only AI work counts on the free account too; the free 10 stay a total); D-77 (D-71's edges apply on the free account: an undone change, an accepted note suggestion and a deleted draft still count and are never given back; a cancelled or failed run doesn't); D-78 (an edited note suggestion counts, a dismissed one doesn't). Earlier: PRD v8.8 applied: D-72 (D-71 applies to Pro's monthly limit only; the free 10 keep D-53's rule, a customer and a line); D-73 to D-75 (an undone AI change, an accepted note suggestion and a deleted draft still count on Pro); log row 35 in D-71 (a cancelled or failed run doesn't count). Earlier: PRD v8.7 applied: log row 27 (My Biz → Help stays, in D-69); row 29 (one dismissal counts once, in D-68); D-70 (the free job's skip doesn't count toward the 3); D-71 (only AI work counts toward the AI drafting limit). Earlier: PRD v8.6 applied: D-65's reading confirmed (log row 21); D-66 ("A new line"); D-67 (draft and void invoices under All only); D-68 (costs card on the job and on Home); D-69 (Ask AI in place of the "?"). Earlier: PRD v8.4 applied: log row 18 (D-64's reading confirmed) and D-65 ("Add to which line?"; M-40 in Ask AI; no repeats)
+updated: 2026-12-16 # PRD v9.21 applied: D-112 (S-111 AC 7: tapping the picture also changes slide); PRD v9.20 applied: D-111 (S-111 AC 2, 7, 7a, 7b, 7c and NFRs: no Back, Next, Done, Play or Pause; swipe, X to close, 10 seconds a slide, loops, illustrations; seen means closed with the X; OQ-57 (3) closed, (7) narrowed); PRD v9.19 applied: D-106 to D-110 (S-111 AC 2, 7, 7a, 10 rewritten; "Show me" dropped on M-51 and M-55, M-52 and M-53 → New, M-54 → the latest estimate or New; resumes only on Play, seen means Close or Done, never retires, one pass; OQ-57 (9) closed, (3) narrowed; S-64 AC 1 hardware keyboard by height [H]; S-52 AC 1 "Add cost"; S-54 and SG-06 pre-tax split confirmed); PRD v9.18 applied: D-103 to D-105 (S-111 AC 2, 4, 6, 6a, 7, 7a, 7c, 8 rewritten; new AC 6b, 6c, 10, 11; S-101 AC 2, 6; new AC 7; OQ-57 (9) narrowed, (10) closed, (11) added); PRD v9.17 applied: D-97 to D-102 (S-101 AC 6 and M-57; S-111 slides, My Biz → Plan, re-subscribing, the live briefing slide alone; S-107, S-108 lapse AC; S-109, S-110 D-102; OQ-56 (6), OQ-55 (12), OQ-57 (2), (4), (5), (8) closed); PRD v9.16 applied: D-96 (S-111 AC 5, 6, 6a; OQ-57 (1) closed, (8) added); PRD v9.15 applied: D-95 (S-111 auto-advance, AC 7, 7a to 7c; OQ-57 (3), (7) narrowed); PRD v9.14 applied: D-94 (S-111 for R-79; OQ-57); PRD v9.13 applied: D-93 (S-101 Pro-only, AC 5, 6; S-107, S-108 open questions; OQ-55 (9), OQ-56 (1) closed, OQ-56 (6)); PRD v9.12 applied: D-92 (S-01, S-02, S-23, S-65 criteria fixed; OQ-56); PRD v9.11 applied: D-91 (S-109, S-110 unblocked from OQ-55 (12); S-110 on OQ-55 (13)); PRD v9.10 applied: D-90 (S-107 to S-110 for R-78; S-101 AC 2; OQ-55 (2) closed, (3), (12) updated); PRD v9.9 applied: D-89 (E-17, S-101 to S-106 for R-72 to R-77; OQ-55); PRD v9.8 applied: D-88 (S-98 to S-100 added for R-70, R-71; S-93, S-95, S-97 edited; OQ-54); PRD v9.6 applied: D-87 (measurements multiplied, always Check this; any room counts as a room; rooms have no size; OQ-51 (1) to (3) closed); PRD v9.5 applied: D-86 (every approximate quantity marked Check this; OQ-51 (4) closed); PRD v9.4 applied: D-85 (the estimate link on the free job too, Pro for every other estimate; CF-16 narrowed; OQ-52 (3) answered); PRD v9.3 applied: D-83 and D-84 (deposit: optional percentage set per estimate, of total with tax; credited on the final invoice; difference refunded, operator confirms) (PR-1 accepted into MVP 1: the estimate as a secure link; new epic E-16, S-91 to S-97; MF-18, MF-19; OQ-52, OQ-53; S-81 superseded); PRD v9.2 applied: D-82 (PR-4 accepted: "room" built-in unit; unit quantities drafted against saved per-unit rates; arithmetic by code only; new story S-90, MF-17, EV-20, OQ-51); PRD v9.0 applied: D-79 (Free gets 3 AI drafts in total, not 10); log row 43 confirms D-2 (one job free, estimate to paid; everything after needs Pro); D-80 (Free is view only once the free job is done or the 3 drafts are used; new story S-89); D-81 (the free job can always be finished by hand; only AI drafting is blocked). Earlier: PRD v8.9 applied: D-76 (only AI work counts on the free account too; the free 10 stay a total); D-77 (D-71's edges apply on the free account: an undone change, an accepted note suggestion and a deleted draft still count and are never given back; a cancelled or failed run doesn't); D-78 (an edited note suggestion counts, a dismissed one doesn't). Earlier: PRD v8.8 applied: D-72 (D-71 applies to Pro's monthly limit only; the free 10 keep D-53's rule, a customer and a line); D-73 to D-75 (an undone AI change, an accepted note suggestion and a deleted draft still count on Pro); log row 35 in D-71 (a cancelled or failed run doesn't count). Earlier: PRD v8.7 applied: log row 27 (My Biz → Help stays, in D-69); row 29 (one dismissal counts once, in D-68); D-70 (the free job's skip doesn't count toward the 3); D-71 (only AI work counts toward the AI drafting limit). Earlier: PRD v8.6 applied: D-65's reading confirmed (log row 21); D-66 ("A new line"); D-67 (draft and void invoices under All only); D-68 (costs card on the job and on Home); D-69 (Ask AI in place of the "?"). Earlier: PRD v8.4 applied: log row 18 (D-64's reading confirmed) and D-65 ("Add to which line?"; M-40 in Ask AI; no repeats)
 epics: 17
 stories: 111 # P0 89 (S-01 to S-74, S-83 to S-97; S-81 superseded by D-83 but kept) · P1 8 (S-75 to S-82, V1.1) · P2 0 (E-15 placeholder) · priority [TBD — PM] 14 (S-98 to S-100, D-88; S-101 to S-110, D-89, D-90; S-111, D-94)
 source:
-  - keel/docs/prd/keel-mvp-1.md (v9.18, updated 2026-12-14; R-1 to R-79, P-01 to P-11, N-01 to N-20, G-01 to G-10, M-01 to M-57, D-1 to D-105; feature_type agentic, side-effect type publish)
+  - keel/docs/prd/keel-mvp-1.md (v9.21, updated 2026-12-16; R-1 to R-79, P-01 to P-11, N-01 to N-20, G-01 to G-10, M-01 to M-57, D-1 to D-112; feature_type agentic, side-effect type publish)
   - keel/docs/prd/keel-mvp-1-pm-decisions-2026-12-10.md (the PM's decision log; rows 1 to 7 recorded in the PRD as D-40 to D-55; "Follow-up decisions" rows 8 to 11 as D-56 to D-58, PRD v8.1; "Follow-up decisions, 2026-12-10 (on PRD v8.1)" rows 12 to 15 as D-59 to D-62, PRD v8.2; "Follow-up decisions, 2026-12-10 (on PRD v8.2's OQ-39, OQ-40)" rows 16 and 17 as D-63 and D-64, PRD v8.3; "Follow-up decisions, 2026-12-10 (on PRD v8.3)" row 18 in D-64 and row 19 as D-65, PRD v8.4; "Follow-up decisions, 2026-12-11 (on PRD v8.4)" row 21 in D-65 and rows 20, 22, 23, 24 as D-66 to D-69, PRD v8.6; "Follow-up decisions, 2026-12-11 (on PRD v8.6)" row 27 in D-69, row 29 in D-68, and rows 28 and 30 as D-70 and D-71, PRD v8.7; "Follow-up decisions, 2026-12-11 (on PRD v8.7)" row 35 in D-71 and rows 31 to 34 as D-72 to D-75, PRD v8.8; row 36 is design copy and app only; "Follow-up decisions, 2026-12-11 (on PRD v8.8)" rows 37 to 39 as D-76 to D-78, PRD v8.9; rows 40 and 41 are app and design copy only)
   - keel/docs/jtbd/keel-jtbd.md (2026-11-28; JS-1 to JS-7, DO-1 to DO-25; read only)
   - keel/docs/design/keel-mvp-1/ux-keel-design.md (2026-12-10; F-0 to F-22, DD-01 to DD-57, Q-1 to Q-79; read only. 2026-12-11: Q-84, Q-89 to Q-91 cited for v8.6's open items)
@@ -302,7 +302,7 @@ listed separately in *Conflicts* at the end of this file (CF-n), and questions i
 | SG-03 | **Discount allocation when a document has both taxable and non-taxable lines.** R-13 says discounts apply before tax but not how a document-level discount splits between the taxable and non-taxable parts | S-12, S-13 | Eng lead + accountant advisor |
 | SG-04 | **Zero and negative totals.** R-13 requires fixtures for "zero and negative cases" but not the expected behaviour (for example, a discount larger than the subtotal: blocked, or floored at $0.00?) | S-12, S-13, S-24 | Eng lead + PM |
 | SG-05 | **Overpayment.** **Closed by D-54:** capped at the balance; the extra is noted and not counted; no customer credit (S-86, MF-15) | S-44, S-86 | — |
-| SG-06 | **Pre-tax split of refunds.** R-37 defines the remainder rule for payments ("on the last payment that settles the invoice") but not for refunds | S-43, S-54 | Eng lead + accountant advisor |
+| SG-06 | **Pre-tax split of refunds.** R-37 defines the remainder rule for payments ("on the last payment that settles the invoice") but not for refunds. **Narrowed by PRD D-110 (2026-12-15):** the pro-rata split itself is confirmed by the PM; the refund remainder rule isn't covered and stays open | S-43, S-54 | Eng lead + accountant advisor |
 | SG-07 | **Out-of-order event precedence.** Answered provisionally by D-55 [H]: status only moves forward (pending → confirmed → refunded) | S-42 | Eng lead (to confirm) |
 | SG-08 | **What counts as one AI draft, and the fair-use reset** (design Q-34, Q-35). **Narrowed by D-71 (PRD v8.7), D-72 to D-75 (PRD v8.8) and D-76 to D-78 (PRD v8.9):** on both plans, a draft counts only once AI has drafted or changed something in it, hand-added lines never count, and the edges are settled (S-22 AC 9–14); the free 3 stay a total (S-22 AC 12). Still open: the reset; an AI change or suggestion on an uncounted draft at the cap, and a suggestion edited to nothing (OQ-49) | S-22 | PM + eng lead |
 | SG-09 | **Text field limits** are `[TBD — eng lead]` (§9.3c: 255 default; line descriptions 1,000 [H]; notes 2,000 [H]; D-39 sets the note to the customer at 1,000) | S-06, S-09, S-13, S-52 | Eng lead |
@@ -4208,7 +4208,8 @@ and a receipt photo against the job, so that I know what the job really made.
 **Acceptance Criteria**
 
 *Functional Requirements*
-1. Given Add a cost from a job (or New → Record a cost instead), then the user records amount (required), date
+1. Given Add cost from a job (or New → Record a cost instead), then the screen titled "Add cost" opens (PRD D-109;
+   *until v9.18:* "Given Add a cost from a job") and the user records amount (required), date
    (default today), optional supplier and note, optional category from a short fixed list [H] (SG-11), and an
    optional receipt photo (camera or library).
 2. Given a photo, then the original is kept and location metadata is stripped before it's stored.
@@ -4319,7 +4320,7 @@ flattering number.
 
 **Out of scope (this story):** the insights view (R-56).
 **Dependencies:** S-12, S-46, S-52, S-43.
-**Open questions:** pre-tax split acceptable to accountants (§15); SG-06; SG-18.
+**Open questions:** SG-06 (refund remainder rule only); SG-18. *Until v9.18:* "pre-tax split acceptable to accountants (§15); SG-06; SG-18" (the split is confirmed by PRD D-110, 2026-12-15).
 **Test data needs:** MF-6, MF-12, MF-13.
 **Labels / components:** v1 · profit · **Estimate:** —
 
@@ -4687,16 +4688,17 @@ drafts used; nothing issued with the 3 drafts used; a lapsed Pro account; a sand
 **Story Summary (Description):** As a solo tradesperson who has just bought Pro, I want a few short messages on Home
 telling me what I can do now, including that I can connect the morning briefing, so that I use what I paid for.
 **Design:** none yet `[design — ux-lead]` (M-51 to M-56 by ID; slideshow form and placement on Home)
-**Traces to:** D-94 · D-95 · D-96 · D-97 to D-101 · D-103 to D-105 · R-79 (as amended by D-95, D-96, D-98 to D-101,
-D-103 to D-105) · M-51 to M-56 (M-56 variants, D-96, D-104) · M-57 (D-97, D-104) · R-5 · D-92 · R-38 · R-61, R-62 ·
+**Traces to:** D-94 · D-95 · D-96 · D-97 to D-101 · D-103 to D-107 · D-111 · R-79 (as amended by D-95, D-96, D-98 to D-101,
+D-103 to D-107, D-111) · M-51 to M-56 (M-56 variants, D-96, D-104) · M-57 (D-97, D-104) · R-5 · D-92 · R-38 · R-61, R-62 ·
 R-66 · R-72 to R-78, D-93 · R-3, R-4, R-42, R-44, R-47 · D-2, D-11, D-34, D-85
-**Status:** **Blocked** on OQ-57 (3) dismissal, interval, when a paused slideshow resumes, whether a separate pause
-control is needed, and end behaviour; (6) tips and walkthrough; (7) how the remaining accessibility requirements are
-met; (9)(a) where M-51 to M-55's "Show me" links go; (11)(a) the "back on" slide when a GPT or MCP link must be
+**Status:** **Blocked** on OQ-57 (6) tips and walkthrough; (7) whether the accessibility position is adequate (AC 7a
+to 7c); (11)(a) the "back on" slide when a GPT or MCP link must be
 reconnected (AC 6c only); and on Pro purchase (S-59) and sign-in (S-02) existing. Decided: auto-advance (D-95); the
-briefing slide's variants (D-96, D-104); the six slides and "Show me" (D-98, D-103); once plus My Biz → Plan (D-99);
-re-subscribing (D-100); the live briefing slide alone, for the first channel only (D-101, D-105); pause on touch or
-focus (D-103). OQ-57 (1), (2), (4), (5), (8), (10) closed.
+briefing slide's variants (D-96, D-104); the six slides and "Show me" (D-98, D-103, D-106); never retires by itself (D-107);
+swipe, X to close, 10 seconds a slide, loops, illustrations, seen (D-111); once plus My Biz → Plan (D-99);
+re-subscribing (D-100); the live briefing slide alone, for the first channel only (D-101, D-105). OQ-57 (1) to
+(5), (8), (9), (10) closed. A prototype is built for test builds only (commit e2f1a37); not built: the closed state kept
+with the account (AC 8; it's kept on the phone), the "welcome back" wording (AC 8), Switch Control detection (AC 7c).
 **Applicable for:** a user who has just become Pro, or re-subscribes after a lapse (D-100), on iPhone and iPad
 (IPAD-BASE). Never on a free account.
 **Impact areas:** Home (S-55) · Pro purchase (S-59) · sign-in and first-sign-in upload (S-02) · briefing opt-in and
@@ -4710,7 +4712,9 @@ settings (S-101) · M-57 (S-101 AC 6, 7) · My Biz → Plan (S-05) · tips (S-60
 2. **Rewritten for D-98:** Given the slideshow, then it shows all six slides in this order: welcome (M-51); every job
    (M-52); AI drafting with no visible cap (M-53); the estimate link on every estimate (M-54); devices, sync and backup
    (M-55); the morning briefing (M-56). Each has a "Show me" link (AC 10), except the "coming later" briefing slide
-   (D-103). *Until v9.17:* "… its messages are drawn from M-51 to M-56: … Which ones, how many and their order are
+   (D-103) and **the welcome (M-51) and devices (M-55) slides (D-106)**. **(D-111)** Each slide has a related illustration
+   (placeholder art `[H — ux-lead]`). *Until v9.18:* "Each has a "Show me" link
+   (AC 10), except the "coming later" briefing slide (D-103)." *Until v9.17:* "… its messages are drawn from M-51 to M-56: … Which ones, how many and their order are
    `[rule TBD — PM + ux-lead, OQ-57 (2)]`."
 3. Given any message, then it states only what is true for this user when it shows (R-79 AC 2); M-53 never says
    "unlimited" (D-34's fair-use limit).
@@ -4736,19 +4740,36 @@ settings (S-101) · M-57 (S-101 AC 6, 7) · My Biz → Plan (S-05) · tips (S-60
    If the briefing was off when Pro lapsed, the slide follows AC 5 and 6 `[H — PM to confirm, OQ-57 (11)(b)]`.
 6c. Given a GPT action or MCP connection must be reconnected on renewal (D-97, `[TBD — eng lead]`), then the "back on"
    slide must still be true (AC 3); what it says then is `[rule TBD — eng lead + ux-lead, OQ-57 (11)(a)]`.
-7. Given the slideshow, then it **auto-advances** (D-95); the interval and what happens after the last slide are
-   `[rule TBD — ux-lead, OQ-57 (3); DD-92]`. How it's dismissed, and what counts as "seen", stay as R-79 has it
-   `[rule TBD — ux-lead, OQ-57 (3)]`. **D-99:** it shows on Home once, then can be opened again from My Biz → Plan
+7. **Rewritten for D-111:** Given the slideshow, then it **auto-advances** (D-95): each slide stays **10 seconds**, then
+   the next shows, **looping** from the last to the first. Given a sideways swipe, then the next or previous slide
+   shows, wrapping at both ends `[H]`. **D-112:** Given a tap on the right half of the picture, then the next slide shows;
+   on the left half, the one before; a long hold only holds the slide `[H]`. There is no Back, Next, Done, Play or Pause. Given the user taps the **X** at the
+   top right (44 pt, VoiceOver "Close"), then the slideshow closes and counts as **seen**; it **never retires by
+   itself** (D-107). Given less than half of it is on screen, a tip is over Home or the app isn't active, then it waits,
+   and it comes back at the slide last shown `[H]`. *Until v9.19:* "**once through, with no loop** (D-107); the interval
+   is `[rule TBD — ux-lead, OQ-57 (3); DD-92]`. … it counts as **seen** when the user closes it (Close) or finishes it
+   (Done) …; after the last slide it stays on that slide until Done or Close `[H — reading of D-107]`." *Until v9.18:* "the interval and what happens after the last slide are `[rule TBD
+   — ux-lead, OQ-57 (3); DD-92]`. How it's dismissed, and what counts as "seen", stay as R-79 has it `[rule TBD —
+   ux-lead, OQ-57 (3)]`." **D-99:** it shows on Home once, then can be opened again from My Biz → Plan
    (S-05) `[label — ux-lead]` (R-79 AC 10). *Until v9.17:* "whether it can be found again is `[rule TBD — PM +
    ux-lead, OQ-57 (4)]`". *Until v9.15:* "auto-advance or swipe, and how it's dismissed, are `[rule TBD — ux-lead,
    OQ-57 (3)]`".
-7a. Given it's moving, then the user can pause, stop or hide it at any time (WCAG 2.2.2; R-79 AC 7); the pause control
-   is `[design TBD — ux-lead]`. **D-103:** touching or focusing a slide pauses it, so there's time to tap "Show me";
-   when it resumes, and whether this alone meets WCAG 2.2.2 or a separate control is still needed, are `[rule TBD —
-   ux-lead, OQ-57 (3), (7)]`.
-7b. Given Reduce Motion is on, then slides change without movement (R-79 AC 8) `[how: TBD — ux-lead]`.
-7c. Given VoiceOver or Switch Control is on, then focusing a slide pauses the slideshow, so each slide can be read in
-   full and it doesn't move on while being read (R-79 AC 8; D-103). *Until v9.17:* "Given VoiceOver is on, then each
+7a. **Rewritten for D-111:** Given it's moving, then the user can hide it at any time with the X; that's how WCAG 2.2.2
+   (pause, stop or hide) is argued as met (R-79 AC 7) `[H — ux-lead to confirm, OQ-57 (7)]`. There's no visible pause.
+   Given a finger is held on the card, then the slide doesn't change until it's lifted, so "Show me" can be tapped; the
+   10 seconds then start again `[H]`. Holding or swiping back are the only ways to get more reading time. *Until v9.19:*
+   "the pause control is `[design TBD — ux-lead]`. **D-103:** touching or focusing a slide pauses it …; **D-107:** a
+   paused slideshow resumes only on Play. Whether pausing on touch or focus alone meets WCAG 2.2.2 or a separate
+   control is still needed is `[rule TBD — ux-lead, OQ-57 (3), (7)]`." *Until v9.18:* "when it resumes, and
+   whether this alone …".
+7b. Given Reduce Motion is on, then slides change without movement (R-79 AC 8): no slide-in animation, but it
+   still auto-advances (D-111) `[H]`. *Until v9.19:* "`[how: TBD — ux-lead]`".
+7c. **Rewritten for D-111:** Given VoiceOver is on, then the slideshow never moves by itself, so each slide can be read in
+   full, and swiping up or down steps through the slides (R-79 AC 8) `[H]`; the illustrations are hidden from VoiceOver
+   `[H]`. Given Switch Control or a keyboard is used without VoiceOver, then focus doesn't pause it; whether that's
+   adequate is `[H — ux-lead, OQ-57 (7)]`. *Until v9.19:* "Given VoiceOver or Switch Control is on, then focusing a
+   slide pauses the slideshow, so each slide can be read in full and it doesn't move on while being read (R-79 AC 8;
+   D-103)." *Until v9.17:* "Given VoiceOver is on, then each
    slide can be read in full and the slideshow doesn't move on while being read (R-79 AC 8) `[H — ux-lead to
    confirm]`."
 8. **Rewritten for D-100:** Given a routine Pro renewal or a restore on a new device, then the slideshow doesn't show
@@ -4759,9 +4780,12 @@ settings (S-101) · M-57 (S-101 AC 6, 7) · My Biz → Plan (S-05) · tips (S-60
 9. Given first-run tips (S-60) or the walkthrough (S-61) are due, then which shows first is `[rule TBD — ux-lead,
    OQ-57 (6)]`; they never overlap on screen `[H]`.
 10. **(D-98, D-103)** Given a slide with "Show me", then tapping it opens that slide's feature (R-79 AC 9); the
-   briefing slide's goes to the opt-in (live variant, AC 4) or the briefing settings ("back on" variant, AC 6b). Where
-   M-51 to M-55's links go, and whether M-54's goes to the same place as its "try it on an estimate", are `[rule TBD —
-   ux-lead, OQ-57 (9)(a)]`.
+   briefing slide's goes to the opt-in (live variant, AC 4) or the briefing settings ("back on" variant, AC 6b).
+   **(D-106)** M-52 (every job) and M-53 (AI drafting) open New; M-54 (estimate link) opens the latest estimate, or New
+   if there's none (one action with its "try it on an estimate" `[H — PRD D-106]`; which estimate counts as the
+   latest `[TBD — ux-lead]`); M-51 (welcome) and M-55 (devices) have no "Show me". *Until v9.18:* "Where M-51 to
+   M-55's links go, and whether M-54's goes to the same place as its "try it on an estimate", are `[rule TBD —
+   ux-lead, OQ-57 (9)(a)]`."
 11. **(D-104)** Given Pro is active again, then M-57 is gone from Home before the slideshow shows; the two never show
    together (R-79 AC 13; S-101 AC 7).
 - [ ] Must not: no price in any message (R-79 AC 5); no customer data; never on the paywall, a gate or an approval
@@ -4771,24 +4795,29 @@ settings (S-101) · M-57 (S-101 AC 6, 7) · My Biz → Plan (S-05) · tips (S-60
 - [ ] Rest of the functionality should remain As-Is.
 
 *Non-Functional Requirements*
-- [ ] Accessibility (D-95, D-103): pause, stop or hide (WCAG 2.2.2), Reduce Motion and VoiceOver are required (AC 7a
-  to 7c); touching or focusing a slide, including with VoiceOver or Switch Control, pauses it; resume timing, the
-  pause control and slide announcements `[TBD — ux-lead, OQ-57 (7)]`; A11Y-BASE otherwise. IPAD-BASE.
-- [ ] EVT: slideshow shown; slide seen; dismissed or finished; briefing opt-in opened from it (no content).
+- [ ] Accessibility (D-95, D-111): pause, stop or hide (WCAG 2.2.2), Reduce Motion and VoiceOver are required (AC 7a
+  to 7c). The X is the way to hide it; there's no visible pause, and Switch Control or keyboard focus doesn't pause it.
+  Whether that's adequate, and the slide announcements as built, `[H — ux-lead, OQ-57 (7)]`; A11Y-BASE otherwise.
+  IPAD-BASE.
+- [ ] EVT: slideshow shown; slide seen; closed (no "finished", D-111); briefing opt-in opened from it (no content).
 
 *AI states* — not applicable.
 
 **Out of scope (this story):** the purchase (S-59); the briefing opt-in and settings themselves (S-101); what happens
 to the briefing when Pro lapses (S-101 AC 6, D-97).
 **Dependencies:** S-59, S-02, S-55, S-101, S-05.
-**Open questions:** OQ-57 (3), (6), (7), (9)(a), (11). ((1) closed by D-96; (2) by D-98; (4) by D-99; (5) by D-100;
-(8) by D-101; (10) by D-104 and D-105; OQ-56 (6) by D-97.)
+**Open questions:** OQ-57 (6), (7), (11). ((1) closed by D-96; (2) by D-98; (3) by D-95, D-107 and D-111;
+(4) by D-99; (5) by D-100; (8) by D-101; (9) by D-103 and D-106; (10) by D-104 and D-105; OQ-56 (6) by D-97.)
 **Test data needs:** SYNTH: a sandbox Pro purchase on "Test Painting Co." after its free job; a routine renewal and a
 restore on a second device (no slideshow); a lapse with the briefing on, then re-subscribing ("back on" variant, M-57
 gone); a lapse with the briefing off, then re-subscribing; a state with no briefing channel live ("coming later"
 variant, no action, no "Show me"), one with push live (live variant naming push only); the first channel going live
 after the slides were closed (live slide alone, once) and a second channel going live later (nothing on Home); a
-slide touched, and focused with VoiceOver and with Switch Control (auto-advance pauses).
+finger held on a slide past 10 seconds (no change until lifted); swipes both ways, including 6 → 1 and 1 → 6; taps on both halves of the picture, and a long hold on it (no change); VoiceOver
+on (never moves by itself; up and down step through); Switch Control and keyboard focus (record what happens, OQ-57
+(7)); Reduce Motion on (changes with no slide-in);
+the welcome and devices slides with no "Show me"; M-54's "Show me" with no estimate yet (opens New) and with one
+(opens the latest); the slideshow left to loop from the last slide to the first, then closed with the X.
 **Labels / components:** v-TBD · monetisation · home · **Estimate:** —
 
 ---
@@ -5065,7 +5094,9 @@ pointer hover, so that I can work at a desk quickly.
 
 *Functional Requirements*
 1. Given a hardware keyboard, then every screen has a logical tab order, Return submits the focused form, and Escape
-   closes sheets and tips.
+   closes sheets and tips. **(PRD D-108)** Return submits only with a hardware keyboard attached, not the on-screen
+   keyboard; Keel tells them apart by the keyboard's height `[H — until checked on a real iPad with a hardware
+   keyboard]`; if that check fails, which way it falls back is `[TBD — PM]`.
 2. Given shortcuts, then at least New job, Search (focuses S-50's field) and Save exist, listed in the system shortcut
    overlay; the exact keys are [H — `ux-lead`] (DD-13).
 3. Given a pointer, then every tappable control has a hover state, and right-click works where the phone offers a long press.
@@ -5908,7 +5939,7 @@ actor on every record, R-58).
 | | | | | R-76 (new, v9.9, D-89) | `[TBD — PM]` | S-105 |
 | | | | | R-77 (new, v9.9, D-89) | `[TBD — PM]` | S-106 |
 | | | | | R-78 (new, v9.10, D-90) | `[TBD — PM]` | S-107, S-108, S-109, S-110 (and S-101 AC 2; D-105: S-101 AC 2, S-111 AC 6a) |
-| | | | | R-79 (new, v9.14, D-94) | `[TBD — PM]` | S-111 (D-98 to D-101, D-103 to D-105: AC 2, 4, 6 to 8, 10, 11) |
+| | | | | R-79 (new, v9.14, D-94) | `[TBD — PM]` | S-111 (D-98 to D-101, D-103 to D-107, D-111: AC 2, 4, 6 to 8, 10, 11) |
 | R-29 | P0 | S-42 | | §9.3 data boundaries, evals (D-58, D-62) | — | S-66, S-72, S-88 |
 | R-30 | P0 | S-43 | | §9.4 design system | — | S-73 |
 | R-31 | P0 | S-44, S-45, S-86 (cap, D-54) | | §9.3d N-13 terminal summary | — | S-28 |
@@ -6200,6 +6231,24 @@ the settings) and new AC 7 (D-104, M-57 removed once Pro is active). **S-107, S-
 (11)(a). Coverage rows for R-72, R-78 and R-79 updated. OQ-57 (3), (7) and (9) narrowed, (10) closed, (11) added.
 Message IDs cited only (M-46, M-51 to M-57); no copy written. **The `checks:` entry is still stale** and is left
 unchanged here.
+
+**Changed by the PM's answers of 2026-12-15 (PRD v9.19, D-106 to D-110):** no story added, removed or renumbered;
+still 111. **S-111:** AC 2 (no "Show me" on the welcome and devices slides, D-106), AC 7 (one pass, no loop; seen
+means Close or Done; never retires, D-107), AC 7a (resumes only on Play, D-107) and AC 10 (M-52 and M-53 → New; M-54 →
+the latest estimate, or New, D-106) rewritten, old text quoted; status, traces, NFR, open questions and test data
+updated. **S-64:** AC 1 gains D-108 (hardware keyboard told by the keyboard's height `[H]`; fallback `[TBD — PM]`).
+**S-52:** AC 1 names the "Add cost" screen (D-109). **S-54** and **SG-06:** the pro-rata pre-tax split is confirmed
+(D-110); only SG-06's refund remainder rule stays open. Coverage row for R-79 updated. OQ-57 (9) closed, (3) narrowed.
+The `checks:` entry is left unchanged.
+
+**Changed by "Add the tap" (PRD v9.21, D-112), 2026-12-16:** S-111 AC 7 and test data; no story added or renumbered.
+
+**Changed by the PM's slideshow redesign (PRD v9.20, D-111), 2026-12-16:** no story added, removed or renumbered; still
+111. **S-111:** AC 2 (an illustration on each slide), AC 7 (swipe, X to close, 10 seconds a slide, loops; seen means
+closed with the X), AC 7a (no visible pause; hiding with the X; a held finger stops it `[H]`), AC 7b (no slide-in
+animation, still auto-advances `[H]`) and AC 7c (VoiceOver never moves by itself `[H]`; Switch Control or keyboard focus
+no longer pauses it) updated, old text quoted; status, traces, NFRs, events, open questions and test data updated.
+Coverage row for R-79 updated. OQ-57 (3) closed, (7) narrowed. The `checks:` entry is left unchanged.
 ---
 
 ## Conflicts
@@ -6294,7 +6343,7 @@ Answered questions stay in the table with their answer, so references to them st
 | OQ-54 | **What D-88 doesn't settle (new, PRD v9.8; asking for changes R-70, the thread R-71).** (1) Priority and phase: P0 with the link, or later? [TBD — PM] (2) Where the thread lives: the estimate link only, or the invoice too (which would extend D-83's exception to an invoice page)? [TBD — PM] (3) What a change request does: a "Changes requested" state? starts a revision automatically, or only tells the operator? can the same version still be approved? [TBD — PM] (4) How the operator is told: push (R-67 is payment-only), in-app, or email (Keel sends none, D-36)? [TBD — PM + ux-lead] (5) Photos from the customer? [TBD — PM] (6) Retention, moderation, abuse, payment numbers typed into messages, and whether a thread is ever sent to the AI (D-58, D-62) [TBD — PM + Legal + eng lead] (7) Free or Pro: D-85 parity? [H — PM: proposed parity] (8) Is the customer identified, or is the link anonymous? [TBD — PM + Legal] (9) The thread when a new version is issued: carry over, stay read only, or start fresh? [TBD — PM] | PM; Legal; eng lead; ux-lead | Yes, for S-98 to S-100 (all but (5), which defaults to text only) | Before S-98 is groomed |
 | OQ-55 | **What D-89 doesn't settle (new, PRD v9.9; morning briefing R-72 to R-77).** (1) Release and priority [TBD — PM] (2) ~~Delivery~~ **closed by D-90: every option** (GPT action, MCP, Keel push, Keel email; R-78); still open: scheduling for GPT and MCP [TBD — eng lead], more than one channel at once [TBD — PM] (3) Privacy: (a) names and amounts to OpenAI, (b) counts and statuses only, (c) Keel builds it and the AI only rewords it, or no AI; does D-58 extend to an external assistant? [TBD — PM + Legal]; blocks S-107, S-108; push and email could ship first under (c) or with no AI [TBD — PM] (4) Validate the job first (JTBD §11.1)? [H — PM] (5) Window and time of day, time zones [TBD — PM; eng lead] (6) What counts as "due" [TBD — PM] (7) Payments included? [TBD — PM] (8) Empty day: "nothing changed" or nothing? [TBD — PM + ux-lead] (9) ~~Free or Pro (D-85)?~~ **closed by D-93: Pro-only** (no free allowance, unlike D-85's free-job link) (10) Deep links into the app? [TBD — PM + ux-lead] (11) Stale-data threshold and several devices [TBD — eng lead] (12) ~~Now a live conflict (D-90)~~ **Narrowed by D-91:** R-67 widened for the briefing; one D-36 exception for the briefing email. ~~Left open: (a) PM to confirm the narrow carve-out [H — PM to confirm]; (b) a broader D-36 change [TBD — PM]~~ **closed by D-102 (2026-12-14): the narrow carve-out is confirmed, no broader D-36 change**; no longer blocks S-109 or S-110 (13) **New (D-91):** briefing email sender identity, deliverability, unsubscribe, CAN-SPAM, provider [TBD — eng lead / Legal]; blocks S-110 | PM; Legal; eng lead; ux-lead | Yes, for S-101 to S-106 (all but (4), (7), (8), (10)) | Before S-101 is groomed |
 | OQ-56 | **What D-92 doesn't settle (new, PRD v9.12; sign-in only for Pro and links).** (1) ~~The briefing needs synced data (sync design S-10): Pro-only, or does turning it on ask a free user to sign in?~~ **closed by D-93: Pro-only** (2) Metering without sign-in (S-11): how the free 3 AI drafts, the cost cap (R-47) and the free job (R-3) are counted for a user who isn't signed in (device id, App Attest), across reinstalls [TBD — eng lead] (3) Deleting the account applies only to signed-in users: what a user who isn't signed in sees instead, and whether the wording holds [TBD — PM + ux-lead] (4) Voluntary sign-in for backup before Pro or a link; what Account and sign out show and do [TBD — PM] (5) A free user not signed in on iPhone and iPad has separate records on each (D-11) [H — PM to confirm] (6) **New (D-93):** ~~Pro lapses with the briefing on: it stops; is the user told, and does it resume on renewal? [TBD — PM]~~ **closed by D-97 (2026-12-14):** nothing sent after the lapse; M-57 on Home with Renew; resumes on renewal with its earlier settings (S-101 AC 6); GPT and MCP access through the lapse [TBD — eng lead] | PM; eng lead; ux-lead | Yes: ~~(6) for S-101 AC 6~~ (closed); (2) for free-account AI drafting; (3) for S-65; (4) for S-02 AC 4, 5 | Before those stories are groomed |
-| OQ-57 | **What D-94 doesn't settle (new, PRD v9.14; welcome-to-Pro slideshow, R-79).** (1) ~~The briefing slide while no channel is live: left out, or says what's coming?~~ **closed by D-96: "coming later"** (no channel, date or action) until a channel is live, then the live variant (2) ~~Which slides, how many, what order~~ **closed by D-98: all six, in R-79's order, each with "Show me"** (S-111 AC 2) (3) ~~Auto-advance or swipe~~ **auto-advance (D-95)**; **narrowed by D-103:** touching or focusing a slide pauses it; still open: dismissal and what counts as "seen", interval, when a paused slideshow resumes, whether a separate pause control is needed, end behaviour [TBD — ux-lead] (4) ~~Shown once, or findable again?~~ **closed by D-99: once, plus My Biz → Plan** (S-111 AC 7) (5) ~~Renewal, restore, re-subscribing~~ **closed by D-100: only on re-subscribing** (S-111 AC 8) (6) Tips (R-61) and walkthrough (R-62) interaction [TBD — ux-lead] (7) Accessibility: **narrowed by D-95** (pause, stop or hide per WCAG 2.2.2, Reduce Motion and VoiceOver required) **and D-103** (focus with VoiceOver or Switch Control pauses it); how the rest is done, timing, whether pause on focus alone meets WCAG 2.2.2, and announcements [TBD — ux-lead] (8) ~~**New (D-96):** show the briefing slide again once a channel goes live?~~ **closed by D-101: once, the live briefing slide alone** (S-111 AC 6a) (9) **New (D-98):** the "Show me" links: (a) where M-51 to M-55's go, and whether M-54's repeats "try it on an estimate" [TBD — ux-lead]; ~~the live briefing slide's~~ **closed by D-103: opens the opt-in**; (b) ~~fit with auto-advance~~ **closed by D-103: pause on touch or focus**; (c) ~~"Show me" on "coming later"~~ **closed by D-103: none; D-96 stands** (10) **New (D-97, D-100, D-101):** ~~(a) the briefing slide on re-subscribing with the briefing already on; (b) a second channel going live~~ **(a) closed by D-104: "back on", "Show me" opens the briefing settings, M-57 removed once Pro is active (S-111 AC 6b, 11); (b) closed by D-105: only the first channel shows the slide; later ones are listed in the settings (S-111 AC 6a)** (11) **New (D-104, D-105):** (a) the "back on" slide when a GPT or MCP link must be reconnected on renewal [TBD — eng lead + ux-lead]; (b) re-subscribing with the briefing off at the lapse: D-96's variants [H — PM to confirm]; (c) a newly live channel marked as new in the settings [TBD — ux-lead] | PM; ux-lead; eng lead for (11)(a) | Yes, for S-111 ((3), (6), (7), (9)(a), (11)(a)) | Before S-111 is groomed |
+| OQ-57 | **What D-94 doesn't settle (new, PRD v9.14; welcome-to-Pro slideshow, R-79).** (1) ~~The briefing slide while no channel is live: left out, or says what's coming?~~ **closed by D-96: "coming later"** (no channel, date or action) until a channel is live, then the live variant (2) ~~Which slides, how many, what order~~ **closed by D-98: all six, in R-79's order, each with "Show me"** (S-111 AC 2) (3) ~~Auto-advance or swipe~~ **auto-advance (D-95)**; **narrowed by D-103:** touching or focusing a slide pauses it; **narrowed by D-107:** resumes only on Play; seen means Close or Done; never retires by itself (design Q-165); one pass, no loop; **closed by D-111 (2026-12-15):** 10 seconds a slide, no separate pause control, swipe too, loops, seen means closed with the X; the pause on touch or focus, resume on Play and one pass are superseded; never retiring stands (S-111 AC 7, 7a) (4) ~~Shown once, or findable again?~~ **closed by D-99: once, plus My Biz → Plan** (S-111 AC 7) (5) ~~Renewal, restore, re-subscribing~~ **closed by D-100: only on re-subscribing** (S-111 AC 8) (6) Tips (R-61) and walkthrough (R-62) interaction [TBD — ux-lead] (7) Accessibility: **narrowed by D-95** (pause, stop or hide per WCAG 2.2.2, Reduce Motion and VoiceOver required) **and D-103** (focus with VoiceOver or Switch Control pauses it; superseded by D-111); **narrowed by D-111:** no visible pause; still open: whether hiding with the X is adequate for WCAG 2.2.2, with more reading time only by holding or swiping back and no pause on Switch Control or keyboard focus, and announcements [H — ux-lead] (S-111 AC 7a to 7c) (8) ~~**New (D-96):** show the briefing slide again once a channel goes live?~~ **closed by D-101: once, the live briefing slide alone** (S-111 AC 6a) (9) **New (D-98):** the "Show me" links: (a) ~~where M-51 to M-55's go, and whether M-54's repeats "try it on an estimate"~~ **closed by D-106: none on M-51 and M-55; M-52 and M-53 → New; M-54 → the latest estimate, or New (one action with "try it on an estimate" [H])** (S-111 AC 10); ~~the live briefing slide's~~ **closed by D-103: opens the opt-in**; (b) ~~fit with auto-advance~~ **closed by D-103: pause on touch or focus** (D-111: only while a finger is held); (c) ~~"Show me" on "coming later"~~ **closed by D-103: none; D-96 stands** (10) **New (D-97, D-100, D-101):** ~~(a) the briefing slide on re-subscribing with the briefing already on; (b) a second channel going live~~ **(a) closed by D-104: "back on", "Show me" opens the briefing settings, M-57 removed once Pro is active (S-111 AC 6b, 11); (b) closed by D-105: only the first channel shows the slide; later ones are listed in the settings (S-111 AC 6a)** (11) **New (D-104, D-105):** (a) the "back on" slide when a GPT or MCP link must be reconnected on renewal [TBD — eng lead + ux-lead]; (b) re-subscribing with the briefing off at the lapse: D-96's variants [H — PM to confirm]; (c) a newly live channel marked as new in the settings [TBD — ux-lead] | PM; ux-lead; eng lead for (11)(a) | Yes, for S-111 ((6), (7), (11)(a)) | Before S-111 is groomed |
 
 ---
 

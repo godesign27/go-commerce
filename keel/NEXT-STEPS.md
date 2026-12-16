@@ -11,7 +11,7 @@ Handoff notes for picking Keel up on another computer. Last updated 14 Dec 2026 
    ```
 2. `keel/ios/` isn't in git (and must never be committed), so build the native app once on that machine: `npm run ios` (`expo run:ios`). It needs Xcode and a simulator. After that, JavaScript changes only need Expo.
 3. Start Expo: `npx expo start` (add `--port 8082` if Listly's Expo is already on 8081). The Keel app loads its bundle from Expo. If Keel shows a red "RNGestureHandlerModule could not be found" error, it has loaded Listly's bundle from the wrong port.
-4. Checks: `npm run typecheck` and `npm run test:money` (139 tests, all passing).
+4. Checks: `npm run typecheck` and `npm run test:money` (145 tests, all passing).
 
 ## Run Keel on a real iPhone
 
@@ -77,7 +77,7 @@ All four "coming soon" steps on the start page are now built. Everything is stor
 - D-88: customer change requests with a comment, and a customer–operator thread (R-70, R-71).
 - D-89 to D-91, D-93: the morning briefing (R-72 to R-78). It's opt-in and Pro-only, and offered through every channel: ChatGPT GPT, MCP, push and email. It needs the backend. GPT and MCP also wait on the AI-privacy decision (OQ-55 (3), PM + Legal). Email is the one exception to D-36 `[H — PM to confirm]`.
 - D-92: sign-in (the shared GO Commerce account) only for Pro and links. Free users who never send a link stay on the phone only.
-- D-94 to D-96: the welcome-to-Pro slideshow on Home (R-79, S-111). Six slides that auto-advance with a Pause control. The briefing slide says "Coming later" until a channel is live. The design is DD-92 in the design doc.
+- D-94 to D-96: the welcome-to-Pro slideshow on Home (R-79, S-111). Six slides that auto-advance. The Pause control was dropped on 15 Dec (D-111): swipe to change slide, an X to close, 10 seconds a slide, looping, with an illustration on each. The briefing slide says "Coming later" until a channel is live. The design is DD-92 in the design doc.
 
 ## To do next (14 Dec 2026, evening)
 
@@ -91,10 +91,11 @@ All four "coming soon" steps on the start page are now built. Everything is stor
    - OQ-57 (11)(a): whether a ChatGPT or MCP briefing must be reconnected after Pro is renewed. Until that's settled, the "back on" slide may not be true.
    - Q-64 / OQ-55 (3): AI privacy, with Legal.
 4. **ux-lead:**
-   - OQ-57 (3), (7) and (9)(a): the pause control, when a paused slideshow resumes, and where each "Show me" goes.
+   - OQ-57 (7): whether the slideshow's accessibility position is adequate now that it has no visible pause (D-111). OQ-57 (3) and (9) are closed (D-106, D-107, D-111).
+   - The slideshow's illustrations are placeholders until there's an illustration style.
    - Wording for M-56's "back on" variant and M-57.
 5. **Real iPhone:** the receipt camera, and the text and email share screens.
-6. **The welcome-to-Pro slideshow and the briefing** (R-72 to R-79, S-101, S-111) aren't built. They wait on the backend and the questions above.
+6. **The welcome-to-Pro slideshow** (R-79, S-111) is a prototype in test builds only (`e2f1a37`, D-111). The closed state kept with the account, the "welcome back" wording and Switch Control detection aren't built. **The briefing** (R-72 to R-78, S-101) isn't built. Both wait on the backend and the questions above.
 
 ## Earlier: up to 9 Dec 2026
 
@@ -127,7 +128,7 @@ Prompted by "a shared estimate looks unprofessional". [The research](docs/design
 2. **Re-check "Build it by hand"** and the talk path. Speech needs a real device or the simulator's microphone access.
 3. **"plus labour" makes no line.** A message mentioning labour without hours drafts no Labour line. Decide whether the drafter should add an unpriced "Labour: how many hours?" line (`src/drafter.ts`, with a test).
 4. **Get decisions on open questions 61 to 66.** They're in [the design doc §11](docs/design/keel-mvp-1/ux-keel-design.md). Two of them block things:
-   - **Q-64: Ask AI and customer data.** Blocks using a real AI model. Customer and payment data must never go to an AI provider, but "what's outstanding?" needs names and amounts. Needs a decision from PM, engineering and Legal.
+   - **Q-64: Ask AI and customer data.** Closed by D-46 and D-58 (2026-12-10): customer names, addresses and contact details may go to the AI; payment data never does. What's still open before a real AI model is used is OQ-55 (3), the PM's and Legal's (`docs/briefs/legal.md`).
    - **Q-65: the AI label.** The New pill and Ask AI show "AI" while this build isn't AI. Needs a PM decision before release.
    - **The others:** Q-61 (two question styles), Q-62 (what the agent may do on its own), Q-63 (talking inside the chat) and Q-66 (a "Partly paid" invoice state for deposits).
 5. **Open a pull request** for `design/keel-mvp-1-detailed` when it's ready for review. Don't merge to `main` without the OK.
@@ -139,6 +140,6 @@ Prompted by "a shared estimate looks unprofessional". [The research](docs/design
 - **Don't edit the shared GO design system or anything else under `listly/`:** it belongs to Listly, with its own branch and PR. If Keel needs a design-system change, raise it for Listly's branch or a separate PR.
 - **Ask before editing the PRD or JTBD files.** Put conflicts in the design doc's open questions instead.
 - **Money:** never invent prices or tax rates. Estimates use only the operator's saved rates, and payment and refund amounts must be exact and tested.
-- **AI:** customer and payment data never go to an AI provider or to another GO Commerce app. AI drafts never invent facts, and logs are redacted.
+- **AI (D-58):** customer names, addresses and contact details may go to the AI provider; payment data never does, and nothing goes to another GO Commerce app. AI drafts never invent facts, and logs are redacted.
 - **Data:** use synthetic data only. Never commit `.env` files, `keel/ios/`, `keel/android/` or any secrets.
 - **Unknowns:** mark unvalidated assumptions [H] and unknowns [TBD — owner]. List product questions rather than deciding them.

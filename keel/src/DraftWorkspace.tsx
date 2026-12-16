@@ -6,8 +6,8 @@ import { AskAI, askAIAction } from './AskAI'
 import { TabBar, type Tab } from './TabBar'
 import { CaptureFlow, type CaptureResult } from './CaptureFlow'
 import { BusinessProfileScreen } from './BusinessProfileScreen'
-import { AlreadyIssued, DraftConflict, discardRevision, issueEstimate, listDrafts, loadDraft, loadProfile, readFlag, saveDraft, startRevision, storeProfile, validateDraft, writeFlag, type LocalDraft } from './drafts'
-import { WelcomeProCard } from './WelcomeProCard'
+import { AlreadyIssued, DraftConflict, discardRevision, issueEstimate, listDrafts, loadDraft, loadProfile, readFlag, saveDraft, startRevision, storeProfile, validateDraft, writeFlag, writeNumber, type LocalDraft } from './drafts'
+import { PRO_SLIDE_INDEX, WelcomeProCard } from './WelcomeProCard'
 import { changeText, compareVersions, stateLabel } from './versions'
 import { IssueConfirm, IssuedView } from './IssuedEstimate'
 import { InvoiceDraftScreen, IssuedInvoiceView } from './InvoiceScreens'
@@ -101,6 +101,12 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
   const [testPro, setTestProState] = useState(false)
   // Welcome-to-Pro slideshow closed (D-99, D-100). Kept on this phone: there's no account yet [H — prototype].
   const [proSlidesClosed, setProSlidesClosed] = useState<boolean | null>(null)
+  const [homeTipShowing, setHomeTipShowing] = useState(false)
+  /** Shows the slideshow again from the first slide, moving (D-99, D-100). */
+  async function reopenProSlides() {
+    await Promise.all([writeFlag(PRO_SLIDES_CLOSED, false), writeNumber(PRO_SLIDE_INDEX, 0)])
+    setProSlidesClosed(false)
+  }
   useEffect(() => { void readFlag(PRO_SLIDES_CLOSED).then(setProSlidesClosed) }, [])
   async function closeProSlides() {
     setProSlidesClosed(true)
@@ -122,7 +128,7 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
     setTestProState(on)
     // Turning test Pro on stands in for subscribing; doing it again after turning it off is re-subscribing, which shows
     // the slideshow once more (D-100) [H — prototype].
-    if (on) { await writeFlag(PRO_SLIDES_CLOSED, false); setProSlidesClosed(false) }
+    if (on) await reopenProSlides()
     setUpgrade(undefined)
     setUpgradeSubject(undefined)
     setNotice(on ? 'Pro is on for testing on this phone. Nothing was bought.' : 'Test Pro is off. You’re back on Free.')
@@ -557,7 +563,7 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
           </XStack>
           {/* First-run tips on Home (R-61). New: ux-copy §4. The action bar tip is new copy [H — design review]:
               the bar is where back and Ask AI live since 2026-12-11 (DD-86). Needs action is built (R-38, 2026-12-14). */}
-          <FirstRunTips screen="home" enabled={shown === 'Home' && drafts !== null} tips={[
+          <FirstRunTips screen="home" enabled={shown === 'Home' && drafts !== null} onShowing={setHomeTipShowing} tips={[
             ...(newLocked ? [] : [{ id: 'tab:New', text: 'Tap New to start an estimate. You can talk, type or build it by hand.' }]),
             { id: 'bar', text: 'Your buttons for each screen are here, near your thumb. The top one takes you back. Ask AI is at the bottom.' },
           ]} />
@@ -575,7 +581,15 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
                 onDismissCosts={(id, free) => void dismissHomeCosts(id, free)}
                 onStopCosts={(id) => void dismissHomeCosts(id, false, true)} />
               {/* R-79, DD-92: directly below Needs action, above This month. Prototype: test Pro only. */}
-              {testPro && proSlidesClosed === false ? <WelcomeProCard onClose={() => void closeProSlides()} /> : null}
+              {testPro && proSlidesClosed === false ? (
+                <WelcomeProCard onClose={() => void closeProSlides()} covered={homeTipShowing}
+                  onShowMe={(id) => {
+                    // M-54: the latest estimate (the list is newest first), or New if there's none; M-52, M-53: New.
+                    const latest = drafts?.[0]
+                    if (id === 'M-54' && latest) open(latest)
+                    else startNew()
+                  }} />
+              ) : null}
               <ThisMonthCard cash={monthCash} outstanding={monthOutstanding} overdue={monthOverdue} />
               {list}
               {/* Someone with nothing saved yet sees the whole path once, drawn as steps [H]. */}
@@ -609,9 +623,7 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
               {notice ? <SavedNotice>{notice}</SavedNotice> : null}
               <PlanDetail aiLeft={aiLeft} freeJob={freeJob?.title ?? null} onPro={() => setUpgrade('plan')}
                 testPro={testPro} onTestPro={testProAvailable ? (on) => void changeTestPro(on) : undefined}
-                onShowProSlides={() => void writeFlag(PRO_SLIDES_CLOSED, false).then(() => {
-                  setProSlidesClosed(false); setPlanOpen(false); setTab('Home')
-                })} />
+                onShowProSlides={() => void reopenProSlides().then(() => { setPlanOpen(false); setTab('Home') })} />
             </>
           )}
           {shown === 'My Biz' && !helpOpen && !planOpen && (

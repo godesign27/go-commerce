@@ -6,7 +6,7 @@ aliases: [Keel MVP 1, Keel V1, keel-mvp-1]
 status: draft
 author: ux-lead (accessibility-review)
 created: 2026-11-29
-updated: 2026-12-14 # §2.7, §6 and §8 to PRD D-103 (touching or focusing a slide pauses it); new §9, review of the builds since 13 Dec (DD-94 to DD-102), findings for eng. Earlier, 2026-12-12: Q-158 closed ("Say Coming later"): §2.7 six slides, "of 6", M-56 (b) interval rechecked. Earlier the same day: Welcome-to-Pro slides auto-advance (the PM, "Auto-advance"; DD-92 revised): §2.7 rewritten for auto-advance (interval, Pause/Play, stop rules, VoiceOver, Switch Control, Reduce Motion, off screen, last slide) [H]; §6 row; §8 note. Earlier the same day: Welcome-to-Pro slideshow (design doc DD-92; R-79, D-94, S-111; not built): new §2.7, proposals for OQ-57 (3), (6) and (7) [H]; §6 rows; §8 build note. Earlier, 2026-12-11: First-run tips built (DD-87, commit 8461dc7): §5 notes on the build, focus moving into the tip (Q-117); §6 checks. Earlier the same day: Ask AI in the action bar (DD-86, commit fb8a2c3): §2.1 order and names, §6 checks. Earlier the same day: Four PM decisions (commit 82f221f): §2.1 chat-screen controls in the action bar (DD-83), §2.4 sample tag dropped (DD-82), §2.5 measurement Check this (DD-85), §6 checks. Earlier the same day: Q-107 answered: the job summary header on the live draft editor too (DD-81, commit fbc2711); §2.6 updated, the unit build note done. Earlier the same day: The job summary card in sample records (DD-81, commit 677f3ad): new §2.6, §6 checks. Earlier the same day: Every way back in the action bar (DD-78 to DD-80, commit 1c3b6c9): §2.1 reading order and names, §2.4 Leave sample records and Not now, §6 checks. Earlier the same day: Free banner card: accessibilityRole "summary" dropped (commit ec4b7f8), §2.4 and §6 updated. Earlier the same day: PM app changes (commit c2df3b9): §2.4 notes on the Free banner insight card and the sample records bar (DD-76, DD-77) [H]; §6 device check. Earlier the same day: PRD v9.2, D-82: new §2.5, units read in full, the unit question and the "Quantity missing" line state (DD-72 to DD-75) [H]; §6 device checks; §8 build note. Earlier the same day: Free plan tightened (log rows 42 to 45): new §2.4, locked actions and the Pro upgrade screen (DD-69 to DD-71) [H]; §8 build notes. Earlier the same day, notes only: icons are decorative and every control keeps a text label (DD-68, commit de209a4; §2.1, §6). Earlier the same day, notes only: PM decisions on PRD v8.6 (log row 27): My Biz → Help stays and opens the written steps offline (§2.1, §5); the PRD-conflict notes cleared (R-62 rewritten in v8.6, D-69); empty-state drawings (DD-67) added to §2.1 and §6. Earlier the same day, notes only: the "?" is replaced by Ask AI on each screen (PM decision log row 24; decided by the PM 2026-12-11, PRD R-62 not yet changed); the dark accent's [H] is cleared (log row 25, PRD v8.5), still not checked as rendered. Earlier, 2026-12-10, note only: the accent is now plum #8E2C8A (PRD D-45, design DD-45); the #1F4FB8 rows below are history, recomputed plum figures are in ux-keel-design.md DD-45. The review itself wasn't re-run
+updated: 2026-12-16 # §2.7 rewritten for the PM's slideshow redesign (design doc DD-105, PRD D-111; built in e2f1a37), with findings SL-1 to SL-6 for the PM; §6 rows; §8 note. Earlier, 2026-12-15: §2.7: resume only on Play and Show me on M-52 to M-54 (the PM, design doc DD-104). Earlier, 2026-12-14: §2.7, §6 and §8 to PRD D-103 (touching or focusing a slide pauses it); new §9, review of the builds since 13 Dec (DD-94 to DD-102), findings for eng. Earlier, 2026-12-12: Q-158 closed ("Say Coming later"): §2.7 six slides, "of 6", M-56 (b) interval rechecked. Earlier the same day: Welcome-to-Pro slides auto-advance (the PM, "Auto-advance"; DD-92 revised): §2.7 rewritten for auto-advance (interval, Pause/Play, stop rules, VoiceOver, Switch Control, Reduce Motion, off screen, last slide) [H]; §6 row; §8 note. Earlier the same day: Welcome-to-Pro slideshow (design doc DD-92; R-79, D-94, S-111; not built): new §2.7, proposals for OQ-57 (3), (6) and (7) [H]; §6 rows; §8 build note. Earlier, 2026-12-11: First-run tips built (DD-87, commit 8461dc7): §5 notes on the build, focus moving into the tip (Q-117); §6 checks. Earlier the same day: Ask AI in the action bar (DD-86, commit fb8a2c3): §2.1 order and names, §6 checks. Earlier the same day: Four PM decisions (commit 82f221f): §2.1 chat-screen controls in the action bar (DD-83), §2.4 sample tag dropped (DD-82), §2.5 measurement Check this (DD-85), §6 checks. Earlier the same day: Q-107 answered: the job summary header on the live draft editor too (DD-81, commit fbc2711); §2.6 updated, the unit build note done. Earlier the same day: The job summary card in sample records (DD-81, commit 677f3ad): new §2.6, §6 checks. Earlier the same day: Every way back in the action bar (DD-78 to DD-80, commit 1c3b6c9): §2.1 reading order and names, §2.4 Leave sample records and Not now, §6 checks. Earlier the same day: Free banner card: accessibilityRole "summary" dropped (commit ec4b7f8), §2.4 and §6 updated. Earlier the same day: PM app changes (commit c2df3b9): §2.4 notes on the Free banner insight card and the sample records bar (DD-76, DD-77) [H]; §6 device check. Earlier the same day: PRD v9.2, D-82: new §2.5, units read in full, the unit question and the "Quantity missing" line state (DD-72 to DD-75) [H]; §6 device checks; §8 build note. Earlier the same day: Free plan tightened (log rows 42 to 45): new §2.4, locked actions and the Pro upgrade screen (DD-69 to DD-71) [H]; §8 build notes. Earlier the same day, notes only: icons are decorative and every control keeps a text label (DD-68, commit de209a4; §2.1, §6). Earlier the same day, notes only: PM decisions on PRD v8.6 (log row 27): My Biz → Help stays and opens the written steps offline (§2.1, §5); the PRD-conflict notes cleared (R-62 rewritten in v8.6, D-69); empty-state drawings (DD-67) added to §2.1 and §6. Earlier the same day, notes only: the "?" is replaced by Ask AI on each screen (PM decision log row 24; decided by the PM 2026-12-11, PRD R-62 not yet changed); the dark accent's [H] is cleared (log row 25, PRD v8.5), still not checked as rendered. Earlier, 2026-12-10, note only: the accent is now plum #8E2C8A (PRD D-45, design DD-45); the #1F4FB8 rows below are history, recomputed plum figures are in ux-keel-design.md DD-45. The review itself wasn't re-run
 source:
   - keel/docs/prd/keel-mvp-1.md v9.14 (commit 8ed769c, 2026-12-12; read only: R-79, D-94, M-51 to M-56, OQ-57; R-5, R-38, R-42, R-44, R-47, R-61, R-62, R-72, R-75, R-78; D-11, D-24, D-34, D-84, D-85, D-92, D-93) and keel/docs/stories/keel-mvp-1-stories.md (commit 5f70227; S-111)
   - keel/docs/prd/keel-mvp-1.md v6 (R-52, R-61, R-63, R-64, R-67; D-10, D-11, D-33)
@@ -207,66 +207,51 @@ Not yet run on a device or in the built app (§6).
 - **Dark mode:** the 6% accent tint behind the track and next-step line must keep the text's contrast (as DD-77); the
   "ahead" outline is a non-text graphic but carries no needed information, so 3:1 (WCAG 1.4.11) isn't required.
 
-### 2.7 The welcome-to-Pro slideshow on Home (DD-92; R-79, D-94, S-111; added 2026-12-12, revised the same day for auto-advance, and on 2026-12-14 for D-103; not built) [H]
+### 2.7 The welcome-to-Pro slideshow on Home (DD-92, DD-105; R-79, D-94, D-111, S-111; added 2026-12-12, rewritten 2026-12-16 for the PM's redesign; prototype for test builds, e2f1a37) [H]
 
-The PM chose auto-advance (2026-12-12, "Auto-advance"; Q-167 closed). The proposals below keep it accessible; none is
-tested, and all are [H]. *Until this revision, this section held that with no auto-advance no pause control was
-needed. That no longer applies.*
+The PM redesigned the card on 2026-12-15 (DD-105, PRD D-111): no Back, Next, Done, Play or Pause; swipe; an X; 10 seconds
+a slide, looping; a picture on each. This section reviews that card **from the code**. Nothing here was run on a device
+or with assistive technology. The findings are for the PM to decide; the design isn't changed here. They're our
+answer to PRD OQ-57 (7), "is this adequate?".
 
-- **Interval, per slide.** 2 seconds to find the card, plus the slide's words (title, lines and action label; not the
-  overline) at **120 words a minute**, rounded up, **never under 8 seconds**. 120 a minute is about half a typical
-  adult's silent reading speed: sized for the copy deck's grade 6 target, less confident readers (D-10) and a glance
-  between jobs. With the copy in `ux-copy.md` §3.17: M-51 8 s, M-52 9 s, M-54 17 s, M-53 12 s, M-55 15 s, M-56 live
-  about 21 s once a channel is live, M-56 "Coming later" (variant (b), chosen; 19 words) 12 s; today's six slides take
-  about 73 s in one pass. **At accessibility text sizes (AX1 and up), 1.5 times longer.** A single figure
-  for every slide, if one is wanted: **21 seconds**. Phase 0 tests both (Q-168).
-- **Pause and Play (WCAG 2.2.2).** The card moves for more than 5 seconds beside other content, so it needs a way to
-  pause, stop or hide it. **Pause** is visible on the card from the first slide, first in the footer, GoButton ghost
-  md, 44 pt, with `pause.fill` beside the word; it becomes **Play**. Close also hides the card, but it throws the
-  messages away, so it isn't the only way to stop: a user who wants to read needs Pause. Play gives the current slide
-  a full interval before moving on. Pause and Play swap in place, so focus stays on the control.
-- **Touching or focusing a slide pauses it (PRD D-103, 2026-12-14).** A tap anywhere on the card, a swipe on it, Next,
-  Back, "Show me", Pause, or focus moving into the card (a hardware keyboard, VoiceOver or Switch Control) **pauses**
-  auto-advance, so there's time to reach "Show me" (WCAG 2.2.1, 2.2.2). The card shows **Play**. When a paused
-  slideshow resumes is OQ-57 (3) (design doc Q-195); proposal [H]: only on Play, never by itself on this visit or the
-  next, so a user reading or deciding is never overtaken. Whether pausing on touch or focus alone meets 2.2.2 is OQ-57
-  (7) (Q-196); proposal [H]: keep the visible Pause, because a sighted user who reads without touching gets no pause
-  otherwise. *Until 2026-12-14 this bullet said a touch "stops auto-advance for good".*
-- **"Show me" (PRD D-98, D-103).** Every slide has one except the "coming later" briefing slide. It's a GoButton
-  (secondary, md, 44 pt) named by its visible words; the live briefing slide's opens the opt-in and never turns the
-  briefing on.
-- **VoiceOver on:** auto-advance **never starts**, Pause/Play isn't shown, and the card works by Next and Back; content
-  never changes under VoiceOver focus or mid-sentence. If VoiceOver is turned on mid-show, it stops at once
-  (`AccessibilityInfo` `screenReaderChanged`).
-- **Switch Control on:** the same as VoiceOver: never starts, no Pause/Play, Next and Back only. A scan takes time, and
-  a slide changing under the scan cursor would move the target. Stops at once if turned on mid-show.
-- **Reduce Motion on:** auto-advance **doesn't start**, but **Play** is shown, so it's the user's choice. Slides then
-  swap with no slide and no fade (as the tips, DD-87). With Reduce Motion off, a short horizontal move [TBD — design
-  team; GO has no motion value for it, §10.2].
-- **Off screen and in the background.** The timer runs only while Home is showing, the app is active, at least half the
-  card is on screen, and no sheet, alert or tip is over it. When any stops being true, the timer stops; when they're
-  all true again, the current slide gets a full interval, so a slide never changes as it comes back into view.
-- **After the last slide: no loop.** One pass, then it stops on the last slide; Pause/Play is hidden, Back still works,
-  and the card stays until Done or Close. Movement that ends is easier on attention than movement that never does.
-- **VoiceOver order and focus.** Home reads Needs action first, then the card, then This month (R-38). The card never
-  takes focus when Home opens and isn't a live region, so a user arriving on Home hears their work first. Under
-  VoiceOver nothing moves on by itself, so nothing is announced unasked. The overline "Pro · 1 of 6" is a header, for
-  the rotor. After Next or Back, focus moves to the new slide's overline and VoiceOver reads "2 of 6. {title}", then
-  the line. After Done or Close, focus moves to the next item on Home (This month's heading, or the first Recent jobs
-  row) [H], never to the top of the screen.
-- **Swipe is a shortcut only (WCAG 2.5.1).** Every move has a button: Pause or Play, Back, Next, Done, Close, each
-  44 pt; each is its own element.
-- **Names.** Close and Done have the hint "Hides these messages about Pro." Pause: "Stops the slides moving on by
-  themselves." Play: "Moves to the next slide after a few seconds." Names are the visible words, for Voice Control. A
-  slide's action names its outcome ("Set up the briefing" opens the opt-in; nothing is turned on, R-72). Icons sit
-  beside words only (DD-68) and are hidden from VoiceOver.
-- **Dynamic Type.** The card grows with text size; its height is the tallest slide's at the current size, so nothing is
-  cut off and Home below doesn't jump. At accessibility sizes the footer wraps onto two rows (Pause or Play, Back and
-  Next; then Close) [H]; the action stays above them. Intervals lengthen 1.5 times (above).
-- **With tips and the walkthrough (OQ-57 (6)).** Never on screen together: the walkthrough, then Home's tips, then the
-  card (DD-92). Auto-advance starts only once the card is the only guide showing.
-- **iPad.** At regular width the card spans Home's single wider column (DD-11). A hardware keyboard reaches Pause, Back,
-  Next and Close in order with Tab, and focus entering the card stops auto-advance; Esc doesn't close it [H].
+**Judgement.** VoiceOver users are served well. The weak spot is everyone else who needs more time or can't swipe: the
+card **meets WCAG 2.2.2, but only through the X**. *Updated 2026-12-16:* SL-1 is fixed (the PM, "Add the tap"), so the
+swipe now has a single-tap alternative (WCAG 2.5.1, Level A). Until then, on our reading, the card didn't meet it.
+
+**What works, as built**
+- **The X** is on every slide, 44 pt, named "Close", with the hint "Hides these messages about Pro." Voice Control can
+  say "Tap Close". It has no visible word, the one exception to DD-68. My Biz → Plan → "What Pro gives you" brings the
+  card back, so closing it doesn't lose the messages. *(Earlier versions of this section said it did; that stopped
+  being true with D-99.)*
+- **VoiceOver on:** the card never moves by itself, and stops if VoiceOver is turned on mid-show. The title and line are
+  one adjustable element with the value "n of 6"; swiping up or down steps through all six and wraps. "Show me" is its
+  own button after it.
+- **Illustrations** are decorative and hidden from VoiceOver; the title and line carry the meaning (WCAG 1.1.1).
+- **Reduce Motion on:** slides change with no slide-in (R-79 AC 8's "without movement"). But see SL-5.
+- **It waits** while less than half the card is on screen, under a tip, or while the app isn't active; then the slide gets
+  a fresh 10 seconds. It never takes focus and isn't a live region, so Home's own content is heard first.
+- **Dynamic Type:** the card keeps the tallest slide's height, so Home below doesn't jump. There's no footer left to wrap.
+- **With tips and the walkthrough (OQ-57 (6)):** never on screen together; the walkthrough, then Home's tips, then the card.
+
+**Findings, open for the PM** (severities as §9.1)
+
+| # | Severity | What's weaker | Breaks | Proposed fix [H] | Open item |
+|---|---|---|---|---|---|
+| SL-1 | ~~**Major**~~ **Fixed 2026-12-16** (Q-203, the PM: "Add the tap"): a tap on the right half of the picture shows the next slide, the left half the one before, both wrapping. Checked by touch on the iPhone simulator; Voice Control, Switch Control and a keyboard aren't checked (§6) | *As found:* **Swiping is the only way for a sighted touch user to change slide.** VoiceOver's actions don't help them. The card does reach every slide by itself, but the user can't go back to one, or on to one, when they want to: up to 50 seconds' wait to see a slide again. Hard with a tremor, gloves, a mounted phone or a head pointer. | WCAG 2.5.1 Pointer Gestures (A): the card reads the direction of the movement, so a swipe is a path-based gesture, and it isn't essential. Read as a plain drag it's 2.5.7 Dragging Movements (AA) instead, which also asks for a single-pointer way. Auto-advance isn't a way for the user to operate it, so we don't count it | A tap does the same with no new buttons: right side of the picture for the next slide, left side for the one before. Or make the "n of 6" counter a 44 pt tap for the next | Q-203 |
+| SL-2 | **Major** | **Switch Control, Voice Control and keyboard focus don't stop it.** The hold works only with a finger. A scan or a spoken command can take longer than 10 seconds; "Show me" then belongs to another slide (M-53's opens New, M-54's an estimate) or is gone (M-55), taking focus with it. Whether a keyboard or a switch can step the slides at all is unchecked (§6). PRD D-103 (1) had focus pause it; D-111 reads the PM's "It's always playing" as replacing that, though the PM wasn't asked about these users. | WCAG 2.2.1, 2.4.3; 2.1.1 if the keyboard can't step the slides | Don't move on while Switch Control is on, or while keyboard focus is in the card. React Native doesn't report Switch Control, so it needs a small native check [H — eng]. Voice Control may not be detectable [H — eng]; SL-1's tap and SL-3's longer time help there | Q-204 |
+| SL-3 | **Major** | **10 seconds is short for four of the six slides.** By our own allowance (2 seconds to find the card, then 120 words a minute, sized for less confident readers, D-10), M-53 needs 13 s, M-54 and M-55 15 s, M-56 "Coming later" 12 s; the live M-56 about 21 s. At 10 seconds M-54 and M-55 need about 195 words a minute. Larger text gets no longer. The loop softens this: a missed slide comes round again. | WCAG 2.2.1 Timing Adjustable (A): at risk, since the only extension is the hold (SL-4); R-52 | About 15 seconds for M-53 to M-56, longer at accessibility text sizes; or shorter lines | Q-205, Q-168 |
+| SL-4 | **Major** (2.2.2 is met) | **No visible way to pause.** WCAG 2.2.2 asks for pause, stop **or hide**, and the X hides the card, so it's met for anyone who can reach the X. But it's all or nothing: someone distracted by movement must close the messages to stop them, and they move again when reopened. Extra reading time means holding a finger down or swiping back, and nothing says so; a long hold is hard for some people and covers part of the card. With a loop, the movement beside Needs action never ends until the card is closed. | WCAG 2.2.2 (A): met through hide; usability for attention and cognitive needs | Without a Play button: stop after one or two full rounds; or let a tap on the text keep that slide until the next swipe, as D-103 first had it | Q-205 |
+| SL-5 | Minor | **Reduce Motion still moves on by itself.** The slide-in is gone, but the picture and text still swap every 10 seconds. People who turn this on often want less change, not only less sliding. DD-92 had it wait for the user. | No WCAG AA failure (2.3.3 is AAA and about the animation, which is removed) | With Reduce Motion on, change only when the user swipes or taps. Needs SL-1 | Q-206 |
+| SL-6 | Minor | **VoiceOver details.** After a step, the code announces "2 of 6. {title}" and the element's value and name change too, so it may be said twice. After the X, focus isn't moved, so it may land anywhere. The "Pro · n of 6" line isn't a header, so the rotor can't reach the card. | WCAG 2.4.3, 1.3.1 | Keep one of the two announcements; move focus to the next item on Home after the X; give the counter the header trait | For eng, after a device check (§6) |
+
+**SL-1, the one we asked for first, is fixed (2026-12-16).** SL-2 comes next.
+
+**History (DD-92; superseded 2026-12-15 by DD-105).** From 2026-12-12 to 2026-12-15 this section specified: an interval
+per slide from its word count (8 to 17 s, about 73 s in one pass, 1.5 times longer at accessibility text sizes); a visible
+Pause and Play; a pause on any touch or focus (D-103), resumed only on Play; no movement with VoiceOver or Switch Control;
+waiting for Play with Reduce Motion; one pass with no loop; and 44 pt Back, Next, Done and Close buttons, with swipe as a
+shortcut only (which is how it met 2.5.1). It proposed keeping the visible Pause (Q-196); the PM decided against it.
+The full text is in this file at commit 89bca72.
 
 ## 3. Contrast
 
@@ -357,9 +342,9 @@ its main action without scrolling at AX5 (§6).
 | Chat screens (DD-83): the bar pinned above the message box with the keyboard up, at AX sizes; the gutter matching the bar's real width; VoiceOver order (messages, bar, message box) (Q-108) | Needs the built app on a device | Design + eng |
 | Ask AI in the bar (DD-86): order (back first, Ask AI last); Voice Control reaches "Ask AI" by name on the tabs and in the editor; target size with the phone mounted in a car (Q-112); the bar covering Home's content (Q-106) at large text | Needs the built app on a device, and a car mount for Q-112 | Design + eng |
 | First-run tips (DD-87): VoiceOver focus into the modal tip and back to the control after Got it or Skip tips; the bubble and ring at AX sizes and in landscape; the tall-control placement (inside the top, no arrow) with VoiceOver; tap-outside behaviour (Q-117) | Needs the built app on a device | Design + eng |
-| Welcome-to-Pro card (DD-92): VoiceOver focus after Next, Back, Done and Close; no announcement on Home load | Needs the built app | Eng + design |
-| Welcome-to-Pro card at AX5: the footer wraps and nothing is cut off; Reduce Motion swaps slides with no movement | Needs the built app | Eng + design |
-| Welcome-to-Pro auto-advance (DD-92): never starts with VoiceOver or Switch Control, stops when either is turned on mid-show, waits for Play with Reduce Motion, stops off screen and in the background, pauses on a touch or focus (D-103), ends on the last slide | Needs the built app | Eng + design |
+| Welcome-to-Pro card (DD-105): VoiceOver reads the slide as one adjustable element, steps with a swipe up or down and says each new slide once; focus after the X (SL-6); no announcement on Home load; it never moves with VoiceOver on, or after VoiceOver is turned on mid-show | Needs the built app on a device | Eng + design |
+| Welcome-to-Pro card at AX5: nothing is cut off with the illustration above the text; the X and the pictures in dark mode; Reduce Motion changes slides with no movement (DD-105) | Needs the built app on a device | Eng + design |
+| Welcome-to-Pro auto-advance (DD-105): 10 seconds a slide, looping; stops while a finger is held, off screen, under a tip and in the background. Switch Control, Voice Control and Full Keyboard Access: can each step the slides, press Show me before it changes, and reach the X (SL-2) | Needs the built app on a device | Eng + design |
 | Reading level of the copy deck (target about grade 6 [H]) | Needs a review with real users | Research, Phase 0 |
 
 ## 7. Fixes made in this pass
@@ -387,15 +372,15 @@ its main action without scrolling at AX5 (§6).
 - **Units (§2.5, DD-75):** keep using `unitSpoken` / `unitSpokenName` for every line, total and rate label that
   shows a unit, including the unit question's text and the "Quantity missing" tag; if the Voice Control check (§6)
   fails, make the pill's name "sq ft, per square foot" (visible text first).
-- **Welcome-to-Pro card (§2.7, DD-92; not built):** compose it from GoCard and GoButton only (no third-party carousel);
-  *revised 2026-12-12 for auto-advance:* one timer per slide (interval per DD-92), run only while Home is showing, the app
-  is `active` (`AppState`), at least half the card is on screen and nothing is over it; never start it when
-  `isScreenReaderEnabled()` or `isSwitchControlEnabled()` is true, and stop it on `screenReaderChanged` /
-  `switchControlChanged`; with `isReduceMotionEnabled()`, start stopped (Play) and swap slides with no transition;
-  pause it on any touch, swipe, control press or focus inside the card (D-103; resume only on Play [H], Q-195); no loop; move VoiceOver focus
-  with `AccessibilityInfo.setAccessibilityFocus` to the new overline after Next or Back, and to the next Home item after
-  Done or Close; give the overline `accessibilityRole="header"`; don't make the card a live region; let a horizontal
-  swipe on the card change slides without blocking Home's vertical scroll.
+- **Welcome-to-Pro card (§2.7, DD-105; built for test builds in e2f1a37):** keep what's built: one 10-second timer,
+  restarted on every change, run only while the app is `active` (`AppState`), at least half the card is on screen and no
+  tip is over it; never while a finger is on the card or `isScreenReaderEnabled()` is true, and stopped on
+  `screenReaderChanged`; no slide-in with `isReduceMotionEnabled()`; the slide as one `adjustable` element; illustrations
+  hidden from VoiceOver; not a live region; a horizontal swipe that doesn't block Home's vertical scroll. SL-1's tap is built
+  (2026-12-16): each half of the picture is a button named "Previous" or "Next" [H], hidden while VoiceOver is on; a hold
+  over 350 ms doesn't count as a tap. **Don't build SL-2 to SL-5's fixes until the PM decides** (Q-204 to Q-206); SL-6 can be fixed after a device check. *Until
+  2026-12-15 this note described DD-92's card: a timer per slide, Pause and Play, Back, Next and Done, no loop, never
+  started under Switch Control, and waiting for Play with Reduce Motion.*
 
 ## 9. Review of the builds since 13 Dec (2026-12-14; branch design/keel-mvp-1-review, from main 00cd868)
 

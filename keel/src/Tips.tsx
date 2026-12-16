@@ -51,7 +51,9 @@ function measure(id: string): Promise<Box | null> {
  * Shows a screen's tips once, the first time it opens. Render it anywhere on the screen; it draws over everything.
  * `tips` is read when the tips open; a tip whose control isn't on screen is left out.
  */
-export function FirstRunTips({ screen, tips, enabled = true }: { screen: TipScreen; tips: Tip[]; enabled?: boolean }) {
+export function FirstRunTips({ screen, tips, enabled = true, onShowing }: { screen: TipScreen; tips: Tip[]; enabled?: boolean
+  /** Told when a tip is over the screen, and when it's gone (the welcome-to-Pro slides wait meanwhile, DD-92 (5)). */
+  onShowing?: (showing: boolean) => void }) {
   const [shown, setShown] = useState<Tip[] | null>(null)
   const [index, setIndex] = useState(0)
   const [box, setBox] = useState<Box | null>(null)
@@ -78,6 +80,7 @@ export function FirstRunTips({ screen, tips, enabled = true }: { screen: TipScre
   }, [enabled, screen])
 
   const tip = shown?.[index]
+  useEffect(() => { onShowing?.(!!tip) }, [!!tip])
   // Re-anchor when the tip changes, or on rotation and iPad resizing (R-61, R-63).
   useEffect(() => {
     if (!tip) return

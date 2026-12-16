@@ -85,7 +85,7 @@ export function CostScreen({ job, jobs, existing, start, onSaved, onCancel }: {
   const target = job ? job.draftId : picked
   const pickedJob = job ?? jobs?.find((j) => j.draftId === picked) ?? null
   const cents = parseCost(amount)
-  const title = existing ? 'Edit cost' : 'Add a cost'
+  const title = existing ? 'Edit cost' : 'Add cost' // the button's words (PM, 2026-12-15, Q-202)
   useEffect(() => { AccessibilityInfo.announceForAccessibility(title) }, [])
 
   async function save() {
