@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { AccessibilityInfo, Alert, View, useWindowDimensions, type ScrollViewInstance } from 'react-native'
+import { AccessibilityInfo, Alert, View, type ScrollViewInstance } from 'react-native'
 import { Text, XStack, YStack } from 'tamagui'
 import { GoButton, GoCard } from '@go-commerce/mobile-design-system'
 import { AskAI, askAIAction } from './AskAI'
+import { PaneEdges, useSideInsets, useUsableWidth } from './sideInsets'
 import { TabBar, type Tab } from './TabBar'
 import { CaptureFlow, type CaptureResult } from './CaptureFlow'
 import { BusinessProfileScreen } from './BusinessProfileScreen'
@@ -88,7 +89,8 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
   // iPad at regular width: list and detail side by side (R-63). The open job, draft and input live in this component's
   // state, so changing size keeps them.
   const regular = useRegularWidth()
-  const windowWidth = useWindowDimensions().width
+  const usableWidth = useUsableWidth()
+  const side = useSideInsets()
   const [profile, setProfile] = useState<BusinessProfile | null>(null)
   const [profileOpen, setProfileOpen] = useState(false)
   // The Free plan in this build (DD-71) [H]: the AI drafts used, and the upgrade screen when a locked action is tapped.
@@ -662,10 +664,14 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
     <YStack flex={1} backgroundColor="$groupedBackground">
       <XStack flex={1}>
         {split ? (
-          <YStack key="list" width={listWidth(windowWidth)} borderRightWidth={1} borderColor="$borderColor">{listScreen}</YStack>
+          <YStack key="list" width={listWidth(usableWidth) + side.left} borderRightWidth={1} borderColor="$borderColor">
+            <PaneEdges left right={false}>{listScreen}</PaneEdges>
+          </YStack>
         ) : null}
         <YStack key="main" flex={1}>
-          {detail ?? (split ? <EmptyPane key="empty" kind={shown === 'Invoices' ? 'invoice' : 'job'} /> : listScreen)}
+          <PaneEdges left={!split} right>
+            {detail ?? (split ? <EmptyPane key="empty" kind={shown === 'Invoices' ? 'invoice' : 'job'} /> : listScreen)}
+          </PaneEdges>
         </YStack>
       </XStack>
       {!detail || regular ? (
@@ -682,7 +688,7 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
   )
 }
 
-/** The list column beside a detail at regular width: 38% of the window, 320 to 420 pt [H — ux-lead]. */
+/** The list column beside a detail at regular width: 38% of the usable width, 320 to 420 pt [H — ux-lead]. */
 const listWidth = (window: number) => Math.round(Math.min(420, Math.max(320, window * 0.38)))
 
 /** The detail column before anything is picked (iPad, R-63) [H — copy]. */

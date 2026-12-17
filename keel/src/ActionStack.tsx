@@ -5,7 +5,8 @@
 // screen-level actions uses this stack, so the actions are always in the same place.
 // Names are shown until the operator hides them; that choice is saved on this iPhone (DD-57).
 import { useEffect, useRef, useState } from 'react'
-import { AccessibilityInfo, ActivityIndicator, LayoutAnimation, Platform, Pressable, Text as RNText, View, useWindowDimensions } from 'react-native'
+import { AccessibilityInfo, ActivityIndicator, LayoutAnimation, Platform, Pressable, Text as RNText, View } from 'react-native'
+import { useUsableWidth } from './sideInsets'
 import { GlassView, isLiquidGlassAvailable } from 'expo-glass-effect'
 import { useTheme } from 'tamagui'
 import { SymbolView, type SFSymbol } from 'expo-symbols'
@@ -27,6 +28,11 @@ export type StackAction = {
   loading?: boolean
   /** The one main action: filled with the action colour. Put it last, nearest the thumb. */
   primary?: boolean
+  /**
+   * Filled green ("go") instead of the action colour, for a step that's ready to take, such as drafting once something
+   * was said (PM, 2026-12-17). While disabled it's drawn like any other unavailable button, never green.
+   */
+  go?: boolean
   /**
    * Needs Pro on this account (DD-70): the lock replaces the icon, "Needs Pro" shows beside the name, and VoiceOver
    * reads "…, needs Pro". Never disabled: tapping it opens the upgrade screen. A locked action is never the filled one.
@@ -60,7 +66,7 @@ export function ActionStack({ actions }: { actions: StackAction[] }) {
   const [expanded, setExpanded] = useState(rememberedExpanded ?? true)
   const [reduceMotion, setReduceMotion] = useState(false)
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
-  const window = useWindowDimensions()
+  const usableWidth = useUsableWidth()
   useEffect(() => () => clearTimeout(timer.current), [])
   useEffect(() => {
     if (rememberedExpanded !== null) return
@@ -107,7 +113,7 @@ export function ActionStack({ actions }: { actions: StackAction[] }) {
     </TipAnchor>
   ))
   // Closed: one button wide, and the names pop out to the left. Open: across the screen, a name beside each icon.
-  const width = expanded ? Math.min(window.width - 24, 640) : SIZE + PAD * 2
+  const width = expanded ? Math.min(usableWidth - 24, 640) : SIZE + PAD * 2
   const shape = { borderRadius: SIZE / 2 + PAD, padding: PAD, gap: 10, width, alignItems: expanded ? 'stretch' as const : 'center' as const }
   const index = expanded ? -1 : all.findIndex((action) => action.key === named)
   const label = index < 0 ? null : (
@@ -144,11 +150,13 @@ function ActionButton({ action, expanded, quiet, onLongPress }: {
   const [hovered, setHovered] = useState(false)
   const hover = { onHoverIn: () => setHovered(true), onHoverOut: () => setHovered(false) }
   const { disabled, loading, locked } = action
-  const primary = action.primary && !locked
+  const go = action.go && !locked && !disabled
+  const primary = (action.primary || go) && !locked
   const symbol = locked ? 'lock.fill' as const : action.symbol
-  const fill = primary ? theme.actionBackground?.val as string : c.surface
-  const ink = primary ? theme.actionColor?.val as string : c.color
-  const pressedFill = primary ? theme.actionPressed?.val as string : c.border
+  const goFill = theme.success?.val as string
+  const fill = go ? goFill : primary ? theme.actionBackground?.val as string : c.surface
+  const ink = go ? theme.successSoft?.val as string : primary ? theme.actionColor?.val as string : c.color
+  const pressedFill = go ? goFill : primary ? theme.actionPressed?.val as string : c.border
   const off = disabled || loading
   // Closed, the circle is the button. Open, the whole row is the button, and the circle stays where it was.
   const circle = (pressed: boolean) => (
@@ -156,7 +164,7 @@ function ActionButton({ action, expanded, quiet, onLongPress }: {
       <View style={{
         width: SIZE, height: SIZE, borderRadius: SIZE / 2, alignItems: 'center', justifyContent: 'center',
         backgroundColor: quiet ? 'transparent' : pressed ? pressedFill : fill,
-        borderWidth: primary || quiet ? 0 : 1, borderColor: c.border, opacity: disabled ? 0.45 : 1,
+        borderWidth: primary || quiet ? 0 : 1, borderColor: c.border, opacity: disabled ? 0.45 : go && pressed ? 0.8 : 1,
       }}>
         {loading ? <ActivityIndicator color={ink} />
           : symbol === 'save-disk'

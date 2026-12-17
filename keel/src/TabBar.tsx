@@ -25,7 +25,8 @@ export function TabBar({ tab, navigate, newLocked = false }: { tab: Tab; navigat
   const insets = useSafeAreaInsets()
   const theme = useTheme()
   return (
-    <XStack backgroundColor="$surface" borderTopWidth={1} borderColor="$borderColor" paddingBottom={insets.bottom} alignItems="center">
+    <XStack backgroundColor="$surface" borderTopWidth={1} borderColor="$borderColor" paddingBottom={insets.bottom}
+      paddingLeft={insets.left} paddingRight={insets.right} alignItems="center">
       {tabs.map((name) => {
         const selected = name === tab
         if (name === 'New') return (

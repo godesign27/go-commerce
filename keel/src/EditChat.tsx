@@ -5,8 +5,10 @@
 import { useEffect, useRef, useState, type ComponentRef } from 'react'
 import { AccessibilityInfo, Alert, KeyboardAvoidingView, Pressable, ScrollView, Text as RNText, TextInput, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { useSideInsets } from './sideInsets'
 import { XStack, YStack, useTheme } from 'tamagui'
 import { ExpoSpeechRecognitionModule, useSpeechRecognitionEvent } from 'expo-speech-recognition'
+import { addHeard, heardText, NOTHING_HEARD } from './heardWords'
 import { Bubble, RoundButton } from './ChatCapture'
 import { readFlag, setFlag } from './drafts'
 import { EDIT_EXAMPLES } from './editAgent'
@@ -30,6 +32,7 @@ export function EditChat({ apply, undo, canUndo, summary, onClose }: {
   onClose: () => void
 }) {
   const insets = useSafeAreaInsets()
+  const side = useSideInsets()
   const c = useColors()
   const theme = useTheme()
   const [messages, setMessages] = useState<Message[]>([{
@@ -43,7 +46,7 @@ export function EditChat({ apply, undo, canUndo, summary, onClose }: {
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null)
   const input = useRef<ComponentRef<typeof TextInput>>(null)
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
-  const heard = useRef('')
+  const heard = useRef(NOTHING_HEARD)
   const listeningRef = useRef(false)
   const aborted = useRef(false)
   // One start at a time: taps queued behind the permission prompt must not start a second audio engine (that deadlocks iOS audio).
@@ -87,19 +90,20 @@ export function EditChat({ apply, undo, canUndo, summary, onClose }: {
   // ─── Talking ────────────────────────────────────────────────────────────────
   useSpeechRecognitionEvent('result', (event) => {
     if (!listeningRef.current) return
-    heard.current = event.results[0]?.transcript ?? ''
-    setText(heard.current)
+    heard.current = addHeard(heard.current, event.results[0]?.transcript, event.isFinal)
+    setText(heardText(heard.current))
   })
   useSpeechRecognitionEvent('end', () => {
     if (!listeningRef.current) return
     listeningRef.current = false
     setListening(false)
     if (aborted.current) { aborted.current = false; return }
-    const words = heard.current.trim()
+    const words = heardText(heard.current)
     if (words) send(words)
     else say('agent', 'That didn’t come through. Try again, or type it.')
   })
   useSpeechRecognitionEvent('error', (event) => {
+    if (__DEV__) console.log(`[talk] error: ${event.error} · ${event.message}`)
     if (!listeningRef.current) return
     listeningRef.current = false
     setListening(false)
@@ -125,7 +129,7 @@ export function EditChat({ apply, undo, canUndo, summary, onClose }: {
       if (!ExpoSpeechRecognitionModule.isRecognitionAvailable()) { say('agent', 'Talking isn’t available on this iPhone. Type the change instead.'); return }
       const permission = await ExpoSpeechRecognitionModule.requestPermissionsAsync()
       if (!permission.granted) { say('agent', 'Keel can’t use the microphone. Turn it on in Settings, or type the change.'); return }
-      heard.current = ''
+      heard.current = NOTHING_HEARD
       setText('')
       aborted.current = false
       listeningRef.current = true
@@ -151,7 +155,7 @@ export function EditChat({ apply, undo, canUndo, summary, onClose }: {
 
   const fresh = messages.length === 1
   return (
-    <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: theme.background?.val as string }}>
+    <KeyboardAvoidingView behavior="padding" style={{ flex: 1, paddingLeft: side.left, paddingRight: side.right, backgroundColor: theme.background?.val as string }}>
       <YStack paddingTop={insets.top + 8} paddingHorizontal="$4" width="100%" maxWidth={640} alignSelf="center" gap="$1">
         <XStack justifyContent="space-between" alignItems="center" gap="$2">
           <SheetTitle>Change this draft</SheetTitle>

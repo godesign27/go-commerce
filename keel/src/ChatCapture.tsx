@@ -4,6 +4,7 @@
 import { useEffect, useRef, useState, type ReactNode, type ComponentRef } from 'react'
 import { AccessibilityInfo, KeyboardAvoidingView, Pressable, ScrollView, Text as RNText, TextInput, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { useSideInsets } from './sideInsets'
 import { XStack, YStack, useTheme } from 'tamagui'
 import { SymbolView } from 'expo-symbols'
 import { GoButton } from '@go-commerce/mobile-design-system'
@@ -28,6 +29,7 @@ export function ChatCapture({ header, actions, onDone, onTalk, rates = [] }: {
   onTalk: () => void
 }) {
   const insets = useSafeAreaInsets()
+  const side = useSideInsets()
   const c = useColors()
   const theme = useTheme()
   const first = useRef(start()).current
@@ -65,7 +67,7 @@ export function ChatCapture({ header, actions, onDone, onTalk, rates = [] }: {
   const canTalk = turn.state.stage === 'describe' && messages.length <= first.replies.length
 
   return (
-    <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: theme.background?.val as string }}>
+    <KeyboardAvoidingView behavior="padding" style={{ flex: 1, paddingLeft: side.left, paddingRight: side.right, backgroundColor: theme.background?.val as string }}>
       <YStack paddingTop={insets.top + 8} paddingHorizontal="$4" width="100%" maxWidth={640} alignSelf="center">{header}</YStack>
 
       <View style={{ flex: 1 }}>

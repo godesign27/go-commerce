@@ -1,5 +1,7 @@
 const identity = require('./src/identity.json')
 
+const MICROPHONE = 'Keel uses the microphone so you can describe a job out loud.'
+
 module.exports = {
   name: identity.name,
   slug: 'keel-local',
@@ -10,7 +12,7 @@ module.exports = {
   ios: { supportsTablet: true, bundleIdentifier: 'com.gocommerce.keel.local' },
   plugins: [
     ['expo-speech-recognition', {
-      microphonePermission: 'Keel uses the microphone so you can describe a job out loud.',
+      microphonePermission: MICROPHONE,
       speechRecognitionPermission: 'Keel turns what you say into text on this iPhone to draft your estimate.',
     }],
     // Shares the estimate PDF through the iOS share sheet (R-19).
@@ -19,7 +21,8 @@ module.exports = {
     ['expo-image-picker', {
       cameraPermission: 'Keel uses the camera so you can photograph a receipt for a job cost.',
       photosPermission: 'Keel opens your photos so you can attach a receipt to a job cost.',
-      microphonePermission: false,
+      // Not false: that deletes the microphone permission for the whole app, and tap to talk needs it.
+      microphonePermission: MICROPHONE,
     }],
   ],
 }
