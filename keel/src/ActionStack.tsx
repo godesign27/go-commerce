@@ -29,6 +29,11 @@ export type StackAction = {
   /** The one main action: filled with the action colour. Put it last, nearest the thumb. */
   primary?: boolean
   /**
+   * Filled green ("go") instead of the action colour, for a step that's ready to take, such as drafting once something
+   * was said (PM, 2026-12-17). While disabled it's drawn like any other unavailable button, never green.
+   */
+  go?: boolean
+  /**
    * Needs Pro on this account (DD-70): the lock replaces the icon, "Needs Pro" shows beside the name, and VoiceOver
    * reads "…, needs Pro". Never disabled: tapping it opens the upgrade screen. A locked action is never the filled one.
    */
@@ -145,11 +150,13 @@ function ActionButton({ action, expanded, quiet, onLongPress }: {
   const [hovered, setHovered] = useState(false)
   const hover = { onHoverIn: () => setHovered(true), onHoverOut: () => setHovered(false) }
   const { disabled, loading, locked } = action
-  const primary = action.primary && !locked
+  const go = action.go && !locked && !disabled
+  const primary = (action.primary || go) && !locked
   const symbol = locked ? 'lock.fill' as const : action.symbol
-  const fill = primary ? theme.actionBackground?.val as string : c.surface
-  const ink = primary ? theme.actionColor?.val as string : c.color
-  const pressedFill = primary ? theme.actionPressed?.val as string : c.border
+  const goFill = theme.success?.val as string
+  const fill = go ? goFill : primary ? theme.actionBackground?.val as string : c.surface
+  const ink = go ? theme.successSoft?.val as string : primary ? theme.actionColor?.val as string : c.color
+  const pressedFill = go ? goFill : primary ? theme.actionPressed?.val as string : c.border
   const off = disabled || loading
   // Closed, the circle is the button. Open, the whole row is the button, and the circle stays where it was.
   const circle = (pressed: boolean) => (
@@ -157,7 +164,7 @@ function ActionButton({ action, expanded, quiet, onLongPress }: {
       <View style={{
         width: SIZE, height: SIZE, borderRadius: SIZE / 2, alignItems: 'center', justifyContent: 'center',
         backgroundColor: quiet ? 'transparent' : pressed ? pressedFill : fill,
-        borderWidth: primary || quiet ? 0 : 1, borderColor: c.border, opacity: disabled ? 0.45 : 1,
+        borderWidth: primary || quiet ? 0 : 1, borderColor: c.border, opacity: disabled ? 0.45 : go && pressed ? 0.8 : 1,
       }}>
         {loading ? <ActivityIndicator color={ink} />
           : symbol === 'save-disk'

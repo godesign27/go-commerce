@@ -10,6 +10,7 @@ import { AccessibilityInfo, Linking, Pressable, Text as RNText, View } from 'rea
 import { XStack, YStack, useTheme } from 'tamagui'
 import { SymbolView } from 'expo-symbols'
 import { ExpoSpeechRecognitionModule, useSpeechRecognitionEvent } from 'expo-speech-recognition'
+import { addHeard, heardText, NOTHING_HEARD } from './heardWords'
 import { GoButton, GoCard } from '@go-commerce/mobile-design-system'
 import { draftFromDescription, questionsFor, type DraftProposal, type Question } from './drafter'
 import { parseQuantity, parseTaxRate, unitPlural, type EstimateLine, type TaxChoice } from './estimate'
@@ -60,10 +61,13 @@ export function CaptureFlow({ onDraft, onByHand, onCost, onCancel, practice = fa
   const [questions, setQuestions] = useState<Question[]>([])
   const [step, setStep] = useState(0)
   const phaseRef = useRef<Phase>('idle')
-  const liveRef = useRef('')
+  const heardRef = useRef(NOTHING_HEARD)
+  // Development builds log how a recording went (level, length, what ended it), never the words.
+  const trace = useRef({ startedAt: 0, peak: -99, levels: 0, results: 0, stoppedBy: 'system' })
   const aborted = useRef(false)
   const draftTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
   const press = useRef({ startedAt: 0, startedHere: false, handled: false })
+  const draftWhenDone = useRef(false) // the green arrow was tapped while listening
 
   phaseRef.current = phase
   useEffect(() => {
@@ -76,25 +80,38 @@ export function CaptureFlow({ onDraft, onByHand, onCost, onCancel, practice = fa
   }, [])
 
   useSpeechRecognitionEvent('result', (event) => {
-    const words = event.results[0]?.transcript ?? ''
-    liveRef.current = words
-    setLive(words)
+    trace.current.results += 1
+    heardRef.current = addHeard(heardRef.current, event.results[0]?.transcript, event.isFinal)
+    setLive(heardText(heardRef.current))
   })
-  useSpeechRecognitionEvent('end', () => {
-    if (phaseRef.current !== 'listening') return
-    if (aborted.current) { aborted.current = false; return }
-    const words = liveRef.current.trim()
+  useSpeechRecognitionEvent('volumechange', (event) => {
+    trace.current.levels += 1
+    trace.current.peak = Math.max(trace.current.peak, event.value)
+  })
+  function finishListening() {
+    const words = heardText(heardRef.current)
+    if (__DEV__) console.log(`[talk] finished with ${words.length} characters`, JSON.stringify({ ...trace.current, ms: Date.now() - trace.current.startedAt, onDevice })) // never the words
     if (words.split(/\s+/).length >= 2) {
       setText(words)
+      if (draftWhenDone.current) { draftWhenDone.current = false; draft(words); return }
       setPhase('heard')
       AccessibilityInfo.announceForAccessibility(`Heard: ${words}`)
     } else {
+      draftWhenDone.current = false
       setPhase('unclear')
       AccessibilityInfo.announceForAccessibility('That didn’t come through clearly.')
     }
+  }
+  useSpeechRecognitionEvent('end', () => {
+    if (phaseRef.current !== 'listening') return
+    if (aborted.current) { aborted.current = false; return }
+    finishListening()
   })
   useSpeechRecognitionEvent('error', (event) => {
+    if (__DEV__) console.log(`[talk] error: ${event.error} · ${event.message}`)
     if (aborted.current) return
+    // Words already heard are kept, whatever went wrong after them; 'end' may follow and does nothing more.
+    if (phaseRef.current === 'listening' && heardText(heardRef.current)) { phaseRef.current = 'heard'; finishListening(); return }
     if (event.error === 'not-allowed') setPhase('micDenied')
     else if (event.error === 'service-not-allowed' || event.error === 'language-not-supported') setPhase('unavailable')
     else setPhase('unclear')
@@ -107,15 +124,18 @@ export function CaptureFlow({ onDraft, onByHand, onCost, onCancel, practice = fa
       if (!ExpoSpeechRecognitionModule.isRecognitionAvailable()) { setPhase('unavailable'); return }
       const permission = await ExpoSpeechRecognitionModule.requestPermissionsAsync()
       if (!permission.granted) { setPhase('micDenied'); return }
-      liveRef.current = ''
+      heardRef.current = NOTHING_HEARD
       setLive('')
       aborted.current = false
+      draftWhenDone.current = false
+      trace.current = { startedAt: Date.now(), peak: -99, levels: 0, results: 0, stoppedBy: 'system' }
       setPhase('listening')
       AccessibilityInfo.announceForAccessibility('Listening.')
       ExpoSpeechRecognitionModule.start({
         lang: 'en-US', interimResults: true, continuous: true, addsPunctuation: true,
         // On this iPhone when it can; otherwise Apple's speech service (the notice says which).
         requiresOnDeviceRecognition: onDevice,
+        volumeChangeEventOptions: { enabled: __DEV__, intervalMillis: 200 },
       })
     } catch {
       setPhase('unavailable')
@@ -129,7 +149,7 @@ export function CaptureFlow({ onDraft, onByHand, onCost, onCancel, practice = fa
   function cancelListening() {
     aborted.current = true
     ExpoSpeechRecognitionModule.abort()
-    liveRef.current = ''
+    heardRef.current = NOTHING_HEARD
     setLive('')
     setPhase('idle')
     AccessibilityInfo.announceForAccessibility('Cancelled. Nothing was drafted.')
@@ -148,12 +168,13 @@ export function CaptureFlow({ onDraft, onByHand, onCost, onCancel, practice = fa
     const held = Date.now() - press.current.startedAt > 600
     if (press.current.startedHere && held && phaseRef.current === 'listening') {
       press.current.handled = true
+      trace.current.stoppedBy = 'release after hold'
       stopListening()
     }
   }
   function micPress() {
     if (press.current.startedHere || press.current.handled) return
-    if (phaseRef.current === 'listening') stopListening()
+    if (phaseRef.current === 'listening') { trace.current.stoppedBy = 'second tap'; stopListening() }
   }
 
   async function acceptNotice() {
@@ -163,8 +184,15 @@ export function CaptureFlow({ onDraft, onByHand, onCost, onCancel, practice = fa
     void startListening()
   }
 
-  function draft() {
-    const words = text.trim()
+  /** While listening: stop, and draft as soon as the last words are in. */
+  function stopAndDraft() {
+    draftWhenDone.current = true
+    trace.current.stoppedBy = 'draft arrow'
+    stopListening()
+  }
+
+  function draft(said?: string) {
+    const words = (said ?? text).trim()
     if (!words) return
     setText(words)
     setCancelledNote('')
@@ -250,6 +278,10 @@ export function CaptureFlow({ onDraft, onByHand, onCost, onCancel, practice = fa
           <Body>In this test build, {APP_NAME} drafts the estimate with simple rules on this iPhone. It isn’t AI, and nothing is sent to an AI company.</Body>
           <Body>Nothing is issued, shared or charged without your OK. You can always type, or build an estimate by hand.</Body>
         </GoCard>
+        {/* The way on is also here in words, not only as an icon in the action stack, which small screens can hide. */}
+        <GoButton label="Continue" variant="primary" size="md" onPress={() => void acceptNotice()} />
+        <GoButton label="Type instead" variant="secondary" size="md"
+          onPress={aiLocked ? () => onLockedAI?.() : () => setPhase('chat')} />
       </Screen>
     )
   }
@@ -265,7 +297,7 @@ export function CaptureFlow({ onDraft, onByHand, onCost, onCancel, practice = fa
     return (
       <Screen grouped={false} actions={stack(
         { key: 'talk', symbol: 'mic', fallback: '●', label: 'Talk instead', onPress: () => { setText(''); setPhase('idle') } },
-        { key: 'draft', symbol: 'doc.badge.plus', fallback: '+', label: 'Draft estimate', primary: true, disabled: !text.trim(), onPress: draft },
+        { key: 'draft', symbol: 'arrow.right', fallback: '→', label: 'Draft estimate', go: true, disabled: !text.trim(), onPress: () => draft() },
       )}>
         {header}
         <YStack gap="$1">
@@ -286,7 +318,7 @@ export function CaptureFlow({ onDraft, onByHand, onCost, onCancel, practice = fa
         // [H] Not in the deck: lets the operator fix a misheard word before drafting.
         { key: 'words', symbol: 'pencil', fallback: '✎', label: 'Change the words', onPress: () => setPhase('typing') },
         { key: 'again', symbol: 'arrow.counterclockwise', fallback: '↺', label: 'Record again', onPress: () => { setText(''); void startListening() } },
-        { key: 'draft', symbol: 'doc.badge.plus', fallback: '+', label: 'Draft estimate', primary: true, onPress: draft },
+        { key: 'draft', symbol: 'arrow.right', fallback: '→', label: 'Draft estimate', go: true, onPress: () => draft() },
       )}>
         {header}
         <Title>{drafting ? 'Drafting your estimate…' : `Here’s what ${APP_NAME} heard`}</Title>
@@ -315,7 +347,11 @@ export function CaptureFlow({ onDraft, onByHand, onCost, onCancel, practice = fa
   const listening = phase === 'listening'
   return (
     // While listening, Cancel stops it and nothing is drafted. Otherwise: chat by typing, or (last resort) fill in every line yourself.
-    <Screen grouped={false} actions={listening ? stack() : stack(
+    // While listening, the arrow stays grey until words come through, then turns green: tap it to stop and draft (PM, 2026-12-17).
+    <Screen grouped={false} actions={listening ? stack(
+      { key: 'draft', symbol: 'arrow.right', fallback: '→', label: 'Draft estimate', go: true, disabled: live.trim().split(/\s+/).length < 2,
+        hint: 'Stops listening and drafts the estimate from what you said.', onPress: stopAndDraft },
+    ) : stack(
       ...(onCost && !practice ? [{ key: 'cost', symbol: 'dollarsign.circle' as const, fallback: '$', label: 'Record a cost instead', onPress: onCost }] : []),
       { key: 'hand', symbol: 'square.and.pencil', fallback: '✎', label: 'Build it by hand', onPress: onByHand },
       { key: 'type', symbol: 'keyboard', fallback: '⌨', label: 'Type a message instead', locked: aiLocked,
