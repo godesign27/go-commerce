@@ -4,7 +4,7 @@
 // money row) are composed here from those roles and tokens. Choice is a design-system gap (no chip or
 // segmented control in DESIGN.md yet); see the design doc's open questions.
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
-import { AccessibilityInfo, Animated, findNodeHandle, Keyboard, Easing, Platform, Pressable, Text as RNText, ScrollView, TextInput, View, useWindowDimensions, type NativeScrollEvent, type ScrollViewInstance, type NativeSyntheticEvent, type TextInputProps } from 'react-native'
+import { AccessibilityInfo, ActionSheetIOS, Alert, Animated, findNodeHandle, Keyboard, Easing, Platform, Pressable, Text as RNText, ScrollView, TextInput, View, useWindowDimensions, type NativeScrollEvent, type ScrollViewInstance, type NativeSyntheticEvent, type TextInputProps } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Text, XStack, YStack, useTheme, type TamaguiTextElement } from 'tamagui'
 import { GoBrandMark, GoGlassFooter } from '@go-commerce/mobile-design-system'
@@ -14,6 +14,7 @@ import { Badge, Icon, type SFSymbol } from './icons'
 export { useColors } from './colors'
 import { useColors } from './colors'
 import { hardwareKeyboard } from './keyboard'
+import { anchorTag } from './popoverAnchor'
 import { useSideInsets, useUsableWidth } from './sideInsets'
 
 // ─── Screen shell ─────────────────────────────────────────────────────────────
@@ -304,12 +305,16 @@ export function returnSubmits(submit: () => void): Pick<TextInputProps, 'returnK
     : {}
 }
 
-export function Field({ label, hint, error, style, ...input }: TextInputProps & { label: string; hint?: string; error?: string }) {
+export function Field({ label, hint, error, style, basis = 120, ...input }: TextInputProps & {
+  label: string; hint?: string; error?: string
+  /** Width the field starts from before the row shares out space; smaller lets three fit on one iPhone row. */
+  basis?: number
+}) {
   useAnnounce(error && `${label}: ${error}`)
   const c = useColors()
   const theme = useTheme()
   return (
-    <YStack gap="$1" flexGrow={1} flexBasis={120}>
+    <YStack gap="$1" flexGrow={1} flexBasis={basis}>
       <Text color="$color" fontFamily="$body" fontSize="$1" lineHeight="$1" fontWeight="600">{label}</Text>
       {/* The error is part of the name, so VoiceOver reads it even with hints off (WCAG 3.3.1; §9, finding 4). */}
       <TextInput accessibilityLabel={error ? `${label}, error: ${error}` : label} accessibilityHint={hint} placeholderTextColor={c.muted}
@@ -435,6 +440,74 @@ export function MoneyRow({ label, value, note, total = false, spoken }: { label:
       </YStack>
       <Amount strong={total}>{value}</Amount>
     </XStack>
+  )
+}
+
+/**
+ * Pick one of a list in the space of one field: looks like a Field (44 pt, radius 12) with a chevron, and opens the
+ * iOS action sheet (a popover on iPad, pointed at the field). For lists too long for Choice's chips, like units.
+ * [Design-system gap: no select or menu in DESIGN.md yet.]
+ */
+export function Select<T extends string>({ label, options, value, onChange, disabled = false, basis = 120, describe = (o) => o, speak, accessibilityLabel }: {
+  label: string; options: readonly T[]; value: T; onChange: (value: T) => void; disabled?: boolean; basis?: number
+  describe?: (option: T) => string
+  /** What VoiceOver reads for an option, when it differs from the text shown ("square feet" for "sq ft"). */
+  speak?: (option: T) => string
+  /** The name VoiceOver reads, when the visible label is too short on its own ("Line 2 unit"). */
+  accessibilityLabel?: string
+}) {
+  const c = useColors()
+  const theme = useTheme()
+  const name = accessibilityLabel ?? label
+  async function open() {
+    const shown = options.map((o) => (o === value ? `✓ ${describe(o)}` : describe(o)))
+    const pick = (index: number) => { if (index >= 0 && index < options.length && options[index] !== value) onChange(options[index]) }
+    if (Platform.OS === 'ios') {
+      const anchor = await anchorTag()
+      ActionSheetIOS.showActionSheetWithOptions(
+        { title: label, options: [...shown, 'Cancel'], cancelButtonIndex: options.length, ...(anchor ? { anchor } : {}) }, pick)
+    } else {
+      Alert.alert(label, undefined, [...shown.map((text, index) => ({ text, onPress: () => pick(index) })), { text: 'Cancel', style: 'cancel' as const }])
+    }
+  }
+  return (
+    <YStack gap="$1" flexGrow={1} flexBasis={basis}>
+      <Text color="$color" fontFamily="$body" fontSize="$1" lineHeight="$1" fontWeight="600" accessible={false}>{label}</Text>
+      <Pressable accessibilityRole="button" accessibilityLabel={`${name}, ${speak?.(value) ?? describe(value)}`}
+        accessibilityHint="Opens the list to choose from." accessibilityState={{ disabled }} disabled={disabled} onPress={() => void open()}>
+        {({ pressed }) => (
+          <XStack minHeight={44} paddingLeft={12} paddingRight={10} alignItems="center" justifyContent="space-between" gap="$1"
+            backgroundColor={theme.background?.val as string} borderRadius={12} borderWidth={1} borderColor={c.border}
+            opacity={disabled ? 0.5 : pressed ? 0.7 : 1}>
+            <Text color="$color" fontFamily="$body" fontSize={16} numberOfLines={1} flexShrink={1}>{describe(value)}</Text>
+            <Icon name="chevron.up.chevron.down" size={13} color={c.muted} />
+          </XStack>
+        )}
+      </Pressable>
+    </YStack>
+  )
+}
+
+/**
+ * A 44-pt icon-only button for compact rows of repeated actions (a line's move, duplicate, remove).
+ * The visible icon has no words, so `label` is required and is what VoiceOver reads; `danger` tints a destructive one.
+ */
+export function IconAction({ name, label, onPress, disabled = false, danger = false }: {
+  name: SFSymbol; label: string; onPress: () => void; disabled?: boolean; danger?: boolean
+}) {
+  const c = useColors()
+  const theme = useTheme()
+  const tint = danger ? theme.danger?.val as string : c.color
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled }} disabled={disabled}
+      onPress={onPress} hitSlop={4}>
+      {({ pressed }) => (
+        <View style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center',
+          backgroundColor: pressed ? c.border : 'transparent', opacity: disabled ? 0.35 : 1 }}>
+          <Icon name={name} size={18} color={tint} />
+        </View>
+      )}
+    </Pressable>
   )
 }
 

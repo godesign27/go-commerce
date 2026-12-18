@@ -13,7 +13,7 @@ import {
 import { ButtonIcon } from './icons'
 import { money } from './money'
 import { APP_NAME } from './practice'
-import { Actions, Body, Choice, Field, Helper, MoneyRow, Notice, Section, Tag, useColors } from './ui'
+import { Body, Choice, Field, Helper, IconAction, MoneyRow, Notice, Section, Select, Tag, useColors } from './ui'
 
 export type LineForm = { key: string; description: string; quantity: string; unit: Unit; rate: string; taxable: boolean; source?: 'said' | 'saved'; check?: EstimateLine['check']; extra?: true }
 export type TaxForm = { kind: TaxChoice['kind']; label: string; rate: string }
@@ -71,8 +71,6 @@ export function LineEditor({ line, parsed, index, count, changed = false, versio
   const c = useColors()
   const n = index + 1
   const amount = lineAmount(parsed)
-  // GoButton has no accessibilityLabel prop yet, so these read as "Move up" etc. inside the "Line n" card.
-  // Raised as a package gap; the old labels named the line ("Move Tile removal up").
   return (
     <GoCard>
       <XStack justifyContent="space-between" alignItems="center" gap="$2" flexWrap="wrap">
@@ -98,16 +96,19 @@ export function LineEditor({ line, parsed, index, count, changed = false, versio
       ) : null}
       <Field label={`Line ${n} description`} value={line.description} maxLength={200} editable={!locked}
         onChangeText={(description) => change({ description })} multiline />
-      <XStack flexWrap="wrap" gap="$3">
-        <Field label="Quantity" value={line.quantity} keyboardType="decimal-pad" maxLength={13} editable={!locked}
+      {/* Quantity · unit · rate on one row, in the order the line is priced ("2 hour × $85"). The unit is a select,
+          not seven chips, so the card stays short (PM, 2026-12-17). Wraps at large text sizes. */}
+      <XStack flexWrap="wrap" gap="$2" alignItems="flex-start">
+        <Field label="Quantity" basis={72} value={line.quantity} keyboardType="decimal-pad" maxLength={13} editable={!locked}
           accessibilityLabel={`Line ${n} quantity`} onChangeText={(quantity) => change({ quantity })}
           error={errors[`${line.key}:q`]} />
-        <Field label="Rate ($)" value={line.rate} keyboardType="decimal-pad" maxLength={12} editable={!locked}
+        <Select label="Unit" basis={104} options={UNITS} value={line.unit} disabled={locked} onChange={(unit) => change({ unit })}
+          accessibilityLabel={`Line ${n} unit`} speak={(unit) => unit === 'each' ? 'each' : `per ${unitSpokenName(unit, false)}`} />
+        <Field label="Rate ($)" basis={88} value={line.rate} keyboardType="decimal-pad" maxLength={12} editable={!locked}
           accessibilityLabel={`Line ${n} rate in dollars`} onChangeText={(rate) => change({ rate })}
-          error={errors[`${line.key}:r`]} hint={line.rate.trim() === '' ? 'Leave blank if you don’t know yet.' : undefined} />
+          error={errors[`${line.key}:r`]} />
       </XStack>
-      <Choice label={`Line ${n} unit`} options={UNITS} value={line.unit} disabled={locked} onChange={(unit) => change({ unit })}
-        speak={(unit) => unit === 'each' ? 'each' : `per ${unitSpokenName(unit, false)}`} />
+      {line.rate.trim() === '' && !errors[`${line.key}:r`] ? <Helper>Leave the rate blank if you don’t know it yet.</Helper> : null}
       <XStack justifyContent="space-between" alignItems="center" minHeight={44}>
         <Body strong>Taxable</Body>
         {/* System switch; only the on colour is the accent (it's the control's own tint). */}
@@ -122,12 +123,16 @@ export function LineEditor({ line, parsed, index, count, changed = false, versio
           spoken={`${unitSpoken(parsed.quantity!, parsed.unit)} at ${money(parsed.rate!)}${parsed.taxable ? ', taxable' : ''}`}
           value={money(amount)} />
       )}
-      <Actions>
-        <GoButton variant="ghost" size="md" icon={<ButtonIcon name="arrow.up" />} label="Move up" disabled={locked || index === 0} onPress={() => move(-1)} />
-        <GoButton variant="ghost" size="md" icon={<ButtonIcon name="arrow.down" />} label="Move down" disabled={locked || index === count - 1} onPress={() => move(1)} />
-        <GoButton variant="ghost" size="md" icon={<ButtonIcon name="plus.square.on.square" />} label="Duplicate" disabled={locked} onPress={duplicate} />
-        <GoButton variant="ghost" size="md" icon={<ButtonIcon name="trash" />} label="Remove line" disabled={locked} onPress={remove} />
-      </Actions>
+      {/* Icon-only row (PM, 2026-12-17): reorder and duplicate together on the left, remove apart on the right in the
+          danger colour so it's hard to hit by mistake. Each names its line for VoiceOver ("Move line 2 up"). */}
+      <XStack alignItems="center" justifyContent="space-between" marginHorizontal={-10} marginBottom={-6}>
+        <XStack alignItems="center" gap="$1">
+          <IconAction name="arrow.up" label={`Move line ${n} up`} disabled={locked || index === 0} onPress={() => move(-1)} />
+          <IconAction name="arrow.down" label={`Move line ${n} down`} disabled={locked || index === count - 1} onPress={() => move(1)} />
+          <IconAction name="plus.square.on.square" label={`Duplicate line ${n}`} disabled={locked} onPress={duplicate} />
+        </XStack>
+        <IconAction name="trash" label={`Remove line ${n}`} danger disabled={locked} onPress={remove} />
+      </XStack>
     </GoCard>
   )
 }

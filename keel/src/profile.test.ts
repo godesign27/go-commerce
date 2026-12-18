@@ -44,3 +44,10 @@ test('a stored profile reads back, and bad storage falls back', () => {
   assert.equal(readProfile(JSON.stringify({ ...sampleProfile, expiryDays: -4 }))?.expiryDays, 30)
   assert.equal(readProfile(JSON.stringify({ ...sampleProfile, footer: 'x'.repeat(900) }))?.footer.length, 400)
 })
+
+test('a stored logo is kept only if it is a file name Keel wrote (PM, 2026-12-17)', () => {
+  const good = 'logo-' + 'a'.repeat(64) + '.png'
+  assert.equal(readProfile(JSON.stringify({ ...sampleProfile, logo: good }))?.logo, good)
+  for (const bad of ['../secret.png', 'logo-abc.png', '/var/mobile/logo.png', 'logo-' + 'a'.repeat(64) + '.jpg', 42])
+    assert.equal(readProfile(JSON.stringify({ ...sampleProfile, logo: bad }))?.logo, undefined)
+})

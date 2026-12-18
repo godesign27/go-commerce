@@ -1,5 +1,5 @@
 // Keel's icons: Apple's SF Symbols (expo-symbols), tinted with theme roles so they follow the accent and dark mode.
-// Icons sit beside words, never in place of them: every control keeps its text label, and the icons are hidden
+// Icons sit beside words, never in place of them (DD-68): every control keeps its text label, and the icons are hidden
 // from VoiceOver so nothing is read twice [H]. Where a symbol can't be drawn (Android, older iOS) nothing is shown.
 import { View } from 'react-native'
 import { useTheme } from 'tamagui'

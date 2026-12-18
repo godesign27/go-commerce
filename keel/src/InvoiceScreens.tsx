@@ -149,6 +149,34 @@ export function InvoiceDraftScreen({ invoice, estimate, profile, onChange, onIss
     ])
   }
 
+  // Share draft PDF (PM, 2026-12-17: "the same Share capabilities" as the estimate; DD-107 for the estimate draft).
+  // Marked DRAFT with no number, so it's never taken for the issued invoice. Saves first so the PDF matches the draft.
+  const [sharing, setSharing] = useState(false)
+  async function shareDraft() {
+    if (!profile) {
+      Alert.alert('Add your business details first', 'Your name and contact details go at the top of the PDF, so your customer knows who it’s from.', [
+        { text: 'Not now', style: 'cancel' },
+        { text: 'Set up business profile', onPress: onSetUpProfile },
+      ])
+      return
+    }
+    if (dirty && !(await save())) return
+    const method = await chooseShareMethod(true, 'invoice')
+    if (!method) return
+    setSharing(true)
+    try {
+      await shareEstimate({ profile, number: null, date: new Date(), customer: saved.customer, title: saved.title,
+        lines: parsed.lines, tax: parsed.tax, notes, draft: true, invoice: terms }, method)
+    } catch (error) {
+      Alert.alert('The PDF couldn’t be made', error instanceof Error ? error.message : 'Try again.')
+    } finally {
+      setSharing(false)
+    }
+  }
+  const shareAction: StackAction = { key: 'share', symbol: 'square.and.arrow.up', fallback: '↑', label: 'Share draft PDF',
+    hint: 'Marked DRAFT, with no number.', loading: sharing, disabled: busy || Number.isNaN(dueDays) || Object.keys(parsed.errors).length > 0,
+    onPress: () => void shareDraft() }
+
   async function review() {
     if (dirty && !(await save())) return
     setStep('review')
@@ -205,6 +233,7 @@ export function InvoiceDraftScreen({ invoice, estimate, profile, onChange, onIss
     return (
       <Screen actions={<ActionStack actions={[
         { key: 'back', symbol: 'chevron.backward', fallback: '‹', label: 'Back to edit', onPress: () => setStep('edit') },
+        shareAction,
         { key: 'issue', symbol: 'checkmark.seal', fallback: '✓', label: unpriced ? setPricesLabel(unpriced) : 'Issue invoice',
           primary: true, disabled: problems.length > 0, onPress: () => setStep('confirm') },
       ]} />}>
@@ -212,6 +241,8 @@ export function InvoiceDraftScreen({ invoice, estimate, profile, onChange, onIss
           <Title>Review invoice</Title>
           <Helper>{`This is what ${saved.customer} gets when you share it.`}</Helper>
         </YStack>
+        {/* [H — copy] Same explainer as the estimate preview (DD-107). */}
+        <Helper>Share draft PDF sends a copy marked DRAFT, with no number, to check the details with your customer. Issue it to send the final invoice.</Helper>
         {problems.length > 0 && (
           // G-03: everything that blocks Issue, in one place.
           <Notice title={unpriced ? needPriceTitle(unpriced) : 'Before you can issue'} alert>
@@ -229,6 +260,7 @@ export function InvoiceDraftScreen({ invoice, estimate, profile, onChange, onIss
     { key: 'back', symbol: 'chevron.backward', fallback: '‹', label: 'Back', disabled: busy, onPress: back },
     { key: 'delete', symbol: 'trash', fallback: '🗑', label: 'Delete draft', disabled: busy, onPress: del },
     { key: 'save', symbol: 'save-disk', fallback: '💾', label: dirty ? 'Save' : 'Saved', disabled: !dirty || busy, loading: busy, onPress: () => void save() },
+    shareAction,
     { key: 'review', symbol: 'doc.text.magnifyingglass', fallback: '→', label: unpriced ? setPricesLabel(unpriced) : 'Review invoice',
       primary: true, disabled: busy || unpriced > 0, onPress: () => void review() },
   ]

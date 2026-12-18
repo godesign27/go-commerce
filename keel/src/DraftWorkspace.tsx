@@ -867,6 +867,7 @@ function DraftEditor({ profile, saveProfile, existing, start, customers = [], ra
   const [error, setError] = useState('')
   const [conflict, setConflict] = useState(false)
   const [preview, setPreview] = useState(false)
+  const [sharingDraft, setSharingDraft] = useState(false)
   const [confirming, setConfirming] = useState(extend)
   const [extendMode, setExtendMode] = useState(extend) // off once the operator taps Edit
   // A version draft (R-21): copied from the current version, changes shown against it.
@@ -1087,6 +1088,13 @@ function DraftEditor({ profile, saveProfile, existing, start, customers = [], ra
         disabled: saving, locked: askLocked, onPress: askLocked ? () => setUpgrade(lockedReason) : () => setChanging(true) },
       { key: 'preview', symbol: 'eye', fallback: '◉', label: 'Preview', hint: 'See the estimate as your customer will.',
         disabled: saving, onPress: () => setPreview(true) },
+      // Share from the editor too, not only from Preview, so it can be found (PM, 2026-12-17). Same rules as Preview's.
+      { key: 'share', symbol: 'square.and.arrow.up', fallback: '↑', label: 'Share draft PDF', hint: 'Marked DRAFT, with no number.',
+        // The filled main action once the draft is saved with nothing changed; until then Save draft is (PM, 2026-12-17).
+        primary: savedClean && !conflict,
+        loading: sharingDraft, disabled: saving || hasErrors, locked: readOnly,
+        onPress: readOnly ? () => setUpgrade('share')
+          : () => void shareDraftPdf({ profile, customer, title, lines: parsed.lines, tax: parsed.tax, notes }, setSharingDraft, () => setProfileOpen(true)) },
       conflict
         ? { key: 'save', symbol: 'arrow.clockwise', fallback: '↻', label: 'Reload drafts', primary: true, onPress: onConflict }
         : readOnly ? null
@@ -1094,7 +1102,7 @@ function DraftEditor({ profile, saveProfile, existing, start, customers = [], ra
           hint: `Version ${revisingFrom.version} stays current.`, disabled: saving, onPress: () => onDiscard(existing) }
         : null,
       conflict || readOnly ? null
-        : { key: 'save', symbol: 'save-disk', fallback: '■', label: savedClean ? 'Saved' : 'Save draft', primary: true,
+        : { key: 'save', symbol: 'save-disk', fallback: '■', label: savedClean ? 'Saved' : 'Save draft', primary: !savedClean,
           loading: saving, disabled: !!problem || savedClean, onPress: () => void save() },
     ] as (StackAction | null)[]).filter((action): action is StackAction => action !== null)} />}>
       {/* The same header as a sample job: who it's for, the total, where it is, what's next (PM, 2026-12-11) [H].
@@ -1275,6 +1283,33 @@ function DraftEditor({ profile, saveProfile, existing, start, customers = [], ra
 // ─── Review / document preview (R-18 draft preview, G-03) ─────────────────────
 
 
+/**
+ * Shares a draft PDF (R-18): watermarked DRAFT, no number, and it changes nothing in Keel — only issuing records
+ * anything [H]. Used from the editor's action column and from Preview, so both behave the same (PM, 2026-12-17).
+ * With no business profile yet, it explains why and offers to set one up instead [H — copy].
+ */
+async function shareDraftPdf(draft: { profile: BusinessProfile | null; customer: string; title: string; lines: EstimateLine[]; tax: TaxChoice; notes: string },
+  setSharing: (busy: boolean) => void, onSetUpProfile: () => void) {
+  const { profile } = draft
+  if (!profile) {
+    Alert.alert('Add your business details first', 'Your name and contact details go at the top of the PDF, so your customer knows who it’s from.', [
+      { text: 'Not now', style: 'cancel' },
+      { text: 'Set up business profile', onPress: onSetUpProfile },
+    ])
+    return
+  }
+  const method = await chooseShareMethod(true)
+  if (!method) return
+  setSharing(true)
+  try {
+    await shareEstimate({ ...draft, profile, number: null, date: new Date(), draft: true }, method)
+  } catch (error) {
+    Alert.alert('The PDF couldn’t be made', error instanceof Error ? error.message : 'Try again.')
+  } finally {
+    setSharing(false)
+  }
+}
+
 function DraftPreview({ profile, onSetUpProfile, title, customer, notes, lines, tax, sums, saved, saving, canSave, shareLocked = false, onLocked, onBack, onSave, onIssue }: {
   profile: BusinessProfile | null; onSetUpProfile: () => void
   title: string; customer: string; notes: string; lines: EstimateLine[]; tax: TaxChoice; sums: Totals
@@ -1285,21 +1320,7 @@ function DraftPreview({ profile, onSetUpProfile, title, customer, notes, lines, 
   onIssue: () => void
 }) {
   const [sharing, setSharing] = useState(false)
-  // A draft PDF is for checking with the customer before issue (R-18): watermarked, no number, and it
-  // changes nothing in Keel — only issuing records anything [H].
-  async function shareDraft() {
-    if (!profile) return
-    const method = await chooseShareMethod(true)
-    if (!method) return
-    setSharing(true)
-    try {
-      await shareEstimate({ profile, number: null, date: new Date(), customer, title, lines, tax, notes, draft: true }, method)
-    } catch (error) {
-      Alert.alert('The PDF couldn’t be made', error instanceof Error ? error.message : 'Try again.')
-    } finally {
-      setSharing(false)
-    }
-  }
+  const shareDraft = () => shareDraftPdf({ profile, customer, title, lines, tax, notes }, setSharing, onSetUpProfile)
   const blocked = blockers(lines, tax)
   if (!profile) blocked.unshift({ key: 'empty', title: 'No business profile', detail: 'Add your business name and contact details. They go at the top of the estimate.', message: 'M-02' })
   if (!customer.trim()) blocked.unshift({ key: 'empty', title: 'No customer', detail: 'Add who this estimate is for.', message: 'M-02' })
@@ -1313,9 +1334,10 @@ function DraftPreview({ profile, onSetUpProfile, title, customer, notes, lines, 
     // One primary: Issue, last, nearest the thumb. Disabled until it can be issued; the card below says why (G-03).
     <Screen actions={<ActionStack actions={[
       { key: 'back', symbol: 'chevron.backward', fallback: '‹', label: 'Back to edit', onPress: onBack },
-      ...(profile ? [{ key: 'share', symbol: 'square.and.arrow.up' as const, fallback: '↑', label: 'Share draft PDF',
+      // Shown with or without a business profile: without one, it says why and offers to set it up (PM, 2026-12-17).
+      { key: 'share', symbol: 'square.and.arrow.up', fallback: '↑', label: 'Share draft PDF',
         hint: 'Marked DRAFT, with no number.', loading: sharing, locked: shareLocked,
-        onPress: shareLocked ? () => onLocked?.() : () => void shareDraft() }] : []),
+        onPress: shareLocked ? () => onLocked?.() : () => void shareDraft() },
       ...(saved ? [] : [{ key: 'save', symbol: 'save-disk' as const, fallback: '■', label: 'Save draft', loading: saving,
         disabled: !canSave, onPress: onSave }]),
       { key: 'issue', symbol: 'checkmark.seal', fallback: '✓', label: 'Issue estimate', hint: 'Asks you to confirm first.',
@@ -1334,9 +1356,7 @@ function DraftPreview({ profile, onSetUpProfile, title, customer, notes, lines, 
       {/* First-run tip on review (R-61; ux-copy §4), on the preview before Issue. */}
       <FirstRunTips screen="review" tips={[{ id: 'preview',
         text: 'This is what your customer will see. Issue makes it final and gives it a number — after that you change it by making a new version. Issuing doesn’t send it.' }]} />
-      {profile && (
-        <Helper>Share draft PDF sends a copy marked DRAFT, with no number, to check the details with your customer. It isn’t the final estimate.</Helper>
-      )}
+      <Helper>Share draft PDF sends a copy marked DRAFT, with no number, to check the details with your customer. It isn’t the final estimate.</Helper>
 
       <GoCard>
         <XStack gap="$3" alignItems="center">

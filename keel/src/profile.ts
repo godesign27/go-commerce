@@ -1,7 +1,7 @@
 // The business profile (R-2): who an estimate is from. Pure functions, no I/O.
 // Only the fields R-2 names. Licence number, job-site address and a scope note wait on
-// open questions Q-67 to Q-69 (estimate-document-research.md). The logo upload isn't built
-// yet: the document shows the business initials in its place.
+// open questions Q-67 to Q-69 (estimate-document-research.md). The logo (PM, 2026-12-17) is a file
+// name on this device (logo.ts); without one the document shows the business initials in its place.
 
 export type BusinessProfile = {
   name: string
@@ -14,7 +14,15 @@ export type BusinessProfile = {
   paymentDays: number
   /** Printed at the foot of every estimate and invoice. */
   footer: string
+  /**
+   * The business logo's file in this app's documents folder ("logo-<sha256>.png"), or absent for none (PM, 2026-12-17).
+   * Files are named by their content and never deleted, so an issued estimate's snapshot keeps showing its own logo.
+   */
+  logo?: string
 }
+
+/** A logo file name Keel itself wrote. Anything else is ignored, so a stored value can never point outside the folder. */
+export const LOGO_FILE = /^logo-[0-9a-f]{64}\.png$/
 
 export const LIMITS = { name: 80, phone: 30, email: 120, address: 200, footer: 400, days: 365 } as const
 
@@ -100,6 +108,7 @@ export function readProfile(json: string | null): BusinessProfile | null {
     const profile: BusinessProfile = {
       name: text('name'), phone: text('phone'), email: text('email'), address: text('address'), footer: text('footer'),
       expiryDays: Math.max(1, days('expiryDays', emptyProfile.expiryDays)), paymentDays: days('paymentDays', emptyProfile.paymentDays),
+      ...(typeof value.logo === 'string' && LOGO_FILE.test(value.logo) ? { logo: value.logo } : {}),
     }
     return profile.name.trim() ? profile : null
   } catch {

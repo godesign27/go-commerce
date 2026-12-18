@@ -1,12 +1,13 @@
 // The estimate as the customer sees it (R-18): the page that gets shared, not Keel's own job card.
 // Layered the way trade estimates are (estimate-document-research.md §3): from, for, identity, what, cost, terms.
 // It sits on the plain background like paper. The PDF that R-19 shares is rendered from this same content [H].
-import { Text as RNText } from 'react-native'
+import { Image, Text as RNText } from 'react-native'
 import { Text, XStack, YStack } from 'tamagui'
 import { GoButton } from '@go-commerce/mobile-design-system'
 import { lineAmount, taxRateText, toFollowNote, unitText, type EstimateLine, type TaxChoice, type Totals } from './estimate'
 import { money } from './money'
 import { addDays, contactLines, formatDate, initials, type BusinessProfile } from './profile'
+import { logoUri } from './logo'
 import { Amount, Body, Helper, MoneyRow, Tag, useColors } from './ui'
 
 export type EstimateDocumentProps = {
@@ -75,10 +76,16 @@ export function EstimateDocument({ profile, number, date, customer, title, lines
       {/* From: the business */}
       {profile ? (
         <XStack gap="$3" alignItems="flex-start">
-          <YStack width={48} height={48} borderRadius="$2" borderWidth={1.5} borderColor="$color"
-            alignItems="center" justifyContent="center" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-            <RNText style={{ color: ink, fontSize: 18, lineHeight: 22, fontWeight: '700' }}>{initials(profile.name)}</RNText>
-          </YStack>
+          {logoUri(profile.logo) ? (
+            // The business logo (PM, 2026-12-17), decorative: the name beside it is what VoiceOver reads.
+            <Image source={{ uri: logoUri(profile.logo)! }} style={{ width: 96, height: 48 }} resizeMode="contain"
+              accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
+          ) : (
+            <YStack width={48} height={48} borderRadius="$2" borderWidth={1.5} borderColor="$color"
+              alignItems="center" justifyContent="center" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+              <RNText style={{ color: ink, fontSize: 18, lineHeight: 22, fontWeight: '700' }}>{initials(profile.name)}</RNText>
+            </YStack>
+          )}
           <YStack flex={1} minWidth={0} gap={2}>
             <DocText size={20} header>{profile.name}</DocText>
             {contactLines(profile).map((line) => <Helper key={line}>{line}</Helper>)}

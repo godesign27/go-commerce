@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import type { EstimateLine } from './estimate.ts'
-import { escapeHtml, estimateFileName, estimateHtml, estimateMessage, type EstimatePdfInput } from './estimateHtml.ts'
+import { REPLY_CODES, TEXT_LINES, escapeHtml, estimateFileName, estimateHtml, estimateMessage, textMessage, type EstimatePdfInput } from './estimateHtml.ts'
 import { sampleProfile } from './profile.ts'
 
 const line = (description: string, rate: number | null): EstimateLine =>
@@ -58,12 +58,70 @@ test('file names are readable and safe', () => {
 
 test('the message with the PDF uses saved details only', () => {
   const issued = estimateMessage(base)
-  assert.equal(issued.subject, 'Estimate E-0001 from Ridgeline Carpentry')
-  for (const text of ['Hi Pat Henley,', 'estimate E-0001 for Replace porch steps', 'Total: $911.63', 'Valid until Jan 8, 2027', 'The PDF is attached.'])
+  assert.equal(issued.subject, 'Ridgeline Carpentry: Estimate E-0001')
+  for (const text of ['Hi Pat Henley,', 'quote on Replace porch steps. Here is estimate E-0001.', 'Total: $911.63', 'Valid until Jan 8, 2027', 'The PDF is attached.'])
     assert.ok(issued.body.includes(text), `missing ${text}`)
   const draft = estimateMessage({ ...base, number: null, draft: true, customer: ' ', lines: [line('Labour', null)] })
-  assert.equal(draft.subject, 'Draft estimate from Ridgeline Carpentry')
+  assert.equal(draft.subject, 'Ridgeline Carpentry: Draft estimate')
   assert.ok(draft.body.startsWith('Hi,'))
   assert.ok(draft.body.includes('isn’t final yet'))
   assert.ok(draft.body.includes('Total so far: $0.00 (doesn’t include 1 item with a price to follow)'))
+  // Friendly, from saved details only: the saved phone for questions, signed with the business name (PM, 2026-12-17).
+  assert.ok(issued.body.endsWith(`Thanks,\n${base.profile.name}`))
+  assert.ok(base.profile.phone ? issued.body.includes(`call me at ${base.profile.phone}`) : issued.body.includes('just reply to this message'))
+  const noPhone = estimateMessage({ ...base, profile: { ...base.profile, phone: ' ' } })
+  assert.ok(noPhone.body.includes('just reply to this message') && !noPhone.body.includes('call me'))
+})
+
+test('the text message says who it is from first, lists the figures and points to the PDF (PM, 2026-12-17)', () => {
+  const text = textMessage(base)
+  assert.ok(text.startsWith('Hi Pat Henley, this is Ridgeline Carpentry.'))
+  for (const part of ['Here’s your estimate E-0001 for Replace porch steps:', '• Remove old steps: $150.00', '• New steps: $700.00',
+    'Sales tax (7.25%): $61.63', 'Total: $911.63', 'Valid until Jan 8, 2027', 'The full estimate is attached as a PDF.',
+    `call ${sampleProfile.phone}`, 'Thanks for the chance to quote!'])
+    assert.ok(text.includes(part), `missing ${part}`)
+  // Quantities and rates show when they explain the amount; an unpriced line says so and nothing is guessed.
+  const detailed = textMessage({ ...base, lines: [{ ...line('Labor', 6500), quantity: 16000, unit: 'hour' }, line('Patch holes', null)] })
+  assert.ok(detailed.includes('• Labor: 16 hours × $65.00 = $1,040.00'))
+  assert.ok(detailed.includes('• Patch holes: price to follow'))
+  assert.ok(detailed.includes('Total so far: $1,115.40'))
+  // Long estimates list the first lines and leave the rest to the PDF.
+  const many = textMessage({ ...base, lines: Array.from({ length: TEXT_LINES + 2 }, (_, i) => line(`Item ${i + 1}`, 1000)) })
+  assert.ok(many.includes(`• Item ${TEXT_LINES}:`) && !many.includes(`• Item ${TEXT_LINES + 1}:`))
+  assert.ok(many.includes('• …and 2 more items in the PDF'))
+  // Draft and invoice wording; no customer name, no phone.
+  const draft = textMessage({ ...base, number: null, draft: true, customer: ' ', profile: { ...sampleProfile, phone: '' } })
+  assert.ok(draft.startsWith('Hi, this is Ridgeline Carpentry.'))
+  assert.ok(draft.includes('draft estimate') && draft.includes('The full draft is attached as a PDF. Any questions, just reply here.'))
+  assert.ok(!draft.includes('Valid until'))
+  const invoice = textMessage({ ...base, number: 'INV-0001', invoice: { dueDays: 14, dueDate: new Date(2026, 11, 23), fromEstimate: 'E-0001' } })
+  assert.ok(invoice.includes('Here’s invoice INV-0001 for Replace porch steps:') && invoice.includes('Due Dec 23, 2026'))
+  assert.ok(invoice.includes('Thank you for your business!') && !invoice.includes('Valid until'))
+})
+
+test('the PDF shows the logo when there is one, and never puts anything else in its place (PM, 2026-12-17)', () => {
+  const logoSrc = 'data:image/png;base64,iVBORw0KGgo='
+  const withLogo = estimateHtml({ ...base, logoSrc })
+  assert.ok(withLogo.includes(`<img class="logo" src="${logoSrc}" alt="">`))
+  assert.ok(!withLogo.includes('<div class="mark">'))
+  assert.ok(estimateHtml(base).includes('<div class="mark">RC</div>'))
+  for (const bad of ['data:image/png;base64,abc" onerror="x', 'file:///etc/passwd', 'https://example.com/logo.png', 'data:text/html;base64,PHNjcmlwdD4='])
+    assert.ok(!estimateHtml({ ...base, logoSrc: bad }).includes('<img'), `rejected ${bad}`)
+})
+
+test('only an issued estimate text asks for a Y, C or N reply (PM, 2026-12-17)', () => {
+  assert.ok(textMessage(base).includes(REPLY_CODES))
+  assert.ok(!textMessage({ ...base, number: null, draft: true }).includes(REPLY_CODES))
+  assert.ok(!textMessage({ ...base, number: 'INV-0001', invoice: { dueDays: 14, dueDate: new Date(2026, 11, 23), fromEstimate: 'E-0001' } }).includes(REPLY_CODES))
+})
+
+test('a draft invoice is worded as a draft invoice in the text and the email (PM, 2026-12-17)', () => {
+  const input = { ...base, number: null, draft: true, invoice: { dueDays: 14, dueDate: new Date(2026, 11, 23), fromEstimate: 'E-0001' } }
+  const text = textMessage(input)
+  assert.ok(text.includes('Here’s a draft invoice for Replace porch steps, so you can check it before I send the final one:'))
+  assert.ok(text.includes('The full draft invoice is attached as a PDF.') && !text.includes(REPLY_CODES) && !text.includes('Due '))
+  const mail = estimateMessage(input)
+  assert.equal(mail.subject, 'Ridgeline Carpentry: Draft invoice')
+  assert.ok(mail.body.includes('Here is a draft invoice for Replace porch steps'))
+  assert.equal(estimateFileName(null, 'Pat Henley', 'Invoice'), 'Invoice draft - Pat Henley.pdf')
 })

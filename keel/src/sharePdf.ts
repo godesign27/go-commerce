@@ -8,7 +8,8 @@ import * as MailComposer from 'expo-mail-composer'
 import { printToFileAsync } from 'expo-print'
 import * as Sharing from 'expo-sharing'
 import * as SMS from 'expo-sms'
-import { estimateFileName, estimateHtml, estimateMessage, type EstimatePdfInput } from './estimateHtml'
+import { logoDataUri } from './logo'
+import { estimateFileName, estimateHtml, estimateMessage, textMessage, type EstimatePdfInput } from './estimateHtml'
 
 export type ShareMethod = 'text' | 'email' | 'pdf'
 /**
@@ -21,7 +22,9 @@ export type ShareOutcome = 'sent' | 'saved' | 'cancelled' | 'unknown' | 'unavail
 export async function makeEstimatePdf(input: EstimatePdfInput): Promise<string> {
   // iOS ignores CSS @page margins, so they're set here: half an inch on US Letter (72 points per inch).
   const margins = { top: 36, right: 36, bottom: 36, left: 36 }
-  const { uri } = await printToFileAsync({ html: estimateHtml(input), margins })
+  // The logo goes in as a data URI: the print view can't read the app's own files (PM, 2026-12-17).
+  const logoSrc = (await logoDataUri(input.profile.logo)) ?? undefined
+  const { uri } = await printToFileAsync({ html: estimateHtml({ ...input, logoSrc }), margins })
   try {
     const named = new File(Paths.cache, estimateFileName(input.number, input.customer, input.invoice ? 'Invoice' : 'Estimate'))
     if (named.exists) named.delete()
@@ -75,7 +78,7 @@ export async function shareEstimate(input: EstimatePdfInput, method: ShareMethod
   const { subject, body } = estimateMessage(input)
 
   if (method === 'text') {
-    const { result } = await SMS.sendSMSAsync([], body, { attachments: { uri, mimeType: 'application/pdf', filename } })
+    const { result } = await SMS.sendSMSAsync([], textMessage(input), { attachments: { uri, mimeType: 'application/pdf', filename } })
     return result
   }
   if (method === 'email') {

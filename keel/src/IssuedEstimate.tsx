@@ -15,7 +15,7 @@ import { chooseShareMethod, shareEstimate } from './sharePdf'
 import { clearAnswer, recordAnswer, recordShared, nextEstimateSequence, NotCurrent, type LocalDraft } from './drafts'
 import { totals, toFollowNote } from './estimate'
 import { money } from './money'
-import { Badge } from './icons'
+import { Badge, ButtonIcon } from './icons'
 import {
   ACCEPT_HOW, DECLINE_REASONS, daysLeft, EXPIRES_SOON_DAYS, estimateState, replacesLine, stateLabel,
   type AcceptHow, type DeclineReason,
@@ -110,13 +110,13 @@ export function IssueConfirm({ draft, profile, issuing, previous, extend = false
 
 
 /** G-07: record that the customer said yes or no (M-21). Only Keel's records change. */
-function AnswerScreen({ estimate, kind, onRecorded, onCancel }: {
-  estimate: IssuedEstimate; kind: 'accepted' | 'declined'
+function AnswerScreen({ estimate, kind, initialHow = null, onRecorded, onCancel }: {
+  estimate: IssuedEstimate; kind: 'accepted' | 'declined'; initialHow?: AcceptHow | null
   onRecorded: (estimate: IssuedEstimate) => void; onCancel: () => void
 }) {
   const noon = () => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12).getTime() }
   const [on, setOn] = useState(noon)
-  const [how, setHow] = useState<AcceptHow | null>(null)
+  const [how, setHow] = useState<AcceptHow | null>(initialHow)
   const [reason, setReason] = useState<DeclineReason | null>(null)
   const [saving, setSaving] = useState(false)
   const c = estimate.customer
@@ -305,6 +305,33 @@ export function IssuedView({ draft, justIssued, locked = false, freeJob = false,
     ])
   }
 
+  // DD-111: the customer replied Y, C or N to the text (or answered another way). One tap records it; the Accepted
+  // and Declined cards keep Undo. Only an answer that needs more (a yes shared another way) opens M-21.
+  const viaHow: AcceptHow | null = estimate.sharedVia === SHARED_VIA.text ? 'Text' : estimate.sharedVia === SHARED_VIA.email ? 'Email' : null
+  const [replying, setReplying] = useState(false)
+  async function quickAnswer(kind: 'accepted' | 'declined') {
+    if (kind === 'accepted' && !viaHow) { setAnswering('accepted'); return }
+    setReplying(true)
+    try {
+      const d = new Date()
+      const on = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12).getTime()
+      update(await recordAnswer(estimate, kind === 'accepted' ? { kind, how: viaHow!, on } : { kind, reason: null, on }))
+      setNotice(kind)
+      AccessibilityInfo.announceForAccessibility(kind === 'accepted' ? 'Acceptance recorded.' : 'Decline recorded.')
+    } catch (error) {
+      Alert.alert('It wasn’t recorded', `${error instanceof Error ? error.message : 'Try again.'} Nothing changed.`)
+    } finally {
+      setReplying(false)
+    }
+  }
+  function wantsChanges() {
+    // [H — copy] C: changes go in a new version; this one stays on record (R-21).
+    Alert.alert(`${estimate.customer} wants changes`, `Revise it into version ${estimate.version + 1}, make their changes, then share it again. Version ${estimate.version} stays on record.`, [
+      { text: 'Not now', style: 'cancel' },
+      { text: `Make version ${estimate.version + 1}`, onPress: locked ? () => onLocked() : onRevise },
+    ])
+  }
+
   function undo() {
     const accepted = estimate.answer?.kind === 'accepted'
     // [H — copy] The undo confirmation.
@@ -325,7 +352,7 @@ export function IssuedView({ draft, justIssued, locked = false, freeJob = false,
 
   if (answering) {
     return (
-      <AnswerScreen estimate={estimate} kind={answering} onCancel={() => setAnswering(undefined)}
+      <AnswerScreen estimate={estimate} kind={answering} initialHow={answering === 'accepted' ? viaHow : null} onCancel={() => setAnswering(undefined)}
         onRecorded={(next) => { update(next); setAnswering(undefined); setNotice(answering) }} />
     )
   }
@@ -423,6 +450,23 @@ export function IssuedView({ draft, justIssued, locked = false, freeJob = false,
         </GoCard>
       )}
 
+      {state === 'shared' && estimate.answer === null && !draft.revising && (
+        // [H — copy] DD-111: the letters match the reply codes in the text message (REPLY_CODES).
+        <GoCard>
+          <XStack gap="$3" alignItems="center"><Badge name="bubble.left.and.text.bubble.right" quiet /><SheetTitle>{`Did ${c} reply?`}</SheetTitle></XStack>
+          <Helper>{estimate.sharedVia === SHARED_VIA.text
+            ? 'Their reply comes to your Messages. Tap what they said. Only your records change.'
+            : 'Tap what they said. Only your records change.'}</Helper>
+          <YStack gap="$2">
+            <GoButton label="Accepted (Y)" variant="secondary" size="md" icon={<ButtonIcon name="hand.thumbsup" />} loading={replying}
+              disabled={replying} onPress={() => void quickAnswer('accepted')} />
+            <GoButton label="Wants changes (C)" variant="secondary" size="md" icon={<ButtonIcon name="square.and.pencil" />}
+              disabled={replying} onPress={wantsChanges} />
+            <GoButton label="Declined (N)" variant="secondary" size="md" icon={<ButtonIcon name="hand.thumbsdown" />}
+              disabled={replying} onPress={() => void quickAnswer('declined')} />
+          </YStack>
+        </GoCard>
+      )}
       {state === 'accepted' && estimate.answer?.kind === 'accepted' && (
         // [H — copy] The accepted card, in the pattern of the Declined card (ux-copy §3.7).
         <GoCard>

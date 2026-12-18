@@ -19,6 +19,8 @@ export type EstimatePdfInput = {
   notes?: string
   /** A revision's header line: "Version 2 · replaces version 1 of Nov 28, 2026" (R-21) [H]. */
   replaces?: string
+  /** The business logo as a PNG data URI (logo.ts), or absent: the page then shows the initials (PM, 2026-12-17). */
+  logoSrc?: string
   /** Set when this is an invoice (R-22 to R-24): due date and the estimate version it came from. No pay link yet (R-28). */
   invoice?: { dueDays: number; dueDate: Date; fromEstimate: string }
 }
@@ -27,6 +29,9 @@ export type EstimatePdfInput = {
 export function invoicePayment(invoice: NonNullable<EstimatePdfInput['invoice']>): string {
   return invoice.dueDays === 0 ? 'Payment is due on receipt.' : `Payment is due by ${formatDate(invoice.dueDate)}.`
 }
+
+/** Only a PNG data URI Keel made is put in the page: it can't carry markup or point at a file or the web. */
+const SAFE_LOGO = /^data:image\/png;base64,[A-Za-z0-9+/]+={0,2}$/
 
 export function escapeHtml(text: string): string {
   return text.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!)
@@ -39,7 +44,7 @@ export function estimateFileName(number: string | null, customer: string, kind: 
 }
 
 export function estimateHtml(input: EstimatePdfInput): string {
-  const { profile, number, date, customer, title, lines, tax, draft, notes = '', replaces, invoice } = input
+  const { profile, number, date, customer, title, lines, tax, draft, notes = '', replaces, invoice, logoSrc } = input
   const e = escapeHtml
   const kind = invoice ? 'Invoice' : 'Estimate'
   const sums = totals(lines, tax)
@@ -69,6 +74,7 @@ export function estimateHtml(input: EstimatePdfInput): string {
   .watermark { position: fixed; top: 38%; left: 0; right: 0; text-align: center; font-size: 110pt; font-weight: 800; color: rgba(17,24,39,0.06); transform: rotate(-24deg); }
   header { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; padding-bottom: 18px; border-bottom: 1.5px solid #111827; }
   .brand { display: flex; gap: 14px; align-items: flex-start; }
+  .logo { max-width: 140px; max-height: 60px; object-fit: contain; flex: none; }
   .mark { width: 52px; height: 52px; border: 1.5px solid #111827; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 17pt; flex: none; }
   .name { font-size: 17pt; font-weight: 700; margin: 0 0 4px; }
   .muted { color: #4b5563; }
@@ -96,7 +102,7 @@ export function estimateHtml(input: EstimatePdfInput): string {
 ${draft ? '<div class="watermark">DRAFT</div>' : ''}
 <header>
   <div class="brand">
-    <div class="mark">${e(initials(profile.name))}</div>
+    ${logoSrc && SAFE_LOGO.test(logoSrc) ? `<img class="logo" src="${logoSrc}" alt="">` : `<div class="mark">${e(initials(profile.name))}</div>`}
     <div>
       <p class="name">${e(profile.name)}</p>
       ${contactLines(profile).map((line) => `<div class="muted">${e(line)}</div>`).join('')}
@@ -141,27 +147,91 @@ ${notes.trim() ? `<section class="notes"><p class="label">Notes</p><p>${e(notes.
  * The words that go with the PDF in a text or email. Built only from saved details, never by AI.
  * Wording is [H] until ux-copy covers sharing.
  */
+// The email subject starts with the business name, so the customer sees who it's from first in their inbox
+// (PM, 2026-12-17) [H — copy].
 export function estimateMessage(input: EstimatePdfInput): { subject: string; body: string } {
   const { profile, number, customer, title, lines, tax, draft, date, invoice } = input
   const sums = totals(lines, tax)
   const hello = customer.trim() ? `Hi ${customer.trim()},` : 'Hi,'
   const job = title.trim() || 'the job'
   const total = `${sums.unpriced ? 'Total so far' : 'Total'}: ${money(sums.total)}${sums.unpriced ? ` (${toFollowNote(sums.unpriced).replace(/\.$/, '').toLowerCase()})` : ''}`
+  // A friendly message drafted from saved details only (PM, 2026-12-17: "automatically draft a friendly message").
+  // It opens with the customer's name, signs off with the business name, and offers the saved phone number for
+  // questions. Nothing is made up: no thanks for a visit Keel can't know about, no pay link (R-28) [H — copy].
+  const reach = profile.phone.trim() ? ` If you have any questions, just reply or call me at ${profile.phone.trim()}.` : ' If you have any questions, just reply to this message.'
+  const signOff = `Thanks,\n${profile.name}`
   if (invoice && number && !draft) {
-    // [H — copy] until ux-copy covers sharing an invoice. No pay link in this build (R-28).
     return {
-      subject: `Invoice ${number} from ${profile.name}`,
-      body: `${hello}\n\nHere is invoice ${number} for ${job}.\n\nTotal: ${money(sums.total)}\n${invoice.dueDays === 0 ? 'Due on receipt' : `Due ${formatDate(invoice.dueDate)}`}\n\nThe PDF is attached.\n\n${profile.name}`,
+      subject: `${profile.name}: Invoice ${number}`,
+      body: `${hello}\n\nThank you for your business. Here is invoice ${number} for ${job}.\n\nTotal: ${money(sums.total)}\n${invoice.dueDays === 0 ? 'Due on receipt' : `Due ${formatDate(invoice.dueDate)}`}\n\nThe PDF is attached.${reach}\n\n${signOff}`,
+    }
+  }
+  if (invoice) {
+    // A draft invoice (PM, 2026-12-17: invoices get the same sharing as estimates) [H — copy].
+    return {
+      subject: `${profile.name}: Draft invoice`,
+      body: `${hello}\n\nHere is a draft invoice for ${job}, so you can check it before I send the final one. Let me know if anything needs changing.\n\n${total}\n\nThe PDF is attached.${reach}\n\n${signOff}`,
     }
   }
   if (draft || !number) {
     return {
-      subject: `Draft estimate from ${profile.name}`,
-      body: `${hello}\n\nHere is a draft estimate for ${job}, so we can check the details together. It isn’t final yet.\n\n${total}\n\nThe PDF is attached.\n\n${profile.name}`,
+      subject: `${profile.name}: Draft estimate`,
+      body: `${hello}\n\nHere is a draft estimate for ${job}, so we can go over the details together. It isn’t final yet, so let me know if anything needs changing.\n\n${total}\n\nThe PDF is attached.${reach}\n\n${signOff}`,
     }
   }
   return {
-    subject: `Estimate ${number} from ${profile.name}`,
-    body: `${hello}\n\nHere is estimate ${number} for ${job}.\n\n${total}\nValid until ${formatDate(addDays(date, profile.expiryDays))}\n\nThe PDF is attached.\n\n${profile.name}`,
+    subject: `${profile.name}: Estimate ${number}`,
+    body: `${hello}\n\nThanks for the chance to quote on ${job}. Here is estimate ${number}.\n\n${total}\nValid until ${formatDate(addDays(date, profile.expiryDays))}\n\nThe PDF is attached.${reach}\n\n${signOff}`,
   }
+}
+
+/** At most this many lines are listed in a text message; the rest are counted and left to the PDF. */
+export const TEXT_LINES = 6
+
+/** The reply line on an estimate text [H — copy]. Y, C and N match the buttons on the shared estimate in Keel. */
+export const REPLY_CODES = 'Reply Y to accept, C if you’d like changes, or N to decline.'
+
+/**
+ * The text message sent with the PDF (PM, 2026-12-17: "the text message didn't make sense… add more detail… include
+ * the PDF"). A text arrives from a phone number the customer may not have saved, so it says who it's from first,
+ * then what's attached and the key figures, one per line, then how to reach the business. Built from saved
+ * details only, like the email (DD-108); the PDF is attached by the share step [H — copy].
+ */
+export function textMessage(input: EstimatePdfInput): string {
+  const { profile, number, customer, title, lines, tax, draft, date, invoice } = input
+  const sums = totals(lines, tax)
+  const who = customer.trim() ? `Hi ${customer.trim()}, this is ${profile.name}.` : `Hi, this is ${profile.name}.`
+  const job = title.trim() || 'the job'
+  const isInvoice = !!invoice && !!number && !draft
+  const draftInvoice = !!invoice && !isInvoice
+  const intro = isInvoice ? `Here’s invoice ${number} for ${job}:`
+    : draftInvoice ? `Here’s a draft invoice for ${job}, so you can check it before I send the final one:`
+    : draft || !number ? `Here’s a draft estimate for ${job}, so we can check the details before I make it final:`
+    : `Here’s your estimate ${number} for ${job}:`
+
+  const listed = lines.slice(0, TEXT_LINES).map((line, index) => {
+    const name = line.description.trim() || `Line ${index + 1}`
+    const amount = lineAmount(line)
+    if (line.quantity === null || amount === null) return `• ${name}: price to follow`
+    const qty = line.unit === 'each' && line.quantity === 1000 ? '' : `${unitText(line.quantity, line.unit)} × ${money(line.rate!)} = `
+    return `• ${name}: ${qty}${money(amount)}`
+  })
+  const more = lines.length - listed.length
+  if (more > 0) listed.push(`• …and ${more} more ${more === 1 ? 'item' : 'items'} in the PDF`)
+
+  const figures: string[] = []
+  if (tax.kind === 'rate') figures.push(`${tax.label} (${taxRateText(tax.rate)}): ${money(sums.tax)}`)
+  else if (tax.kind === 'none') figures.push('No tax')
+  figures.push(`${sums.unpriced && !isInvoice ? 'Total so far' : 'Total'}: ${money(sums.total)}`)
+  if (sums.unpriced && !isInvoice) figures.push(`(${toFollowNote(sums.unpriced).replace(/\.$/, '').toLowerCase()})`)
+  if (isInvoice) figures.push(invoice!.dueDays === 0 ? 'Due on receipt' : `Due ${formatDate(invoice!.dueDate)}`)
+  else if (!draft && number) figures.push(`Valid until ${formatDate(addDays(date, profile.expiryDays))}`)
+
+  const what = isInvoice ? 'invoice' : draftInvoice ? 'draft invoice' : draft || !number ? 'draft' : 'estimate'
+  const reach = profile.phone.trim() ? `Any questions, just reply here or call ${profile.phone.trim()}.` : 'Any questions, just reply here.'
+  const close = isInvoice ? 'Thank you for your business!' : draft || !number ? 'Let me know if anything needs changing.' : 'Thanks for the chance to quote!'
+  // Reply codes (PM, 2026-12-17): only on an issued estimate, the one thing a yes or no applies to (R-20). Replies land
+  // in the operator's Messages, not in Keel: iOS doesn't let apps read texts. They record it in one tap (DD-111).
+  const codes = what === 'estimate' ? ['', REPLY_CODES] : []
+  return [who, '', intro, ...listed, '', ...figures, '', `The full ${what} is attached as a PDF. ${reach}`, ...codes, '', close].join('\n')
 }

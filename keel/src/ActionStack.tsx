@@ -44,8 +44,12 @@ const SIZE = 52
 const LABEL_MS = 2500
 const PAD = 10
 const GLASS = Platform.OS === 'ios' && isLiquidGlassAvailable()
-/** Saved on this iPhone when the operator hides the names. Until then a new operator sees them (DD-57). */
-const HIDDEN_FLAG = 'action-names-hidden'
+/**
+ * Saved on this iPhone when the operator hides the names. Until then a new operator sees them (DD-57).
+ * Renamed on 2026-12-17 (was 'action-names-hidden') so every iPhone shows the names again once: testers had hidden
+ * them and then couldn't find Share (PM). A hide after that is remembered as before.
+ */
+const HIDDEN_FLAG = 'action-names-hidden-2'
 /** Read once per launch, then kept here so every screen opens the same way without waiting. */
 let rememberedExpanded: boolean | null = null
 
