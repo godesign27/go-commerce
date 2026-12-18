@@ -239,6 +239,60 @@ function customerFrom(text: string): string | null {
   return null
 }
 
+/** A list title fits in two lines on a phone (PM, 2026-12-18: talk titles were "very long"). */
+export const TITLE_MAX = 48
+
+// What people say before the job itself: "OK so I need to create an estimate for…", "this one's for…" [H].
+const PREAMBLE = new RegExp(String.raw`^(?:(?:ok(?:ay)?|so|um+|uh+|hi|hey|alright|right|well)\b[\s,]*)*` +
+  String.raw`(?:(?:this\s+(?:is|one'?s|one\s+is)|it'?s|here'?s)\s+)?(?:(?:(?:i\s+|we\s+)?(?:need|want|have|got|'d\s+like)\s+to|i'?m\s+(?:going|gonna)\s+to|i'?m\s+gonna|let'?s|please|can\s+you|we\s+need\s+to)\s+)?` +
+  String.raw`(?:(?:create|make|do|write|start|put\s+together|draft|send|get)\s+)?(?:(?:an?|the|new|quick)\s+)*` +
+  String.raw`(?:estimate|quote|bid|job|invoice)?(?:\s+(?:for|to))?\b[\s,:-]*`, 'i')
+// Dictation often leaves out full stops but capitalises the next sentence: "…in the hallway Put the…" [H].
+const NEW_SENTENCE = /\s+(?=(?:Put|Paint|Patch|Replace|Install|Fix|Add|Remove|Repair|Clean|Haul|Then|Also|And|Plus|Do|Build|Hang|Sand|Prime|Change|Swap|Move|Take)\b)/
+
+/** Cuts at a whole word, never ending on a small word like "the" or "and". */
+export function shortTitle(text: string, max = TITLE_MAX): string {
+  let out = text.trim().split(NEW_SENTENCE)[0]!.trim()
+  if (out.length > max) {
+    // Prefer ending at a clause: "Replace the kitchen faucet and fix the leaking…" → "Replace the kitchen faucet".
+    const clause = out.slice(0, max + 1).match(/^(.{12,}?)(?:,|\s+(?:and|then|plus|but|so))\s/i)
+    if (clause) return clause[1]!.replace(/[\s,;:-]+$/, '')
+    out = out.slice(0, max + 1).replace(/\s+\S*$/, '')
+    while (/\s(?:a|an|the|and|or|of|for|to|in|on|at|with|put|some)$/i.test(out)) out = out.replace(/\s+\S+$/, '')
+  }
+  return out.replace(/[\s,;:-]+$/, '')
+}
+
+/** Takes the preamble and "for {customer}" out of a description and joins its sentences: "Patch a few holes, put the new trim up". */
+export function cleanDescription(text: string, customer: string | null): string {
+  const name = customer ? new RegExp(String.raw`\b(?:for|at)\s+(?:the\s+)?${customer.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?:'s|s'|s)?\b`, 'i') : null
+  const parts = text.split(NEW_SENTENCE)
+    .map((w) => tidy(w.replace(PREAMBLE, '')))
+    .map((w) => (name ? tidy(w.replace(name, ' ')) : w))
+    .filter((w) => /[a-z]{3}/i.test(w) && (!customer || w.toLowerCase() !== customer.toLowerCase()))
+  return parts.map((w, i) => (i ? w.charAt(0).toLowerCase() + w.slice(1) : w)).join(', ')
+}
+
+/**
+ * The job title from the words that weren't lines (R-10): preamble and the customer's name taken out (the customer has
+ * its own field), the first sentence only, whole clauses while they fit, then cut at a word. Empty if nothing is left.
+ */
+export function jobTitle(words: string[], customer: string | null): string {
+  const name = customer ? new RegExp(String.raw`\b(?:for|at)\s+(?:the\s+)?${customer.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?:'s|s'|s)?\b`, 'i') : null
+  const parts = words
+    .flatMap((w) => w.split(NEW_SENTENCE))
+    .map((w) => tidy(w.replace(PREAMBLE, '')))
+    .map((w) => (name ? tidy(w.replace(name, ' ')) : w))
+    .filter((w) => /[a-z]{3}/i.test(w) && (!customer || w.toLowerCase() !== customer.toLowerCase()))
+  if (!parts.length) return ''
+  let title = parts[0]!
+  for (const next of parts.slice(1)) {
+    if (`${title}, ${next}`.length > TITLE_MAX) break
+    title = `${title}, ${next.charAt(0).toLowerCase()}${next.slice(1)}`
+  }
+  return shortTitle(title)
+}
+
 /** Splits on commas, full stops and "plus", and on "and" only when a quantity follows it. */
 function fragments(text: string): string[] {
   return text
@@ -276,12 +330,16 @@ export function draftFromDescription(transcript: string): DraftProposal {
     if (line) lines.push(line)
     else words.push(part)
   }
-  const title = tidy(words.join(', ')).slice(0, 120) || (lines[0]?.description ?? '')
+  const customer = customerFrom(text)
+  // A line said in one breath with the preamble ("I need to create an estimate for Amy Rose Patch a few holes… 6 hours")
+  // keeps only the work in its description (PM, 2026-12-18).
+  for (const line of lines) line.description = cleanDescription(line.description, customer) || line.description
+  const title = jobTitle(words, customer) || shortTitle(lines[0]?.description ?? '') || (customer ? `Job for ${customer}` : '')
   if (lines.length === 0 && text) {
     // Nothing countable was said: one line for the whole job, quantity to be asked, unpriced.
     lines.push({ key: newLineKey(), description: tidy(text).slice(0, 200), quantity: null, unit: 'each', rate: null, taxable: true, heard: text })
   }
-  return { transcript: text, title, customer: customerFrom(text), lines, tax }
+  return { transcript: text, title, customer, lines, tax }
 }
 
 /** What Keel still needs to ask, in the order M-02 asks it: customer, then quantities, then tax. */

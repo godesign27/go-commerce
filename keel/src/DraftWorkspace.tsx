@@ -523,10 +523,11 @@ export function DraftWorkspace({ onPractice }: { onPractice: () => void }) {
         <ListGroup>
           {drafts.map((draft, index) => (
             <ListRow key={draft.id} icon={draft.issued ? 'checkmark.seal' : 'doc.text'} title={draft.title} last={index === drafts.length - 1}
-              detail={`${draft.customer} · ${draft.lines.length} ${draft.lines.length === 1 ? 'line' : 'lines'}`}
+              // Issued: the number moves to the detail line so the status pill stays short and never clips at large text (PM, 2026-12-18).
+              detail={`${draft.customer} · ${draft.issued ? draft.issued.number : `${draft.lines.length} ${draft.lines.length === 1 ? 'line' : 'lines'}`}`}
               extra={draft.issued || draft.id === freeId || draft.unpriced > 0 ? (
                 <XStack gap="$2" flexWrap="wrap">
-                  {draft.issued ? <Tag label={`${draft.issued.number} · ${issuedLabel(draft.issued)}`} flag /> : null}
+                  {draft.issued ? <Tag label={issuedLabel(draft.issued)} flag /> : null}
                   {draft.revising ? <Tag label={`Version ${(draft.issued?.version ?? 1) + 1} draft`} /> : null}
                   {draft.id === freeId ? <Tag label="Free job" /> : null}
                   {draft.unpriced > 0 ? <Tag label={`${draft.unpriced} ${draft.issued ? 'price to follow' : 'not priced'}`} flag={!draft.issued} /> : null}

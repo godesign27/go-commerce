@@ -240,7 +240,7 @@ export function Overline({ children }: { children: string }) {
 export function Amount({ children, strong = false, small = false }: { children: string; strong?: boolean; small?: boolean }) {
   return (
     <Text color={small ? '$mutedColor' : '$color'} fontFamily="$body" fontSize={small ? '$1' : '$2'} lineHeight={small ? '$1' : '$2'}
-      fontWeight={strong ? '600' : '400'} textAlign="right" style={{ fontVariant: ['tabular-nums'] }}>{children}</Text>
+      fontWeight={strong ? '600' : '400'} textAlign="right" numberOfLines={1} style={{ fontVariant: ['tabular-nums'] }}>{children}</Text>
   )
 }
 
@@ -251,10 +251,11 @@ export function Tag({ label, flag = false }: { label: string; flag?: boolean }) 
   const c = useColors()
   return (
     <View style={{
-      alignSelf: 'flex-start', borderWidth: 1, borderColor: flag ? c.color : c.border, borderRadius: 999,
+      alignSelf: 'flex-start', flexShrink: 0, borderWidth: 1, borderColor: flag ? c.color : c.border, borderRadius: 999,
       paddingHorizontal: 8, paddingVertical: 2, backgroundColor: c.surface,
     }}>
-      <RNText style={{ color: c.color, fontSize: 13, lineHeight: 18, fontWeight: flag ? '600' : '400' }}>{label}</RNText>
+      {/* A tag never breaks inside: "1 not priced" stays one pill and moves to the next row instead (PM, 2026-12-18). */}
+      <RNText numberOfLines={1} style={{ color: c.color, fontSize: 13, lineHeight: 18, fontWeight: flag ? '600' : '400' }}>{label}</RNText>
     </View>
   )
 }
@@ -409,11 +410,13 @@ export function ListRow({ title, detail, trailing, extra, onPress, accessibility
       {selected ? <YStack position="absolute" left={0} top={8} bottom={8} width={3} borderRadius={2} backgroundColor="$color" /> : null}
       {icon ? <Badge name={icon} /> : null}
       <YStack flex={1} minWidth={0} gap={2}>
-        <Text color="$color" fontFamily="$heading" fontSize="$1" lineHeight="$1" fontWeight="600">{title}</Text>
-        {detail ? <Helper>{detail}</Helper> : null}
+        {/* Two lines at most, so a long job name can't push the row to a screenful at large text sizes (PM, 2026-12-18).
+            VoiceOver still reads the whole title. */}
+        <Text color="$color" fontFamily="$heading" fontSize="$1" lineHeight="$1" fontWeight="600" numberOfLines={2}>{title}</Text>
+        {detail ? <Text color="$mutedColor" fontFamily="$body" fontSize="$1" lineHeight="$1" numberOfLines={2}>{detail}</Text> : null}
         {extra}
       </YStack>
-      {trailing}
+      {trailing ? <View style={{ flexShrink: 0, alignItems: 'flex-end' }}>{trailing}</View> : null}
       {onPress ? <RNText style={{ color: muted, fontSize: 20, lineHeight: 24 }}>›</RNText> : null}
       {last ? null : <YStack position="absolute" left={icon ? 64 : '$4'} right={0} bottom={0} height={1} backgroundColor="$borderColor" />}
     </XStack>

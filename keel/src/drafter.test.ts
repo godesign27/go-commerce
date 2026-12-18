@@ -1,14 +1,14 @@
 // Stand-in drafter fixtures (R-10, R-11, R-12). Run with: npm run test:money
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { draftFromDescription, questionsFor } from './drafter.ts'
+import { TITLE_MAX, draftFromDescription, questionsFor } from './drafter.ts'
 
 const shape = (text: string) => draftFromDescription(text).lines.map(({ description, quantity, unit, rate, source }) =>
   ({ description, quantity, unit, rate, source }))
 
 test('the PRD example: hours and gallons become lines, nothing priced, tax asked', () => {
   const draft = draftFromDescription("Paint the Hendersons' living room and hall, two coats, about twelve hours, six gallons of the eggshell")
-  assert.equal(draft.title, "Paint the Hendersons' living room and hall, two coats")
+  assert.equal(draft.title, "Paint the Hendersons' living room and hall")
   assert.deepEqual(shape(draft.transcript), [
     { description: 'Labor', quantity: 12000, unit: 'hour', rate: null, source: undefined },
     { description: 'Eggshell', quantity: 6000, unit: 'gallon', rate: null, source: undefined },
@@ -117,4 +117,23 @@ test('D-82 / DD-74: every approximate quantity is kept as said and marked Check 
     { quantity: 5000, unit: 'each', check: { heard: 'around 5 outlets', word: 'around' } },
     { quantity: 12000, unit: 'hour', check: undefined },
   ])
+})
+
+test('talk titles are short: no preamble, no customer, first sentence, whole words (PM, 2026-12-18)', () => {
+  const title = (said: string) => draftFromDescription(said).title
+  assert.equal(title('I need to create an estimate for Amy Rose. Paint the bedroom, 2 rooms at $300 each'), 'Paint the bedroom')
+  assert.equal(title('Patch a few holes in the hallway Put the new trim up in the living room 6 hours at $65 an hour'), 'Patch a few holes in the hallway')
+  assert.equal(title('OK so this is a quote for Bob Smith, replace the kitchen faucet and fix the leaking pipe under the sink, 2 hours'), 'Replace the kitchen faucet')
+  assert.equal(title('I need to create an estimate for Amy Rose, 3 hours at $50'), 'Labor')
+  assert.equal(title('Need to create an estimate for Amy Rose, patch holes in the hallway'), 'Patch holes in the hallway')
+  for (const said of ['Patch a few holes in the hallway Put the new trim up in the living room 6 hours at $65 an hour',
+    'Sand and refinish the whole upstairs hardwood floor including the hallway landing and both of the closets'])
+    assert.ok(title(said).length <= TITLE_MAX, title(said))
+})
+
+test('a line said with the preamble keeps only the work (PM, 2026-12-18)', () => {
+  const draft = draftFromDescription('I need to create an estimate for Amy Rose Patch a few holes in the hallway Put the new trim up in the living room 6 hours at $65 an hour and 2 gallons of paint')
+  assert.equal(draft.customer, 'Amy Rose')
+  assert.equal(draft.title, 'Patch a few holes in the hallway')
+  assert.ok(!draft.lines.some((line) => /need to|estimate|Amy Rose/i.test(line.description)), JSON.stringify(draft.lines.map((l) => l.description)))
 })

@@ -68,8 +68,11 @@ function Progress({ step }: { step: number }) {
               </View>
               <View style={{ flex: 1, height: 2, backgroundColor: index === MILESTONES.length - 1 ? 'transparent' : index < step ? c.action : c.border }} />
             </XStack>
-            <Text numberOfLines={1} style={{ color: current ? c.color : c.muted, fontSize: 12, lineHeight: 16,
-              fontWeight: current ? '700' : '400', textAlign: 'center' }}>{name}</Text>
+            {/* Five labels share one row: at large text sizes they shrink to fit rather than clip to "Estim…" (PM, 2026-12-18).
+                The tracker is one VoiceOver element that reads the full step name, and the next step is spelled out below. */}
+            <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} maxFontSizeMultiplier={1.4}
+              style={{ color: current ? c.color : c.muted, fontSize: 12, lineHeight: 16,
+              fontWeight: current ? '700' : '400', textAlign: 'center', paddingHorizontal: 2 }}>{name}</Text>
           </YStack>
         )
       })}
